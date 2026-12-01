@@ -1,6 +1,6 @@
 # Deploy the API with Docker on DigitalOcean
 
-One DigitalOcean server (a Droplet) runs four Docker containers from `deploy/docker-compose.yml`: Postgres, the API, the background worker and Caddy, which serves HTTPS and gets the certificate itself. GitHub Actions builds the API image and deploys it every time CI passes on `dev`. The website on Netlify calls `https://api.YOUR-DOMAIN`.
+One DigitalOcean server (a Droplet) runs four Docker containers from `deploy/docker-compose.yml`: Postgres, the API, the background worker and Caddy, which serves HTTPS and gets the certificate itself. GitHub Actions builds the API image and deploys it every time CI passes on `dev`. The website on Netlify calls `https://API-HOST`.
 
 ```
 push to dev ─► CI ─pass─► Deploy: build image ─► ghcr.io ─► SSH to Droplet ─► docker compose up
@@ -16,11 +16,11 @@ Replace these everywhere:
 
 | Placeholder | Example |
 |---|---|
-| `YOUR-DOMAIN` | `careerline.com` |
-| `SERVER-IP` | the Droplet's IPv4 address (step 3.9) |
+| `SERVER-IP` | the Droplet's IPv4 address (step 3.9), e.g. `203.0.113.10` |
+| `API-HOST` | the API's address, without `https://` (step 5), e.g. `203-0-113-10.sslip.io` |
 | `YOUR-SITE` | the Netlify website, e.g. `https://careerline.netlify.app` (no `/` at the end) |
 
-You need: a Mac with Terminal, a domain you control, admin access to `Growth-Hub-Tech/careerline-api` on GitHub, the `careerline-api` repo on your Mac, your Paystack **test** secret key (`sk_test_...`).
+You need: a Mac with Terminal, admin access to `Growth-Hub-Tech/careerline-api` on GitHub, the `careerline-api` repo on your Mac, your Paystack **test** secret key (`sk_test_...`).
 
 ---
 
@@ -70,19 +70,23 @@ Docker opens ports past the server's own firewall (`ufw`), so use DigitalOcean's
 5. **Apply to Droplets**: type `careerline-api`, pick it.
 6. Click **Create Firewall**.
 
-## 5. Point the domain at the server
+## 5. Choose the API's address
 
-In your domain company's **DNS** settings (Namecheap, GoDaddy, ...), add:
+The website is on `https://`, so the API must be on `https://` too: browsers block an `https` page from calling `http://SERVER-IP`, and the sign-in cookie only works over HTTPS. HTTPS needs a name, not a bare IP.
 
-| Type | Host / Name | Value | TTL |
-|---|---|---|---|
-| `A` | `api` | `SERVER-IP` | Automatic (or 300) |
+**No domain yet:** use the free name [sslip.io](https://sslip.io) gives every IP. Write `SERVER-IP` with `-` instead of `.` and add `.sslip.io`:
 
-Check on your Mac (can take a few minutes):
+| `SERVER-IP` | `API-HOST` |
+|---|---|
+| `203.0.113.10` | `203-0-113-10.sslip.io` |
+
+Nothing to sign up for or set. Check on your Mac:
 ```bash
-dig +short api.YOUR-DOMAIN
+dig +short API-HOST
 ```
-It must print `SERVER-IP`. Caddy cannot get the HTTPS certificate until it does.
+It must print `SERVER-IP`.
+
+**Later, with a domain:** at your domain company's **DNS** settings add an `A` record, **Host** `api`, **Value** `SERVER-IP`. Then `API-HOST` is `api.your-domain.com`. To switch, change `API_DOMAIN` in `.env` (step 7), run `docker compose up -d --wait` (step 15), and change `API_URL` (step 9), `VITE_API_URL` (step 12) and the Paystack URLs (step 13).
 
 ## 6. Install Docker
 
@@ -143,7 +147,7 @@ It must print `SERVER-IP`. Caddy cannot get the HTTPS certificate until it does.
    ```
 5. Change these lines (no quotes, no spaces around `=`):
    ```ini
-   API_DOMAIN=api.YOUR-DOMAIN
+   API_DOMAIN=API-HOST
    POSTGRES_PASSWORD=the first value
    SECRET_KEY=the second value
    FRONTEND_URL=YOUR-SITE
@@ -161,7 +165,7 @@ What the settings mean:
 | `APP_ENV` | `staging` loads the question bank and demo accounts on every start. `production` for the real server. |
 | `CORS_ORIGINS` | Every website address allowed to call the API, comma-separated. |
 | `FRONTEND_URL` | The website. Paystack sends people back here. |
-| `SESSION_COOKIE_SAMESITE` | `none` while the site is on `netlify.app`. `lax` once site and API share `YOUR-DOMAIN`. |
+| `SESSION_COOKIE_SAMESITE` | `none` while the site is on `netlify.app`. `lax` once site and API share your own domain. |
 | `PAYSTACK_SECRET_KEY` | Without it, buying credits answers **503 Service Unavailable**. |
 | `POSTGRES_PASSWORD` | Never change it after the first start: the database keeps the first one. |
 | `OPENAI_API_KEY`, `SENTRY_DSN` | Optional on staging. `SENTRY_DSN` is required in production. |
@@ -200,7 +204,7 @@ The last line must print a header line (`CONTAINER ID ...`) with no error.
 
 | Name | Value |
 |---|---|
-| `API_URL` | `https://api.YOUR-DOMAIN` |
+| `API_URL` | `https://API-HOST` |
 
 ## 10. Add the workflow
 
@@ -338,11 +342,11 @@ git push origin dev
 
 1. Repo → **Actions** tab. **CI** runs first; when it is green, **Deploy** starts by itself.
 2. Open the **Deploy** run: **build** pushes the image, **deploy** starts it on the server.
-3. A green tick means the server runs the new commit and `https://api.YOUR-DOMAIN/healthz` answers. The first deploy takes longer: Caddy gets the certificate and the API loads the seed data.
+3. A green tick means the server runs the new commit and `https://API-HOST/healthz` answers. The first deploy takes longer: Caddy gets the certificate and the API loads the seed data.
 
 Check from your Mac:
 ```bash
-curl https://api.YOUR-DOMAIN/healthz
+curl https://API-HOST/healthz
 ```
 It must print `"status":"healthy"`.
 
@@ -356,8 +360,8 @@ It must print `"status":"healthy"`.
 2. Left menu: **Project configuration** → **Environment variables**.
 3. **Add a variable** → **Add a single variable**. **Key**: `VITE_API_URL`.
 4. **Different value for each deploy context**:
-   - **Branch deploys** (the `dev` test site): `https://api.YOUR-DOMAIN/api/v1`
-   - **Production**: `https://api.YOUR-DOMAIN/api/v1` (until there is a production API)
+   - **Branch deploys** (the `dev` test site): `https://API-HOST/api/v1`
+   - **Production**: `https://API-HOST/api/v1` (until there is a production API)
 5. Click **Create variable**.
 6. Rebuild the test site. In the `careerline` website repo on your Mac:
    ```bash
@@ -372,7 +376,7 @@ This Netlify variable wins over `VITE_API_URL` in the website's `.env.staging` f
 ## 13. Paystack
 
 1. <https://dashboard.paystack.com> → **Settings** → **API Keys & Webhooks**, in **Test Mode**.
-2. **Test Webhook URL**: `https://api.YOUR-DOMAIN/api/v1/payments/webhooks/paystack`
+2. **Test Webhook URL**: `https://API-HOST/api/v1/payments/webhooks/paystack`
 3. **Test Callback URL**: `YOUR-SITE/payments/callback`
 4. **Save changes**.
 
@@ -388,7 +392,7 @@ On `YOUR-SITE`:
 |---|---|
 | Browser console says **CORS** | Fix `CORS_ORIGINS` in `.env`, then step 15 "after changing `.env`" |
 | Signed out on the next page | `SESSION_COOKIE_SAMESITE=none`; the API must be on `https://` |
-| Site can't reach the API / certificate error | DNS (step 5) not pointing at `SERVER-IP` yet; then `docker compose restart caddy` |
+| Site can't reach the API / certificate error | `API_DOMAIN` in `.env` must be `API-HOST` exactly, and `dig +short API-HOST` must print `SERVER-IP`; then `docker compose restart caddy` and read `docker compose logs caddy` |
 | Billing **503** | `PAYSTACK_SECRET_KEY` missing or wrong; the API log says `payments_not_configured` or `paystack_refused` |
 
 ---
@@ -455,6 +459,6 @@ These files are on the same server. The Droplet backups (step 3.7) keep a copy o
 
 ## 19. Production later
 
-1. A second Droplet, same steps, with `APP_ENV=production`, the live Paystack key (`sk_live_...`), `SENTRY_DSN`, `SESSION_COOKIE_SAMESITE=lax`, only `https://` addresses in `CORS_ORIGINS` (no localhost), and the website on the same domain (e.g. `app.YOUR-DOMAIN`). With any of these wrong, the API refuses to start and logs why (`docs/launch.md`).
+1. A second Droplet, same steps, with `APP_ENV=production`, the live Paystack key (`sk_live_...`), `SENTRY_DSN`, `SESSION_COOKIE_SAMESITE=lax`, only `https://` addresses in `CORS_ORIGINS` (no localhost), and a real domain with the website and API on it (e.g. `app.your-domain.com` and `api.your-domain.com`). With any of these wrong, the API refuses to start and logs why (`docs/launch.md`).
 2. A `production` environment in GitHub (step 9) limited to `main`, with **Required reviewers** ticked so each production deploy waits for your approval.
 3. Copy `deploy.yml` to `deploy-production.yml`: `branches: [main]`, `environment.name: production`, concurrency group `deploy-production`, `'dev'` → `'main'` in `REF`, and tag `:main` instead of `:dev`.
