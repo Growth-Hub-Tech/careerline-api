@@ -147,6 +147,17 @@ A pull request into `main` must come from `dev`.
 - `main` is production. It only receives pull requests from `dev`.
 - The GitHub organisation is on the Free plan, so GitHub itself can't enforce branch protection on this private repo. CI checks every pull request; nothing technically stops a direct push to `dev` or `main`, so don't.
 
+## Deployment (Docker)
+
+`Dockerfile` builds the API image (non-root; the default command is `bash scripts/start.sh`, which migrates before serving; `python -m app.worker` runs the worker from the same image). `deploy/docker-compose.yml` runs Postgres, the API, the worker and Caddy (automatic HTTPS) on one server, with settings in `deploy/.env` (copy `deploy/.env.example`). Server setup, the GitHub Actions pipeline, Netlify and backups: [docs/deploy.md](docs/deploy.md).
+
+Build and run the image locally:
+
+```bash
+docker build -t careerline-api:local .
+docker run --rm -p 8000:8000 --env-file .env -e DATABASE_URL=postgresql://USER:PASSWORD@host.docker.internal:5432/careerline careerline-api:local
+```
+
 ## Deployment (Render)
 
 `render.yaml` is a Render Blueprint for the test server: the web service (`pip install -r requirements.txt`, then `bash scripts/start.sh`, which migrates before starting, health check on `/healthz`), a background worker (`python -m app.worker`, runs the background jobs; on the free plan set `RUN_JOBS_IN_WEB=true` on the web service instead) and a Postgres 16 database. Render generates `SECRET_KEY`; set `CORS_ORIGINS` (the website's address) and optionally `OPENAI_API_KEY` in the dashboard. See [docs/api.md](docs/api.md#test-server-render).
