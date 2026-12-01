@@ -6,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from app.services.adaptive_engine import EngineConfig
 from scripts.simulate_adaptive import simulate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +20,7 @@ def test_scores_separate_the_levels():
         assert gap > 1.0, f"neighbouring levels overlap too much (d = {gap:.2f})"
     assert report.exact_accuracy >= 0.6
     assert report.within_one_level >= 0.97
-    assert all(stats.mean_answered == 16 for stats in report.levels.values())
+    assert all(stats.mean_answered == EngineConfig().length for stats in report.levels.values())
 
 
 def test_confidence_means_something():

@@ -2,8 +2,9 @@
 
 - test_id = 200 + skill_id (as in GET /roles); only skills whose every level has enough reviewed
   questions are listed (app/repositories/question_repo.py).
-- Every test is the adaptive test: all four levels, ADAPTIVE_QUESTION_COUNT
-  questions, ATTEMPT_TIME_LIMIT_MINUTES.
+- Every test is the adaptive test: all four levels. The number of questions and the time
+  depend on the person's level (adaptive_engine.LEVEL_PLANS); the catalogue shows a first
+  test's (DEFAULT_PLAN, JUNIOR).
 - price_credits comes from test_prices (seeds/test_prices.json); a skill not listed is free.
 - Access: a free test can always start; a paid one needs at least its price in credits.
 """
@@ -18,7 +19,7 @@ from app.models.roles import JobRoleSkill
 from app.repositories.question_repo import testable_skill_ids
 from app.schemas.assessments import AssessmentAccess, AssessmentDetail, AssessmentSummary
 from app.schemas.common import Page
-from app.services.adaptive_engine import ADAPTIVE_QUESTION_COUNT, ATTEMPT_TIME_LIMIT_MINUTES
+from app.services.adaptive_engine import DEFAULT_PLAN
 from app.services.payments import credit_balance
 
 # A test is one skill's test: test_id = 200 + skill_id (the numbering every client already uses)
@@ -68,8 +69,8 @@ async def _summaries(db: AsyncSession, skill_ids: list[int]) -> list[AssessmentS
             skill_name=s.skill_name,
             levels=LEVELS,
             format="adaptive",
-            question_count=ADAPTIVE_QUESTION_COUNT,
-            duration_minutes=ATTEMPT_TIME_LIMIT_MINUTES,
+            question_count=DEFAULT_PLAN.questions,
+            duration_minutes=DEFAULT_PLAN.minutes,
             price_credits=prices.get(s.skill_id, 0),
             role_ids=roles.get(s.skill_id, []),
         )

@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.db import demo
 from app.db.demo import DEMO_ORGANISATION_ID as ORG_ID
 from app.db.seed import load as load_seeds
+from app.services.adaptive_engine import LEVEL_PLANS
 from tests.integration.conftest import login
 
 API = API_PREFIX
@@ -100,7 +101,8 @@ async def test_the_demo_professional_has_results_and_a_skill_history(client, dat
     ).all()
     assert attempts == [("COMPLETED", first["results_created"])]
     one = await client.get(f"{API}/attempts/{entries[0]['attempt_id']}", headers=headers)
-    assert one.json()["data"]["attempt"]["result"]["answered"] == 16
+    answered = one.json()["data"]["attempt"]["result"]["answered"]
+    assert answered in {plan.questions for plan in LEVEL_PLANS.values()}
 
 
 async def test_the_demo_company_has_a_team_roster_once_the_job_roles_are_loaded(

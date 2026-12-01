@@ -15,6 +15,7 @@ import app.integrations.openai_client as openai_client
 from app.api import API_PREFIX
 from app.core.config import settings
 from app.jobs.runner import JobRunner
+from app.services.adaptive_engine import DEFAULT_PLAN
 from tests.integration.conftest import (
     answer,
     assert_error_envelope,
@@ -79,7 +80,7 @@ async def test_a_finished_test_shows_every_answer_with_a_standard_explanation(
     assert review["result"]["score"] == final["result"]["score"]
     assert review["ai_explanations"] == "unavailable"  # no OpenAI key in the tests
     items = review["items"]
-    assert [item["position"] for item in items] == list(range(1, 17))
+    assert [item["position"] for item in items] == list(range(1, DEFAULT_PLAN.questions + 1))
     for item in items:
         info = skill["questions"][item["question_id"]]
         assert item["correct_option_id"] == info["correct"]
@@ -171,7 +172,7 @@ async def test_the_job_adds_ai_explanations_that_are_kept_for_everyone(
     for item in data["items"]:
         assert item["explanation_source"] == "ai"
         assert item["explanation"] == (f"Because option 0 is right for: {item['question_text']}")
-    assert len(fake_ai) == 16
+    assert len(fake_ai) == DEFAULT_PLAN.questions
 
     # Another person's test of the same skill reuses what is kept: only new questions are asked
     asked_before = set(fake_ai)
@@ -181,7 +182,7 @@ async def test_the_job_adds_ai_explanations_that_are_kept_for_everyone(
         await client.get(_review_url(second["attempt_id"]), headers=other_learner["headers"])
     ).json()["data"]
     assert second_review["ai_explanations"] == "ready"
-    repeated = [q for q in fake_ai[16:] if q in asked_before]
+    repeated = [q for q in fake_ai[DEFAULT_PLAN.questions :] if q in asked_before]
     assert repeated == []
 
 

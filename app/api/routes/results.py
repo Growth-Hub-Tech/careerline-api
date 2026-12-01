@@ -54,14 +54,14 @@ async def get_result(
     return await result_detail(db, result_id, current_learner.learner_id)
 
 
-# PDF REPORT: poll until status is "ready", then open download_url (a short-lived link)
+# PDF REPORT: made on the first ask; open download_url (a short-lived link)
 @router.get(
     "/{result_id}/report",
     response_model=Report,
     responses=errors(401, 404),
-    description="The first call starts making the PDF (status generating); poll every 2-3 s "
-    "until ready, then open download_url (works without a token until expires_at; poll again "
-    "for a fresh link). failed: ask again with POST.",
+    description="The first call makes the PDF in the same request (status ready); open "
+    "download_url (works without a token until expires_at; GET again for a fresh link). "
+    "failed: ask again with POST. generating is only seen while another request is making it.",
 )
 async def get_result_report(
     result_id: int,
@@ -72,14 +72,13 @@ async def get_result_report(
     return await report_status(db, result_id, current_learner.learner_id, _link_for(request))
 
 
-# Make the report again (e.g. after it failed); answers 202 with status "generating"
+# Make the report again (e.g. after it failed); answers 202 with the new version
 @router.post(
     "/{result_id}/report",
     status_code=202,
     response_model=Report,
     responses=errors(401, 404),
-    description="Makes the PDF again (older download links stop working). Already being made: "
-    "nothing new is started.",
+    description="Makes the PDF again in the same request (older download links stop working).",
 )
 async def regenerate_result_report(
     result_id: int,

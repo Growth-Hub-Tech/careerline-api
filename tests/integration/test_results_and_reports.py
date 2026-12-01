@@ -140,22 +140,15 @@ async def test_the_percentile_compares_with_other_results_of_the_skill(
     assert all(top["percentage_score"] > r["percentage_score"] for r in items if r != top)
 
 
-async def test_the_report_is_made_in_the_background_then_downloaded(client, learner, finished):
+async def test_the_report_is_ready_on_the_first_ask_without_a_worker(client, learner, finished):
+    """No background job is needed: a worker busy with AI jobs (or none at all) used to leave
+    the report "generating" until the website gave up."""
     headers = learner["headers"]
     url = f"{API}/results/{finished['attempt_id']}/report"
     first = await client.get(url, headers=headers)
     assert first.status_code == 200, first.text
-    report = first.json()["data"]
-    assert report == {
-        "result_id": finished["attempt_id"],
-        "status": "generating",
-        "download_url": None,
-        "expires_at": None,
-        "generated_at": None,
-    }
-
-    await _run_jobs()
-    ready = (await client.get(url, headers=headers)).json()["data"]
+    ready = first.json()["data"]
+    assert ready["result_id"] == finished["attempt_id"]
     assert ready["status"] == "ready" and ready["generated_at"]
     expires_at = datetime.fromisoformat(ready["expires_at"])
     assert datetime.now(UTC) < expires_at <= datetime.now(UTC) + timedelta(minutes=16)
@@ -176,12 +169,29 @@ async def test_the_report_is_made_in_the_background_then_downloaded(client, lear
 
 async def test_asking_twice_makes_one_report(client, learner, finished, db):
     url = f"{API}/results/{finished['attempt_id']}/report"
-    await client.get(url, headers=learner["headers"])
-    await client.get(url, headers=learner["headers"])
+    first = (await client.get(url, headers=learner["headers"])).json()["data"]
+    second = (await client.get(url, headers=learner["headers"])).json()["data"]
+    assert first["generated_at"] == second["generated_at"]
+    versions = db.execute(text("SELECT version FROM result_reports")).scalars().all()
+    assert versions == [1]
     jobs = db.execute(
         text("SELECT count(*) FROM background_jobs WHERE kind = 'result_report'")
     ).scalar_one()
-    assert jobs == 1
+    assert jobs == 0
+
+
+async def test_a_report_left_generating_by_an_old_job_is_drawn_when_asked(
+    client, learner, finished, database
+):
+    with database.begin() as conn:
+        conn.execute(
+            text("INSERT INTO result_reports (attempt_id) VALUES (:id)"),
+            {"id": finished["attempt_id"]},
+        )
+    url = f"{API}/results/{finished['attempt_id']}/report"
+    report = (await client.get(url, headers=learner["headers"])).json()["data"]
+    assert report["status"] == "ready"
+    assert (await _download(client, report["download_url"])).status_code == 200
 
 
 async def test_a_bad_or_old_link_is_410(client, learner, finished):
@@ -214,11 +224,10 @@ async def test_making_it_again_retires_the_old_link(client, learner, finished):
 
     again = await client.post(url, headers=headers)
     assert again.status_code == 202, again.text
-    assert again.json()["data"]["status"] == "generating"
+    assert again.json()["data"]["status"] == "ready"
     assert_error_envelope(await _download(client, old_link), 410, "expired")
 
-    await _run_jobs()
-    new_link = (await client.get(url, headers=headers)).json()["data"]["download_url"]
+    new_link = again.json()["data"]["download_url"]
     assert new_link != old_link
     assert (await _download(client, new_link)).status_code == 200
 
@@ -241,8 +250,7 @@ async def test_a_report_that_cannot_be_made_is_failed_until_asked_again(
     monkeypatch.undo()
     again = await client.post(url, headers=headers)
     assert again.status_code == 202
-    await _run_jobs()
-    assert (await client.get(url, headers=headers)).json()["data"]["status"] == "ready"
+    assert again.json()["data"]["status"] == "ready"
 
 
 async def test_the_report_lists_the_skill_history(client, learner, skill):

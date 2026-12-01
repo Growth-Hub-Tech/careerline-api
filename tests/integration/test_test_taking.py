@@ -4,10 +4,12 @@ skill-history entry in one transaction. No pass or fail and no self-declared lev
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from sqlalchemy import text
 
 import app.services.test_taking_service as test_taking
 from app.api import API_PREFIX
+from app.services.adaptive_engine import DEFAULT_PLAN, LEVEL_PLANS
 from tests.integration.conftest import (
     answer,
     assert_error_envelope,
@@ -35,8 +37,11 @@ async def test_a_test_serves_one_question_at_a_time_without_the_answer(client, l
     assert response.status_code == 200, response.text
     state = response.json()["data"]
     assert state["status"] == "in_progress" and state["resumed"] is False
-    assert state["total_questions"] == 16 and state["answered"] == 0
-    assert datetime.fromisoformat(state["expires_at"]) > datetime.now(UTC) + timedelta(minutes=25)
+    # no earlier result and no years of experience: a JUNIOR test
+    assert state["total_questions"] == DEFAULT_PLAN.questions == 14 and state["answered"] == 0
+    expires = datetime.fromisoformat(state["expires_at"])
+    assert expires - datetime.now(UTC) <= timedelta(seconds=DEFAULT_PLAN.seconds)
+    assert expires - datetime.now(UTC) > timedelta(seconds=DEFAULT_PLAN.seconds - 60)
     question = state["question"]
     assert question["position"] == 1
     assert skill["questions"][question["question_id"]]["level"] == "JUNIOR"
@@ -69,8 +74,8 @@ async def test_a_finished_test_is_saved_as_a_result_and_a_skill_history_entry(
     final = await take_test(client, learner["headers"], skill)
     assert final["status"] == "completed" and final["question"] is None
     result = final["result"]
-    assert result["level"] == "ADVANCED" and result["score"] >= 81
-    assert result["answered"] == 16 and result["correct"] == 16
+    assert result["level"] == "ADVANCED" and result["score"] == 100
+    assert result["answered"] == result["correct"] == DEFAULT_PLAN.questions
     assert 0 <= result["confidence"] <= 1 and result["confidence_label"] in {
         "low",
         "medium",
@@ -202,6 +207,38 @@ async def test_an_expired_test_with_enough_answers_is_scored(client, learner, sk
     assert db.execute(text("SELECT count(*) FROM skill_history")).scalar_one() == 1
 
 
+async def test_time_up_scores_right_answers_out_of_every_question(
+    client, learner, skill, database, db
+):
+    """10 answered, 6 right, then the time runs out: 6 of 14 (43%), not 6 of 10."""
+    headers = learner["headers"]
+    state = await start_attempt(client, headers, skill["skill_id"])
+    for right in [True, False] * 4 + [True, True]:
+        question_id = state["question"]["question_id"]
+        response = await answer(
+            client, headers, state["attempt_id"], question_id, option_for(skill, question_id, right)
+        )
+        state = response.json()["data"]
+    with database.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE test_attempt SET expires_at = now() - interval '1 minute' WHERE attempt_id = :id"
+            ),
+            {"id": state["attempt_id"]},
+        )
+    current = await client.get(f"{API}/attempts/{state['attempt_id']}/question", headers=headers)
+    data = current.json()["data"]
+    result = data["result"]
+    assert result["ended_by"] == "time_up"
+    assert (result["answered"], result["correct"]) == (10, 6)
+    assert data["total_questions"] == DEFAULT_PLAN.questions
+    assert result["score"] == round(100 * 6 / DEFAULT_PLAN.questions) == 43
+    stored = db.execute(text("SELECT score FROM skill_history")).scalar_one()
+    assert stored == 43
+    listed = (await client.get(f"{API}/results", headers=headers)).json()["data"]["items"]
+    assert listed[0]["percentage_score"] == 43
+
+
 async def test_result_and_history_are_saved_together_or_not_at_all(
     client, learner, skill, db, monkeypatch
 ):
@@ -211,7 +248,7 @@ async def test_result_and_history_are_saved_together_or_not_at_all(
     monkeypatch.setattr(test_taking, "save_skill_history", broken)
     headers = learner["headers"]
     state = await start_attempt(client, headers, skill["skill_id"])
-    for _ in range(16):
+    for _ in range(DEFAULT_PLAN.questions):
         question_id = state["question"]["question_id"]
         response = await answer(
             client, headers, state["attempt_id"], question_id, option_for(skill, question_id, True)
@@ -228,13 +265,33 @@ async def test_result_and_history_are_saved_together_or_not_at_all(
         ),
         {"id": state["attempt_id"]},
     ).scalar_one()
-    assert answered == 15  # the last answer was rolled back with the result
+    # the last answer was rolled back with the result
+    assert answered == DEFAULT_PLAN.questions - 1
 
 
 async def test_a_new_test_starts_at_the_level_the_person_reached(client, learner, skill):
     await take_test(client, learner["headers"], skill)  # ADVANCED
     state = await start_attempt(client, learner["headers"], skill["skill_id"])
     assert skill["questions"][state["question"]["question_id"]]["level"] == "ADVANCED"
+    assert state["total_questions"] == LEVEL_PLANS["ADVANCED"].questions == 18
+
+
+@pytest.mark.parametrize(
+    ("years", "level"),
+    [(0, "BEGINNER"), (1, "BEGINNER"), (3, "JUNIOR"), (5, "MID"), (12, "ADVANCED")],
+)
+async def test_a_first_test_is_set_by_the_years_of_experience(client, learner, skill, years, level):
+    headers = learner["headers"]
+    changed = await client.patch(
+        f"{API}/profile", headers=headers, json={"years_experience": years}
+    )
+    assert changed.status_code == 200, changed.text
+    state = await start_attempt(client, headers, skill["skill_id"])
+    plan = LEVEL_PLANS[level]
+    assert skill["questions"][state["question"]["question_id"]]["level"] == level
+    assert state["total_questions"] == plan.questions
+    left = datetime.fromisoformat(state["expires_at"]) - datetime.now(UTC)
+    assert timedelta(seconds=plan.seconds - 60) < left <= timedelta(seconds=plan.seconds)
 
 
 async def test_another_learner_cannot_read_or_answer_my_test(client, learner, other_learner, skill):

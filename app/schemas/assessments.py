@@ -2,7 +2,7 @@
 # Named "assessment" in code so pytest never mistakes these models for test classes.
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.schemas.common import LevelName
 
@@ -17,8 +17,14 @@ class AssessmentSummary(BaseModel):
     skill_name: str
     levels: list[LevelName]
     format: AssessmentFormat
-    question_count: int
-    duration_minutes: int
+    question_count: int = Field(
+        description="A first test's; the real number depends on the person's level (POST "
+        "/attempts/start gives total_questions)"
+    )
+    duration_minutes: int = Field(
+        description="A first test's; the real time depends on the person's level (POST "
+        "/attempts/start gives expires_at)"
+    )
     price_credits: int  # 0 = free
     role_ids: list[int]
 

@@ -1,7 +1,10 @@
 """The adaptive test engine. Plain, tested arithmetic, no database and no pass or fail.
 
 How a test runs
-- About 16 questions (EngineConfig.length). The first is at the start level (JUNIOR).
+- The number of questions and the time per question depend on the person's level before the
+  test (LEVEL_PLANS): BEGINNER 12 questions at 60 seconds each, JUNIOR 14 at 53 seconds, MID 16
+  at 47 seconds, ADVANCED 18 at 40 seconds (EngineConfig.length). The first question is at that
+  level.
 - After a right answer the next question is one level harder; after a wrong one, one level
   easier (never above ADVANCED or below BEGINNER). Which question at that level is chosen by
   app/services/question_picking.py (balanced across subskills, least-seen first).
@@ -19,8 +22,12 @@ How it is scored
   A right answer on a hard question moves it up more than one on an easy question.
 - score: the ability turned into 0-100 so that each level lands in its score band from
   seeds/level_thresholds.json (BEGINNER 0-40, JUNIOR 41-60, MID 61-80, ADVANCED 81-100).
-- level: the band the score falls in. confidence: how much of the estimate falls inside that
-  level (0 to 1; low under 0.6, high from 0.8).
+  level: the band the score falls in. This score is internal: it measures ability, so it never
+  reaches 100 and is not what a person is shown.
+- percent_right: what a person is shown, the share of the test's questions answered right,
+  0-100. A question left unanswered when the time runs out counts as wrong.
+- confidence: how much of the estimate falls inside the level (0 to 1; low under 0.6, high
+  from 0.8).
 - strengths and weaknesses: per subskill with at least 2 answers, the share answered right
   minus the share expected at the person's ability. 0.2 or more above is a strength, 0.2 or
   more below is a weakness.
@@ -37,11 +44,34 @@ from dataclasses import dataclass, field
 LEVELS = ("BEGINNER", "JUNIOR", "MID", "ADVANCED")
 GRID = tuple(i / 20 for i in range(81))  # abilities 0.00, 0.05, ... 4.00
 
-# Every skill's test: 16 questions in 30 minutes. A first test starts at JUNIOR; a retake
-# starts at the level the person reached last time (app/services/test_taking_service.py).
-ADAPTIVE_QUESTION_COUNT = 16
+# A test's level before it starts: the level reached last time in that skill, else the one
+# from the person's years of experience, else JUNIOR (app/services/test_taking_service.py).
 ADAPTIVE_START_LEVEL = "JUNIOR"
-ATTEMPT_TIME_LIMIT_MINUTES = 30
+
+
+@dataclass(frozen=True)
+class LevelPlan:
+    questions: int
+    seconds_per_question: int
+
+    @property
+    def seconds(self) -> int:
+        return self.questions * self.seconds_per_question
+
+    @property
+    def minutes(self) -> int:
+        """The time limit in whole minutes, rounded up (for display)."""
+        return math.ceil(self.seconds / 60)
+
+
+# A beginner gets fewer questions and a minute each; an expert more questions and 40 seconds
+LEVEL_PLANS = {
+    "BEGINNER": LevelPlan(questions=12, seconds_per_question=60),
+    "JUNIOR": LevelPlan(questions=14, seconds_per_question=53),
+    "MID": LevelPlan(questions=16, seconds_per_question=47),
+    "ADVANCED": LevelPlan(questions=18, seconds_per_question=40),
+}
+DEFAULT_PLAN = LEVEL_PLANS[ADAPTIVE_START_LEVEL]
 
 
 @dataclass(frozen=True)
@@ -54,7 +84,7 @@ class Answer:
 
 @dataclass(frozen=True)
 class EngineConfig:
-    length: int = ADAPTIVE_QUESTION_COUNT
+    length: int = DEFAULT_PLAN.questions
     start_level: str = ADAPTIVE_START_LEVEL
     discrimination: float = 1.7
     guessing: float = 0.25
@@ -76,7 +106,8 @@ class SubskillResult:
 
 @dataclass(frozen=True)
 class Result:
-    score: int  # 0-100
+    score: int  # 0-100 on the level scale (ability); decides the level
+    percent_right: int  # 0-100: right answers out of all the test's questions
     level: str
     ability: float  # 0-4
     confidence: float  # 0-1
@@ -128,6 +159,17 @@ def ability_to_score(ability: float, config: EngineConfig) -> int:
     low, high = config.bands[band]
     fraction = min(1.0, ability - band)
     return min(high, low + int(fraction * (high - low + 1)))
+
+
+def percent_right(correct: int, total: int) -> int:
+    """0-100: right answers out of all the test's questions (unanswered ones count as wrong)."""
+    if total <= 0:
+        raise ValueError("a test has at least one question")
+    return round(100 * min(correct, total) / total)
+
+
+def level_for_ability(ability: float, config: EngineConfig) -> str:
+    return score_to_level(ability_to_score(ability, config), config)
 
 
 def score_to_level(score: int, config: EngineConfig) -> str:
@@ -183,6 +225,7 @@ def score_attempt(answers: Sequence[Answer], config: EngineConfig) -> Result:
     ability = sum(a * w for a, w in zip(GRID, posterior, strict=True))
     score = ability_to_score(ability, config)
     level = score_to_level(score, config)
+    correct = sum(a.correct for a in answers)
     index = LEVELS.index(level)
     low_edge, high_edge = index, index + 1
     confidence = sum(
@@ -197,12 +240,13 @@ def score_attempt(answers: Sequence[Answer], config: EngineConfig) -> Result:
 
     return Result(
         score=score,
+        percent_right=percent_right(correct, max(config.length, len(answers))),
         level=level,
         ability=round(ability, 3),
         confidence=round(confidence, 3),
         confidence_label=_confidence_label(confidence),
         answered=len(answers),
-        correct=sum(a.correct for a in answers),
+        correct=correct,
         strengths=[
             s.subskill_id for s in sorted(subskills, key=gap, reverse=True) if s.band == "strong"
         ],

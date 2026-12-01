@@ -64,6 +64,8 @@ FAILED_STATUSES = {"failed", "reversed"}
 
 def _require_paystack() -> None:
     if not paystack.configured():
+        # The usual cause of a 503 at checkout: the server's environment lacks the key
+        logger.error("payments_not_configured", reason="PAYSTACK_SECRET_KEY is not set")
         raise ServiceUnavailableError(UNAVAILABLE)
 
 

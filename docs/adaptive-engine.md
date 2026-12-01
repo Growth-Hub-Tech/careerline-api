@@ -4,7 +4,7 @@ Code: `app/services/adaptive_engine.py` (scoring and the next level), `app/servi
 
 ## How a test runs
 
-1. 16 questions. The first is at JUNIOR.
+1. The person's level before the test (their last level in the skill, else from their profile's years of experience: 0-1 BEGINNER, 2-3 JUNIOR, 4-6 MID, 7+ ADVANCED, else JUNIOR) sets the first question's level, the number of questions and the time: BEGINNER 12 questions at 60 s each (12 min), JUNIOR 14 at 53 s, MID 16 at 47 s, ADVANCED 18 at 40 s (12 min). `LEVEL_PLANS` in the engine.
 2. A right answer makes the next question one level harder, a wrong answer one level easier (never above ADVANCED or below BEGINNER).
 3. The question at that level is picked the same way as before: the subskill used least so far in this test, then the question this person has seen least in earlier tests, never one already served in this test. If a level runs out, the nearest level is used. Only ACTIVE questions (Day 8) are in the pool.
 
@@ -13,7 +13,8 @@ Code: `app/services/adaptive_engine.py` (scoring and the next level), `app/servi
 - **Ability** is a number from 0 to 4: 0-1 BEGINNER, 1-2 JUNIOR, 2-3 MID, 3-4 ADVANCED. A question's difficulty is its level's lower edge (BEGINNER 0, JUNIOR 1, MID 2, ADVANCED 3).
 - The chance of a right answer: `0.25 + 0.75 / (1 + e^(-1.7 x (ability - difficulty)))`. 0.25 is the chance of guessing 1 of 4 options. Someone in the middle of a level gets about 78% of that level's questions right and about 48% of the next level's.
 - Every ability from 0 to 4 starts equally likely. Each answer multiplies in its chance (a right answer on a hard question pushes the estimate up more than on an easy one). The estimate is the average of what is left.
-- **score** (0-100): the ability placed in the level's score band from `seeds/level_thresholds.json` (BEGINNER 0-40, JUNIOR 41-60, MID 61-80, ADVANCED 81-100). **level**: the band of the score.
+- **level**: the ability placed in the level's score band from `seeds/level_thresholds.json` (BEGINNER 0-40, JUNIOR 41-60, MID 61-80, ADVANCED 81-100); the level is that band. This ability score is internal: it never reaches 100.
+- **score** (0-100, what the person sees): right answers out of all the test's questions. A question not answered before the time ran out counts as wrong (10 answered, 6 right, out of 16 = 38%).
 - **confidence** (0-1): how much of the estimate falls inside that level. Low under 0.6, medium 0.6-0.8, high from 0.8.
 - **strengths / weaknesses**: for each subskill with at least 2 answers, the share answered right minus the share expected at the person's ability. 0.2 or more above means strong, 0.2 or more below means weak, otherwise developing. Comparing with the expectation matters in an adaptive test: everyone ends up getting about half right, because the questions follow their level.
 

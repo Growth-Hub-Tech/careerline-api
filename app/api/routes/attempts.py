@@ -43,8 +43,11 @@ def score_or_none(attempt):
     response_model=AttemptState,
     responses=errors(401, 402, 404, 409),
     description="Starts the adaptive test of a skill and returns its first question, or resumes "
-    "the test already in progress for that skill (resumed: true, the same question). 16 "
-    "questions, harder after a right answer and easier after a wrong one; 30 minutes. "
+    "the test already in progress for that skill (resumed: true, the same question). The person's level "
+    "(last result in the skill, else years of experience, else JUNIOR) sets the first "
+    "question's level, total_questions and expires_at: BEGINNER 12 questions at 60s each, "
+    "JUNIOR 14 at 53s, MID 16 at 47s, ADVANCED 18 at 40s. Harder after a right answer and "
+    "easier after a wrong one. "
     "declared_level is retired and ignored. 409 skill_not_ready: the skill cannot be tested yet. "
     "A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 "
     "payment_required without enough credits (see GET /tests/{test_id}/access).",

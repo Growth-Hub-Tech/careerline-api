@@ -6,7 +6,7 @@
   result in that skill at or above the target.
 - Heatmap: rows are departments, roles or people; columns are the skills of their roles (roles
   by title, each role's skills in its order). A cell averages the people's newest team result in
-  that skill; level is that average's level (the test's score bands); band compares it with the
+  that skill (score: % right); level is the average of their levels; band compares it with the
   target (the highest one among the row's people for that skill, MID when none has one): strong
   meets it, developing is one level short, weak further, not_tested nobody has a result. With
   audit_id: only that audit's people (with the role they had then) and its results.
@@ -33,7 +33,6 @@ from app.schemas.organisations import (
     TargetsUpdate,
 )
 from app.services import team
-from app.services.adaptive_engine import EngineConfig, score_to_level
 from app.services.audits import _own_audit, meets, role_skills, skill_names, target_levels
 from app.services.recruiting import LEVEL_ORDER
 
@@ -158,10 +157,12 @@ def department_key(department: str | None) -> str:
     return re.sub(r"[^a-z0-9]+", "-", department.lower()).strip("-") or "none"
 
 
-def _band(average: float | None, target: str) -> tuple[LevelName | None, str]:
-    if average is None:
+def _band(results: list[SkillHistory], target: str) -> tuple[LevelName | None, str]:
+    if not results:
         return None, "not_tested"
-    level = score_to_level(round(average), EngineConfig())
+    # the average of the people's levels (the score is % right, which does not give a level)
+    mean = sum(LEVEL_ORDER.index(h.level.value) for h in results) / len(results)
+    level = LEVEL_ORDER[min(len(LEVEL_ORDER) - 1, int(mean + 0.5))]
     gap = LEVEL_ORDER.index(target) - LEVEL_ORDER.index(level)
     return LevelName(level), "strong" if gap <= 0 else "developing" if gap == 1 else "weak"
 
@@ -221,7 +222,7 @@ async def heatmap(
             wanted = [targets[(r, skill_id)] for _, r in members if (r, skill_id) in targets]
             target = max(wanted, key=LEVEL_ORDER.index) if wanted else DEFAULT_TARGET
             average = round(sum(h.score for h in results) / len(results), 1) if results else None
-            level, band = _band(average, target)
+            level, band = _band(results, target)
             cells.append(
                 HeatmapCell(
                     skill_id=skill_id,

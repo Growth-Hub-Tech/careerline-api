@@ -41,7 +41,7 @@ async def test_the_link_shows_who_invited_them(client, recruiter, learner, skill
         "full_name": "Ada Learner",
         "test_id": sent["test_id"],
         "test_title": "Python",
-        "duration_minutes": adaptive_engine.ATTEMPT_TIME_LIMIT_MINUTES,
+        "duration_minutes": adaptive_engine.DEFAULT_PLAN.minutes,
         "message": "See you",
         "expires_at": sent["expires_at"],
         "attempt_id": None,

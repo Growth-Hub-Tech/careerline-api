@@ -70,7 +70,7 @@ async def get_candidate(
     description="fit compares the newest result of each invited test with the level the "
     "candidate's role needs (without a role: MID and up strong_fit, JUNIOR possible_fit). "
     "results: every finished invited test, newest first. report_url: the newest result's PDF "
-    "(works 15 minutes; null while it is being made: GET again).",
+    "(works 15 minutes; made on the first ask; null only if it could not be made).",
 )
 async def get_candidate_report(
     candidate_id: int,

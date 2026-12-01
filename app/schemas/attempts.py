@@ -50,7 +50,12 @@ class SubskillOutcome(SubskillRef):
 class AttemptResult(BaseModel):
     """The result of a finished test. No pass or fail: a score, a level and how sure we are."""
 
-    score: int = Field(ge=0, le=100)
+    score: int = Field(
+        ge=0,
+        le=100,
+        description="Right answers out of all the test's questions, in % (unanswered ones count "
+        "as wrong)",
+    )
     level: LevelName
     confidence: float = Field(ge=0, le=1, description="0-1: how sure the level is")
     confidence_label: Literal["low", "medium", "high"]

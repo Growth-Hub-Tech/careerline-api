@@ -45,7 +45,7 @@ from app.schemas.invitations import InvitationCreate, InvitationPublic
 from app.schemas.recruiter import Candidate as CandidateOut
 from app.schemas.recruiter import CandidateCreate, CandidateReport, CandidateTestResult
 from app.services import reports, test_catalogue
-from app.services.adaptive_engine import ATTEMPT_TIME_LIMIT_MINUTES
+from app.services.adaptive_engine import DEFAULT_PLAN
 from app.services.test_taking_service import start_or_resume
 
 logger = get_logger(__name__)
@@ -496,7 +496,7 @@ async def _publics(db: AsyncSession, rows: list[Invitation]) -> list[InvitationP
             full_name=row.full_name,
             test_id=test_catalogue.TEST_ID_OFFSET + row.skill_id,
             test_title=names.get(row.skill_id, ""),
-            duration_minutes=ATTEMPT_TIME_LIMIT_MINUTES,
+            duration_minutes=DEFAULT_PLAN.minutes,
             message=row.message,
             expires_at=row.expires_at,
             attempt_id=row.attempt_id,
