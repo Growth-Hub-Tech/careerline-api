@@ -6,6 +6,7 @@ from sqlalchemy import text
 from app.api import API_PREFIX
 from app.db.seed import load
 from app.services import question_quality
+from app.services.adaptive_engine import DEFAULT_PLAN
 from tests.integration.conftest import assert_error_envelope, take_test
 
 API = API_PREFIX
@@ -29,7 +30,7 @@ async def test_questions_that_are_not_active_are_never_served(client, learner, s
             {"id": final["attempt_id"]},
         ).scalars()
     )
-    assert len(served) == 16
+    assert len(served) == DEFAULT_PLAN.questions
     assert not served & set(held_back)
 
 

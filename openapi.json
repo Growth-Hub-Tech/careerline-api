@@ -1956,6 +1956,7 @@
             "type": "string"
           },
           "duration_minutes": {
+            "description": "A first test's; the real time depends on the person's level (POST /attempts/start gives expires_at)",
             "title": "Duration Minutes",
             "type": "integer"
           },
@@ -1979,6 +1980,7 @@
             "type": "integer"
           },
           "question_count": {
+            "description": "A first test's; the real number depends on the person's level (POST /attempts/start gives total_questions)",
             "title": "Question Count",
             "type": "integer"
           },
@@ -2041,6 +2043,7 @@
       "AssessmentSummary": {
         "properties": {
           "duration_minutes": {
+            "description": "A first test's; the real time depends on the person's level (POST /attempts/start gives expires_at)",
             "title": "Duration Minutes",
             "type": "integer"
           },
@@ -2064,6 +2067,7 @@
             "type": "integer"
           },
           "question_count": {
+            "description": "A first test's; the real number depends on the person's level (POST /attempts/start gives total_questions)",
             "title": "Question Count",
             "type": "integer"
           },
@@ -2150,6 +2154,7 @@
             "$ref": "#/components/schemas/LevelName"
           },
           "score": {
+            "description": "Right answers out of all the test's questions, in % (unanswered ones count as wrong)",
             "maximum": 100.0,
             "minimum": 0.0,
             "title": "Score",
@@ -7200,7 +7205,7 @@
     },
     "/api/v1/attempts/start": {
       "post": {
-        "description": "Starts the adaptive test of a skill and returns its first question, or resumes the test already in progress for that skill (resumed: true, the same question). 16 questions, harder after a right answer and easier after a wrong one; 30 minutes. declared_level is retired and ignored. 409 skill_not_ready: the skill cannot be tested yet. A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 payment_required without enough credits (see GET /tests/{test_id}/access).",
+        "description": "Starts the adaptive test of a skill and returns its first question, or resumes the test already in progress for that skill (resumed: true, the same question). The person's level (last result in the skill, else years of experience, else JUNIOR) sets the first question's level, total_questions and expires_at: BEGINNER 12 questions at 60s each, JUNIOR 14 at 53s, MID 16 at 47s, ADVANCED 18 at 40s. Harder after a right answer and easier after a wrong one. declared_level is retired and ignored. 409 skill_not_ready: the skill cannot be tested yet. A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 payment_required without enough credits (see GET /tests/{test_id}/access).",
         "operationId": "start_test_attempt_api_v1_attempts_start_post",
         "requestBody": {
           "content": {
@@ -12145,7 +12150,7 @@
     },
     "/api/v1/recruiter/candidates/{candidate_id}/report": {
       "get": {
-        "description": "fit compares the newest result of each invited test with the level the candidate's role needs (without a role: MID and up strong_fit, JUNIOR possible_fit). results: every finished invited test, newest first. report_url: the newest result's PDF (works 15 minutes; null while it is being made: GET again).",
+        "description": "fit compares the newest result of each invited test with the level the candidate's role needs (without a role: MID and up strong_fit, JUNIOR possible_fit). results: every finished invited test, newest first. report_url: the newest result's PDF (works 15 minutes; made on the first ask; null only if it could not be made).",
         "operationId": "get_candidate_report_api_v1_recruiter_candidates__candidate_id__report_get",
         "parameters": [
           {
@@ -12411,7 +12416,7 @@
     },
     "/api/v1/results/{result_id}/report": {
       "get": {
-        "description": "The first call starts making the PDF (status generating); poll every 2-3 s until ready, then open download_url (works without a token until expires_at; poll again for a fresh link). failed: ask again with POST.",
+        "description": "The first call makes the PDF in the same request (status ready); open download_url (works without a token until expires_at; GET again for a fresh link). failed: ask again with POST. generating is only seen while another request is making it.",
         "operationId": "get_result_report_api_v1_results__result_id__report_get",
         "parameters": [
           {
@@ -12477,7 +12482,7 @@
         ]
       },
       "post": {
-        "description": "Makes the PDF again (older download links stop working). Already being made: nothing new is started.",
+        "description": "Makes the PDF again in the same request (older download links stop working).",
         "operationId": "regenerate_result_report_api_v1_results__result_id__report_post",
         "parameters": [
           {

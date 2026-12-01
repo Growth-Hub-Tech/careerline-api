@@ -119,7 +119,7 @@ Organisation 41 (the id the sample organisation routes used) has 50 seats and a 
 
 ## Taking a test (Day 10)
 
-The adaptive test: 16 questions, one at a time, harder after a right answer and easier after a wrong one, 30 minutes. No pass or fail and no self-declared level: the test finds the level (docs/adaptive-engine.md).
+The adaptive test: one question at a time, harder after a right answer and easier after a wrong one. The person's level (last result in the skill, else years of experience, else JUNIOR) sets the number of questions and the time: BEGINNER 12 x 60 s, JUNIOR 14 x 53 s, MID 16 x 47 s, ADVANCED 18 x 40 s (`total_questions`, `expires_at`). The result's `score` is right answers out of all the questions, in % (unanswered ones count as wrong). No pass or fail and no self-declared level: the test finds the level (docs/adaptive-engine.md).
 
 1. `POST /attempts/start` with `{"skill_id": 1}` → the attempt state with the first `question` (`question_id`, `question_text`, `subskill_id`, `options` with `option_id` and `option_text`; never which option is right). If a test of that skill is already in progress it is resumed: same attempt, same question, `resumed: true`. `declared_level` is retired: still accepted, ignored. A first test starts at JUNIOR, a retake at the level the person reached last time.
 2. `POST /attempts/{attempt_id}/answer` with `{"question_id": …, "selected_option_id": …}` → the next question (`answered` goes up; the response never says whether the answer was right), or after the last one `status: "completed"` with `result` and `recommendations`.
@@ -127,7 +127,7 @@ The adaptive test: 16 questions, one at a time, harder after a right answer and 
 
 `result`: `score` (0–100), `level` (BEGINNER 0–40, JUNIOR 41–60, MID 61–80, ADVANCED 81–100), `confidence` (0–1) and `confidence_label` (low/medium/high), `answered`, `correct`, `strengths` and `weaknesses` (subskills), `subskills` (each with `band`: strong/developing/weak), `ended_by` (`finished` or `time_up`), `completed_at`. `GET /attempts/{attempt_id}` carries the same `result`.
 
-Errors: `409 not_current_question` (that question is not the one to answer now: already answered or never served), `409 attempt_finished` (the test is over or cancelled: start a new one), `400` (an option of another question), `410 expired` (the 30 minutes ran out; `details.status` is `completed` when at least 8 questions were answered, so there is a result with `ended_by: "time_up"`, or `expired` with no result), `409 skill_not_ready` (Day 8). `POST /attempts/submit` (the old fixed test) answers `410 gone`.
+Errors: `409 not_current_question` (that question is not the one to answer now: already answered or never served), `409 attempt_finished` (the test is over or cancelled: start a new one), `400` (an option of another question), `410 expired` (the time ran out; `details.status` is `completed` when at least 8 questions were answered, so there is a result with `ended_by: "time_up"`, or `expired` with no result), `409 skill_not_ready` (Day 8). `POST /attempts/submit` (the old fixed test) answers `410 gone`.
 
 ### Reviewing a finished test (Day 11)
 
@@ -150,9 +150,9 @@ A result is a finished test: `result_id` is the test's `attempt_id` (the one in 
 
 **The PDF report:**
 
-1. `GET /results/{result_id}/report` → `status: "generating"` the first time (the PDF is made in the background, usually within a few seconds).
-2. Poll the same call every 2–3 s until `status: "ready"`: then `download_url` and `expires_at` (15 minutes) are set. Open `download_url` directly (a link or `window.open`): it needs no `Authorization` header and answers the PDF as a download. Each poll gives a fresh link; an expired or changed link answers `410 expired` (poll again for a new one).
-3. `status: "failed"`: show "try again" and call `POST /results/{result_id}/report` (`202`, `status: "generating"`). POST also makes a new version on purpose; the older links stop working.
+1. `GET /results/{result_id}/report` → `status: "ready"`: the PDF is made in the same request the first time (no background job). `status: "generating"` is only seen while another request is making it: ask again.
+2. `download_url` and `expires_at` (15 minutes) are set. Open `download_url` directly (a link or `window.open`): it needs no `Authorization` header and answers the PDF as a download. Each GET gives a fresh link; an expired or changed link answers `410 expired` (GET again for a new one).
+3. `status: "failed"`: show "try again" and call `POST /results/{result_id}/report` (`202`, the new version, `ready` or `failed`). POST also makes a new version on purpose; the older links stop working.
 
 The PDF has the skill, the person's name and date, level and score, right answers, confidence, every subskill with its band, strengths and areas to work on, the advice and the person's history in that skill.
 

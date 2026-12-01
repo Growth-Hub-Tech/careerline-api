@@ -4,9 +4,11 @@
   test still running and an expired test without a result are all 404 (an id is never
   confirmed to someone it does not belong to).
 - GET /results/{id}/report makes the report the first time it is asked for: a row in
-  result_reports (status "generating") and a "result_report" background job in the same
-  transaction. The job draws the PDF (app/services/report_pdf.py) and stores it: "ready", or
-  "failed" if it could not be drawn. POST makes it again with a new version.
+  result_reports, and the PDF is drawn (app/services/report_pdf.py) in the same request and
+  stored: "ready", or "failed" if it could not be drawn. POST makes it again with a new version.
+  (It used to be drawn by a background job, which waited behind the AI jobs queued when a test
+  ends, or never ran without a worker: the website gave up first. A row still "generating" from
+  then is drawn the next time it is asked for.)
 - A ready report carries a download link that works without a login token for
   REPORT_LINK_MINUTES (a signed token in the path, so a browser can open it directly). A link
   of an older version stops working as soon as the report is made again.
@@ -26,7 +28,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.exceptions import ExpiredError, NotFoundError
 from app.core.logging import get_logger
-from app.jobs.queue import enqueue
 from app.jobs.registry import job
 from app.models.history import SkillHistory
 from app.models.models import (
@@ -243,17 +244,32 @@ def _report_payload(row: ResultReport, link_for: Callable[[str], str]) -> Report
     )
 
 
-async def _queue(db: AsyncSession, row: ResultReport) -> None:
-    await enqueue(
-        db,
-        JOB_KIND,
-        {"attempt_id": row.attempt_id, "version": row.version},
-        dedupe_key=f"result-report:{row.attempt_id}:{row.version}",
-    )
+async def _draw(db: AsyncSession, row: ResultReport) -> None:
+    """Draw the PDF of a locked "generating" row and store it: "ready", or "failed"."""
+    attempt = await db.get(TestAttempt, row.attempt_id)
+    if attempt is None:
+        raise NotFoundError(f"Result {row.attempt_id} not found")
+    data = await report_data(db, attempt)
+    try:
+        pdf = await asyncio.to_thread(build_report_pdf, data)
+    except Exception as exc:
+        # Drawing again would fail the same way: the person sees "failed" and can ask again
+        row.status = "failed"
+        row.error = f"{type(exc).__name__}: {exc}"[:500]
+        logger.warning("result_report_failed", attempt_id=row.attempt_id, error=type(exc).__name__)
+    else:
+        row.pdf = pdf
+        row.status = "ready"
+        row.error = None
+        row.generated_at = datetime.now(UTC)
+        logger.info(
+            "result_report_ready", attempt_id=row.attempt_id, version=row.version, bytes=len(pdf)
+        )
+    await db.flush()
 
 
 async def _report_row(db: AsyncSession, attempt_id: int) -> tuple[ResultReport, bool]:
-    """The report row, locked; made (and its job queued) if this is the first ask."""
+    """The report row, locked; made (and its PDF drawn) if this is the first ask."""
     created = await db.scalar(
         insert(ResultReport)
         .values(attempt_id=attempt_id)
@@ -267,8 +283,8 @@ async def _report_row(db: AsyncSession, attempt_id: int) -> tuple[ResultReport, 
         .execution_options(populate_existing=True)
     )
     assert row is not None
-    if created is not None:
-        await _queue(db, row)
+    if row.status == "generating":
+        await _draw(db, row)
     return row, created is not None
 
 
@@ -305,7 +321,7 @@ async def make_report_again(
         row.generated_at = None
         row.requested_at = datetime.now(UTC)
         await db.flush()
-        await _queue(db, row)
+        await _draw(db, row)
     return _report_payload(row, link_for)
 
 
@@ -372,26 +388,14 @@ async def report_data(db: AsyncSession, attempt: TestAttempt) -> ReportData:
 
 @job(JOB_KIND)
 async def make_result_report(session: AsyncSession, payload: dict[str, Any]) -> None:
-    """Draw and store one version of a report. A job for an older version does nothing."""
+    """A job queued before reports were drawn in the request: draws one version of a report
+    still "generating". A job for an older version does nothing."""
     attempt_id, version = int(payload["attempt_id"]), int(payload["version"])
     row = await session.scalar(
         select(ResultReport).where(ResultReport.attempt_id == attempt_id).with_for_update()
     )
     if row is None or row.version != version or row.status != "generating":
         return
-    attempt = await session.get(TestAttempt, attempt_id)
-    if attempt is None:
+    if await session.get(TestAttempt, attempt_id) is None:
         return
-    data = await report_data(session, attempt)
-    try:
-        pdf = await asyncio.to_thread(build_report_pdf, data)
-    except Exception as exc:
-        # Drawing again would fail the same way: the person sees "failed" and can ask again
-        row.status = "failed"
-        row.error = f"{type(exc).__name__}: {exc}"[:500]
-        logger.warning("result_report_failed", attempt_id=attempt_id, error=type(exc).__name__)
-        return
-    row.pdf = pdf
-    row.status = "ready"
-    row.generated_at = datetime.now(UTC)
-    logger.info("result_report_ready", attempt_id=attempt_id, version=version, bytes=len(pdf))
+    await _draw(session, row)

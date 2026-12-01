@@ -2,9 +2,14 @@
 
 - One question at a time, never with its answer; the next one is chosen after each answer.
 - Starting a skill that already has a test in progress resumes it (same question).
-- A test runs out after ATTEMPT_TIME_LIMIT_MINUTES. With at least
+- The person's level before the test (the level reached last time in that skill, else the one
+  from their profile's years of experience, else JUNIOR) sets the first question's level, the
+  number of questions and the time (adaptive_engine.LEVEL_PLANS).
+- A test runs out at expires_at. With at least
   ADAPTIVE_MIN_ANSWERS_FOR_RESULT answers it is scored on what was answered (ended_by
   "time_up"), otherwise it ends EXPIRED with no result.
+- The score shown is the share of all the test's questions answered right (unanswered ones
+  count as wrong); the level comes from the engine's ability estimate.
 - When a test ends, the result (on test_attempt, with the per-level and per-subskill stats and
   the level for /recommendations/levels) and a skill-history entry are written in the same
   database transaction as the last answer: either all of it is saved or none of it.
@@ -41,6 +46,7 @@ from app.models.models import (
     Subskill,
     TestAttempt,
 )
+from app.models.profiles import PersonProfile
 from app.repositories.attempt_repo import get_level_id_by_name, get_options_for_question
 from app.repositories.question_repo import readiness
 from app.repositories.scoring_repo import (
@@ -109,7 +115,7 @@ def _now() -> datetime:
 
 def _config(attempt: TestAttempt, start_level: str | None = None) -> engine.EngineConfig:
     return engine.EngineConfig(
-        length=attempt.question_count or engine.ADAPTIVE_QUESTION_COUNT,
+        length=attempt.question_count or engine.DEFAULT_PLAN.questions,
         start_level=start_level or engine.ADAPTIVE_START_LEVEL,
     )
 
@@ -221,10 +227,19 @@ async def _result_payload(
 
     # The score, level and confidence saved when the test ended (the engine's settings could
     # change later); the subskill details are worked out again from the answers
-    score = scored.score if attempt.overall_percentage is None else int(attempt.overall_percentage)
+    score = (
+        scored.percent_right
+        if attempt.overall_percentage is None
+        else round(float(attempt.overall_percentage))
+    )
+    level = (
+        scored.level
+        if attempt.ability is None
+        else engine.level_for_ability(float(attempt.ability), _config(attempt))
+    )
     return AttemptResult(
         score=score,
-        level=LevelName(engine.score_to_level(score, _config(attempt))),
+        level=LevelName(level),
         confidence=scored.confidence if attempt.confidence is None else float(attempt.confidence),
         confidence_label=scored.confidence_label,
         answered=scored.answered,
@@ -255,7 +270,7 @@ async def save_skill_history(db: AsyncSession, attempt: TestAttempt, scored: eng
             skill_id=attempt.skill_id,
             attempt_id=attempt.attempt_id,
             level=LevelName(scored.level),
-            score=scored.score,
+            score=scored.percent_right,
             confidence=scored.confidence,
             strengths=scored.strengths,
             weaknesses=scored.weaknesses,
@@ -269,11 +284,15 @@ async def _finish(
 ) -> dict | None:
     """Score the test and save the result, the stats, the level and the history entry."""
     answers = _answers(served)
+    if ended_by == "finished":
+        # every question served was answered (fewer only when the skill's questions ran out):
+        # the % is out of those; out of time, it stays out of the planned number
+        attempt.question_count = len(answers)
     scored = engine.score_attempt(answers, _config(attempt))
     level_id = await get_level_id_by_name(db, scored.level)
     attempt.attempt_status = AttemptStatus.COMPLETED
     attempt.end_time = _now().replace(tzinfo=None)  # type: ignore[assignment]
-    attempt.overall_percentage = scored.score
+    attempt.overall_percentage = scored.percent_right
     attempt.assigned_level_id = level_id
     attempt.ability = scored.ability
     attempt.confidence = scored.confidence
@@ -291,7 +310,7 @@ async def _finish(
     logger.info(
         "attempt_finished",
         attempt_id=attempt.attempt_id,
-        score=scored.score,
+        score=scored.percent_right,
         level=scored.level,
         ended_by=ended_by,
     )
@@ -382,6 +401,31 @@ async def _latest_level(db: AsyncSession, learner_id: int, skill_id: int) -> str
     return level.value if level else None
 
 
+# Years of experience -> the level a first test starts at (the upper end of each range)
+YEARS_TO_LEVEL = ((1, "BEGINNER"), (3, "JUNIOR"), (6, "MID"))
+
+
+def level_from_years(years: int | None) -> str | None:
+    """0-1 years BEGINNER, 2-3 JUNIOR, 4-6 MID, 7+ ADVANCED; None when not given."""
+    if years is None:
+        return None
+    for most, level in YEARS_TO_LEVEL:
+        if years <= most:
+            return level
+    return "ADVANCED"
+
+
+async def _starting_level(db: AsyncSession, learner_id: int, skill_id: int) -> str:
+    """The level reached last time in the skill, else from the profile's years, else JUNIOR."""
+    latest = await _latest_level(db, learner_id, skill_id)
+    if latest:
+        return latest
+    years = await db.scalar(
+        select(PersonProfile.years_experience).where(PersonProfile.learner_id == learner_id)
+    )
+    return level_from_years(years) or engine.ADAPTIVE_START_LEVEL
+
+
 async def start_or_resume(
     db: AsyncSession, learner_id: int, skill_id: int, *, charge: bool = False
 ) -> AttemptState:
@@ -422,12 +466,14 @@ async def start_or_resume(
             },
         )
 
+    start_level = await _starting_level(db, learner_id, skill_id)
+    plan = engine.LEVEL_PLANS[start_level]
     attempt = TestAttempt(
         learner_id=learner_id,
         skill_id=skill_id,
         test_format="adaptive",
-        question_count=engine.ADAPTIVE_QUESTION_COUNT,
-        expires_at=_now() + timedelta(minutes=engine.ATTEMPT_TIME_LIMIT_MINUTES),
+        question_count=plan.questions,
+        expires_at=_now() + timedelta(seconds=plan.seconds),
         attempt_status=AttemptStatus.IN_PROGRESS,
     )
     db.add(attempt)
@@ -435,11 +481,14 @@ async def start_or_resume(
     if charge:
         price = await payments.test_price(db, skill_id)
         await payments.charge_for_test(db, learner_id, attempt.attempt_id, price)
-    start_level = await _latest_level(db, learner_id, skill_id) or engine.ADAPTIVE_START_LEVEL
     first: list[Served] = []
     await _serve_next(db, attempt, first, start_level)
     logger.info(
-        "attempt_started", attempt_id=attempt.attempt_id, skill_id=skill_id, start_level=start_level
+        "attempt_started",
+        attempt_id=attempt.attempt_id,
+        skill_id=skill_id,
+        start_level=start_level,
+        question_count=plan.questions,
     )
     return await _state(db, attempt, first)
 

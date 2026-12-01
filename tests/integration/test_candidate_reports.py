@@ -8,7 +8,6 @@ import pytest
 from sqlalchemy import text
 
 from app.api import API_PREFIX
-from app.jobs.runner import JobRunner
 from app.services.recruiting import fit_for
 from tests.integration.conftest import assert_error_envelope, take_test
 from tests.integration.test_recruiter import add_candidate, recruiter, rival  # noqa: F401
@@ -22,12 +21,6 @@ async def invite(client, who, skill, **extra):
     accounts, and only the invited account can accept."""
     ada = {"email": "ada@example.com", "full_name": "Ada Learner"}
     return await _invite(client, who, skill, **{**ada, **extra})
-
-
-async def run_jobs() -> None:
-    runner = JobRunner(worker_id="test")
-    while await runner.run_once():
-        pass
 
 
 def _role(db, skill: dict, target: str) -> int:
@@ -125,10 +118,7 @@ async def test_the_report_scores_the_candidate_for_the_role(
     assert report["role_title"] == "Backend Developer" and report["fit"] == "strong_fit"
     assert report["summary"].startswith("Confirmed ") and "Python" in report["summary"]
     assert len(report["results"]) == 1 and report["results"][0]["passed"] is True
-    assert report["report_url"] is None  # the PDF is being made
-
-    await run_jobs()
-    report = (await client.get(path, headers=recruiter["headers"])).json()["data"]
+    # the PDF is made on the first ask
     pdf = await client.get(urlparse(report["report_url"]).path)  # the link is the proof
     assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
 

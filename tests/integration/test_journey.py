@@ -1,6 +1,7 @@
 from sqlalchemy import text
 
 from app.api import API_PREFIX
+from app.services.adaptive_engine import DEFAULT_PLAN
 from tests.integration.conftest import answer, option_for, start_attempt, take_test
 
 API = API_PREFIX
@@ -23,7 +24,7 @@ async def test_full_learner_journey(client, learner, skill, db):
         client, headers, skill, right=lambda info: info["subskill_id"] == lists_id
     )
     result = final["result"]
-    assert final["answered"] == final["total_questions"] == 16
+    assert final["answered"] == final["total_questions"] == DEFAULT_PLAN.questions
     assert [s["subskill_id"] for s in result["strengths"]] == [lists_id]
     assert [s["subskill_id"] for s in result["weaknesses"]] == [functions_id]
     assert result["weaknesses"][0]["subskill_name"] == "Functions"

@@ -1,4 +1,4 @@
-"""Day 9: the adaptive test engine (no database). A test of about 16 questions that gets
+"""Day 9: the adaptive test engine (no database). A test of 12 to 18 questions that gets
 harder after a right answer and easier after a wrong one, scored as a 0-100 score, a level, a
 confidence, and strengths and weaknesses per subskill. No pass or fail."""
 
@@ -7,11 +7,13 @@ import random
 import pytest
 
 from app.services.adaptive_engine import (
+    LEVEL_PLANS,
     LEVELS,
     Answer,
     EngineConfig,
     is_finished,
     next_level,
+    percent_right,
     score_attempt,
     score_to_level,
 )
@@ -28,12 +30,35 @@ def answers(pattern, start="JUNIOR", subskills=(1, 2)):
     return given
 
 
-def test_the_test_starts_at_the_start_level_and_has_16_questions():
-    assert CONFIG.length == 16 and CONFIG.start_level == "JUNIOR"
+def test_the_test_starts_at_the_start_level_and_has_its_levels_length():
+    assert CONFIG.length == LEVEL_PLANS["JUNIOR"].questions and CONFIG.start_level == "JUNIOR"
     assert next_level([], CONFIG) == "JUNIOR"
     assert next_level([], EngineConfig(start_level="MID")) == "MID"
-    assert not is_finished(answers([True] * 15), CONFIG)
-    assert is_finished(answers([True] * 16), CONFIG)
+    assert not is_finished(answers([True] * (CONFIG.length - 1)), CONFIG)
+    assert is_finished(answers([True] * CONFIG.length), CONFIG)
+
+
+def test_a_beginner_gets_fewer_slower_questions_and_an_expert_more_faster_ones():
+    plans = [LEVEL_PLANS[level] for level in LEVELS]
+    assert [p.questions for p in plans] == [12, 14, 16, 18]
+    assert [p.seconds_per_question for p in plans] == [60, 53, 47, 40]
+    assert all(40 <= p.seconds_per_question <= 60 for p in plans)
+    assert [p.minutes for p in plans] == [12, 13, 13, 12]
+
+
+def test_the_score_shown_is_right_answers_out_of_all_the_questions():
+    config = EngineConfig(length=16)
+    # time ran out after 10 answers, 6 of them right: 6 of 16, not 6 of 10
+    ran_out = score_attempt(answers([True, False] * 3 + [True, False, False, False]), config)
+    assert (ran_out.answered, ran_out.correct, ran_out.percent_right) == (10, 4, 25)
+    six_right = answers([True] * 6 + [False] * 4)
+    assert score_attempt(six_right, config).percent_right == 38
+    # every question right is 100, which the ability score never reaches
+    perfect = score_attempt(answers([True] * 16), config)
+    assert perfect.percent_right == 100 and perfect.score < 100
+    assert percent_right(0, 12) == 0 and percent_right(12, 12) == 100
+    with pytest.raises(ValueError):
+        percent_right(1, 0)
 
 
 def test_harder_after_a_right_answer_easier_after_a_wrong_one():

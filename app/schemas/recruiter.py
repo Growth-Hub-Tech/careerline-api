@@ -47,5 +47,5 @@ class CandidateReport(BaseModel):
     fit: Fit
     summary: str
     results: list[CandidateTestResult]
-    # the newest result's PDF (a link that works for a few minutes); null while it is being made
+    # the newest result's PDF (a link that works for a few minutes); null if it could not be made
     report_url: str | None
