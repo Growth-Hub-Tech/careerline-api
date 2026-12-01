@@ -1,12 +1,13 @@
 import { useId } from 'react';
 
-type ProgressVariant = 'indigo' | 'amber' | 'teal';
+type ProgressVariant = 'indigo' | 'amber' | 'teal' | 'mint';
 type ProgressSize = 'sm' | 'md';
 
 const FILLS: Record<ProgressVariant, string> = {
   indigo: 'bg-indigo-600',
   amber: 'bg-amber-500',
   teal: 'bg-teal-600',
+  mint: 'bg-teal-400',
 };
 
 const TRACK_SIZES: Record<ProgressSize, string> = {
@@ -24,6 +25,8 @@ interface ProgressBarProps {
   readonly hideLabel?: boolean;
   readonly valueText?: string;
   readonly className?: string;
+  /** Colour of the empty part of the bar */
+  readonly trackClassName?: string;
 }
 
 export const ProgressBar = ({
@@ -36,6 +39,7 @@ export const ProgressBar = ({
   hideLabel = false,
   valueText,
   className = '',
+  trackClassName = 'bg-slate-100',
 }: ProgressBarProps) => {
   const labelId = useId();
   const clamped = Math.min(Math.max(value, 0), max);
@@ -71,7 +75,7 @@ export const ProgressBar = ({
         aria-valuenow={clamped}
         aria-valuetext={valueText}
         data-variant={variant}
-        className={`w-full overflow-hidden rounded-full bg-slate-100 ${TRACK_SIZES[size]}`}
+        className={`w-full overflow-hidden rounded-full ${trackClassName} ${TRACK_SIZES[size]}`}
       >
         <div
           data-testid="progress-fill"

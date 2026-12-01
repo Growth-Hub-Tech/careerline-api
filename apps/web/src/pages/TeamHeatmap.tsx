@@ -1,25 +1,22 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { QueryState } from '../components/PageState';
 import { Select } from '../components/Select';
-import type { AuditSummary, Heatmap, HeatmapCell, HeatmapGrouping } from '../lib/api';
-import { organisationQueries } from '../lib/api/queries';
-import { LEVEL_LABELS } from '../lib/tests/catalog';
+import type { AuditSummary, Heatmap, HeatmapCell, TeamMember } from '../lib/api';
+import { combineResults, organisationQueries } from '../lib/api/queries';
 import { heatmapCsv, heatmapScore as score } from '../lib/organisation/heatmapCsv';
+import { SCORE_BANDS, scoreBand, type ScoreBand } from '../lib/organisation/scoreBand';
+import { departmentOf } from '../lib/organisation/summary';
 
-const GROUPINGS: readonly { value: HeatmapGrouping; label: string; column: string }[] = [
-  { value: 'member', label: 'Person', column: 'Person' },
-  { value: 'department', label: 'Department', column: 'Department' },
-  { value: 'role', label: 'Role', column: 'Role' },
-];
+const ALL = '';
 
-const BANDS: Record<HeatmapCell['band'], { label: string; className: string }> = {
-  strong: { label: 'Strong', className: 'bg-[#0072B2] text-white' },
-  developing: { label: 'Developing', className: 'bg-[#56B4E9] text-slate-950' },
-  weak: { label: 'Weak', className: 'bg-[#E69F00] text-slate-950' },
-  not_tested: { label: 'Not tested', className: 'bg-slate-100 text-slate-500' },
+const COLOURS: Record<ScoreBand, string> = {
+  excellent: 'bg-teal-600 text-white',
+  good: 'bg-indigo-600 text-white',
+  average: 'bg-terracotta-600 text-white',
+  below: 'bg-amber-600 text-slate-950',
 };
 
 const downloadFile = (name: string, text: string) => {
@@ -31,44 +28,40 @@ const downloadFile = (name: string, text: string) => {
   URL.revokeObjectURL(url);
 };
 
-const Cell = ({ cell }: { cell: HeatmapCell | undefined }) => {
-  const band = BANDS[cell?.band ?? 'not_tested'];
-
-  return (
-    <td className="border border-white p-0">
+const Cell = ({ cell, skill }: { cell: HeatmapCell | undefined; skill: string }) => (
+  <td className="px-2 py-3 text-center sm:px-4">
+    {cell && cell.average_score !== null ? (
       <span
-        className={`flex min-h-14 min-w-28 flex-col items-center justify-center px-2 py-2 text-center ${band.className}`}
+        className={`inline-flex h-14 w-full max-w-30 min-w-20 items-center justify-center rounded-lg text-[20px] font-semibold ${COLOURS[scoreBand(cell.average_score)]}`}
       >
-        {cell && cell.average_score !== null ? (
-          <>
-            <span className="text-[18px] font-bold">{score(cell)}</span>
-            <span className="text-[11px]">
-              {band.label}
-              {cell.level ? ` · ${LEVEL_LABELS[cell.level]}` : ''}
-            </span>
-          </>
-        ) : (
-          <span className="text-[12px]">Not tested</span>
-        )}
+        {score(cell)}
+        <span className="sr-only"> in {skill}</span>
       </span>
-    </td>
-  );
-};
+    ) : (
+      <span className="inline-flex h-14 w-full max-w-30 min-w-20 items-center justify-center rounded-lg bg-slate-100 text-[13px] text-slate-500">
+        Not tested
+      </span>
+    )}
+  </td>
+);
 
-const Grid = ({ heatmap, column }: { heatmap: Heatmap; column: string }) => (
-  <div className="w-full overflow-x-auto rounded-lg border border-slate-200 bg-white">
+const Grid = ({ heatmap }: { heatmap: Heatmap }) => (
+  <div className="relative w-full overflow-x-auto">
     <table className="w-full border-collapse text-[14px]">
-      <caption className="sr-only">Team heatmap</caption>
-      <thead className="bg-gray-50">
+      <caption className="sr-only">Scores by employee and skill</caption>
+      <thead>
         <tr>
-          <th scope="col" className="px-4 py-3 text-left text-[13px] font-semibold text-slate-700">
-            {column}
+          <th
+            scope="col"
+            className="py-4 pr-4 text-left text-[18px] font-medium text-slate-950 sm:text-[20px]"
+          >
+            Employee
           </th>
           {heatmap.skills.map((skill) => (
             <th
               key={skill.skill_id}
               scope="col"
-              className="px-2 py-3 text-center text-[13px] font-semibold text-slate-700"
+              className="px-2 py-4 text-center text-[16px] font-medium text-slate-950 sm:px-4 sm:text-[20px]"
             >
               {skill.skill_name}
             </th>
@@ -78,26 +71,21 @@ const Grid = ({ heatmap, column }: { heatmap: Heatmap; column: string }) => (
       <tbody>
         {heatmap.rows.map((row) => (
           <tr key={row.key}>
-            <th scope="row" className="px-4 py-2 text-left font-medium text-slate-800">
-              {heatmap.group_by === 'member' ? (
-                <Link
-                  to={`/team/members/${row.key}`}
-                  className="text-indigo-700 underline hover:text-indigo-900"
-                >
-                  {row.label}
-                </Link>
-              ) : (
-                <>
-                  {row.label}
-                  <span className="block text-[12px] font-normal text-slate-500">
-                    {row.members} {row.members === 1 ? 'person' : 'people'}
-                  </span>
-                </>
-              )}
+            <th
+              scope="row"
+              className="py-3 pr-4 text-left text-[17px] font-medium text-slate-950 sm:text-[19px]"
+            >
+              <Link
+                to={`/team/members/${row.key}`}
+                className="rounded-sm hover:text-indigo-700 hover:underline focus-ring"
+              >
+                {row.label}
+              </Link>
             </th>
             {heatmap.skills.map((skill) => (
               <Cell
                 key={skill.skill_id}
+                skill={skill.skill_name}
                 cell={row.cells.find((item) => item.skill_id === skill.skill_id)}
               />
             ))}
@@ -108,40 +96,53 @@ const Grid = ({ heatmap, column }: { heatmap: Heatmap; column: string }) => (
   </div>
 );
 
-const Legend = () => (
-  <div className="flex flex-col gap-2 text-[13px] text-slate-600">
-    <ul className="flex flex-wrap gap-4">
-      {Object.entries(BANDS).map(([band, { label, className }]) => (
+const Key = () => (
+  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-slate-700">
+    <p className="rounded-lg bg-indigo-200 px-3 py-2 text-[15px] font-semibold text-slate-700">
+      KEY:
+    </p>
+    <ul className="flex flex-wrap gap-x-5 gap-y-2">
+      {SCORE_BANDS.map(({ band, label, range }) => (
         <li key={band} className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className={`size-4 rounded border border-slate-300 ${className}`}
-          />
-          {label}
+          <span aria-hidden="true" className={`size-5 rounded-sm ${COLOURS[band].split(' ')[0]}`} />
+          {label}: {range}
         </li>
       ))}
     </ul>
-    <p>
-      Each number is the average test score from 0 to 100, measured against the CareerLine benchmark
-      for that skill. Not tested means nobody in this group has taken that skill’s test yet.
-    </p>
   </div>
 );
 
-const HeatmapView = ({ audits }: { audits: readonly AuditSummary[] }) => {
-  const [groupBy, setGroupBy] = useState<HeatmapGrouping>('member');
+const onlyDepartment = (heatmap: Heatmap, members: readonly TeamMember[], department: string) => {
+  if (department === ALL) return heatmap;
+  const ids = new Set(
+    members.filter((member) => departmentOf(member) === department).map((m) => String(m.member_id)),
+  );
+  return { ...heatmap, rows: heatmap.rows.filter((row) => ids.has(row.key)) };
+};
+
+interface HeatmapViewProps {
+  readonly audits: readonly AuditSummary[];
+  readonly members: readonly TeamMember[];
+  readonly department: string;
+  readonly onDepartment: (department: string) => void;
+}
+
+const HeatmapView = ({ audits, members, department, onDepartment }: HeatmapViewProps) => {
   const [auditId, setAuditId] = useState<number>();
-  const heatmap = useQuery(organisationQueries.heatmap(groupBy, auditId));
-  const column = GROUPINGS.find((item) => item.value === groupBy)?.column ?? 'Group';
+  const heatmap = useQuery(organisationQueries.heatmap('member', auditId));
+  const departments = [...new Set(members.map(departmentOf))].sort();
 
   return (
     <>
       <div className="grid gap-4 sm:max-w-[560px] sm:grid-cols-2">
         <Select
-          label="Group by"
-          options={GROUPINGS}
-          value={groupBy}
-          onChange={(event) => setGroupBy(event.target.value as HeatmapGrouping)}
+          label="Department"
+          options={[
+            { value: ALL, label: 'All departments' },
+            ...departments.map((name) => ({ value: name, label: name })),
+          ]}
+          value={department}
+          onChange={(event) => onDepartment(event.target.value)}
         />
         <Select
           label="Audit"
@@ -155,46 +156,61 @@ const HeatmapView = ({ audits }: { audits: readonly AuditSummary[] }) => {
           }
         />
       </div>
+      <Key />
       <QueryState query={heatmap} loadingTitle="Loading the heatmap">
-        {(data) =>
-          data.rows.length === 0 ? (
+        {(data) => {
+          const shown = onlyDepartment(data, members, department);
+          return shown.rows.length === 0 ? (
             <p className="text-[15px] text-slate-600">
               No results yet. Start an audit to fill the heatmap.
             </p>
           ) : (
             <>
-              <Grid heatmap={data} column={column} />
-              <Legend />
+              <Grid heatmap={shown} />
               <Button
                 variant="transparent"
                 border="solid"
                 fullWidth={false}
                 className="self-start"
-                onClick={() => downloadFile('team-heatmap.csv', heatmapCsv(data, column))}
+                onClick={() => downloadFile('team-heatmap.csv', heatmapCsv(shown, 'Employee'))}
               >
                 Download CSV
               </Button>
             </>
-          )
-        }
+          );
+        }}
       </QueryState>
     </>
   );
 };
 
 export const TeamHeatmap = () => {
-  const audits = useQuery(organisationQueries.audits());
+  const team = useQueries({
+    queries: [organisationQueries.audits(), organisationQueries.members()],
+    combine: combineResults,
+  });
+  const [department, setDepartment] = useState(ALL);
 
   return (
-    <div className="flex w-full max-w-[1200px] flex-col gap-6 px-5 py-10 sm:px-20">
-      <header className="flex flex-col gap-2">
-        <h1 className="page-title">Capability heatmap</h1>
-        <p className="max-w-[60ch] text-[15px] text-slate-600">
-          See how your team measures up, skill by skill.
+    <div className="flex w-full max-w-[1280px] flex-col gap-8 px-5 py-10 sm:px-12 lg:px-[90px]">
+      <header className="flex flex-col gap-4">
+        <h1 className="text-[30px] leading-[1.2] font-semibold text-slate-950 sm:text-[38px]">
+          Capability Heatmap{department === ALL ? '' : ` - ${department}`}
+        </h1>
+        <p className="max-w-[80ch] text-[16px] text-slate-950">
+          Individual employee scores based on the skills their roles need, measured against the
+          global standard for their roles.
         </p>
       </header>
-      <QueryState query={audits} loadingTitle="Loading the heatmap">
-        {(list) => <HeatmapView audits={list} />}
+      <QueryState query={team} loadingTitle="Loading the heatmap">
+        {([audits, members]) => (
+          <HeatmapView
+            audits={audits}
+            members={members}
+            department={department}
+            onDepartment={setDepartment}
+          />
+        )}
       </QueryState>
     </div>
   );

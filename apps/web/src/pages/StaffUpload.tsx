@@ -1,5 +1,5 @@
-import { useState, type ChangeEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useId, useState, type DragEvent } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Alert } from '../components/Alert';
 import { Button, SECONDARY_ACTION } from '../components/Button';
@@ -7,7 +7,12 @@ import { QueryState } from '../components/PageState';
 import { Table, type TableColumn } from '../components/Table';
 import type { RoleSummary, TeamMemberCreate } from '../lib/api';
 import { describeError } from '../lib/api/describeError';
-import { roleQueries, useUploadRoster } from '../lib/api/queries';
+import {
+  combineResults,
+  organisationQueries,
+  roleQueries,
+  useUploadRoster,
+} from '../lib/api/queries';
 import {
   readStaffList,
   STAFF_LIST_TEMPLATE,
@@ -50,11 +55,21 @@ const Uploader = ({ roles }: { roles: readonly RoleSummary[] }) => {
     .filter((item): item is TeamMemberCreate => item !== null);
   const broken = (list?.rows ?? []).filter((row) => row.errors.length > 0).length;
 
-  const choose = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const inputId = useId();
+  const [fileName, setFileName] = useState<string>();
+  const [isOver, setIsOver] = useState(false);
+
+  const read = async (file: File | undefined) => {
     uploadRoster.reset();
     if (!file) return;
+    setFileName(file.name);
     setList(readStaffList(await file.text(), roles));
+  };
+
+  const drop = (event: DragEvent<HTMLLabelElement>) => {
+    event.preventDefault();
+    setIsOver(false);
+    void read(event.dataTransfer.files[0]);
   };
 
   const upload = () => uploadRoster.mutate(members, { onSuccess: () => setList(undefined) });
@@ -76,17 +91,64 @@ const Uploader = ({ roles }: { roles: readonly RoleSummary[] }) => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="staff-list" className="text-[14px] font-medium text-slate-800">
-          Staff list (CSV file)
-        </label>
-        <input
-          id="staff-list"
-          type="file"
-          accept=".csv,text/csv"
-          onChange={(event) => void choose(event)}
-          className="text-[14px] text-slate-700 file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:font-medium file:text-indigo-800"
-        />
+      <div className="grid gap-8 lg:grid-cols-[410px_1fr] lg:gap-[130px]">
+        <section className="flex flex-col gap-6 border border-indigo-600 px-8 py-12 sm:px-10">
+          <h2 className="text-[14px] font-semibold text-slate-950">
+            Your file must include the following details:
+          </h2>
+          <ul className="flex flex-col gap-3 text-[12px] text-slate-950">
+            <li>Staff’s full name</li>
+            <li>Email address</li>
+            <li>Department</li>
+            <li>Job / Role title</li>
+          </ul>
+          <a
+            href={TEMPLATE_HREF}
+            download="staff-list-template.csv"
+            className="w-fit text-[13px] font-medium text-indigo-700 underline hover:text-indigo-900"
+          >
+            Download the template
+          </a>
+        </section>
+
+        <div className="flex flex-col items-center gap-11">
+          <label
+            htmlFor={inputId}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setIsOver(true);
+            }}
+            onDragLeave={() => setIsOver(false)}
+            onDrop={drop}
+            className={`flex min-h-60 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-5 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-600 ${
+              isOver ? 'border-indigo-600 bg-indigo-50' : 'border-indigo-300 bg-white'
+            }`}
+          >
+            <span className="text-[16px] font-medium text-slate-950">
+              {fileName ?? 'Drag file here or click to browse'}
+            </span>
+            <span className="text-[11px] text-slate-600">
+              {fileName ? 'Click to choose another file.' : 'Accepted format: CSV.'}
+            </span>
+            <input
+              id={inputId}
+              type="file"
+              accept=".csv,text/csv"
+              onChange={(event) => void read(event.target.files?.[0])}
+              className="sr-only"
+            />
+          </label>
+
+          <Button
+            variant="teal"
+            isLoading={uploadRoster.isPending}
+            disabled={!list || broken > 0 || members.length === 0}
+            onClick={upload}
+            className="h-[90px] max-w-[510px] text-[20px]"
+          >
+            Upload File
+          </Button>
+        </div>
       </div>
 
       {uploadRoster.isError && <Alert variant="error">{describeError(uploadRoster.error)}</Alert>}
@@ -107,16 +169,6 @@ const Uploader = ({ roles }: { roles: readonly RoleSummary[] }) => {
             rows={list.rows}
             getRowKey={(row) => String(row.line)}
           />
-          {broken === 0 && (
-            <Button
-              fullWidth={false}
-              className="self-start"
-              isLoading={uploadRoster.isPending}
-              onClick={upload}
-            >
-              Upload {people(members.length)}
-            </Button>
-          )}
         </>
       )}
     </div>
@@ -124,27 +176,33 @@ const Uploader = ({ roles }: { roles: readonly RoleSummary[] }) => {
 };
 
 export const StaffUpload = () => {
-  const roles = useQuery(roleQueries.list());
+  const data = useQueries({
+    queries: [organisationQueries.me(), roleQueries.list()],
+    combine: combineResults,
+  });
 
   return (
-    <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
-      <header className="flex flex-col gap-3">
-        <h1 className="page-title">Upload staff list</h1>
-        <p className="max-w-[65ch] text-[15px] text-slate-600">
-          Fill in one row per person: name, work email, department and role. Use the email each
-          person signs in to CareerLine with: an audit only invites people with an account. We check
-          every row before anything is uploaded.
-        </p>
-        <a
-          href={TEMPLATE_HREF}
-          download="staff-list-template.csv"
-          className="w-fit font-medium text-indigo-700 underline hover:text-indigo-900"
-        >
-          Download the template
-        </a>
-      </header>
-      <QueryState query={roles} loadingTitle="Loading">
-        {(list) => <Uploader roles={list} />}
+    <div className="flex w-full max-w-[1440px] flex-col gap-10 px-5 py-10 sm:px-12 lg:px-20 lg:py-16">
+      <QueryState query={data} loadingTitle="Loading">
+        {([organisation, roles]) => (
+          <>
+            <header className="flex flex-col gap-4">
+              <h1 className="text-[32px] leading-[1.2] text-slate-600 sm:text-[40px]">
+                Welcome, {organisation.name}
+              </h1>
+              <p className="text-[20px] font-semibold text-slate-500 sm:text-[24px]">
+                Kindly upload your staff roster below
+              </p>
+              <p className="max-w-[90ch] text-[14px] text-slate-500">
+                Upload a spreadsheet listing each staff member, their department and their role, so
+                CareerLine AI can assign the correct test to each person. Use the email each person
+                signs in to CareerLine with: an audit only invites people with an account. We check
+                every row before anything is uploaded.
+              </p>
+            </header>
+            <Uploader roles={roles} />
+          </>
+        )}
       </QueryState>
     </div>
   );

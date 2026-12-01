@@ -22,6 +22,7 @@ export const queryKeys = {
   roles: {
     list: ['roles', 'list'] as const,
     detail: (roleId: number) => ['roles', roleId] as const,
+    titles: ['roles', 'titles'] as const,
   },
 
   programmes: {

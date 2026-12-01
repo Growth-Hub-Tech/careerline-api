@@ -42,6 +42,9 @@ export const AuditProgress = lazy(() =>
 export const TeamHeatmap = lazy(() =>
   import('../pages/TeamHeatmap').then((page) => ({ default: page.TeamHeatmap })),
 );
+export const TeamSummary = lazy(() =>
+  import('../pages/TeamSummary').then((page) => ({ default: page.TeamSummary })),
+);
 export const EmployeeReport = lazy(() =>
   import('../pages/EmployeeReport').then((page) => ({ default: page.EmployeeReport })),
 );

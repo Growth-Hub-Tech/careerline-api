@@ -70,13 +70,13 @@ describe('SkillQuestion', () => {
   it('waits for an answer before moving on', () => {
     setup();
 
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save & Next' })).toBeDisabled();
   });
 
   it('moves on once an answer is chosen', async () => {
     const { onNext } = setup({ selected: '22' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save & Next' }));
 
     expect(onNext).toHaveBeenCalledTimes(1);
   });
@@ -84,7 +84,7 @@ describe('SkillQuestion', () => {
   it('offers Submit test on the last question', () => {
     setup({ isLast: true, selected: '22' });
 
-    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save & Next' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Submit test' })).toBeEnabled();
   });
 

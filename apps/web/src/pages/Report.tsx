@@ -5,10 +5,16 @@ import { Alert } from '../components/Alert';
 import { Button, SECONDARY_ACTION } from '../components/Button';
 import { ChangeBlock } from '../components/ChangeBlock';
 import { DecisionNote } from '../components/DecisionNote';
+import { ProgrammeCard } from '../components/ProgrammeCard';
 import { QueryState } from '../components/PageState';
-import type { ResultDetail, SubskillScore } from '../lib/api';
+import type { ResultDetail, ResultRecommendation, SubskillScore } from '../lib/api';
 import { describeError } from '../lib/api/describeError';
-import { resultQueries, useDownloadReport } from '../lib/api/queries';
+import {
+  programmeQueries,
+  resultQueries,
+  useDownloadReport,
+  useRecordProgrammeClick,
+} from '../lib/api/queries';
 import { formatDate, formatPercent } from '../lib/format';
 import { LEVEL_LABELS } from '../lib/tests/catalog';
 
@@ -188,6 +194,66 @@ const describeBenchmark = ({ skill_name, level, percentile }: ResultDetail) => {
     : `${benchmark} You scored higher than ${percentile}% of people who took this test.`;
 };
 
+// A programme opens through the click record, so referrals from a result can be counted
+const MatchedProgramme = ({ programmeId, resultId }: { programmeId: number; resultId: number }) => {
+  const { data: programme } = useQuery(programmeQueries.detail(programmeId));
+  const recordClick = useRecordProgrammeClick();
+  if (!programme) return null;
+
+  const open = () =>
+    recordClick.mutate(
+      { programmeId, click: { source: 'result', result_id: resultId } },
+      { onSuccess: (click) => window.location.assign(click.redirect_url) },
+    );
+
+  return (
+    <ProgrammeCard programme={programme} headingLevel={4} className="bg-white">
+      {recordClick.isError && <Alert variant="error">{describeError(recordClick.error)}</Alert>}
+      <Button
+        fullWidth={false}
+        className="self-start"
+        isLoading={recordClick.isPending || recordClick.isSuccess}
+        onClick={open}
+      >
+        Go to programme
+      </Button>
+    </ProgrammeCard>
+  );
+};
+
+const NextSteps = ({
+  recommendations,
+  resultId,
+}: {
+  recommendations: readonly ResultRecommendation[];
+  resultId: number;
+}) => {
+  const headingId = useId();
+  if (recommendations.length === 0) return null;
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="flex w-full max-w-[1100px] flex-col gap-6 rounded-3xl bg-amber-100 p-5 sm:p-10"
+    >
+      <h2 id={headingId} className="text-[24px] font-bold text-slate-950 sm:text-[28px]">
+        What to do next
+      </h2>
+      <ul className="flex flex-col gap-8">
+        {recommendations.map((item) => (
+          <li key={item.subskill_name} className="flex flex-col gap-3">
+            <h3 className="text-[18px] font-semibold text-slate-900">{item.subskill_name}</h3>
+            <p className="max-w-[75ch] text-[16px] leading-[1.6] text-slate-700">{item.text}</p>
+            {item.programme_id !== null && item.programme_id !== undefined && (
+              <MatchedProgramme programmeId={item.programme_id} resultId={resultId} />
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 const ResultView = ({ result }: { result: ResultDetail }) => (
   <div className="relative flex w-full flex-col items-center gap-16 overflow-hidden px-5 py-16 sm:px-20">
     <Arcs />
@@ -219,6 +285,8 @@ const ResultView = ({ result }: { result: ResultDetail }) => (
         </Link>
       </div>
     </div>
+
+    <NextSteps recommendations={result.recommendations} resultId={result.result_id} />
 
     <SkillReport result={result} />
 

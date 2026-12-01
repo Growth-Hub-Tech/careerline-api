@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { LuBriefcase, LuCompass, LuSparkles } from 'react-icons/lu';
+import { LuCompass, LuPuzzle, LuThumbsUp } from 'react-icons/lu';
+import heroImage from '../assets/beginner-hero.webp';
 import { Alert } from '../components/Alert';
-import { Card } from '../components/Card';
 import { CreditsStrip } from '../components/CreditsStrip';
 import { LINK_CLASS, PRIMARY_ACTION, SECONDARY_ACTION } from '../components/Button';
 import { recruiterQueries } from '../lib/api/queries';
@@ -12,21 +12,22 @@ import { firstNameOf } from '../lib/format';
 
 const FEATURES = [
   {
-    title: 'Your top 3 strengths',
+    title: 'Your Top 3 Strengths',
     description:
-      'CareerLine AI helps you discover what you naturally excel at, through a quick AI analysis.',
-    icon: <LuSparkles size={22} />,
+      'CareerLine AI helps discover what you naturally excel at through quick AI analysis.',
+    icon: LuPuzzle,
   },
   {
-    title: 'Roles that match you',
-    description: 'Get tech role recommendations tailored to your interests, passion and style.',
-    icon: <LuBriefcase size={22} />,
+    title: 'Roles That Match You',
+    description:
+      'Get tech role recommendations tailored to match your interests, passion and style.',
+    icon: LuThumbsUp,
   },
   {
-    title: 'Explore your path',
+    title: 'Explore Your Path',
     description:
-      'Start your learning journey with any of our recommended tech courses complete with learning resources and career insights.',
-    icon: <LuCompass size={22} />,
+      'Start your learning journey with any of our recommended tech courses, complete with learning resources and career insights.',
+    icon: LuCompass,
   },
 ] as const;
 
@@ -67,24 +68,44 @@ const AREAS: Record<Exclude<UserType, 'beginner'>, Area> = {
 
 const BeginnerHome = () => (
   <>
-    <div className="flex flex-col items-start gap-4 rounded-2xl bg-gray-100 p-6 sm:p-8">
-      <h2 className="max-w-[28ch] font-heading text-[22px] leading-[1.25] font-bold text-slate-950 sm:text-[26px]">
-        Not sure where to start? Find your path in just 10 minutes.
-      </h2>
-      <p className="max-w-[60ch] text-[14px] leading-[1.55] text-slate-600">
-        An AI-powered career clarity test. Answer a few questions to uncover your strengths,
-        matching roles and learning path tailored just for you.
-      </p>
-      <Link to="/assessment/start" className={PRIMARY_ACTION}>
-        Take the assessment
-      </Link>
+    <div className="flex overflow-hidden rounded-2xl bg-gray-200 md:rounded-l-none">
+      <div className="flex flex-1 flex-col items-start gap-5 px-5 py-7 sm:px-7 sm:py-8">
+        <h2 className="text-[20px] leading-[1.4] font-semibold text-slate-800 sm:text-[24px]">
+          <span className="block">Not sure where to start?</span>
+          <span className="block">Find your path in just 10 minutes.</span>
+        </h2>
+        <p className="max-w-[640px] text-[14px] leading-[1.5] text-slate-500">
+          An AI-powered career clarity test. Answer a few questions to uncover your strengths,
+          matching roles and learning path tailored just for you.
+        </p>
+        <Link
+          to="/assessment/start"
+          className="inline-flex h-14 w-full items-center justify-center rounded-2xl bg-indigo-600 px-8 text-[18px] text-white transition-colors hover:bg-indigo-700 focus-ring sm:w-auto sm:min-w-[372px] sm:text-[22px]"
+        >
+          Take Assessment Test
+        </Link>
+      </div>
+      <img
+        src={heroImage}
+        alt=""
+        width={294}
+        height={271}
+        className="hidden w-[296px] shrink-0 rounded-r-2xl object-cover md:block"
+      />
     </div>
 
-    <div className="grid gap-4 md:grid-cols-3">
-      {FEATURES.map(({ title, description, icon }) => (
-        <Card key={title} title={title} description={description} icon={icon} headingLevel={2} />
+    <ul className="grid gap-6 md:grid-cols-3 xl:gap-24">
+      {FEATURES.map(({ title, description, icon: Icon }) => (
+        <li
+          key={title}
+          className="flex flex-col items-center gap-4 rounded-xl border border-slate-500 bg-slate-50 px-4 py-5 text-center"
+        >
+          <Icon size={40} strokeWidth={1.75} aria-hidden="true" className="text-blue-700" />
+          <h2 className="text-[17px] font-medium text-blue-950">{title}</h2>
+          <p className="text-[13px] leading-[1.6] text-slate-900">{description}</p>
+        </li>
       ))}
-    </div>
+    </ul>
   </>
 );
 
@@ -127,11 +148,11 @@ export const Dashboard = () => {
   return (
     <div className="flex w-full flex-col gap-8 px-5 py-8 sm:px-8">
       <div>
-        <h1 className="font-heading text-[28px] leading-[1.25] font-bold text-slate-950 sm:text-[32px]">
+        <h1 className="text-[28px] leading-[1.25] font-light text-slate-800 sm:text-[34px]">
           {firstName ? `Welcome, ${firstName}!` : 'Welcome!'}
         </h1>
         {userType === 'beginner' && (
-          <p className="mt-2 text-[15px] text-slate-600">
+          <p className="mt-4 text-[14px] text-slate-700">
             Take your first step to knowing your ideal career path
           </p>
         )}

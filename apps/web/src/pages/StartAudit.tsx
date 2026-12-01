@@ -5,7 +5,6 @@ import { Alert } from '../components/Alert';
 import { Button, SECONDARY_ACTION } from '../components/Button';
 import { QueryState } from '../components/PageState';
 import { StatusLabel } from '../components/StatusLabel';
-import { Table, type TableColumn } from '../components/Table';
 import type { AssessmentSummary, Organisation, Role, TeamMember } from '../lib/api';
 import { describeError } from '../lib/api/describeError';
 import {
@@ -55,44 +54,29 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
       onSuccess: (audit) => navigate(`/team/audits/${audit.audit_id}`),
     });
 
-  const columns: readonly TableColumn<TeamMember>[] = [
-    { key: 'name', header: 'Employee’s name', render: (person) => person.full_name },
-    { key: 'role', header: 'Role', render: (person) => person.role_title },
-    {
-      key: 'test',
-      header: 'Assigned test',
-      render: (person) =>
-        testFor(person) ?? <span className="text-slate-500">No test for this role yet</span>,
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      align: 'right',
-      render: (person) => {
-        if (person.status !== 'not_invited') {
-          const status = MEMBER_STATUS[person.status];
-          return <StatusLabel status={status.tone}>{status.label}</StatusLabel>;
-        }
-        if (testFor(person) === null) return null;
-        const isAssigned = assigned.has(person.member_id);
-        return (
-          <button
-            type="button"
-            aria-pressed={isAssigned}
-            aria-label={`${isAssigned ? 'Assigned' : 'Assign test'}: ${person.full_name}`}
-            onClick={() => toggle(person.member_id)}
-            className={`rounded-full border px-3 py-1 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
-              isAssigned
-                ? 'border-teal-700 bg-teal-700 text-white hover:bg-teal-800'
-                : 'border-slate-300 text-slate-700 hover:border-teal-700 hover:text-teal-800'
-            }`}
-          >
-            {isAssigned ? 'Assigned' : 'Assign test'}
-          </button>
-        );
-      },
-    },
-  ];
+  const statusFor = (person: TeamMember) => {
+    if (person.status !== 'not_invited') {
+      const status = MEMBER_STATUS[person.status];
+      return <StatusLabel status={status.tone}>{status.label}</StatusLabel>;
+    }
+    if (testFor(person) === null) return null;
+    const isAssigned = assigned.has(person.member_id);
+    return (
+      <button
+        type="button"
+        aria-pressed={isAssigned}
+        aria-label={`${isAssigned ? 'Assigned' : 'Assign test'}: ${person.full_name}`}
+        onClick={() => toggle(person.member_id)}
+        className={`cursor-pointer rounded-full border px-3 py-0.5 text-[16px] whitespace-nowrap transition-colors focus-ring ${
+          isAssigned
+            ? 'border-teal-700 bg-teal-700 text-white hover:bg-teal-800'
+            : 'border-slate-500 bg-white text-slate-600 hover:border-teal-700 hover:text-teal-800'
+        }`}
+      >
+        {isAssigned ? 'Assigned' : 'Assign test'}
+      </button>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -118,7 +102,7 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
           >
             Previous
           </Button>
-          <p className="min-w-24 rounded-lg border border-teal-300 px-4 py-2.5 text-center text-[15px] text-slate-800">
+          <p className="min-w-48 rounded-lg border border-teal-300 px-4 py-2.5 text-center text-[16px] text-slate-800">
             {page} of {pages}
           </p>
           <Button
@@ -133,12 +117,43 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
         </nav>
       </div>
 
-      <Table
-        caption="Staff, their roles and tests"
-        columns={columns}
-        rows={pageOf(members, page, PAGE_SIZE)}
-        getRowKey={(person) => String(person.member_id)}
-      />
+      <div className="relative overflow-x-auto border border-dashed border-teal-700">
+        <table className="w-full min-w-[760px] border-collapse text-left text-[16px]">
+          <caption className="sr-only">Staff, their roles and tests</caption>
+          <thead className="bg-teal-100 text-teal-800">
+            <tr>
+              <th scope="col" className="px-1 py-1 font-semibold">
+                Employee’s Name
+              </th>
+              <th scope="col" className="px-1 py-1 font-semibold">
+                Role
+              </th>
+              <th scope="col" className="px-1 py-1 font-semibold">
+                Assigned Test
+              </th>
+              <th scope="col" className="px-1 py-1 text-right font-semibold">
+                Status
+              </th>
+            </tr>
+          </thead>
+          <tbody className="text-slate-600">
+            {pageOf(members, page, PAGE_SIZE).map((person) => (
+              <tr key={person.member_id}>
+                <th scope="row" className="px-1 py-1 text-left font-normal">
+                  {person.full_name}
+                </th>
+                <td className="px-1 py-1">{person.role_title}</td>
+                <td className="px-1 py-1">
+                  {testFor(person) ?? (
+                    <span className="text-slate-500">No test for this role yet</span>
+                  )}
+                </td>
+                <td className="px-1 py-1 text-right">{statusFor(person)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {!hasSeats && (
         <Alert variant="warning">
@@ -159,7 +174,7 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
       <Button
         variant="teal"
         fullWidth={false}
-        className="self-end px-8"
+        className="h-[68px] self-end px-14 text-[20px]"
         disabled={assigned.size === 0 || !hasSeats}
         isLoading={startAudit.isPending || startAudit.isSuccess}
         onClick={send}
@@ -182,12 +197,12 @@ export const StartAudit = () => {
   });
 
   return (
-    <div className="flex w-full max-w-[1200px] flex-col gap-8 px-5 py-10 sm:px-20">
+    <div className="flex w-full max-w-[1440px] flex-col gap-8 px-5 py-10 sm:px-12 lg:px-20">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] leading-[1.25] font-bold text-slate-950">
-          Review each person’s role and test
+        <h1 className="text-[24px] leading-[1.25] font-semibold text-teal-900">
+          Kindly review each staff member’s role and assessment
         </h1>
-        <p className="max-w-[70ch] text-[15px] text-slate-600">
+        <p className="max-w-[90ch] text-[13px] text-slate-500">
           CareerLine AI has matched each person to the test for their role. Confirm who should take
           it, then send the tests. Each person needs a CareerLine account with the email on your
           staff list, and finds their test under Tasks when they sign in.

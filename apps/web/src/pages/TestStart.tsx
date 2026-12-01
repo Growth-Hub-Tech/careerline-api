@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
 import { PaymentNeeded } from '../components/PaymentNeeded';
 import { QueryState } from '../components/PageState';
+import { TestLayout } from '../components/TestLayout';
 import type { AssessmentAccess, AssessmentDetail } from '../lib/api';
 import { describeError } from '../lib/api/describeError';
 import {
@@ -147,20 +148,20 @@ const TestView = ({ test, access }: TestViewProps) => {
   ].join(' · ');
 
   return (
-    <div className="flex flex-col gap-6 rounded-2xl bg-white p-6 sm:p-8">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] leading-[1.25] font-bold text-slate-950">
+        <h2 className="font-heading text-[28px] leading-[1.25] font-bold text-slate-950">
           {test.title}
-        </h1>
+        </h2>
         <p className="max-w-[60ch] text-[15px] leading-[1.55] text-slate-600">{test.description}</p>
         <p className="text-[14px] font-medium text-slate-700">{facts}</p>
       </header>
 
       {test.what_you_get.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h2 id={listId} className="text-[16px] font-semibold text-slate-950">
+          <h3 id={listId} className="text-[16px] font-semibold text-slate-950">
             What you get
-          </h2>
+          </h3>
           <ul
             aria-labelledby={listId}
             className="flex list-disc flex-col gap-1 pl-5 text-[14px] text-slate-700"
@@ -196,7 +197,11 @@ const TestDetails = ({ id }: { id: number }) => {
 
   return (
     <QueryState query={details} loadingTitle="Loading the test" redirectOnNotFound>
-      {([test, access]) => <TestView test={test} access={access} />}
+      {([test, access]) => (
+        <TestLayout title={test.title} skills={test.subskills}>
+          <TestView test={test} access={access} />
+        </TestLayout>
+      )}
     </QueryState>
   );
 };

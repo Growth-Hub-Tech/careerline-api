@@ -1,4 +1,4 @@
-import { formatDate } from './formatDate';
+import { formatDate, formatLongDate } from './formatDate';
 
 describe('formatDate', () => {
   it('shows day, short month and year', () => {
@@ -31,5 +31,16 @@ describe('formatDate', () => {
 
   it.each([null, undefined, 'not a date', Number.NaN])('shows a dash for %s', (value) => {
     expect(formatDate(value)).toBe('—');
+  });
+});
+
+describe('formatLongDate', () => {
+  it('writes the weekday, day, month and year in Lagos time', () => {
+    expect(formatLongDate('2026-11-26T23:30:00Z')).toBe('Friday 27 November 2026');
+  });
+
+  it('shows the empty value for a missing or broken date', () => {
+    expect(formatLongDate(null)).toBe(formatDate(null));
+    expect(formatLongDate('not a date')).toBe(formatDate(null));
   });
 });

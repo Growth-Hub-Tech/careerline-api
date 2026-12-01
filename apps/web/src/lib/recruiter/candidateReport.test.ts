@@ -1,5 +1,5 @@
 import type { CandidateTestResult } from '../api';
-import { overallScore } from './candidateReport';
+import { FIT, overallScore } from './candidateReport';
 
 const result = (percentage: number, shared: boolean): CandidateTestResult => ({
   test_id: 201,
@@ -24,5 +24,13 @@ describe('overallScore', () => {
   it('has no score when nothing is shared', () => {
     expect(overallScore([result(20, false)])).toBeNull();
     expect(overallScore([])).toBeNull();
+  });
+});
+
+describe('FIT', () => {
+  it('labels every hiring verdict', () => {
+    expect(FIT.strong_fit.label).toBe('Strong fit');
+    expect(FIT.possible_fit.label).toBe('Possible fit');
+    expect(FIT.not_a_fit).toEqual({ label: 'Not a fit', tone: 'error' });
   });
 });

@@ -31,3 +31,21 @@ export const formatDate = (value: DateInput, { withTime = false }: DateOptions =
 
   return `${day}, ${parts.hour.padStart(2, '0')}:${parts.minute.padStart(2, '0')}`;
 };
+
+const LAGOS_LONG = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Lagos',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+// "Friday 27 November 2026", for dates people read in a sentence
+export const formatLongDate = (value: DateInput) => {
+  if (value === null || value === undefined) return EMPTY_VALUE;
+
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return EMPTY_VALUE;
+
+  return LAGOS_LONG.format(date).replace(',', '');
+};

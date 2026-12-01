@@ -45,6 +45,7 @@ import {
   StartAudit,
   AuditProgress,
   TeamHeatmap,
+  TeamSummary,
   EmployeeReport,
   CompanyTargets,
 } from './lazyPages';
@@ -107,6 +108,7 @@ export const getRoutes = (): RouteObject[] => [
                 { path: '/team/import', element: <StaffUpload /> },
                 { path: '/team/audits/new', element: <StartAudit /> },
                 { path: '/team/heatmap', element: <TeamHeatmap /> },
+                { path: '/team/summary', element: <TeamSummary /> },
                 { path: '/team/members/:memberId', element: <EmployeeReport /> },
                 { path: '/team/targets', element: <CompanyTargets /> },
                 { path: '/team/audits/:auditId', element: <AuditProgress /> },

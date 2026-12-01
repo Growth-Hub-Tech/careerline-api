@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiGet, apiPost } from '..';
+import { apiGet, apiPatch, apiPost } from '..';
 import { STALE_TIME } from '../queryClient';
 import { queryKeys } from '../queryKeys';
 import { API_ROUTES } from '../routes';
@@ -9,6 +9,7 @@ import type {
   IntakeQuestionnaire,
   IntakeSubmission,
   Profile,
+  ProfileUpdate,
   ProgrammeClick,
   ProgrammeClickRequest,
   SkillHistory,
@@ -74,3 +75,16 @@ export const useRecordProgrammeClick = () =>
     mutationFn: ({ programmeId, click }: { programmeId: number; click: ProgrammeClickRequest }) =>
       apiPost<ProgrammeClick>(API_ROUTES.programmes.clicks(programmeId), click),
   });
+
+// A saved profile replaces the cached one; turning recruiter visibility on or off also changes
+// the share-with-recruiters consent, so the privacy centre reloads it
+export const useUpdateProfile = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (changes: ProfileUpdate) => apiPatch<Profile>(API_ROUTES.profile.detail, changes),
+    onSuccess: (profile) => {
+      client.setQueryData(queryKeys.profile.detail, profile);
+      void client.invalidateQueries({ queryKey: queryKeys.privacy.consents });
+    },
+  });
+};

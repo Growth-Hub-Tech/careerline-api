@@ -7,9 +7,10 @@ import { QueryState } from '../components/PageState';
 import type { Candidate, CandidateReport as Report, CandidateTestResult } from '../lib/api';
 import { combineResults, recruiterQueries } from '../lib/api/queries';
 import { formatDate, formatPercent } from '../lib/format';
-import { overallScore } from '../lib/recruiter/candidateReport';
+import { FIT, overallScore } from '../lib/recruiter/candidateReport';
 import { LEVEL_LABELS } from '../lib/tests/catalog';
 import { Section } from '../components/Section';
+import { StatusLabel } from '../components/StatusLabel';
 
 const BACK_LINK =
   'w-fit text-[14px] font-medium text-indigo-700 underline hover:text-indigo-900 focus-ring';
@@ -101,6 +102,9 @@ const ReportView = ({ candidate, report, isChecking, onCheckAgain }: ReportViewP
           </div>
 
           <Section plain title="Recommendation">
+            <StatusLabel status={FIT[report.fit].tone} className="w-fit text-[14px]">
+              {FIT[report.fit].label}
+            </StatusLabel>
             <p className="max-w-[70ch] text-[16px] leading-[1.6] text-slate-800">
               {report.summary}
             </p>

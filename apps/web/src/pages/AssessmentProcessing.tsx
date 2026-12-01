@@ -8,6 +8,7 @@ import { ApiError } from '../lib/api/ApiError';
 import { describeError } from '../lib/api/describeError';
 import { useSubmitIntake } from '../lib/api/queries';
 import { flaggedAnswers } from '../lib/beginner/flaggedAnswers';
+import { clearIntakeProgress } from '../lib/beginner/intakeProgress';
 
 const TIME_LIMIT = 30_000;
 
@@ -32,7 +33,10 @@ export const AssessmentProcessing = () => {
   const send = useCallback(() => {
     if (!submission) return;
     mutate(submission, {
-      onSuccess: () => navigate('/assessment/results', { replace: true }),
+      onSuccess: () => {
+        clearIntakeProgress();
+        navigate('/assessment/results', { replace: true });
+      },
     });
   }, [submission, mutate, navigate]);
 

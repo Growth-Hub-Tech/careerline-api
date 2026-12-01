@@ -96,5 +96,6 @@ export const API_ROUTES = {
   roles: {
     list: '/roles',
     detail: (roleId: number) => `/roles/${roleId}`,
+    titles: '/job-titles',
   },
 } as const;

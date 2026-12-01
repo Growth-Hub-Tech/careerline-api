@@ -12,8 +12,7 @@ const setup = (props: Partial<Parameters<typeof QuestionCard>[0]> = {}) => {
   const handlers = { onChange: vi.fn(), onNext: vi.fn(), onBack: vi.fn() };
   render(
     <QuestionCard
-      questionNumber={2}
-      questionCount={5}
+      answeredPercent={40}
       text="How do you prefer to spend a free hour?"
       options={OPTIONS}
       selected={[]}
@@ -25,22 +24,26 @@ const setup = (props: Partial<Parameters<typeof QuestionCard>[0]> = {}) => {
 };
 
 describe('QuestionCard', () => {
-  it('shows progress through the questions', () => {
+  it('shows how much of the questionnaire is answered', () => {
     setup();
 
-    const bar = screen.getByRole('progressbar', { name: 'Question 2 of 5' });
-    expect(bar).toHaveAttribute('aria-valuenow', '2');
-    expect(bar).toHaveAttribute('aria-valuemax', '5');
+    expect(screen.getByText('40% of the questions answered')).toBeInTheDocument();
   });
 
-  it('reassures that there are no wrong answers', () => {
-    setup();
+  it('picks an option with its number key', async () => {
+    const { onChange } = setup();
 
-    expect(
-      screen.getByText(
-        'There are no right or wrong answers here. Choose the option that resonates most with you.',
-      ),
-    ).toBeInTheDocument();
+    await userEvent.keyboard('3');
+
+    expect(onChange).toHaveBeenCalledWith(['people']);
+  });
+
+  it('ignores number keys with no option', async () => {
+    const { onChange } = setup();
+
+    await userEvent.keyboard('7');
+
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('shows the question as a level 2 heading', () => {
@@ -107,16 +110,16 @@ describe('QuestionCard', () => {
     expect(onChange).toHaveBeenCalledWith(['hands']);
   });
 
-  it('disables Next until an answer is chosen', () => {
+  it('disables Submit Answer until an answer is chosen', () => {
     setup();
 
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Submit Answer' })).toBeDisabled();
   });
 
-  it('moves on with Next once answered', async () => {
+  it('moves on with Submit Answer once answered', async () => {
     const { onNext } = setup({ selected: ['learn'] });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Submit Answer' }));
 
     expect(onNext).toHaveBeenCalledTimes(1);
   });
@@ -135,10 +138,10 @@ describe('QuestionCard', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
   });
 
-  it('offers Generate Result instead of Next on the last question', async () => {
+  it('offers Generate Result instead of Submit Answer on the last question', async () => {
     const { onNext } = setup({ isLast: true, selected: ['learn'] });
 
-    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Submit Answer' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Generate Result' }));
 
     expect(onNext).toHaveBeenCalledTimes(1);
@@ -166,13 +169,12 @@ describe('QuestionCard', () => {
     expect(screen.getByRole('radiogroup')).not.toHaveAttribute('aria-invalid');
   });
 
-  it('lays a scale out as one row of single choices', () => {
+  it('shows a scale as single choices in order', () => {
     setup({ scale: true });
 
     expect(
       screen.getByText('Choose the point on the scale that fits you best.'),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('radio')).toHaveLength(3);
-    expect(screen.getByRole('radiogroup')).toHaveClass('sm:flex-row');
   });
 });

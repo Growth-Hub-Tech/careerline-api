@@ -91,6 +91,9 @@ export const TeamAudits = () => {
               <Link to="/team/heatmap" className={`${SECONDARY_ACTION} w-fit`}>
                 See the heatmap
               </Link>
+              <Link to="/team/summary" className={`${SECONDARY_ACTION} w-fit`}>
+                See the staff summary
+              </Link>
             </div>
             {audits.length === 0 ? (
               <p className="text-[15px] text-slate-600">No audits yet.</p>

@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { LuTriangleAlert } from 'react-icons/lu';
 import { Alert } from '../components/Alert';
 import { PRIMARY_ACTION } from '../components/Button';
 import { PageLoader } from '../components/Loader';
 import { SkillQuestion } from '../components/SkillQuestion';
+import { TestLayout } from '../components/TestLayout';
 import { queryKeys, type AttemptState } from '../lib/api';
 import { hasStatus } from '../lib/api/ApiError';
 import { describeError } from '../lib/api/describeError';
-import { attemptQueries, useAnswer } from '../lib/api/queries';
+import { attemptQueries, catalogQueries, useAnswer } from '../lib/api/queries';
 import { clearAttempt, readAttempt, type SavedAttempt } from '../lib/tests/attemptStore';
 import { LoadFailed } from '../components/PageState';
 
 const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="flex flex-col gap-4 rounded-2xl bg-white p-6 sm:p-8">
-    <h1 className="font-heading text-[28px] leading-[1.25] font-bold text-slate-950">{title}</h1>
+  <div className="flex flex-col gap-4">
+    <h2 className="font-heading text-[28px] leading-[1.25] font-bold text-slate-950">{title}</h2>
     {children}
   </div>
 );
@@ -46,6 +48,8 @@ const formatTimeLeft = (milliseconds: number) => {
   return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
 };
 
+const WARN_AT = 10 * 60 * 1000;
+
 const Countdown = ({ expiresAt, onTimeUp }: { expiresAt: string; onTimeUp: () => void }) => {
   const [now, setNow] = useState(() => Date.now());
   const timeLeft = Math.max(0, Date.parse(expiresAt) - now);
@@ -65,9 +69,21 @@ const Countdown = ({ expiresAt, onTimeUp }: { expiresAt: string; onTimeUp: () =>
   }, [isUp, onTimeUp]);
 
   return (
-    <p role="timer" className="text-[14px] font-medium text-slate-600">
-      Time left {formatTimeLeft(timeLeft)}
-    </p>
+    <div className="flex flex-col gap-4">
+      {!isUp && timeLeft <= WARN_AT && (
+        <p
+          role="alert"
+          className="flex items-center gap-3 self-center bg-red-600 px-4 py-2 text-[14px] font-semibold text-white sm:text-[16px]"
+        >
+          <LuTriangleAlert size={24} aria-hidden="true" className="shrink-0" />
+          Time is running out: {Math.ceil(timeLeft / 60000)} minutes left. Your test ends when the
+          time runs out, and answers you have saved count towards your result.
+        </p>
+      )}
+      <p role="timer" className="self-end text-[14px] font-medium text-slate-600">
+        Time left {formatTimeLeft(timeLeft)}
+      </p>
+    </div>
   );
 };
 
@@ -75,13 +91,12 @@ const Countdown = ({ expiresAt, onTimeUp }: { expiresAt: string; onTimeUp: () =>
 const isOutOfStep = (error: unknown) => hasStatus(error, 409, 410);
 
 interface PlayerProps {
-  readonly title: string;
   readonly attempt: AttemptState;
   readonly onOutOfStep: () => void;
 }
 
 // The reply to an answer is the next question (or the end); it replaces the attempt in the cache
-const Player = ({ title, attempt, onOutOfStep }: PlayerProps) => {
+const Player = ({ attempt, onOutOfStep }: PlayerProps) => {
   const answer = useAnswer(attempt.attempt_id);
   const [selected, setSelected] = useState<string>();
   const sending = useRef(false);
@@ -105,12 +120,7 @@ const Player = ({ title, attempt, onOutOfStep }: PlayerProps) => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-heading text-[28px] leading-[1.25] font-bold text-slate-950 sm:text-[36px]">
-          {title} Skill Test
-        </h1>
-        {attempt.expires_at && <Countdown expiresAt={attempt.expires_at} onTimeUp={onOutOfStep} />}
-      </div>
+      {attempt.expires_at && <Countdown expiresAt={attempt.expires_at} onTimeUp={onOutOfStep} />}
       {answer.isError && !isOutOfStep(answer.error) && (
         <Alert variant="error">{describeError(answer.error)}</Alert>
       )}
@@ -133,7 +143,7 @@ const Player = ({ title, attempt, onOutOfStep }: PlayerProps) => {
 };
 
 const Attempt = ({ saved }: { saved: SavedAttempt }) => {
-  const { testId, title, attemptId } = saved;
+  const { testId, attemptId } = saved;
   const client = useQueryClient();
   const query = useQuery(attemptQueries.attempt(attemptId));
   const attempt = query.data;
@@ -191,13 +201,17 @@ const Attempt = ({ saved }: { saved: SavedAttempt }) => {
     );
   }
 
+  return <Player key={attempt.question.question_id} attempt={attempt} onOutOfStep={reload} />;
+};
+
+// The skill areas come from the test's details; the test runs without them if they fail to load
+const AttemptScreen = ({ saved }: { saved: SavedAttempt }) => {
+  const { data: test } = useQuery(catalogQueries.test(saved.testId));
+
   return (
-    <Player
-      key={attempt.question.question_id}
-      title={title}
-      attempt={attempt}
-      onOutOfStep={reload}
-    />
+    <TestLayout title={saved.title} skills={test?.subskills}>
+      <Attempt saved={saved} />
+    </TestLayout>
   );
 };
 
@@ -212,5 +226,5 @@ export const TestAttempt = () => {
   const saved = readAttempt(id);
   if (!saved) return <Navigate to={`/tests/${id}`} replace />;
 
-  return <Attempt key={saved.attemptId} saved={saved} />;
+  return <AttemptScreen key={saved.attemptId} saved={saved} />;
 };

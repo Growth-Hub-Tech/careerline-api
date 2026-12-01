@@ -9,6 +9,7 @@ import type {
   AssessmentAccess,
   AssessmentDetail,
   AssessmentPage,
+  JobTitleList,
   Programme,
   ProgrammePage,
   Role,
@@ -85,6 +86,15 @@ export const roleQueries = {
     queryOptions({
       queryKey: queryKeys.roles.detail(roleId),
       queryFn: ({ signal }) => apiGet<Role>(API_ROUTES.roles.detail(roleId), { signal }),
+      staleTime: STALE_TIME.reference,
+    }),
+
+  // The title ladder (intern to lead) with the level each title expects
+  titles: () =>
+    queryOptions({
+      queryKey: queryKeys.roles.titles,
+      queryFn: async ({ signal }) =>
+        (await apiGet<JobTitleList>(API_ROUTES.roles.titles, { signal })).items,
       staleTime: STALE_TIME.reference,
     }),
 };

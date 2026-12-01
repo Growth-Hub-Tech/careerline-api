@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,13 +8,29 @@ import { Alert } from '../components/Alert';
 import { Button, LINK_CLASS } from '../components/Button';
 import { ConfirmDialog } from '../components/Dialog';
 import { QueryState } from '../components/PageState';
+import { Checkbox } from '../components/Checkbox';
+import { Select } from '../components/Select';
+import { Textarea } from '../components/Textarea';
 import { TextField } from '../components/TextField';
-import type { Account } from '../lib/api';
+import type { Account, Profile } from '../lib/api';
 import { ApiError } from '../lib/api/ApiError';
 import { describeError } from '../lib/api/describeError';
-import { useAccount, useChangePassword, useUpdateAccount } from '../lib/api/queries';
-import { useSignOutEverywhere } from '../lib/user';
+import {
+  profileQueries,
+  useAccount,
+  useChangePassword,
+  useUpdateAccount,
+  useUpdateProfile,
+} from '../lib/api/queries';
+import { useCurrentUser, useSignOutEverywhere } from '../lib/user';
 import { fullName, newPassword, phone } from '../lib/validation/auth';
+import {
+  BUDGET_OPTIONS,
+  profileSchema,
+  profileUpdate,
+  profileValues,
+  type ProfileValues,
+} from '../lib/validation/profile';
 import { Section } from '../components/Section';
 
 const detailsSchema = z.object({
@@ -79,6 +96,115 @@ const Details = ({ account }: { account: Account }) => {
         </Button>
       </form>
     </Section>
+  );
+};
+
+const ProfileForm = ({ profile }: { profile: Profile }) => {
+  const updateProfile = useUpdateProfile();
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string>();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: profileValues(profile),
+  });
+
+  const save = handleSubmit(async (values) => {
+    setSaved(false);
+    setError(undefined);
+    try {
+      await updateProfile.mutateAsync(profileUpdate(values));
+      setSaved(true);
+    } catch (saveError) {
+      setError(describeError(saveError));
+    }
+  });
+
+  return (
+    <Section title="Your profile">
+      <p className="text-[14px] text-slate-600">
+        Your profile shapes your career recommendations and what recruiters see if you let them find
+        you. Leave a field empty to clear it.
+      </p>
+      <form onSubmit={save} noValidate className="flex flex-col gap-4">
+        {error && <Alert variant="error">{error}</Alert>}
+        <TextField
+          label="Headline"
+          placeholder="Self-taught frontend developer"
+          error={errors.headline?.message}
+          {...register('headline')}
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            label="Current role"
+            autoComplete="organization-title"
+            error={errors.currentRole?.message}
+            {...register('currentRole')}
+          />
+          <TextField
+            label="Years of experience"
+            inputMode="numeric"
+            error={errors.yearsExperience?.message}
+            {...register('yearsExperience')}
+          />
+          <TextField
+            label="Location"
+            autoComplete="address-level2"
+            error={errors.location?.message}
+            {...register('location')}
+          />
+          <TextField
+            label="Hours a week for learning"
+            inputMode="numeric"
+            error={errors.weeklyHours?.message}
+            {...register('weeklyHours')}
+          />
+        </div>
+        <Select
+          label="What you can spend on training"
+          options={BUDGET_OPTIONS}
+          error={errors.budget?.message}
+          {...register('budget')}
+        />
+        <TextField
+          label="LinkedIn profile"
+          type="url"
+          placeholder="https://www.linkedin.com/in/your-name"
+          error={errors.linkedinUrl?.message}
+          {...register('linkedinUrl')}
+        />
+        <Textarea
+          label="Your goals"
+          hint="One per line, up to 10."
+          rows={4}
+          error={errors.goals?.message}
+          {...register('goals')}
+        />
+        <Checkbox
+          label="Let recruiters find my profile and skill levels"
+          hint="You can turn this off at any time, here or in the privacy centre."
+          {...register('shareWithRecruiters')}
+        />
+        {saved && <Alert variant="success">Your profile is saved.</Alert>}
+        <Button type="submit" fullWidth={false} className="self-start" isLoading={isSubmitting}>
+          Save profile
+        </Button>
+      </form>
+    </Section>
+  );
+};
+
+// Only people who take tests themselves have a profile worth editing
+const YourProfile = () => {
+  const profile = useQuery(profileQueries.detail());
+
+  return (
+    <QueryState query={profile} loadingTitle="Loading your profile">
+      {(data) => <ProfileForm profile={data} />}
+    </QueryState>
   );
 };
 
@@ -201,17 +327,24 @@ const SignOutEverywhere = () => {
 
 export const Settings = () => {
   const account = useAccount();
+  const { userType } = useCurrentUser();
+  const takesTests = userType === 'beginner' || userType === 'self-test';
 
   return (
     <div className="flex w-full max-w-[760px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Settings</h1>
-        <p className="text-[15px] text-slate-600">Your account details and password.</p>
+        <p className="text-[15px] text-slate-600">
+          {takesTests
+            ? 'Your account details, profile and password.'
+            : 'Your account details and password.'}
+        </p>
       </header>
       <QueryState query={account} loadingTitle="Loading your account">
         {(details) => (
           <>
             <Details account={details} />
+            {takesTests && <YourProfile />}
             <ChangePassword />
             <SignOutEverywhere />
             <p className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]">

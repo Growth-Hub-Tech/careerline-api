@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import { AuthText, AuthTitle, CardAuthLayout, DashedLink } from '../components/Auth';
 import { Button } from '../components/Button';
+import { readIntakeProgress } from '../lib/beginner/intakeProgress';
 
 export const AssessmentStart = () => {
   const navigate = useNavigate();
+  const hasProgress = readIntakeProgress() !== null;
 
   return (
     <CardAuthLayout wide>
@@ -13,10 +15,11 @@ export const AssessmentStart = () => {
         and financial capacity.
       </AuthText>
       <AuthText className="mt-4">
-        Answer honestly. Your answers decide which career paths we recommend.
+        You don’t need to finish everything in one go. You can always come back to continue where
+        you stopped.
       </AuthText>
       <Button variant="secondary" className="mt-8" onClick={() => navigate('/assessment')}>
-        Start Test
+        {hasProgress ? 'Continue Test' : 'Start Test'}
       </Button>
       <div className="mt-6 text-center">
         <DashedLink to="/dashboard">Go to my Dashboard</DashedLink>
