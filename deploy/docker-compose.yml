@@ -1,0 +1,74 @@
+# CareerLine API on one server: Postgres, the API, the background worker and Caddy (HTTPS).
+# Settings: .env next to this file (copy .env.example). Steps: docs/deploy.md.
+#   docker compose up -d --wait
+name: careerline
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+x-app: &app
+  image: ${API_IMAGE:-ghcr.io/growth-hub-tech/careerline-api:dev}
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://careerline:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/careerline
+  restart: unless-stopped
+  logging: *logging
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: careerline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: careerline
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U careerline -d careerline]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: *logging
+
+  # Migrates the database as it starts, so the worker waits for it to be healthy
+  api:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    command: [python, -m, app.worker]
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
