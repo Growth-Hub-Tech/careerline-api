@@ -9,7 +9,7 @@ from app.api import API_PREFIX
 from app.api.routes import api_router, health
 from app.core.config import settings
 from app.core.error_handlers import register_error_handlers
-from app.core.launch_checks import production_problems
+from app.core.launch_checks import production_problems, setting_warnings
 from app.core.logging import configure_logging, get_logger, init_error_monitoring
 from app.core.middleware import (
     BodySizeLimitMiddleware,
@@ -34,6 +34,8 @@ async def lifespan(app: FastAPI):
     if problems:
         logger.error("startup_refused", problems=problems)
         raise RuntimeError("Unsafe production settings: " + "; ".join(problems))
+    for warning in setting_warnings(settings):
+        logger.error("setting_missing", problem=warning)
     # Never serve requests against an old schema: scripts/start.sh migrates first,
     # and this stops anyone who starts uvicorn directly on a database that is behind.
     try:

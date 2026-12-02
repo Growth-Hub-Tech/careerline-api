@@ -168,7 +168,7 @@ What the settings mean:
 | `SESSION_COOKIE_SAMESITE` | `none` while the site is on `netlify.app`. `lax` once site and API share your own domain. |
 | `PAYSTACK_SECRET_KEY` | Without it, buying credits answers **503 Service Unavailable**. |
 | `POSTGRES_PASSWORD` | Never change it after the first start: the database keeps the first one. |
-| `OPENAI_API_KEY`, `SENTRY_DSN` | Optional on staging. `SENTRY_DSN` is required in production. |
+| `OPENAI_API_KEY`, `SENTRY_DSN` | Optional on staging. Without one, production starts and logs a `setting_missing` error. |
 
 Nothing starts yet: there is no image until the pipeline builds one (Part 2).
 
@@ -459,6 +459,6 @@ These files are on the same server. The Droplet backups (step 3.7) keep a copy o
 
 ## 19. Production later
 
-1. A second Droplet, same steps, with `APP_ENV=production`, the live Paystack key (`sk_live_...`), `SENTRY_DSN`, `SESSION_COOKIE_SAMESITE=lax`, only `https://` addresses in `CORS_ORIGINS` (no localhost), and a real domain with the website and API on it (e.g. `app.your-domain.com` and `api.your-domain.com`). With any of these wrong, the API refuses to start and logs why (`docs/launch.md`).
+1. A second Droplet, same steps, with `APP_ENV=production`, the live Paystack key (`sk_live_...`), `SENTRY_DSN`, `SESSION_COOKIE_SAMESITE=lax`, only `https://` addresses in `CORS_ORIGINS` (no localhost), and a real domain with the website and API on it (e.g. `app.your-domain.com` and `api.your-domain.com`). With an unsafe one, the API refuses to start and logs why; without the live Paystack key or `SENTRY_DSN` it starts and logs a `setting_missing` error (`docs/launch.md`).
 2. A `production` environment in GitHub (step 9) limited to `main`, with **Required reviewers** ticked so each production deploy waits for your approval.
 3. Copy `deploy.yml` to `deploy-production.yml`: `branches: [main]`, `environment.name: production`, concurrency group `deploy-production`, `'dev'` → `'main'` in `REF`, and tag `:main` instead of `:dev`.
