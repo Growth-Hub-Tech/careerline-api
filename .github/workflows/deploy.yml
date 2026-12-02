@@ -1,0 +1,118 @@
+name: Deploy
+
+on:
+  # after CI passes on a push to main
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # by hand, also to roll back: Actions → Deploy → Run workflow
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit SHA to deploy (empty = latest main)
+        required: false
+
+# one deploy at a time; a newer one waits instead of cutting an older one off
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/growth-hub-tech/careerline-api
+  REF: ${{ github.event.workflow_run.head_sha || inputs.ref || 'main' }}
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.tag.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.REF }}
+
+      - id: tag
+        run: echo "image=$IMAGE:sha-$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.tag.outputs.image }}
+            ${{ env.IMAGE }}:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    environment:
+      name: production
+      url: ${{ vars.API_URL }}/healthz
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.REF }}
+          sparse-checkout: deploy
+
+      - name: Copy the Compose files
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          fingerprint: ${{ secrets.DEPLOY_FINGERPRINT }}
+          source: deploy/docker-compose.yml,deploy/Caddyfile
+          target: /srv/careerline
+          strip_components: 1
+
+      - name: Pull and restart
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          NEW_IMAGE: ${{ needs.build.outputs.image }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          fingerprint: ${{ secrets.DEPLOY_FINGERPRINT }}
+          envs: NEW_IMAGE,GHCR_USER,GHCR_TOKEN
+          command_timeout: 8m
+          script: |
+            set -euo pipefail
+            cd /srv/careerline
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            trap 'docker logout ghcr.io > /dev/null' EXIT
+            echo "Was: $(grep '^API_IMAGE=' .env)"
+            sed -i "s|^API_IMAGE=.*|API_IMAGE=$NEW_IMAGE|" .env
+            docker compose pull --quiet api worker
+            if ! docker compose up -d --wait --wait-timeout 180; then
+              docker compose logs --tail 80 api
+              exit 1
+            fi
+            docker image prune -f > /dev/null
+            echo "Now: $NEW_IMAGE"
+
+      - name: Check from outside
+        run: curl -fsS --retry 10 --retry-delay 5 --retry-all-errors "${{ vars.API_URL }}/healthz"
