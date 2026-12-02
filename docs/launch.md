@@ -11,7 +11,7 @@ Everything the API needs before real people and real money use it. `render.yaml`
 
 ## 2. Settings (production)
 
-`APP_ENV=production` makes the API refuse to start, listing every reason, while one of these is wrong. Check a configuration first with `APP_ENV=production python -m app.core.launch_checks`.
+`APP_ENV=production` makes the API refuse to start, listing every reason, while `SECRET_KEY`, `FRONTEND_URL`, `CORS_ORIGINS` or `SESSION_COOKIE_SAMESITE` is unsafe. Without `PAYSTACK_SECRET_KEY`, `SENTRY_DSN` or `OPENAI_API_KEY`, or with a Paystack test key, it starts and logs a `setting_missing` error for each. Check a configuration first with `APP_ENV=production python -m app.core.launch_checks`.
 
 - [ ] `SECRET_KEY`: random, at least 32 characters (Render: `generateValue`), shared by the web service and the worker. Changing it signs everyone out.
 - [ ] `DATABASE_URL`: the production database.
@@ -49,4 +49,4 @@ Everything the API needs before real people and real money use it. `render.yaml`
 - [ ] Deploy, then `GET /readyz` is `200`.
 - [ ] Sign up, then invite that account from a recruiter account: the invitation shows under Tasks and starts the test.
 - [ ] Take one test, open the PDF report, buy the smallest credit pack.
-- [ ] Watch the logs for `startup_refused`, `job_failed` and `paystack_amount_mismatch` for the first day.
+- [ ] Watch the logs for `startup_refused`, `setting_missing`, `job_failed` and `paystack_amount_mismatch` for the first day.

@@ -164,7 +164,7 @@ docker run --rm -p 8000:8000 --env-file .env -e DATABASE_URL=postgresql://USER:P
 
 ## Going live
 
-With `APP_ENV=production` the API refuses to start, and logs every reason at once, while a setting is unsafe or still a test one (`app/core/launch_checks.py`): `SECRET_KEY` shorter than 32 characters or a placeholder; `FRONTEND_URL` or a `CORS_ORIGINS` entry not https (or `*`, or localhost); `PAYSTACK_SECRET_KEY` not a live key (`sk_live_…`); `SESSION_COOKIE_SAMESITE=none`; no `SENTRY_DSN`. The whole launch checklist (services, settings, Paystack, data, the website, launch day) is [docs/launch.md](docs/launch.md). Check a configuration from a shell before deploying it:
+With `APP_ENV=production` the API refuses to start, and logs every reason at once, while a setting is unsafe (`app/core/launch_checks.py`): `SECRET_KEY` shorter than 32 characters or a placeholder; `FRONTEND_URL` or a `CORS_ORIGINS` entry not https (or `*`, or localhost); `SESSION_COOKIE_SAMESITE=none`. With `PAYSTACK_SECRET_KEY`, `SENTRY_DSN` or `OPENAI_API_KEY` missing (or a Paystack test key) it starts and logs a `setting_missing` error that names the setting and what does not work. The whole launch checklist (services, settings, Paystack, data, the website, launch day) is [docs/launch.md](docs/launch.md). Check a configuration from a shell before deploying it:
 
 ```bash
 APP_ENV=production python -m app.core.launch_checks   # lists the problems; exit 1 if any

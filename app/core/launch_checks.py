@@ -1,9 +1,10 @@
 """Settings that must be right before real people use the API.
 
-In production (APP_ENV=production) the API refuses to start while any of these is wrong, and
-says which: a guessable signing key, a website or CORS origin that is not https, a Paystack test
-key (or none: no payments), a cross-site sign-in cookie, or no Sentry DSN (nobody would hear
-about errors). Elsewhere nothing is checked.
+In production (APP_ENV=production) the API refuses to start while one of these is unsafe, and
+says which: a guessable signing key, a website or CORS origin that is not https, or a cross-site
+sign-in cookie. A missing key of an outside service (Paystack, Sentry, OpenAI) or a Paystack test
+key only turns that feature off or into test mode: the API starts and logs an error naming the
+setting. Elsewhere nothing is checked.
 
     python -m app.core.launch_checks   # the same check from a shell (exit 1 with problems)
 """
@@ -35,19 +36,33 @@ def production_problems(settings: Settings) -> list[str]:
     origins = settings.CORS_ORIGINS
     if not origins or any(origin == "*" or not _https(origin) for origin in origins):
         problems.append("CORS_ORIGINS must list the website's https origins (no * or localhost)")
-    if not settings.PAYSTACK_SECRET_KEY.startswith("sk_live_"):
-        problems.append(
-            "PAYSTACK_SECRET_KEY must be Paystack's live secret key (sk_live_...): without it "
-            "nobody can pay, and a test key takes no real money"
-        )
     if settings.SESSION_COOKIE_SAMESITE == "none":
         problems.append(
             "SESSION_COOKIE_SAMESITE must be lax or strict (put the website and the API on one "
             "domain): none sends the sign-in cookie with other sites' requests"
         )
-    if not settings.SENTRY_DSN:
-        problems.append("SENTRY_DSN must be set so the team hears about errors (Sentry)")
     return problems
+
+
+def setting_warnings(settings: Settings) -> list[str]:
+    """What does not work because of a setting, for the log: the API runs without it. A new
+    optional setting gets its line here."""
+    if not settings.is_production:
+        return []
+    warnings = []
+    if not settings.PAYSTACK_SECRET_KEY:
+        warnings.append("PAYSTACK_SECRET_KEY is not set: payments answer 503")
+    elif not settings.PAYSTACK_SECRET_KEY.startswith("sk_live_"):
+        warnings.append(
+            "PAYSTACK_SECRET_KEY is not a live key (sk_live_...): payments take no real money"
+        )
+    if not settings.SENTRY_DSN:
+        warnings.append("SENTRY_DSN is not set: errors are only in this log, not in Sentry")
+    if not settings.OPENAI_API_KEY:
+        warnings.append(
+            "OPENAI_API_KEY is not set: plain recommendations and explanations are shown"
+        )
+    return warnings
 
 
 def main() -> int:
@@ -56,6 +71,8 @@ def main() -> int:
     problems = production_problems(settings)
     for problem in problems:
         print(f"- {problem}")
+    for warning in setting_warnings(settings):
+        print(f"- (starts anyway) {warning}")
     if not problems:
         print("ok" if settings.is_production else f"not production (APP_ENV={settings.APP_ENV})")
     return 1 if problems else 0

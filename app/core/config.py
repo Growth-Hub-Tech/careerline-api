@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     # Logging: JSON lines in production, readable console output in development
     LOG_LEVEL: str = "INFO"
     LOG_JSON: bool = False
-    # Errors go to Sentry when set (the project's DSN); required in production
+    # Errors go to Sentry when set (the project's DSN)
     SENTRY_DSN: str = ""
 
     # Comma-separated list of frontend origins allowed to call the API

@@ -14,7 +14,7 @@ import signal
 from sqlalchemy import text
 
 from app.core.config import settings
-from app.core.launch_checks import production_problems
+from app.core.launch_checks import production_problems, setting_warnings
 from app.core.logging import configure_logging, get_logger, init_error_monitoring
 from app.db.session import engine
 from app.jobs.cleanup import schedule_todays_cleanup
@@ -64,6 +64,8 @@ def main() -> None:
         logger.error("startup_refused", problems=problems)
         raise SystemExit("Unsafe production settings: " + "; ".join(problems))
     init_error_monitoring()
+    for warning in setting_warnings(settings):
+        logger.error("setting_missing", problem=warning)
 
     async def _main() -> None:
         stop = asyncio.Event()
