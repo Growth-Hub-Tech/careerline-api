@@ -35,6 +35,9 @@ jobs:
   quality:
     name: Lint, format and types
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,7 +47,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: apps/api/requirements*.txt
 
       - name: Install Python dependencies
         run: pip install -r requirements-dev.txt
@@ -64,6 +67,9 @@ jobs:
   test:
     name: Migrations, startup and tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
     services:
       postgres:
         image: postgres:16
@@ -94,7 +100,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: apps/api/requirements*.txt
 
       - name: Install Python dependencies
         run: pip install -r requirements-dev.txt
@@ -157,6 +163,9 @@ jobs:
   audit:
     name: Dependency audit (report only)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
     steps:
       - name: Checkout
         uses: actions/checkout@v4
