@@ -1,0 +1,271 @@
+import { useState } from 'react';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { Alert } from '../components/Alert';
+import { Button } from '../components/Button';
+import { QueryState } from '../components/PageState';
+import { Select } from '../components/Select';
+import { Table, type TableColumn } from '../components/Table';
+import type { LevelName, RoleSummary, Target, Targets } from '../lib/api';
+import { describeError } from '../lib/api/describeError';
+import {
+  combineResults,
+  organisationQueries,
+  roleQueries,
+  useSetTargets,
+} from '../lib/api/queries';
+import { formatDate } from '../lib/format';
+import { LEVEL_ORDER } from '../lib/organisation/levels';
+import { LEVEL_LABELS } from '../lib/tests/catalog';
+import { ConfirmDialog } from '../components/Dialog';
+
+interface DraftRow {
+  readonly role_id: number;
+  readonly role_title: string;
+  readonly skill_id: number;
+  readonly skill_name: string;
+  readonly target_level: LevelName;
+  readonly due_date: string | null;
+}
+
+const COLUMNS: readonly TableColumn<Target>[] = [
+  { key: 'role', header: 'Role', render: (row) => row.role_title },
+  { key: 'skill', header: 'Skill', render: (row) => row.skill_name },
+  { key: 'level', header: 'Target level', render: (row) => LEVEL_LABELS[row.target_level] },
+  { key: 'due', header: 'Due', render: (row) => (row.due_date ? formatDate(row.due_date) : '—') },
+  {
+    key: 'meeting',
+    header: 'Meeting it',
+    render: (row) => `${row.members_meeting} of ${row.members_total} people`,
+  },
+];
+
+const LEVEL_OPTIONS = LEVEL_ORDER.map((level) => ({ value: level, label: LEVEL_LABELS[level] }));
+
+const nameOf = (row: DraftRow) => `${row.role_title}: ${row.skill_name}`;
+
+interface DraftProps {
+  readonly targets: Targets;
+  readonly roles: readonly RoleSummary[];
+  readonly onDone: () => void;
+}
+
+// The draft stays on this page until it is approved; the saved targets live in the cache
+const Draft = ({ targets, roles, onDone }: DraftProps) => {
+  const [isDiscarding, setIsDiscarding] = useState(false);
+  const client = useQueryClient();
+  const setTargets = useSetTargets();
+  const [rows, setRows] = useState<readonly DraftRow[]>(targets.items);
+  const [suggestFor, setSuggestFor] = useState(String(roles[0]?.role_id ?? ''));
+  const [error, setError] = useState<string>();
+
+  const update = (index: number, change: Partial<DraftRow>) =>
+    setRows((current) => current.map((row, at) => (at === index ? { ...row, ...change } : row)));
+
+  const suggest = async () => {
+    setError(undefined);
+    try {
+      const role = await client.fetchQuery(roleQueries.detail(Number(suggestFor)));
+      setRows((current) => [
+        ...current,
+        ...role.skills
+          .filter(
+            (skill) =>
+              !current.some(
+                (row) => row.role_id === role.role_id && row.skill_id === skill.skill_id,
+              ),
+          )
+          .map((skill) => ({
+            role_id: role.role_id,
+            role_title: role.title,
+            skill_id: skill.skill_id,
+            skill_name: skill.skill_name,
+            target_level: skill.target_level,
+            due_date: null,
+          })),
+      ]);
+    } catch (suggestError) {
+      setError(describeError(suggestError));
+    }
+  };
+
+  const save = () => {
+    setError(undefined);
+    setTargets.mutate(
+      rows.map(({ role_id, skill_id, target_level, due_date }) => ({
+        role_id,
+        skill_id,
+        target_level,
+        due_date,
+      })),
+      { onSuccess: onDone, onError: (saveError) => setError(describeError(saveError)) },
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      {error && <Alert variant="error">{error}</Alert>}
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-full sm:w-64">
+          <Select
+            label="Suggest targets for"
+            options={roles.map((role) => ({ value: String(role.role_id), label: role.title }))}
+            value={suggestFor}
+            onChange={(event) => setSuggestFor(event.target.value)}
+          />
+        </div>
+        <Button variant="transparent" border="solid" fullWidth={false} onClick={suggest}>
+          Add suggestions
+        </Button>
+      </div>
+      <p className="text-[13px] text-slate-600">
+        Suggestions use the level each role needs at its mid title. Change any level before you
+        approve.
+      </p>
+
+      <div className="w-full overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <table className="w-full border-collapse text-[14px]">
+          <caption className="sr-only">Draft targets</caption>
+          <thead className="bg-gray-50 text-left text-[13px] text-slate-700">
+            <tr>
+              <th scope="col" className="px-4 py-3 font-semibold">
+                Role and skill
+              </th>
+              <th scope="col" className="px-4 py-3 font-semibold">
+                Target level
+              </th>
+              <th scope="col" className="px-4 py-3 font-semibold">
+                Due
+              </th>
+              <th scope="col" className="px-4 py-3 font-semibold">
+                <span className="sr-only">Remove</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={`${row.role_id}-${row.skill_id}`} className="border-t border-slate-100">
+                <td className="px-4 py-3 text-slate-800">{nameOf(row)}</td>
+                <td className="px-4 py-3">
+                  <label className="sr-only" htmlFor={`level-${index}`}>
+                    Target level for {nameOf(row)}
+                  </label>
+                  <select
+                    id={`level-${index}`}
+                    value={row.target_level}
+                    onChange={(event) =>
+                      update(index, { target_level: event.target.value as LevelName })
+                    }
+                    className="h-10 rounded-lg border border-slate-200 bg-white px-2"
+                  >
+                    {LEVEL_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td className="px-4 py-3">
+                  <label className="sr-only" htmlFor={`due-${index}`}>
+                    Due date for {nameOf(row)}
+                  </label>
+                  <input
+                    id={`due-${index}`}
+                    type="date"
+                    value={row.due_date ?? ''}
+                    onChange={(event) => update(index, { due_date: event.target.value || null })}
+                    className="h-10 rounded-lg border border-slate-200 bg-white px-2"
+                  />
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    aria-label={`Remove ${nameOf(row)}`}
+                    onClick={() => setRows((current) => current.filter((_, at) => at !== index))}
+                    className="font-medium text-red-700 underline hover:text-red-900"
+                  >
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <Button fullWidth={false} isLoading={setTargets.isPending} onClick={save}>
+          Approve and save
+        </Button>
+        <Button
+          variant="transparent"
+          border="solid"
+          fullWidth={false}
+          onClick={() => setIsDiscarding(true)}
+        >
+          Discard draft
+        </Button>
+        <ConfirmDialog
+          open={isDiscarding}
+          title="Discard this draft?"
+          description="Your changes to the targets will be lost. The saved targets stay as they are."
+          confirmLabel="Discard draft"
+          cancelLabel="Keep editing"
+          onConfirm={onDone}
+          onClose={() => setIsDiscarding(false)}
+        />
+      </div>
+    </div>
+  );
+};
+
+interface TargetsViewProps {
+  readonly targets: Targets;
+  readonly roles: readonly RoleSummary[];
+}
+
+const TargetsView = ({ targets, roles }: TargetsViewProps) => {
+  const [isEditing, setIsEditing] = useState(false);
+
+  if (isEditing) {
+    return <Draft targets={targets} roles={roles} onDone={() => setIsEditing(false)} />;
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {targets.items.length === 0 ? (
+        <p className="text-[15px] text-slate-600">No targets yet.</p>
+      ) : (
+        <Table
+          caption="Targets"
+          columns={COLUMNS}
+          rows={targets.items}
+          getRowKey={(row) => `${row.role_id}-${row.skill_id}`}
+        />
+      )}
+      <Button fullWidth={false} className="self-start" onClick={() => setIsEditing(true)}>
+        Edit targets
+      </Button>
+    </div>
+  );
+};
+
+export const CompanyTargets = () => {
+  const page = useQueries({
+    queries: [organisationQueries.targets(), roleQueries.list()],
+    combine: combineResults,
+  });
+
+  return (
+    <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
+      <header className="flex flex-col gap-2">
+        <h1 className="page-title">Company targets</h1>
+        <p className="max-w-[60ch] text-[15px] text-slate-600">
+          Set the level each role should reach in each skill, and by when.
+        </p>
+      </header>
+      <QueryState query={page} loadingTitle="Loading your targets">
+        {([targets, roles]) => <TargetsView targets={targets} roles={roles} />}
+      </QueryState>
+    </div>
+  );
+};

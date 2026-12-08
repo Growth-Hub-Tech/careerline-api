@@ -1,0 +1,296 @@
+import { useId, useState, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { LuCheck } from 'react-icons/lu';
+import { Alert } from '../components/Alert';
+import { AUTH_PATHS } from '../components/Auth';
+import { Button } from '../components/Button';
+import { Checkbox } from '../components/Checkbox';
+import { PageLoader } from '../components/Loader';
+import type { InvitationPublic } from '../lib/api';
+import { describeError } from '../lib/api/describeError';
+import { catalogQueries, recruiterQueries, useAcceptInvitation } from '../lib/api/queries';
+import { formatLongDate } from '../lib/format';
+import { useUser } from '../lib/user';
+import { saveAttempt } from '../lib/tests/attemptStore';
+
+const AMBER_BUTTON =
+  'inline-flex h-12 w-full items-center justify-center rounded-lg bg-amber-500 px-6 text-[18px] font-semibold text-slate-950 transition-colors hover:bg-amber-600 focus-ring';
+const OUTLINE_BUTTON =
+  'inline-flex h-12 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-6 text-[18px] font-semibold text-amber-700 transition-colors hover:bg-amber-50 focus-ring';
+
+const Page = ({ children }: { children: ReactNode }) => (
+  <div className="flex flex-1 items-start justify-center bg-gray-100 px-5 py-10 sm:py-16">
+    <div className="w-full max-w-[1062px] rounded-2xl bg-white px-5 py-8 sm:px-12 sm:py-10">
+      {children}
+    </div>
+  </div>
+);
+
+const Title = ({ children }: { children: ReactNode }) => (
+  <h1 className="text-center text-[28px] leading-[1.2] font-bold text-slate-600 sm:text-[36px]">
+    {children}
+  </h1>
+);
+
+const InvalidLink = () => (
+  <Page>
+    <Title>This link is invalid or has expired</Title>
+    <p className="mt-4 text-center text-[16px] text-slate-600">
+      The invitation may have been cancelled, used already, or it is too old. Ask the organisation
+      that invited you to send a new one.
+    </p>
+  </Page>
+);
+
+const useSkills = (testId: number) => {
+  const { data } = useQuery(catalogQueries.test(testId));
+  return data;
+};
+
+const SkillChips = ({ testId }: { testId: number }) => {
+  const labelId = useId();
+  const test = useSkills(testId);
+  if (!test || test.subskills.length === 0) return null;
+
+  return (
+    <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-16">
+      <p id={labelId} className="text-[16px] text-slate-600">
+        Skills to be Tested
+      </p>
+      <ul aria-labelledby={labelId} className="flex flex-wrap justify-center gap-4 sm:gap-6">
+        {test.subskills.map((skill) => (
+          <li
+            key={skill}
+            className="rounded-xl bg-gray-200 px-4 py-4 text-[16px] font-medium text-slate-600 shadow-[0_2px_4px_rgba(32,37,49,0.12)]"
+          >
+            {skill}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+// Before signing in: who invited the person, to what, and how to carry on
+const Welcome = ({ invitation }: { invitation: InvitationPublic }) => {
+  const location = useLocation();
+
+  return (
+    <Page>
+      <div className="flex flex-col gap-10">
+        <div className="flex flex-col items-center gap-4 text-center text-[18px] text-slate-500 sm:text-[20px]">
+          <h1 className="sr-only">Your test invitation</h1>
+          <p>
+            Invited by: <span className="font-medium text-slate-600">{invitation.invited_by}</span>
+          </p>
+          <p>
+            Test: <span className="font-medium text-slate-600">{invitation.test_title}</span>
+          </p>
+        </div>
+
+        <SkillChips testId={invitation.test_id} />
+
+        <p className="text-center text-[20px] font-medium text-slate-600 sm:text-[24px]">
+          Expires on {formatLongDate(invitation.expires_at)}.
+        </p>
+
+        <p className="flex items-start gap-4 bg-gray-100 px-5 py-5 text-[15px] leading-[1.6] text-slate-700 sm:px-6 sm:text-[16px]">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white"
+          >
+            <LuCheck size={12} strokeWidth={3} />
+          </span>
+          When you start, you agree to share this test’s result with {invitation.invited_by}. They
+          see your score, level, strengths and weaknesses for this test only, not your other results
+          or your answers.
+        </p>
+
+        <div className="grid gap-8 md:grid-cols-2 md:gap-16">
+          <section className="flex flex-col justify-between gap-8 rounded-sm border border-slate-200 p-5 shadow-[0_2px_6px_rgba(32,37,49,0.06)]">
+            <div className="flex flex-col gap-3">
+              <h2 className="text-[26px] font-semibold text-slate-700 sm:text-[32px]">
+                For New Candidate
+              </h2>
+              <p className="text-[16px] text-slate-600">
+                Create your account with the email address this invitation was sent to. Your test
+                then waits for you in Tasks.
+              </p>
+            </div>
+            <Link to={AUTH_PATHS.signUp} state={{ from: location }} className={AMBER_BUTTON}>
+              Create Account and Continue
+            </Link>
+          </section>
+
+          <section className="flex flex-col justify-between gap-8 rounded-sm border border-slate-200 p-5 shadow-[0_2px_6px_rgba(32,37,49,0.06)]">
+            <div className="flex flex-col gap-3">
+              <h2 className="text-[26px] font-semibold text-slate-700 sm:text-[32px]">
+                For Existing Account
+              </h2>
+              <p className="text-[20px] text-slate-500 sm:text-[24px]">Already have an account?</p>
+            </div>
+            <Link to={AUTH_PATHS.signIn} state={{ from: location }} className={OUTLINE_BUTTON}>
+              Sign in to Continue
+            </Link>
+          </section>
+        </div>
+      </div>
+    </Page>
+  );
+};
+
+const RULES = [
+  'Find a quiet space where you will not be interrupted',
+  'Answer on your own, without help from people or tools',
+  'Your answers are saved as you go',
+  'You have just one attempt',
+] as const;
+
+const Fact = ({ label, value }: { label: string; value: ReactNode }) => (
+  <div className="flex flex-col items-center justify-center gap-5 rounded-xl bg-gray-200 px-4 py-10 text-center text-[16px] text-slate-600 sm:text-[17px]">
+    <dt>{label}</dt>
+    <dd>{value}</dd>
+  </div>
+);
+
+// Signed in: what the test is, the rules, and the start button
+const Ready = ({ token, invitation }: { token: string; invitation: InvitationPublic }) => {
+  const navigate = useNavigate();
+  const accept = useAcceptInvitation(token);
+  const test = useSkills(invitation.test_id);
+  const [agreed, setAgreed] = useState(false);
+  const rulesId = useId();
+  const attemptId = invitation.status === 'accepted' ? invitation.attempt_id : null;
+
+  const open = (id: number) => {
+    saveAttempt({ testId: invitation.test_id, title: invitation.test_title, attemptId: id });
+    navigate(`/tests/${invitation.test_id}/attempt`);
+  };
+
+  const start = () =>
+    accept.mutate(undefined, { onSuccess: (accepted) => open(accepted.attempt_id) });
+
+  return (
+    <Page>
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-4">
+          <Title>Show What You Can Really Do</Title>
+          <p className="mx-auto max-w-[70ch] text-[16px] font-semibold text-slate-600 sm:text-[17px]">
+            {invitation.invited_by} invites you to take a skill test in {invitation.test_title}.
+            This is your chance to let your real skill speak, not your CV.
+          </p>
+          {invitation.message && (
+            <blockquote className="mx-auto max-w-[70ch] border-l-4 border-amber-500 pl-4 text-[15px] text-slate-700 italic">
+              {invitation.message}
+            </blockquote>
+          )}
+        </div>
+
+        <dl className="grid gap-4 sm:grid-cols-3 sm:gap-10">
+          <Fact label="Candidate" value={invitation.full_name} />
+          <Fact label="Duration" value={`${invitation.duration_minutes} mins`} />
+          {test && <Fact label="Questions" value={test.question_count} />}
+        </dl>
+
+        <section
+          aria-labelledby={rulesId}
+          className="flex flex-col gap-4 rounded-xl bg-gray-100 py-5"
+        >
+          <h2 id={rulesId} className="px-5 text-[28px] font-semibold text-slate-600 sm:text-[34px]">
+            Before You Start
+          </h2>
+          <ul className="flex flex-col gap-5 px-5 text-[16px] text-slate-600 sm:text-[17px]">
+            {RULES.map((rule) => (
+              <li key={rule} className="flex items-center gap-5">
+                <span
+                  aria-hidden="true"
+                  className="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white"
+                >
+                  <LuCheck size={12} strokeWidth={3} />
+                </span>
+                {rule}
+              </li>
+            ))}
+          </ul>
+          <p className="flex items-center gap-5 rounded-lg bg-red-600 px-5 py-2 text-[16px] font-medium text-white sm:text-[17px]">
+            <span
+              aria-hidden="true"
+              className="flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-white"
+            >
+              <LuCheck size={11} strokeWidth={3} />
+            </span>
+            One attempt only: the time cannot be paused once started
+          </p>
+        </section>
+
+        {accept.isError && <Alert variant="error">{describeError(accept.error)}</Alert>}
+
+        {attemptId !== null && !accept.isSuccess ? (
+          <Button
+            variant="accent"
+            onClick={() => open(attemptId)}
+            className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"
+          >
+            Continue the Test
+          </Button>
+        ) : (
+          <div className="flex flex-col gap-5">
+            <Checkbox
+              label={`I agree to share this result with ${invitation.invited_by}`}
+              checked={agreed}
+              onChange={(event) => setAgreed(event.target.checked)}
+            />
+            <Button
+              variant="accent"
+              disabled={!agreed}
+              isLoading={accept.isPending || accept.isSuccess}
+              onClick={start}
+              className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"
+            >
+              Start Test Now
+            </Button>
+          </div>
+        )}
+
+        <p className="text-center text-[14px] text-slate-600">
+          Note that once you start, you cannot pause the timer.
+        </p>
+      </div>
+    </Page>
+  );
+};
+
+const Finished = ({ invitation }: { invitation: InvitationPublic }) => (
+  <Page>
+    <Title>You have finished this test</Title>
+    <p className="mt-4 text-center text-[16px] text-slate-600">
+      {invitation.invited_by} has your result for {invitation.test_title}.
+    </p>
+  </Page>
+);
+
+const InvitationDetails = ({ token }: { token: string }) => {
+  const user = useUser();
+  const { data: invitation, isError } = useQuery(recruiterQueries.invitation(token));
+
+  if (isError) return <InvalidLink />;
+  if (!invitation) return <PageLoader title="Checking your invitation" className="flex-1" />;
+  if (invitation.status === 'expired' || invitation.status === 'revoked') return <InvalidLink />;
+  if (invitation.status === 'completed') return <Finished invitation={invitation} />;
+
+  // Invitations go to accounts: the invited person signs in with the email they were invited at
+  return user ? (
+    <Ready token={token} invitation={invitation} />
+  ) : (
+    <Welcome invitation={invitation} />
+  );
+};
+
+export const Invitation = () => {
+  const { token } = useParams();
+
+  if (!token) return <Navigate to="/page-not-found" replace />;
+
+  return <InvitationDetails key={token} token={token} />;
+};
