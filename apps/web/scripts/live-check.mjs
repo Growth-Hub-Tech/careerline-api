@@ -7,7 +7,7 @@ if (!SITE_URL) {
   );
   process.exit(1);
 }
-const API_URL = process.env.API_URL ?? 'https://careerline-api.onrender.com';
+const API_URL = process.env.API_URL ?? 'https://134-209-189-0.sslip.io';
 
 const checks = [
   {

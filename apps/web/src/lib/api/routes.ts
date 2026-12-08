@@ -1,5 +1,5 @@
 // Every API address the site calls, relative to VITE_API_URL (…/api/v1). Checked against
-// docs/openapi.json by routes.test.ts.
+// apps/api/openapi.json (the API's own contract) by routes.test.ts.
 const segment = (value: string) => encodeURIComponent(value);
 
 export const API_ROUTES = {

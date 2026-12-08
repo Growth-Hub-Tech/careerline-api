@@ -13,27 +13,26 @@ Scores are decision support only. Every report says so.
 
 ## Running locally
 
+The website is `apps/web` in the CareerLine monorepo. From the repository root:
+
 ```bash
-git clone https://github.com/Growth-Hub-Tech/careerline.git
-cd careerline
-npm ci
-npm run dev
+make install
+make dev-web        # or: make dev (the API and the website together)
 ```
 
-`npm run dev` talks to an API on your machine (`http://localhost:8000/api/v1`, from `.env.development`). To use the test server instead, copy `.env.example` to `.env.local`: it sets `VITE_API_URL` to the test API. `.env.example` lists every setting.
+The dev server talks to an API on your machine (`http://localhost:8000/api/v1`, from `.env.development`). `.env.example` lists every setting; put local overrides in `.env.local`.
 
 ## Scripts
 
-| Command                 | What it does                                                   |
-| ----------------------- | -------------------------------------------------------------- |
-| `npm run dev`           | Starts the site at http://localhost:5173                       |
-| `npm run test`          | Runs the unit tests                                            |
-| `npm run type-check`    | Checks the TypeScript types                                    |
-| `npm run lint`          | Checks the code style rules                                    |
-| `npm run build`         | Builds the site into `dist/` (needs `VITE_API_URL` set)        |
-| `npm run build:staging` | Builds the test site, talking to the test API (`.env.staging`) |
-| `npm run size`          | Fails if a built file is over its size limit (run after build) |
-| `npm run api:types`     | Regenerates the API types from `docs/openapi.json`             |
+| Command          | What it does                                                   |
+| ---------------- | -------------------------------------------------------------- |
+| `pnpm dev`       | Starts the site at http://localhost:5173                       |
+| `pnpm test`      | Runs the unit tests                                            |
+| `pnpm typecheck` | Checks the TypeScript types                                    |
+| `pnpm lint`      | Checks the code style rules                                    |
+| `pnpm build`     | Builds the site into `dist/` (needs `VITE_API_URL` set)        |
+| `pnpm size`      | Fails if a built file is over its size limit (run after build) |
+| `pnpm api:types` | Regenerates the API types from `../api/openapi.json`           |
 
 CI runs lint, format, type-check, tests, build and the size check on every pull request.
 
@@ -49,27 +48,36 @@ src/
   lib/user/      the signed-in user: store, provider, sign in and out
   lib/           helpers per area (tests, beginner, payments, organisation, recruiter, tasks)
   test/          fixtures and test setup
-docs/openapi.json  the API description the types are generated from
 ```
 
 ## The API
 
 Replies come as `{ success, data }`. Errors become an `ApiError` with a status, code, message and reference.
 
-- **Routes**: every API address is in `src/lib/api/routes.ts` (`API_ROUTES`). A test checks each one against `docs/openapi.json`.
+- **Routes**: every API address is in `src/lib/api/routes.ts` (`API_ROUTES`). A test checks each one against the API's own contract, `apps/api/openapi.json`.
 - **Requests**: `apiGet`, `apiPost`, `apiPut`, `apiPatch` and `apiDelete` (`src/lib/api`) take the route, then the payload, then options (`query`, `signal`, `auth: false` for requests that need no session).
 - **Data**: pages read and write through TanStack Query (`@tanstack/react-query` v5). `src/lib/api/queries/` has a `queryOptions` factory for every read and a hook for every write; each write updates or refreshes the cached data it changes, so pages never do. Cache keys are in `queryKeys.ts`, defaults in `queryClient.ts`: 30 s fresh, 10 min for catalogues, one retry for a dropped connection or a server error, no refetch on window focus.
 - **The signed-in user**: a Zustand store (`src/lib/user/store.ts`) keeps who is signed in and the type chosen on Get started. `UserProvider` checks a remembered user against `GET /accounts/me`, and clears all cached data when the user changes or signs out. `RequireAccess` is the only page guard.
 
 Signing in sets the API's `careerline_session` cookie (HttpOnly, so page scripts never see the token), and every request is sent with `credentials: 'include'`. The browser only keeps the user's name, email and type. A 401 on a signed-in request signs the user out. The API must list the site's origin in its `CORS_ORIGINS`, and in production the site and the API must share a domain (for example `careerline.ng` and `api.careerline.ng`) for the cookie to be sent.
 
-To update the types after the API changes, copy `openapi.json` from the careerline-api repository (the test server also serves it at `/openapi.json`; production does not), then regenerate them:
+After the API changes, regenerate its contract and these types from the repository root:
 
 ```bash
-cp ../careerline-api/openapi.json docs/openapi.json
-npm run api:types
+make openapi
 ```
 
 ## Deploying
 
-The site is deployed on Netlify from `main`, and the test site from `dev` (`npm run build:staging`). A build fails unless `VITE_API_URL` is set: `netlify.toml` sets it for the live site, so set it in Netlify for the other deploy contexts. `netlify.toml` also sets the build, the proxy that sends the live site's `/api/*` calls to the API server, the single-page redirect, security headers and caching; the build writes the Content-Security-Policy into `dist/_headers`, allowing requests only to the site and the API in `VITE_API_URL`. The test site (`--mode staging`) also tells search engines not to index it. After each deploy, the **Live check** workflow opens the site and the API health check. See `docs/launch-checklist.md` before a release.
+The site is deployed on Netlify from `main` (site settings: Base directory = the repository root, Package directory = `apps/web`). There is no staging site. `apps/web/netlify.toml` sets:
+
+- the build (`turbo`), with `turbo-ignore` so an API-only commit doesn't rebuild the site
+- `VITE_API_URL` for the live site
+- the proxy that sends `/api/*` calls to the API server
+- the single-page redirect, security headers and caching
+
+The build writes the Content-Security-Policy into `dist/_headers`, allowing requests only to the site and the API in `VITE_API_URL`.
+
+Deploy previews and branch deploys call the production API through their own `/api` proxy and tell search engines not to index them. The API refuses their writes, because their addresses aren't in `CORS_ORIGINS`.
+
+After each deploy, the **Live check** workflow opens the site and the API health check. See `docs/launch-checklist.md` before a release.

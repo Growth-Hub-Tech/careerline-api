@@ -38,11 +38,9 @@ tests/
 
 ## Setup
 
-You need Python 3.13 and a Postgres database.
+You need Python 3.13 and a Postgres database. The API is `apps/api` in the CareerLine monorepo: `make install` at the repository root creates `apps/api/.venv` (see the root README for every `make` command). By hand, from `apps/api`:
 
 ```bash
-git clone https://github.com/Growth-Hub-Tech/tech-assessment-service.git
-cd tech-assessment-service
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env               # then set DATABASE_URL and SECRET_KEY
@@ -159,6 +157,8 @@ docker run --rm -p 8000:8000 --env-file .env -e DATABASE_URL=postgresql://USER:P
 ```
 
 ## Deployment (Render)
+
+Not used any more: production runs on the Droplet (above) and there is no test server. `render.yaml` is kept for reference only.
 
 `render.yaml` is a Render Blueprint for the test server: the web service (`pip install -r requirements.txt`, then `bash scripts/start.sh`, which migrates before starting, health check on `/healthz`), a background worker (`python -m app.worker`, runs the background jobs; on the free plan set `RUN_JOBS_IN_WEB=true` on the web service instead) and a Postgres 16 database. Render generates `SECRET_KEY`; set `CORS_ORIGINS` (the website's address) and optionally `OPENAI_API_KEY` in the dashboard. See [docs/api.md](docs/api.md#test-server-render).
 

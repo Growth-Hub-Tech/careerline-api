@@ -23,6 +23,7 @@ jobs:
           node-version: 22.x
 
       - name: 🌍 Check the live site and the API
-        run: node scripts/live-check.mjs
+        run: node apps/web/scripts/live-check.mjs
         env:
+          API_URL: ${{ vars.API_URL || 'https://134-209-189-0.sslip.io' }}
           SITE_URL: ${{ github.event.inputs.site_url || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}

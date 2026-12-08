@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+.turbo/
+coverage/
+
+# Local documentation (setup and migration notes; the essentials are in README.md and AGENTS.md)
+/docs/
+
+# Environment variables (only .env.example files are committed)
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+*.log
+
+# Editors and OS files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Python (the API's own .gitignore covers apps/api)
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

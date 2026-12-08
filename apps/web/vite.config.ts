@@ -58,12 +58,20 @@ const securityHeaders = (connectTo: readonly string[], noindex: boolean): Plugin
 export default defineConfig(({ command, mode }) => {
   const plugins = [react(), tailwindcss()];
 
+  // Netlify deploy previews and branch deploys (CONTEXT is set by Netlify) call the API through
+  // their own /api proxy, so the sign-in cookie stays on their address. They are never indexed.
+  const netlifyContext = process.env.CONTEXT;
+  const isNetlifyPreview = Boolean(netlifyContext) && netlifyContext !== 'production';
+  if (command === 'build' && isNetlifyPreview && process.env.DEPLOY_PRIME_URL) {
+    process.env.VITE_API_URL = `${process.env.DEPLOY_PRIME_URL}/api/v1`;
+  }
+
   // A build without the API address would call the website's own host instead: refuse it
   if (command === 'build') {
     const env = loadEnv(mode, process.cwd(), 'VITE_');
     const connectTo = [originOf('VITE_API_URL', env.VITE_API_URL)];
     if (env.VITE_SENTRY_DSN) connectTo.push(originOf('VITE_SENTRY_DSN', env.VITE_SENTRY_DSN));
-    plugins.push(securityHeaders(connectTo, mode === 'staging'));
+    plugins.push(securityHeaders(connectTo, isNetlifyPreview));
   }
 
   return {

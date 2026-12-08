@@ -1,13 +1,14 @@
+# The website (apps/web) in the monorepo. Netlify site settings: Base directory = (repo root),
+# Package directory = apps/web. Production deploys main; deploy previews and branch deploys call
+# the production API through their own /api proxy (vite.config.ts) and are never indexed.
 [build]
-  publish = "dist"
-  command = "npm run build"
+  command = "pnpm exec turbo run build --filter=@careerline/web"
+  publish = "apps/web/dist"
+  # Skip the build when nothing the website depends on changed (an API-only commit)
+  ignore = "npx --yes turbo-ignore@2 @careerline/web"
 
 [build.environment]
   NODE_VERSION = "22"
-
-# The test site: branch deploys of dev talk to the test API (.env.staging)
-[context.dev]
-  command = "npm run build:staging"
 
 # The live site calls the API on its own address, so the sign-in cookie (SameSite=Lax) is sent
 [context.production.environment]

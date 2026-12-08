@@ -1,4 +1,4 @@
-import specText from '../../../docs/openapi.json?raw';
+import specText from '../../../../api/openapi.json?raw';
 import { API_ROUTES } from './routes';
 
 interface Spec {
