@@ -1,30 +1,31 @@
-# Environment variables (only .env.example is committed)
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+.turbo/
+coverage/
+
+# Local documentation (setup and migration notes; the essentials are in README.md and AGENTS.md)
+/docs/
+
+# Environment variables (only .env.example files are committed)
 .env
 .env.*
 !.env.example
-
-# Virtual environments
-.venv/
-venv/
-.python-version
-
-# Python and tool caches
-__pycache__/
-*.pyc
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+*.local
 
 # Logs
 *.log
 
 # Editors and OS files
-.vscode/
 .idea/
+.vscode/*
+!.vscode/extensions.json
 .DS_Store
 
-# Output of scripts/check_questions.py and scripts/rebalance_distractors.py
-biased.csv
-review.csv
-rebalanced_review.csv
-rebalanced_updates.sql
+# Python (the API's own .gitignore covers apps/api)
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

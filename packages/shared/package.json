@@ -1,0 +1,26 @@
+{
+  "name": "@careerline/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API client, API types (generated from apps/api/openapi.json), formatting helpers and constants shared by every CareerLine frontend",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "api:types": "openapi-typescript ../../apps/api/openapi.json -o src/api/schema.d.ts"
+  },
+  "devDependencies": {
+    "@careerline/eslint-config": "workspace:*",
+    "@careerline/typescript-config": "workspace:*",
+    "eslint": "^9.39.1",
+    "jsdom": "^29.1.1",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.4",
+    "vitest": "^5.0.5"
+  }
+}

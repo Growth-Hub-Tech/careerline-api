@@ -35,6 +35,9 @@ jobs:
   quality:
     name: Lint, format and types
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,7 +47,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: apps/api/requirements*.txt
 
       - name: Install Python dependencies
         run: pip install -r requirements-dev.txt
@@ -64,6 +67,9 @@ jobs:
   test:
     name: Migrations, startup and tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
     services:
       postgres:
         image: postgres:16
@@ -94,7 +100,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: apps/api/requirements*.txt
 
       - name: Install Python dependencies
         run: pip install -r requirements-dev.txt
@@ -154,9 +160,46 @@ jobs:
           git archive HEAD | tar -x -C "$RUNNER_TEMP/tree"
           "$RUNNER_TEMP/gitleaks" dir "$RUNNER_TEMP/tree" --redact --no-banner --verbose
 
+  web:
+    name: Websites and shared packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm (version from package.json packageManager)
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Root files lint
+        run: pnpm exec eslint .
+
+      - name: Lint, types, tests, build and bundle size
+        run: pnpm exec turbo run lint typecheck test build size --filter='!@careerline/api'
+        env:
+          # The production build checks this is a full URL and writes it into the CSP
+          VITE_API_URL: https://career-line.netlify.app/api/v1
+
+      - name: Dependency audit (report only)
+        run: pnpm audit --prod || echo "::warning::pnpm audit found vulnerable dependencies; see this job's log."
+
   audit:
     name: Dependency audit (report only)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
     steps:
       - name: Checkout
         uses: actions/checkout@v4

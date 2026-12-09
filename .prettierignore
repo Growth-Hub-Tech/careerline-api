@@ -1,0 +1,10 @@
+# The Python API is formatted by ruff (make format)
+apps/api/
+
+dist
+coverage
+node_modules
+.turbo
+pnpm-lock.yaml
+**/schema.d.ts
+/docs/

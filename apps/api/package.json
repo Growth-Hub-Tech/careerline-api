@@ -1,0 +1,13 @@
+{
+  "name": "@careerline/api",
+  "private": true,
+  "description": "Lets turbo and make run the Python API's tools. No Node code: the API is Python (see requirements.txt).",
+  "scripts": {
+    "dev": "scripts/py uvicorn app.main:app --reload --port ${PORT:-8000}",
+    "lint": "scripts/py ruff check . && scripts/py ruff format --check .",
+    "typecheck": "scripts/py mypy",
+    "test": "scripts/py pytest",
+    "build": "scripts/py python scripts/export_openapi.py --check",
+    "openapi": "scripts/py python scripts/export_openapi.py"
+  }
+}
