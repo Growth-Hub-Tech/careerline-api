@@ -4,7 +4,7 @@ scripts/check_questions.py both use it."""
 
 import pytest
 
-from app.services.question_quality import (
+from app.question_bank.question_quality import (
     Option,
     QuestionIn,
     QuestionStatus,

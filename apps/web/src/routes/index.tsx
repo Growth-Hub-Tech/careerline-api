@@ -3,6 +3,7 @@ import { MainLayout } from './MainLayout/MainLayout.tsx';
 import { NoFooterLayout } from './NoFooterLayout/NoFooterLayout.tsx';
 import { AppLayout } from './AppLayout/AppLayout.tsx';
 import { TestFrame } from './TestFrame/TestFrame.tsx';
+import { guard } from './guards/guard.tsx';
 import { RequireAccess } from './guards/RequireAccess.tsx';
 import { SessionRoot } from './SessionRoot.tsx';
 import { accessFor } from './access';
@@ -20,7 +21,6 @@ import {
   Settings,
   Support,
   Tasks,
-  Users,
   AttemptReview,
 } from '../pages';
 import {
@@ -31,26 +31,11 @@ import {
   Billing,
   Reports,
   Report,
-  Candidates,
-  CandidateReport,
-  TeamAudits,
-  StaffUpload,
-  StartAudit,
-  AuditProgress,
-  TeamHeatmap,
-  TeamSummary,
-  EmployeeReport,
-  CompanyTargets,
 } from './lazyPages';
 import { NotFound } from '../components/NotFound/NotFound.tsx';
 import { NoAccess } from '../components/NoAccess';
 import { authRoutes } from '../authRoutes';
-import type { UserType } from '../lib/user';
-
-const guard = (allow: readonly UserType[], children: RouteObject[]): RouteObject => ({
-  element: <RequireAccess allow={allow} />,
-  children,
-});
+import { organisationRoutes } from '../features/organisation';
 
 export const getRoutes = (): RouteObject[] => [
   {
@@ -79,23 +64,9 @@ export const getRoutes = (): RouteObject[] => [
                 { path: '/reports', element: <Reports /> },
                 { path: '/reports/:reportId', element: <Report /> },
               ]),
-              guard(accessFor('/candidates'), [
-                { path: '/candidates', element: <Candidates /> },
-                { path: '/candidates/:candidateId', element: <CandidateReport /> },
-              ]),
-              guard(accessFor('/team'), [
-                { path: '/team', element: <TeamAudits /> },
-                { path: '/team/import', element: <StaffUpload /> },
-                { path: '/team/audits/new', element: <StartAudit /> },
-                { path: '/team/heatmap', element: <TeamHeatmap /> },
-                { path: '/team/summary', element: <TeamSummary /> },
-                { path: '/team/members/:memberId', element: <EmployeeReport /> },
-                { path: '/team/targets', element: <CompanyTargets /> },
-                { path: '/team/audits/:auditId', element: <AuditProgress /> },
-              ]),
+              ...organisationRoutes,
               { path: '/tasks', element: <Tasks /> },
               { path: '/attempts/:attemptId/review', element: <AttemptReview /> },
-              guard(accessFor('/users'), [{ path: '/users', element: <Users /> }]),
             ],
           },
           {

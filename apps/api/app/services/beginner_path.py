@@ -35,7 +35,7 @@ from app.core.exceptions import BadRequestError
 from app.models.beginner import BeginnerIntake
 from app.models.programmes import Programme, ProgrammeRole
 from app.models.roles import JobRole, JobRoleSkill
-from app.repositories.question_repo import testable_skill_ids
+from app.question_bank.question_repo import testable_skill_ids
 from app.schemas.beginner_path import (
     BeginnerPath,
     CareerPathRecommendation,

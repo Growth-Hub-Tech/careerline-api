@@ -6,17 +6,16 @@ app/core/permissions.authorize (a global dependency) before it runs.
 
 from fastapi import Depends, Request
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.accounts.session_service import CurrentSession, find_active_session
 from app.api import API_PREFIX
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.security import SESSION_COOKIE, decode_token
 from app.db.session import get_db
 from app.models.models import Learner
-from app.models.organisations import OrganisationMember
-from app.services.session_service import CurrentSession, find_active_session
+from app.organisations.access import Membership, membership_of
 
 __all__ = [
     "get_db",
@@ -91,14 +90,10 @@ async def get_current_learner(current: CurrentSession = Depends(get_current_sess
 async def current_membership(
     current: CurrentSession | None = Depends(optional_current_session),
     db: AsyncSession = Depends(get_db, scope="function"),
-) -> OrganisationMember | None:
+) -> Membership | None:
     if current is None:
         return None
-    return await db.scalar(
-        select(OrganisationMember).where(
-            OrganisationMember.learner_id == current.learner.learner_id
-        )
-    )
+    return await membership_of(db, current.learner.learner_id)
 
 
 # Stops a logged-in learner from reading or changing another learner's data

@@ -10,64 +10,22 @@ rule before the route runs:
 - an organisation permission: signed in, member of an organisation whose role grants the
   permission, and when the path names an organisation, it is the caller's (403 otherwise)
 
-What each organisation role may do is ROLE_PERMISSIONS. Ownership of single records (an attempt,
+What each organisation role may do is ROLE_PERMISSIONS (app/organisations/access.py). Ownership of single records (an attempt,
 a payment) is still checked by the route that loads the record.
 """
 
 from dataclasses import dataclass
-from enum import StrEnum
 
 from fastapi import Depends, Request
 
+from app.accounts.session_service import CurrentSession
 from app.api import API_PREFIX
 from app.api.deps import credentials_error, current_membership, optional_current_session
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.core.logging import get_logger
-from app.models.organisations import OrganisationMember
-from app.services.session_service import CurrentSession
+from app.organisations.access import Membership, Permission, role_can
 
 logger = get_logger(__name__)
-
-
-class Role(StrEnum):
-    OWNER = "owner"
-    ADMIN = "admin"
-    RECRUITER = "recruiter"
-
-
-class Permission(StrEnum):
-    ORGANISATION_READ = "organisation.read"
-    USERS_READ = "organisation.users.read"
-    USERS_MANAGE = "organisation.users.manage"  # add, change and remove admins and recruiters
-    OWNERS_MANAGE = "organisation.owners.manage"  # make, demote and remove owners
-    TEAM_READ = "organisation.team.read"  # the audit roster (people being tested)
-    TEAM_MANAGE = "organisation.team.manage"
-    AUDITS_READ = "organisation.audits.read"  # audits, benchmarks, heatmap, targets
-    AUDITS_MANAGE = "organisation.audits.manage"
-    CANDIDATES_READ = "recruiter.candidates.read"
-    CANDIDATES_MANAGE = "recruiter.candidates.manage"
-    INVITATIONS_READ = "invitations.read"
-    INVITATIONS_MANAGE = "invitations.manage"
-
-
-ROLE_PERMISSIONS: dict[Role, set[Permission]] = {
-    Role.OWNER: set(Permission),
-    Role.ADMIN: set(Permission) - {Permission.OWNERS_MANAGE},
-    Role.RECRUITER: {
-        Permission.ORGANISATION_READ,
-        Permission.CANDIDATES_READ,
-        Permission.CANDIDATES_MANAGE,
-        Permission.INVITATIONS_READ,
-        Permission.INVITATIONS_MANAGE,
-    },
-}
-
-
-def role_can(role: str | None, permission: Permission) -> bool:
-    try:
-        return role is not None and permission in ROLE_PERMISSIONS[Role(role)]
-    except ValueError:
-        return False
 
 
 @dataclass(frozen=True)
@@ -226,7 +184,7 @@ def policy_key(method: str, path: str) -> str:
 async def authorize(
     request: Request,
     current: CurrentSession | None = Depends(optional_current_session),
-    membership: OrganisationMember | None = Depends(current_membership),
+    membership: Membership | None = Depends(current_membership),
 ) -> None:
     """Applies the route's rule. A global dependency: it runs before every route."""
     route = request.scope.get("route")

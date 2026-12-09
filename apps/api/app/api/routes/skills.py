@@ -6,7 +6,7 @@ from app.api.deps import get_db
 from app.core.exceptions import NotFoundError
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Skill, Subskill
-from app.repositories.question_repo import testable_skill_ids
+from app.question_bank.question_repo import testable_skill_ids
 
 router = APIRouter(prefix="/skills", tags=["Skills"], route_class=EnvelopeRoute)
 

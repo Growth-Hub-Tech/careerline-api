@@ -27,8 +27,17 @@ The apps keep their own detailed rules, which still apply:
 
 Each domain has one package that owns its rules and writes its tables. Everything else calls that package's functions.
 
-- **API:** `app/platform/` owns feature flags and the audit log. Organisations, questions, attempts, the OpenAI SDK and the Paystack client each have an owner (`app/organisations/`, `app/question_bank/`, `app/assessments/`, `app/ai/providers/`, `app/billing/providers/`) that code is moving into. `tests/test_architecture.py` lists who may use each one today and fails on anyone new. When you move code into its owner, remove it from that list.
-- **Web:** form schemas live in `packages/validation`, API routes and types in `packages/shared`, and components in `packages/ui`.
+- **API:** one package per domain.
+  - `app/organisations/`: organisations, their accounts and roles (`access.py`: roles, permissions, `membership_of`), the team audit, candidates and invitations.
+  - `app/assessments/`: taking a test, the adaptive engine, scoring and the attempt tables.
+  - `app/question_bank/`: questions and options.
+  - `app/accounts/`: sign-up, sign-in sessions, passwords and profiles.
+  - `app/platform/`: feature flags and the audit log.
+  - The OpenAI SDK and the Paystack client will move into `app/ai/providers/` and `app/billing/providers/`.
+
+  `tests/test_architecture.py` lists the modules outside each owner that still use its tables or SDK, and fails on anyone new. When you move code into its owner, remove it from that list. Routes take an organisation role as `access.Membership`, never the model.
+
+- **Web:** each domain's screens, data and routes live in `src/features/<domain>/` (today `features/organisation/`). Other code imports only the feature's `index.ts`, and ESLint enforces that. Form schemas live in `packages/validation`, API routes and types in `packages/shared`, and components in `packages/ui`. The account's `permissions` from `/accounts/me` decide what a screen offers (`accountCan`); the role rules live only in the API.
 
 ## Rules that protect production
 

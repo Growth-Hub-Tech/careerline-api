@@ -5,7 +5,7 @@ import heroImage from '../assets/beginner-hero.webp';
 import { Alert } from '@careerline/ui/Alert';
 import { CreditsStrip } from '../components/CreditsStrip';
 import { LINK_CLASS, PRIMARY_ACTION, SECONDARY_ACTION } from '@careerline/ui/Button';
-import { recruiterQueries } from '../lib/api/queries';
+import { recruiterQueries } from '../features/organisation';
 import { invitationTasks } from '../lib/tasks/buildTasks';
 import { useCurrentUser, type UserType } from '../lib/user';
 import { firstNameOf } from '@careerline/shared';

@@ -3,13 +3,8 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { QueryState } from '@careerline/ui/PageState';
 import { hasStatus } from '@careerline/shared';
-import {
-  beginnerQueries,
-  combineResults,
-  organisationQueries,
-  recruiterQueries,
-  resultQueries,
-} from '../lib/api/queries';
+import { beginnerQueries, combineResults, resultQueries } from '../lib/api/queries';
+import { organisationQueries, recruiterQueries } from '../features/organisation';
 import {
   beginnerTasks,
   invitationTasks,

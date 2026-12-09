@@ -19,6 +19,12 @@ const restrictedImports = {
       group: ['openai', 'openai/*', '@anthropic-ai/*', 'paystack', '@paystack/*'],
       message: 'Call the CareerLine API instead: AI and payments are handled only by the API.',
     },
+    {
+      // A feature folder (src/features/<name>) is used through its index only. Files inside the
+      // feature import each other with short relative paths, so this only stops outsiders.
+      group: ['**/features/*/*'],
+      message: 'Import from the feature itself (features/<name>), not from its files.',
+    },
   ],
 };
 

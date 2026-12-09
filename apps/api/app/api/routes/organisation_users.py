@@ -6,7 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import current_membership, get_current_session, get_db
 from app.core.exceptions import ForbiddenError
 from app.core.responses import EnvelopeRoute, errors
-from app.models.organisations import OrganisationMember
+from app.organisations import membership as members
+from app.organisations.access import Membership
 from app.schemas.common import Acknowledgement
 from app.schemas.organisation_users import (
     OrganisationUser,
@@ -14,7 +15,6 @@ from app.schemas.organisation_users import (
     OrganisationUserList,
     OrganisationUserUpdate,
 )
-from app.services import organisation_service
 
 router = APIRouter(
     prefix="/organisations/{organisation_id}/users",
@@ -26,8 +26,8 @@ router = APIRouter(
 
 
 async def acting_member(
-    membership: OrganisationMember | None = Depends(current_membership),
-) -> OrganisationMember:
+    membership: Membership | None = Depends(current_membership),
+) -> Membership:
     if membership is None:  # authorize has already refused; this is for the type checker
         raise ForbiddenError("This needs an organisation account")
     return membership
@@ -42,9 +42,9 @@ async def acting_member(
 async def list_organisation_users(
     organisation_id: int,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
-    users = await organisation_service.list_users(db, actor.organisation_id)
+    users = await members.list_users(db, actor.organisation_id)
     return OrganisationUserList(items=users, total=len(users))
 
 
@@ -61,9 +61,9 @@ async def add_organisation_user(
     organisation_id: int,
     data: OrganisationUserCreate,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
-    return await organisation_service.add_user(db, actor, str(data.email), data.role)
+    return await members.add_user(db, actor, str(data.email), data.role)
 
 
 @router.patch(
@@ -78,9 +78,9 @@ async def change_organisation_user_role(
     learner_id: int,
     data: OrganisationUserUpdate,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
-    return await organisation_service.change_role(db, actor, learner_id, data.role)
+    return await members.change_role(db, actor, learner_id, data.role)
 
 
 @router.delete(
@@ -94,7 +94,7 @@ async def remove_organisation_user(
     organisation_id: int,
     learner_id: int,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
-    await organisation_service.remove_user(db, actor, learner_id)
+    await members.remove_user(db, actor, learner_id)
     return Acknowledgement()

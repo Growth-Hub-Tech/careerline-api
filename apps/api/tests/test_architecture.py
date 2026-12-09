@@ -73,26 +73,7 @@ RULES = (
         "the organisation tables",
         _module("app.models.organisations", "app.models.recruiting", "app.models.audits"),
         owner="app/organisations/",
-        allowed=frozenset(
-            {
-                "app/api/deps.py",
-                "app/api/routes/accounts.py",
-                "app/api/routes/features.py",
-                "app/api/routes/invitations.py",
-                "app/api/routes/organisation_users.py",
-                "app/api/routes/organisations.py",
-                "app/api/routes/recruiter.py",
-                "app/core/permissions.py",
-                "app/services/audits.py",
-                "app/services/capability.py",
-                "app/services/invitation_completion.py",
-                "app/services/organisation_service.py",
-                "app/services/privacy.py",
-                "app/services/recruiting.py",
-                "app/services/subscriptions.py",
-                "app/services/team.py",
-            }
-        ),
+        allowed=frozenset(),
     ),
     Rule(
         "the question tables",
@@ -100,11 +81,10 @@ RULES = (
         owner="app/question_bank/",
         allowed=frozenset(
             {
-                "app/repositories/attempt_repo.py",
-                "app/repositories/question_repo.py",
+                "app/assessments/attempt_repo.py",
+                "app/assessments/test_taking_service.py",
                 "app/services/explanations.py",
                 "app/services/privacy.py",
-                "app/services/test_taking_service.py",
             }
         ),
     ),
@@ -123,13 +103,12 @@ RULES = (
             {
                 "app/api/routes/attempts.py",
                 "app/api/routes/learners.py",
+                "app/organisations/recruiting.py",
                 "app/repositories/recommendation_repo.py",
                 "app/services/explanations.py",
                 "app/services/privacy.py",
                 "app/services/programmes.py",
-                "app/services/recruiting.py",
                 "app/services/reports.py",
-                "app/services/test_taking_service.py",
             }
         ),
     ),
@@ -183,6 +162,11 @@ def test_only_the_owner_and_listed_modules_use_it(rule: Rule):
     assert outsiders == [], (
         f"{outsiders} use {rule.name}, which only {rule.owner} may use: call its functions"
     )
+
+
+@pytest.mark.parametrize("rule", RULES, ids=lambda rule: rule.name)
+def test_the_allowed_list_names_no_module_of_the_owner(rule: Rule):
+    assert not {path for path in rule.allowed if path.startswith(rule.owner)}
 
 
 @pytest.mark.parametrize("rule", RULES, ids=lambda rule: rule.name)

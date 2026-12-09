@@ -1639,6 +1639,11 @@ export interface components {
        * @description The role in organisation_id (owner and admin = organisation_admin)
        */
       organisation_role?: ('owner' | 'admin' | 'recruiter') | null;
+      /**
+       * Permissions
+       * @description What organisation_role may do (organisation.users.manage, ...), sorted; empty outside an organisation. The API checks every request itself.
+       */
+      permissions?: string[];
       /** Phone */
       phone: string | null;
     };

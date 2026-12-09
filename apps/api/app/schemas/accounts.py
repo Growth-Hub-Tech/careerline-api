@@ -24,6 +24,11 @@ class Account(BaseModel):
         default=None,
         description="The role in organisation_id (owner and admin = organisation_admin)",
     )
+    permissions: list[str] = Field(
+        default_factory=list,
+        description="What organisation_role may do (organisation.users.manage, ...), sorted; "
+        "empty outside an organisation. The API checks every request itself.",
+    )
     created_at: datetime
 
 

@@ -184,10 +184,10 @@ async def _load_demo_results(db: AsyncSession, professional: Learner) -> int:
     """The demo professional's finished tests, taken through the real test engine. Only once
     (skipped when they already have results) and only for skills that can be tested (none
     before the question bank is loaded)."""
+    from app.assessments import test_taking_service as taking
     from app.models.history import SkillHistory
     from app.models.models import AttemptStatus, Option, Question, Subskill, TestAttempt
-    from app.repositories.question_repo import readiness
-    from app.services import test_taking_service as taking
+    from app.question_bank.question_repo import readiness
 
     already = await db.scalar(
         select(SkillHistory.id).where(SkillHistory.learner_id == professional.learner_id).limit(1)

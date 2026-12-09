@@ -8,10 +8,10 @@ from app.api.deps import get_current_learner, get_db
 from app.api.routes.organisation_users import acting_member
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Learner
-from app.models.organisations import OrganisationMember
+from app.organisations import recruiting
+from app.organisations.access import Membership
 from app.schemas.common import Page
 from app.schemas.invitations import Invitation, InvitationCreate, InvitationPublic
-from app.services import recruiting
 
 router = APIRouter(prefix="/invitations", tags=["Invitations"], route_class=EnvelopeRoute)
 
@@ -35,7 +35,7 @@ FLOW = (
 async def send_invitation(
     data: InvitationCreate,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await recruiting.send_invitation(db, actor, data)
 
@@ -45,7 +45,7 @@ async def list_sent_invitations(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await recruiting.list_invitations(db, actor, limit, offset)
 
@@ -71,7 +71,7 @@ async def list_received_invitations(
 async def get_sent_invitation(
     invitation_id: int,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await recruiting.get_invitation(db, actor, invitation_id)
 
@@ -85,7 +85,7 @@ async def get_sent_invitation(
 async def revoke_invitation(
     invitation_id: int,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await recruiting.revoke_invitation(db, actor, invitation_id)
 

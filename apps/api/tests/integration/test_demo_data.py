@@ -8,11 +8,11 @@ import pytest
 from sqlalchemy import text
 
 from app.api import API_PREFIX
+from app.assessments.adaptive_engine import LEVEL_PLANS
 from app.core.config import settings
 from app.db import demo
 from app.db.demo import DEMO_ORGANISATION_ID as ORG_ID
 from app.db.seed import load as load_seeds
-from app.services.adaptive_engine import LEVEL_PLANS
 from tests.integration.conftest import login
 
 API = API_PREFIX

@@ -6,10 +6,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_session, get_db
 from app.api.routes.organisation_users import acting_member
 from app.core.responses import EnvelopeRoute, errors
-from app.models.organisations import OrganisationMember
+from app.organisations import recruiting
+from app.organisations.access import Membership
 from app.schemas.common import Page
 from app.schemas.recruiter import Candidate, CandidateCreate, CandidateReport, CandidateStatus
-from app.services import recruiting
 
 router = APIRouter(
     prefix="/recruiter",
@@ -32,7 +32,7 @@ async def list_candidates(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await recruiting.list_candidates(db, actor, status, limit, offset)
 
@@ -48,7 +48,7 @@ async def list_candidates(
 async def add_candidate(
     data: CandidateCreate,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await recruiting.add_candidate(db, actor, data)
 
@@ -57,7 +57,7 @@ async def add_candidate(
 async def get_candidate(
     candidate_id: int,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await recruiting.get_candidate(db, actor, candidate_id)
 
@@ -76,7 +76,7 @@ async def get_candidate_report(
     candidate_id: int,
     request: Request,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     def link(token: str) -> str:
         return str(request.url_for("download_result_report", token=token))

@@ -16,8 +16,8 @@ from datetime import UTC, timedelta
 from sqlalchemy import text
 
 from app.api import API_PREFIX
-from app.services import audits as audit_service
-from app.services import recruiting as recruiting_service
+from app.organisations import audits as audit_service
+from app.organisations import recruiting as recruiting_service
 from app.services import subscriptions as subscription_service
 from tests.integration.conftest import assert_error_envelope
 from tests.integration.test_audits import start, untestable  # noqa: F401 (fixtures)

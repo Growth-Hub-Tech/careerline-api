@@ -8,8 +8,9 @@ every kind of user and checks the answer matches the rule.
 from fastapi.routing import APIRoute
 
 from app.core import permissions
-from app.core.permissions import POLICIES, ROLE_PERMISSIONS, OrgPermission, Permission, Role
+from app.core.permissions import POLICIES, OrgPermission
 from app.main import app
+from app.organisations.access import ROLE_PERMISSIONS, Permission, Role
 
 
 def route_keys() -> set[str]:

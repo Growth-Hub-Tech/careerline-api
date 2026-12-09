@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import text
 
 from app.api import API_PREFIX
-from app.services import adaptive_engine
+from app.assessments import adaptive_engine
 from tests.integration.conftest import answer, assert_error_envelope, option_for
 
 API = API_PREFIX

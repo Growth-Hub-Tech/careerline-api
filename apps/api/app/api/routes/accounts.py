@@ -1,11 +1,13 @@
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.accounts import account_service
+from app.accounts.session_service import CurrentSession
 from app.api.deps import current_membership, get_current_session, get_db
 from app.core.rate_limit import client_ip
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Learner
-from app.models.organisations import OrganisationMember
+from app.organisations.access import Membership, permissions_for
 from app.schemas.accounts import (
     Account,
     AccountUpdate,
@@ -13,8 +15,6 @@ from app.schemas.accounts import (
     PasswordResetConfirm,
 )
 from app.schemas.common import Acknowledgement
-from app.services import account_service
-from app.services.session_service import CurrentSession
 
 router = APIRouter(prefix="/accounts", tags=["Accounts"], route_class=EnvelopeRoute)
 
@@ -26,7 +26,7 @@ ACCOUNT_TYPES = {
 }
 
 
-def account_of(learner: Learner, membership: OrganisationMember | None) -> Account:
+def account_of(learner: Learner, membership: Membership | None) -> Account:
     role = membership.role if membership else None
     return Account(
         account_id=learner.learner_id,
@@ -36,6 +36,7 @@ def account_of(learner: Learner, membership: OrganisationMember | None) -> Accou
         account_type=ACCOUNT_TYPES.get(role or "", "learner"),
         organisation_id=membership.organisation_id if membership else None,
         organisation_role=role,
+        permissions=sorted(permissions_for(role)),
         created_at=learner.created_at,
     )
 
@@ -44,7 +45,7 @@ def account_of(learner: Learner, membership: OrganisationMember | None) -> Accou
 @router.get("/me", response_model=Account, responses=errors(401))
 async def get_my_account(
     current: CurrentSession = Depends(get_current_session),
-    membership: OrganisationMember | None = Depends(current_membership),
+    membership: Membership | None = Depends(current_membership),
 ):
     return account_of(current.learner, membership)
 
@@ -53,7 +54,7 @@ async def get_my_account(
 async def update_my_account(
     data: AccountUpdate,
     current: CurrentSession = Depends(get_current_session),
-    membership: OrganisationMember | None = Depends(current_membership),
+    membership: Membership | None = Depends(current_membership),
     db: AsyncSession = Depends(get_db, scope="function"),
 ):
     learner = current.learner

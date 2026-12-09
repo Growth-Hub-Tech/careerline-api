@@ -1,7 +1,7 @@
 from sqlalchemy import text
 
 from app.api import API_PREFIX
-from app.services.adaptive_engine import DEFAULT_PLAN
+from app.assessments.adaptive_engine import DEFAULT_PLAN
 from tests.integration.conftest import answer, option_for, start_attempt, take_test
 
 API = API_PREFIX

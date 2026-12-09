@@ -1,7 +1,7 @@
 """The test catalogue: every skill that can be tested is a test.
 
 - test_id = 200 + skill_id (as in GET /roles); only skills whose every level has enough reviewed
-  questions are listed (app/repositories/question_repo.py).
+  questions are listed (app/question_bank/question_repo.py).
 - Every test is the adaptive test: all four levels. The number of questions and the time
   depend on the person's level (adaptive_engine.LEVEL_PLANS); the catalogue shows a first
   test's (DEFAULT_PLAN, JUNIOR).
@@ -12,14 +12,14 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.assessments.adaptive_engine import DEFAULT_PLAN
 from app.core.exceptions import NotFoundError
 from app.models.models import LevelName, Skill, Subskill
 from app.models.payments import TestPrice
 from app.models.roles import JobRoleSkill
-from app.repositories.question_repo import testable_skill_ids
+from app.question_bank.question_repo import testable_skill_ids
 from app.schemas.assessments import AssessmentAccess, AssessmentDetail, AssessmentSummary
 from app.schemas.common import Page
-from app.services.adaptive_engine import DEFAULT_PLAN
 from app.services.payments import credit_balance
 
 # A test is one skill's test: test_id = 200 + skill_id (the numbering every client already uses)

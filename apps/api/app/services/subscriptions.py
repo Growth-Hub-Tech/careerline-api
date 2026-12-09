@@ -40,9 +40,9 @@ from app.integrations import paystack
 from app.jobs.queue import enqueue
 from app.jobs.registry import job
 from app.models.models import Learner
-from app.models.organisations import OrganisationMember
 from app.models.payments import Payment
 from app.models.subscriptions import Subscription, SubscriptionPlan
+from app.organisations.access import membership_of
 from app.schemas.common import Money
 from app.schemas.subscriptions import Plan
 from app.schemas.subscriptions import Subscription as SubscriptionOut
@@ -209,12 +209,6 @@ async def resume(db: AsyncSession, learner_id: int) -> SubscriptionOut:
 # ---------- buying ----------
 
 
-async def _membership(db: AsyncSession, learner_id: int) -> OrganisationMember | None:
-    return await db.scalar(
-        select(OrganisationMember).where(OrganisationMember.learner_id == learner_id)
-    )
-
-
 async def _live_organisation_plan(db: AsyncSession, organisation_id: int) -> Subscription | None:
     for row in await db.scalars(
         select(Subscription).where(
@@ -233,7 +227,7 @@ async def plan_for_checkout(db: AsyncSession, learner: Learner, plan_id: int) ->
     if plan is None or not plan.is_active:
         raise NotFoundError(f"No subscription plan with id {plan_id}")
     if plan.audience != "individual":
-        member = await _membership(db, learner.learner_id)
+        member = await membership_of(db, learner.learner_id)
         if member is None:
             raise ForbiddenError(f"The {plan.name} plan is for organisation accounts")
         if plan.audience == "organisation":
@@ -281,7 +275,7 @@ async def activate(db: AsyncSession, payment: Payment, transaction: paystack.Tra
             await db.flush()
         organisation_id = None
         if plan.audience == "organisation":
-            member = await _membership(db, payment.learner_id)
+            member = await membership_of(db, payment.learner_id)
             organisation_id = member.organisation_id if member else None
         row = Subscription(
             learner_id=payment.learner_id,

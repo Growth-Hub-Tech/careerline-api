@@ -31,7 +31,7 @@ class AttemptStatus(str, enum.Enum):
     EXPIRED = "EXPIRED"  # the time ran out with too few answers for a result
 
 
-# set by the question-quality check when the seeds load (app/services/question_quality.py)
+# set by the question-quality check when the seeds load (app/question_bank/question_quality.py)
 class QuestionStatus(str, enum.Enum):
     ACTIVE = "ACTIVE"  # served in tests
     NEEDS_REVIEW = "NEEDS_REVIEW"  # has a blocking issue; not served

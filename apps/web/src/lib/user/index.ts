@@ -5,3 +5,4 @@ export { UserProvider } from './UserProvider';
 export { useCurrentUser, useUser } from './useUser';
 export { useRegister, useSignIn, useSignOut, useSignOutEverywhere } from './useAuth';
 export type { Registration } from './auth';
+export { accountCan } from './role';

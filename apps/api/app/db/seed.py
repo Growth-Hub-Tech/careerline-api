@@ -11,7 +11,7 @@ are moved past the highest id, so rows the app creates later get fresh ids.
 
 The seed files are the source of truth for the question bank: change a question there, in a pull
 request, and load again. Each question's status (ACTIVE, NEEDS_REVIEW, RETIRED) and issues come
-from the question-quality check (app/services/question_quality.py) plus the experts' decisions
+from the question-quality check (app/question_bank/question_quality.py) plus the experts' decisions
 in seeds/question_reviews.json, so they are worked out again on every load.
 """
 
@@ -40,7 +40,7 @@ from app.models.payments import CreditPack, TestPrice
 from app.models.programmes import Programme, ProgrammeRole, ProgrammeSkill
 from app.models.roles import JobRole, JobRoleSkill, JobTitle
 from app.models.subscriptions import SubscriptionPlan
-from app.services import question_quality as quality
+from app.question_bank import question_quality as quality
 
 SEEDS_DIR = Path(__file__).resolve().parents[2] / "seeds"
 BATCH = 1000

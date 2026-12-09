@@ -58,6 +58,14 @@
             "description": "The role in organisation_id (owner and admin = organisation_admin)",
             "title": "Organisation Role"
           },
+          "permissions": {
+            "description": "What organisation_role may do (organisation.users.manage, ...), sorted; empty outside an organisation. The API checks every request itself.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
           "phone": {
             "anyOf": [
               {

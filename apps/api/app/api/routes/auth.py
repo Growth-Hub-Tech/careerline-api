@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.accounts import account_service
+from app.accounts.session_service import CurrentSession, revoke_all_sessions, revoke_session
 from app.api.deps import get_current_session, get_db
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError
@@ -10,8 +12,6 @@ from app.core.responses import EnvelopeRoute, errors, ok
 from app.core.security import ACCESS_TOKEN_EXPIRE_MINUTES, SESSION_COOKIE
 from app.schemas.auth import RegisterRequest, TokenResponse
 from app.schemas.common import Acknowledgement
-from app.services import account_service
-from app.services.session_service import CurrentSession, revoke_all_sessions, revoke_session
 
 router = APIRouter(prefix="/auth", tags=["Authentication"], route_class=EnvelopeRoute)
 

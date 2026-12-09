@@ -6,8 +6,8 @@ fix in the same commit makes them pass.
 
 import pytest
 
+from app.accounts import account_service
 from app.api import API_PREFIX
-from app.services import account_service
 from tests.integration.conftest import PASSWORD, assert_error_envelope, login, take_test
 
 API = API_PREFIX

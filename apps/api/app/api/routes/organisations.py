@@ -8,7 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_session, get_db
 from app.api.routes.organisation_users import acting_member
 from app.core.responses import EnvelopeRoute, errors
-from app.models.organisations import OrganisationMember
+from app.organisations import audits, capability, team
+from app.organisations.access import Membership
 from app.schemas.common import Page
 from app.schemas.organisations import (
     Audit,
@@ -25,7 +26,6 @@ from app.schemas.organisations import (
     TargetsUpdate,
     TeamMember,
 )
-from app.services import audits, capability, team
 
 router = APIRouter(
     prefix="/organisations",
@@ -45,7 +45,7 @@ router = APIRouter(
 )
 async def get_my_organisation(
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await team.get_organisation(db, actor.organisation_id)
 
@@ -65,7 +65,7 @@ async def list_team_members(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await team.list_members(db, actor.organisation_id, department, limit, offset)
 
@@ -84,7 +84,7 @@ async def upload_roster(
     organisation_id: int,
     data: RosterUpload,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await team.upload_roster(db, actor.organisation_id, data)
 
@@ -101,7 +101,7 @@ async def list_audits(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await audits.list_audits(db, actor.organisation_id, limit, offset)
 
@@ -122,7 +122,7 @@ async def start_audit(
     organisation_id: int,
     data: AuditCreate,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await audits.create_audit(db, actor, data)
 
@@ -140,7 +140,7 @@ async def get_audit(
     organisation_id: int,
     audit_id: int,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await audits.get_audit(db, actor.organisation_id, audit_id)
 
@@ -156,7 +156,7 @@ async def start_draft_audit(
     organisation_id: int,
     audit_id: int,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await audits.start_audit(db, actor, audit_id)
 
@@ -178,7 +178,7 @@ async def retest_audit(
     audit_id: int,
     data: AuditRetest,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await audits.retest_audit(db, actor, audit_id, data)
 
@@ -195,7 +195,7 @@ async def get_audit_deltas(
     organisation_id: int,
     audit_id: int,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await audits.audit_deltas(db, actor.organisation_id, audit_id)
 
@@ -218,7 +218,7 @@ async def get_heatmap(
     group_by: GroupBy = "department",
     audit_id: int | None = None,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await capability.heatmap(db, actor.organisation_id, group_by, audit_id)
 
@@ -234,7 +234,7 @@ async def get_heatmap(
 async def get_targets(
     organisation_id: int,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await capability.get_targets(db, actor.organisation_id)
 
@@ -251,6 +251,6 @@ async def set_targets(
     organisation_id: int,
     data: TargetsUpdate,
     db: AsyncSession = Depends(get_db, scope="function"),
-    actor: OrganisationMember = Depends(acting_member),
+    actor: Membership = Depends(acting_member),
 ):
     return await capability.set_targets(db, actor.organisation_id, data)

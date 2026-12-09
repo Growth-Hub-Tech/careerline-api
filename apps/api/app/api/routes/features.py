@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import current_membership, get_db
 from app.core.responses import EnvelopeRoute
-from app.models.organisations import OrganisationMember
+from app.organisations.access import Membership
 from app.platform import flags
 from app.schemas.platform import Features
 
@@ -14,7 +14,7 @@ router = APIRouter(prefix="/features", tags=["Features"], route_class=EnvelopeRo
 # the routes behind a feature check the same flag on the server.
 @router.get("", response_model=Features)
 async def list_features(
-    membership: OrganisationMember | None = Depends(current_membership),
+    membership: Membership | None = Depends(current_membership),
     db: AsyncSession = Depends(get_db, scope="function"),
 ):
     organisation_id = membership.organisation_id if membership else None
