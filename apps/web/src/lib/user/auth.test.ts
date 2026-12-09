@@ -1,6 +1,6 @@
 import { apiGet, apiPost } from '../api';
-import { ApiError } from '../api/ApiError';
-import { SESSION_COOKIE_BLOCKED } from '../api/describeError';
+import { ApiError } from '@careerline/shared';
+import { SESSION_COOKIE_BLOCKED } from '@careerline/shared';
 import { account } from '../../test/fixtures/account';
 import { registerAccount, signInWithPassword, signOutOfApi } from './auth';
 

@@ -4,11 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { LuCircleCheck, LuTriangleAlert } from 'react-icons/lu';
 import { DecisionNote } from '../components/DecisionNote';
-import { QueryState } from '../components/PageState';
+import { QueryState } from '@careerline/ui/PageState';
 import { ProgrammeCard } from '../components/ProgrammeCard';
-import { StatusLabel } from '../components/StatusLabel';
+import { StatusLabel } from '@careerline/ui/StatusLabel';
 import type { HeatmapCell, JobTitle, RoleSkill, Target, TeamMember } from '../lib/api';
-import { Select } from '../components/Select';
+import { Select } from '@careerline/ui/Select';
 import {
   combineResults,
   organisationQueries,
@@ -18,7 +18,7 @@ import {
 import { MEMBER_STATUS } from '../lib/organisation/labels';
 import { compareToStandard, levelForTitle } from '../lib/organisation/levels';
 import { recommendationFor, summariseMember } from '../lib/organisation/memberSummary';
-import { firstNameOf, formatPercent } from '../lib/format';
+import { firstNameOf, formatPercent } from '@careerline/shared';
 import { LEVEL_LABELS } from '../lib/tests/catalog';
 
 interface SkillRowProps {

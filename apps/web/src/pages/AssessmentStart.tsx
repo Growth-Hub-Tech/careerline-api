@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { AuthText, AuthTitle, CardAuthLayout, DashedLink } from '../components/Auth';
-import { Button } from '../components/Button';
+import { Button } from '@careerline/ui/Button';
 import { readIntakeProgress } from '../lib/beginner/intakeProgress';
 
 export const AssessmentStart = () => {

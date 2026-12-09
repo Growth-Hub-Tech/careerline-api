@@ -1,10 +1,10 @@
 import { queryOptions } from '@tanstack/react-query';
 import { apiGet } from '..';
-import { hasStatus } from '../ApiError';
-import { fetchAll } from '../fetchAll';
+import { hasStatus } from '@careerline/shared';
+import { fetchAll } from '@careerline/shared';
 import { STALE_TIME } from '../queryClient';
 import { queryKeys } from '../queryKeys';
-import { API_ROUTES } from '../routes';
+import { API_ROUTES } from '@careerline/shared';
 import type {
   AssessmentAccess,
   AssessmentDetail,
@@ -15,7 +15,7 @@ import type {
   Role,
   RolePage,
   SkillsPage,
-} from '../types';
+} from '@careerline/shared';
 
 const PAGE_SIZE = 50;
 

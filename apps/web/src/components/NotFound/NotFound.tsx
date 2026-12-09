@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, PRIMARY_ACTION } from '../Button';
-import { ErrorPage } from '../ErrorPage';
+import { Button, PRIMARY_ACTION } from '@careerline/ui/Button';
+import { ErrorPage } from '@careerline/ui/ErrorPage';
 
 export const NotFound = () => {
   const navigate = useNavigate();

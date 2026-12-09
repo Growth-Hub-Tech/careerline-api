@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { Alert } from '../components/Alert';
-import { Button, PRIMARY_ACTION, SECONDARY_ACTION } from '../components/Button';
-import { PageLoader } from '../components/Loader';
+import { Alert } from '@careerline/ui/Alert';
+import { Button, PRIMARY_ACTION, SECONDARY_ACTION } from '@careerline/ui/Button';
+import { PageLoader } from '@careerline/ui/Loader';
 import { queryKeys } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import { paymentQueries } from '../lib/api/queries';
 import { clearReturn, readReturn } from '../lib/payments/checkoutReturn';
 import { describeCredits } from '../lib/tests/catalog';

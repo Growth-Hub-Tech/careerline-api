@@ -5,7 +5,7 @@ import type {
   InvitationPublic,
   ResultSummary,
   TeamMember,
-} from '../api/types';
+} from '@careerline/shared';
 
 export interface Task {
   readonly id: string;

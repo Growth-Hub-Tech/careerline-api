@@ -3,16 +3,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { useResetPassword } from '../../lib/api/queries';
-import { describeAuthError } from '../../lib/api/describeError';
+import { describeAuthError } from '@careerline/shared';
 import { applyFieldErrors } from '../../lib/forms/applyFieldErrors';
 import {
   RESET_PIN,
   resetPasswordSchema,
   type ResetPasswordValues,
 } from '../../lib/validation/auth';
-import { Alert } from '../Alert';
+import { Alert } from '@careerline/ui/Alert';
 import { AUTH_PATHS, AuthText, AuthTitle, CardAuthLayout, DashedLink, TextField } from '../Auth';
-import { Button } from '../Button';
+import { Button } from '@careerline/ui/Button';
 
 export const ResetPassword = () => {
   const navigate = useNavigate();

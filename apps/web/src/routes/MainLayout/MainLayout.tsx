@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
-import { PageLoader } from '../../components/Loader';
+import { PageLoader } from '@careerline/ui/Loader';
 import { Footer } from '../../components/Footer';
 import { Navbar } from '../../components/Navbar';
-import { MAIN_ID, SkipLink } from '../../components/SkipLink';
+import { MAIN_ID, SkipLink } from '@careerline/ui/SkipLink';
 
 export const MainLayout = () => (
   <div>

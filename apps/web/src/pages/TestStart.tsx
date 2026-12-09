@@ -1,14 +1,14 @@
 import { useId, useRef, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Alert } from '../components/Alert';
-import { Button } from '../components/Button';
-import { Dialog } from '../components/Dialog';
+import { Alert } from '@careerline/ui/Alert';
+import { Button } from '@careerline/ui/Button';
+import { Dialog } from '@careerline/ui/Dialog';
 import { PaymentNeeded } from '../components/PaymentNeeded';
-import { QueryState } from '../components/PageState';
+import { QueryState } from '@careerline/ui/PageState';
 import { TestLayout } from '../components/TestLayout';
 import type { AssessmentAccess, AssessmentDetail } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import {
   catalogQueries,
   combineResults,

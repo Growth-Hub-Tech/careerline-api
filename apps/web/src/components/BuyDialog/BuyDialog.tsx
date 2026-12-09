@@ -1,11 +1,11 @@
 import type { Checkout, Money } from '../../lib/api';
-import { describeError } from '../../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import { useCheckout, useSubscribe } from '../../lib/api/queries';
-import { formatMoney } from '../../lib/format';
+import { formatMoney } from '@careerline/shared';
 import { callbackUrl, rememberReturn } from '../../lib/payments/checkoutReturn';
-import { Alert } from '../Alert';
-import { Button } from '../Button';
-import { Dialog } from '../Dialog';
+import { Alert } from '@careerline/ui/Alert';
+import { Button } from '@careerline/ui/Button';
+import { Dialog } from '@careerline/ui/Dialog';
 
 export interface BuyItem {
   readonly kind: 'credit_pack' | 'subscription_plan';

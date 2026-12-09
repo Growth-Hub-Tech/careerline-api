@@ -6,8 +6,8 @@ import {
   TERMS_SECTIONS,
   type LegalSection,
 } from '../content/legal';
-import { formatDate } from '../lib/format';
-import { LINK_CLASS } from '../components/Button';
+import { formatDate } from '@careerline/shared';
+import { LINK_CLASS } from '@careerline/ui/Button';
 
 interface LegalPageProps {
   readonly title: string;

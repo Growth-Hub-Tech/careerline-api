@@ -67,9 +67,9 @@ migrate: ## Migrate the database in DATABASE_URL to the latest version
 seed: ## Load the seed files (skills, questions, roles) into DATABASE_URL
 	cd $(API) && scripts/py python -m app.db.seed
 
-openapi: ## Regenerate apps/api/openapi.json and the website's TypeScript API types
+openapi: ## Regenerate apps/api/openapi.json and the shared TypeScript API types (packages/shared)
 	cd $(API) && scripts/py python scripts/export_openapi.py
-	pnpm --filter @careerline/web api:types
+	pnpm --filter @careerline/shared api:types
 
 db-up: ## Start a throwaway Postgres 16 on port $(DB_PORT) for local runs and tests
 	@docker start $(DB_CONTAINER) >/dev/null 2>&1 || docker run -d --name $(DB_CONTAINER) \

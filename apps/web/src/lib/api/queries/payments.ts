@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { apiGet, apiPost } from '..';
 import { queryClient, STALE_TIME } from '../queryClient';
 import { queryKeys } from '../queryKeys';
-import { API_ROUTES } from '../routes';
+import { API_ROUTES } from '@careerline/shared';
 import type {
   Checkout,
   CheckoutRequest,
@@ -13,7 +13,7 @@ import type {
   Plan,
   SubscribeRequest,
   Subscription,
-} from '../types';
+} from '@careerline/shared';
 
 export const paymentQueries = {
   credits: () =>

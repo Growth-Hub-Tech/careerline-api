@@ -2,7 +2,7 @@ import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthHeader, ROLES } from '../Auth';
 import { useUserStore } from '../../lib/user';
-import { Button } from '../Button';
+import { Button } from '@careerline/ui/Button';
 
 export const GetStarted = () => {
   const navigate = useNavigate();

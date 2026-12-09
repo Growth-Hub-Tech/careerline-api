@@ -1,7 +1,7 @@
 import { apiGet, apiPost, API_ROUTES } from '../api';
-import { ApiError } from '../api/ApiError';
-import { SESSION_COOKIE_BLOCKED } from '../api/describeError';
-import type { Account, RegisterRequest, TokenResponse } from '../api/types';
+import { ApiError } from '@careerline/shared';
+import { SESSION_COOKIE_BLOCKED } from '@careerline/shared';
+import type { Account, RegisterRequest, TokenResponse } from '@careerline/shared';
 
 interface Credentials {
   readonly email: string;

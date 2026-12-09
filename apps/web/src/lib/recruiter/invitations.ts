@@ -1,5 +1,5 @@
 import type { Invitation } from '../api';
-import type { Status } from '../../components/StatusLabel';
+import type { Status } from '@careerline/ui/StatusLabel';
 
 export const SHORTLIST_LIMIT = 25;
 

@@ -2,8 +2,13 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { apiGet, apiPatch, apiPost } from '..';
 import { STALE_TIME } from '../queryClient';
 import { queryKeys } from '../queryKeys';
-import { API_ROUTES } from '../routes';
-import type { Account, AccountUpdate, Acknowledgement, ChangePasswordRequest } from '../types';
+import { API_ROUTES } from '@careerline/shared';
+import type {
+  Account,
+  AccountUpdate,
+  Acknowledgement,
+  ChangePasswordRequest,
+} from '@careerline/shared';
 
 export const accountQueries = {
   me: () =>

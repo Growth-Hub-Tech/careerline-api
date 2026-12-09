@@ -6,6 +6,8 @@ CareerLine AI: skill tests, proficiency levels, results and learning paths for i
 | ---------------------------- | ------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------- |
 | `apps/api`                   | The API and background worker                    | Python 3.13, FastAPI, SQLAlchemy, Alembic, Postgres 16 | DigitalOcean Droplet (Docker Compose), from `main`  |
 | `apps/web`                   | The website: sign-in, dashboards, tests, results | React 19, Vite, Tailwind 4, TanStack Query             | Netlify site `career-line.netlify.app`, from `main` |
+| `packages/ui`                | Design tokens and generic React components       | React, Tailwind 4 (TypeScript source, no build step)   |                                                     |
+| `packages/shared`            | API client, routes, API types, format helpers    | TypeScript (source, no build step)                     |                                                     |
 | `packages/config/eslint`     | Shared ESLint rules                              |                                                        |                                                     |
 | `packages/config/prettier`   | Shared Prettier settings                         |                                                        |                                                     |
 | `packages/config/typescript` | Shared TypeScript settings                       |                                                        |                                                     |
@@ -48,7 +50,7 @@ Run `make help` to list them.
 | `make test`                           | Runs Vitest and pytest. The API's integration tests need `TEST_DATABASE_URL`, which `make db-up` prints                                                                              |
 | `make format` / `make format-check`   | Runs Prettier and ruff format (`format-check` changes nothing, as in CI)                                                                                                             |
 | `make migrate` / `make seed`          | Migrates `DATABASE_URL` / loads the seed files                                                                                                                                       |
-| `make openapi`                        | Regenerates `apps/api/openapi.json` and the website's API types                                                                                                                      |
+| `make openapi`                        | Regenerates `apps/api/openapi.json` and the shared API types                                                                                                                         |
 | `make db-up` / `make db-down`         | Starts / deletes the throwaway Postgres                                                                                                                                              |
 | `make clean`                          | Deletes build output, `node_modules` and caches                                                                                                                                      |
 | `make deploy-api`                     | Deploys `origin/main`'s API to production through GitHub Actions. Asks first                                                                                                         |

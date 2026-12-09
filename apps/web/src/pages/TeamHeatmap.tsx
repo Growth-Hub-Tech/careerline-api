@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Button } from '../components/Button';
-import { QueryState } from '../components/PageState';
-import { Select } from '../components/Select';
+import { Button } from '@careerline/ui/Button';
+import { QueryState } from '@careerline/ui/PageState';
+import { Select } from '@careerline/ui/Select';
 import type { AuditSummary, Heatmap, HeatmapCell, TeamMember } from '../lib/api';
 import { combineResults, organisationQueries } from '../lib/api/queries';
 import { heatmapCsv, heatmapScore as score } from '../lib/organisation/heatmapCsv';

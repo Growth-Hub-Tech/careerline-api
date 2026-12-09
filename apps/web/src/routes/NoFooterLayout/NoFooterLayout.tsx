@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Navbar } from '../../components/Navbar';
-import { MAIN_ID, SkipLink } from '../../components/SkipLink';
+import { MAIN_ID, SkipLink } from '@careerline/ui/SkipLink';
 
 export const NoFooterLayout = () => (
   <div className="flex min-h-screen flex-col">

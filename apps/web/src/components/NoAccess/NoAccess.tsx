@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ErrorPage } from '../ErrorPage';
-import { PRIMARY_ACTION, SECONDARY_ACTION } from '../Button';
+import { ErrorPage } from '@careerline/ui/ErrorPage';
+import { PRIMARY_ACTION, SECONDARY_ACTION } from '@careerline/ui/Button';
 
 export const NoAccess = () => (
   <ErrorPage

@@ -32,7 +32,6 @@ The dev server talks to an API on your machine (`http://localhost:8000/api/v1`, 
 | `pnpm lint`      | Checks the code style rules                                    |
 | `pnpm build`     | Builds the site into `dist/` (needs `VITE_API_URL` set)        |
 | `pnpm size`      | Fails if a built file is over its size limit (run after build) |
-| `pnpm api:types` | Regenerates the API types from `../api/openapi.json`           |
 
 CI runs lint, format, type-check, tests, build and the size check on every pull request.
 
@@ -41,9 +40,9 @@ CI runs lint, format, type-check, tests, build and the size check on every pull 
 ```
 src/
   pages/         one file per screen
-  components/    shared building blocks (buttons, tables, dialogs, cards)
+  components/    building blocks used only by this site (generic ones are in packages/ui)
   routes/        page addresses, layouts, access rules per user type
-  lib/api/       the request functions, every API route, the query cache, types from the API
+  lib/api/       the request functions and the query cache (client, routes and types: packages/shared)
   lib/api/queries/  the reads and writes per area, with what each write refreshes
   lib/user/      the signed-in user: store, provider, sign in and out
   lib/           helpers per area (tests, beginner, payments, organisation, recruiter, tasks)
@@ -54,7 +53,7 @@ src/
 
 Replies come as `{ success, data }`. Errors become an `ApiError` with a status, code, message and reference.
 
-- **Routes**: every API address is in `src/lib/api/routes.ts` (`API_ROUTES`). A test checks each one against the API's own contract, `apps/api/openapi.json`.
+- **Routes**: every API address is in `packages/shared/src/api/routes.ts` (`API_ROUTES`). A test checks each one against the API's own contract, `apps/api/openapi.json`. `make openapi` regenerates the types (`packages/shared/src/api/schema.d.ts`).
 - **Requests**: `apiGet`, `apiPost`, `apiPut`, `apiPatch` and `apiDelete` (`src/lib/api`) take the route, then the payload, then options (`query`, `signal`, `auth: false` for requests that need no session).
 - **Data**: pages read and write through TanStack Query (`@tanstack/react-query` v5). `src/lib/api/queries/` has a `queryOptions` factory for every read and a hook for every write; each write updates or refreshes the cached data it changes, so pages never do. Cache keys are in `queryKeys.ts`, defaults in `queryClient.ts`: 30 s fresh, 10 min for catalogues, one retry for a dropped connection or a server error, no refetch on window focus.
 - **The signed-in user**: a Zustand store (`src/lib/user/store.ts`) keeps who is signed in and the type chosen on Get started. `UserProvider` checks a remembered user against `GET /accounts/me`, and clears all cached data when the user changes or signs out. `RequireAccess` is the only page guard.

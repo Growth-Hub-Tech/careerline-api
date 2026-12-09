@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Button } from '../Button';
+import { Button } from '@careerline/ui/Button';
 
 interface SkillOption {
   readonly value: string;

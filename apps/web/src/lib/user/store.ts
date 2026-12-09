@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import type { Account } from '../api/types';
+import { USER_STORAGE_KEY, type Account } from '@careerline/shared';
 import { needsUserType, userTypeFor } from './role';
 import { isUserType, type User, type UserType } from './types';
 
-export const USER_STORAGE_KEY = 'careerline.user';
+export { USER_STORAGE_KEY };
 
 type Roles = Readonly<Record<string, UserType>>;
 

@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { QueryState } from '../components/PageState';
-import { hasStatus } from '../lib/api/ApiError';
+import { QueryState } from '@careerline/ui/PageState';
+import { hasStatus } from '@careerline/shared';
 import {
   beginnerQueries,
   combineResults,

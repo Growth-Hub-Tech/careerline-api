@@ -1,15 +1,15 @@
 import { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert } from '../components/Alert';
-import { Button, PRIMARY_ACTION } from '../components/Button';
-import { Checkbox } from '../components/Checkbox';
-import { Dialog } from '../components/Dialog';
-import { PageLoader } from '../components/Loader';
-import { LoadFailed, QueryState } from '../components/PageState';
-import { Textarea } from '../components/Textarea';
-import { TextField } from '../components/TextField';
+import { Alert } from '@careerline/ui/Alert';
+import { Button, PRIMARY_ACTION } from '@careerline/ui/Button';
+import { Checkbox } from '@careerline/ui/Checkbox';
+import { Dialog } from '@careerline/ui/Dialog';
+import { PageLoader } from '@careerline/ui/Loader';
+import { LoadFailed, QueryState } from '@careerline/ui/PageState';
+import { Textarea } from '@careerline/ui/Textarea';
+import { TextField } from '@careerline/ui/TextField';
 import type { AccountDeletion, Consent, ConsentChange, DataExport } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import {
   privacyQueries,
   useCancelDeletion,
@@ -17,8 +17,8 @@ import {
   useRequestExport,
   useUpdateConsents,
 } from '../lib/api/queries';
-import { formatDate } from '../lib/format';
-import { Section } from '../components/Section';
+import { formatDate } from '@careerline/shared';
+import { Section } from '@careerline/ui/Section';
 import { POLL_INTERVAL } from '../lib/api/queryClient';
 
 type ConsentKey = Consent['key'];

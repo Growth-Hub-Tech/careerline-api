@@ -2,13 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { LuCompass, LuPuzzle, LuThumbsUp } from 'react-icons/lu';
 import heroImage from '../assets/beginner-hero.webp';
-import { Alert } from '../components/Alert';
+import { Alert } from '@careerline/ui/Alert';
 import { CreditsStrip } from '../components/CreditsStrip';
-import { LINK_CLASS, PRIMARY_ACTION, SECONDARY_ACTION } from '../components/Button';
+import { LINK_CLASS, PRIMARY_ACTION, SECONDARY_ACTION } from '@careerline/ui/Button';
 import { recruiterQueries } from '../lib/api/queries';
 import { invitationTasks } from '../lib/tasks/buildTasks';
 import { useCurrentUser, type UserType } from '../lib/user';
-import { firstNameOf } from '../lib/format';
+import { firstNameOf } from '@careerline/shared';
 
 const FEATURES = [
   {

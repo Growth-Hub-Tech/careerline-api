@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
-import { PageLoader } from '../../components/Loader';
+import { PageLoader } from '@careerline/ui/Loader';
 import { AppShell } from '../../components/AppShell';
 import { NAV_BY_TYPE } from '../../components/AppShell/navigation';
 import { USER_TYPE_LABELS, useCurrentUser, useSignOut } from '../../lib/user';

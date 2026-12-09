@@ -1,13 +1,13 @@
 import { useId } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { EmptyState } from '../components/EmptyState';
-import { QueryState } from '../components/PageState';
+import { EmptyState } from '@careerline/ui/EmptyState';
+import { QueryState } from '@careerline/ui/PageState';
 import type { AssessmentSummary, Skill } from '../lib/api';
 import { catalogQueries, combineResults } from '../lib/api/queries';
 import { useCurrentUser } from '../lib/user';
 import { groupByCategory, type CatalogGroup } from '../lib/tests/catalog';
-import { firstNameOf } from '../lib/format';
+import { firstNameOf } from '@careerline/shared';
 
 const CategorySection = ({ group }: { group: CatalogGroup }) => {
   const headingId = useId();

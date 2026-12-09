@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { LuWallet } from 'react-icons/lu';
 import { paymentQueries } from '../../lib/api/queries';
 import { describeCredits } from '../../lib/tests/catalog';
-import { LINK_CLASS } from '../Button';
+import { LINK_CLASS } from '@careerline/ui/Button';
 
 interface CreditsStripProps {
   readonly returnTo?: string;

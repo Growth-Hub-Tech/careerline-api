@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { PRIMARY_ACTION } from '../components/Button';
-import { Section } from '../components/Section';
+import { PRIMARY_ACTION } from '@careerline/ui/Button';
+import { Section } from '@careerline/ui/Section';
 
 const GROUPS = [
   {

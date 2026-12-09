@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
-import { ApiError } from '../api/ApiError';
+import { ApiError } from '@careerline/shared';
 
 export const applyFieldErrors = <T extends FieldValues>(
   error: unknown,

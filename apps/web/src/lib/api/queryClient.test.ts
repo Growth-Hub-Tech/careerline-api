@@ -1,4 +1,4 @@
-import { ApiError } from './ApiError';
+import { ApiError } from '@careerline/shared';
 import { shouldRetry } from './queryClient';
 
 const failure = (status: number) => new ApiError({ status, message: 'x' });

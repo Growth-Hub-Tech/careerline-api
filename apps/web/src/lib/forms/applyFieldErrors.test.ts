@@ -1,4 +1,4 @@
-import { ApiError } from '../api/ApiError';
+import { ApiError } from '@careerline/shared';
 import { applyFieldErrors } from './applyFieldErrors';
 
 describe('applyFieldErrors', () => {

@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Button, PRIMARY_ACTION } from '../components/Button';
-import { PageLoader } from '../components/Loader';
+import { Button, PRIMARY_ACTION } from '@careerline/ui/Button';
+import { PageLoader } from '@careerline/ui/Loader';
 import { ProgrammeCard } from '../components/ProgrammeCard';
-import { ProgressBar } from '../components/ProgressBar';
-import { LoadFailed } from '../components/PageState';
-import { EmptyState } from '../components/EmptyState';
+import { ProgressBar } from '@careerline/ui/ProgressBar';
+import { LoadFailed } from '@careerline/ui/PageState';
+import { EmptyState } from '@careerline/ui/EmptyState';
 import { beginnerQueries, profileQueries, selectBudget } from '../lib/api/queries';
 
 const MAX_PATHS = 3;

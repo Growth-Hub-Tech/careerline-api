@@ -1,4 +1,4 @@
-import type { HeatmapGrouping } from './types';
+import type { HeatmapGrouping } from '@careerline/shared';
 
 // One place for every cache key. Keys nest, so invalidating a prefix (['organisation']) refreshes
 // everything under it.

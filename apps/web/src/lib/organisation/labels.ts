@@ -1,5 +1,5 @@
 import type { Audit, TeamMember } from '../api';
-import type { Status } from '../../components/StatusLabel';
+import type { Status } from '@careerline/ui/StatusLabel';
 
 export const AUDIT_STATUS: Record<
   Audit['status'],

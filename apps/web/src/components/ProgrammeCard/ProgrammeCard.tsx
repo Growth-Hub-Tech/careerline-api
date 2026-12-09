@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import type { Budget, ProgrammeSummary } from '../../lib/api';
 import { isOverBudget } from '../../lib/beginner/budget';
-import { formatMoney } from '../../lib/format';
-import { StatusLabel } from '../StatusLabel';
+import { formatMoney } from '@careerline/shared';
+import { StatusLabel } from '@careerline/ui/StatusLabel';
 
 const MODES: Record<string, string> = {
   online: 'Online',

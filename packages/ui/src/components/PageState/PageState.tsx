@@ -3,8 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { PageLoader } from '../Loader';
-import { hasStatus } from '../../lib/api/ApiError';
-import { describeError } from '../../lib/api/describeError';
+import { describeError, hasStatus } from '@careerline/shared';
 
 interface LoadFailedProps {
   readonly error: unknown;

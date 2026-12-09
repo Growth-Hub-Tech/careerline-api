@@ -1,4 +1,4 @@
-import type { BeginnerPath, Invitation, InvitationPublic } from '../api/types';
+import type { BeginnerPath, Invitation, InvitationPublic } from '@careerline/shared';
 import { AUDITS, member, MEMBERS } from '../../test/fixtures/organisation';
 import { RESULT_SUMMARIES } from '../../test/fixtures/results';
 import {

@@ -2,17 +2,17 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { LuTriangleAlert } from 'react-icons/lu';
-import { Alert } from '../components/Alert';
-import { PRIMARY_ACTION } from '../components/Button';
-import { PageLoader } from '../components/Loader';
+import { Alert } from '@careerline/ui/Alert';
+import { PRIMARY_ACTION } from '@careerline/ui/Button';
+import { PageLoader } from '@careerline/ui/Loader';
 import { SkillQuestion } from '../components/SkillQuestion';
 import { TestLayout } from '../components/TestLayout';
 import { queryKeys, type AttemptState } from '../lib/api';
-import { hasStatus } from '../lib/api/ApiError';
-import { describeError } from '../lib/api/describeError';
+import { hasStatus } from '@careerline/shared';
+import { describeError } from '@careerline/shared';
 import { attemptQueries, catalogQueries, useAnswer } from '../lib/api/queries';
 import { clearAttempt, readAttempt, type SavedAttempt } from '../lib/tests/attemptStore';
-import { LoadFailed } from '../components/PageState';
+import { LoadFailed } from '@careerline/ui/PageState';
 
 const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="flex flex-col gap-4">

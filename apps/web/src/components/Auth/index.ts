@@ -3,4 +3,4 @@ export * from './AuthHeader';
 export * from './AuthLayouts';
 export * from './AuthUI';
 export * from './TestimonialCard';
-export { TextField } from '../TextField';
+export { TextField } from '@careerline/ui/TextField';

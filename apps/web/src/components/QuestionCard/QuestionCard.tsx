@@ -1,5 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react';
-import { Button } from '../Button';
+import { Button } from '@careerline/ui/Button';
 
 interface QuestionOption {
   readonly value: string;

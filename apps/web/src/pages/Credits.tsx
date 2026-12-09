@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { PRIMARY_ACTION } from '../components/Button';
-import { QueryState } from '../components/PageState';
-import { Table, type TableColumn } from '../components/Table';
+import { PRIMARY_ACTION } from '@careerline/ui/Button';
+import { QueryState } from '@careerline/ui/PageState';
+import { Table, type TableColumn } from '@careerline/ui/Table';
 import type { CreditTransaction, Credits as CreditsData } from '../lib/api';
 import { paymentQueries } from '../lib/api/queries';
-import { formatDate } from '../lib/format';
+import { formatDate } from '@careerline/shared';
 import { describeCredits } from '../lib/tests/catalog';
 
 const REASONS: Record<CreditTransaction['reason'], string> = {

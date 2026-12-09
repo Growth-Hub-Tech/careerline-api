@@ -1,16 +1,16 @@
 import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Button, PRIMARY_ACTION } from '../components/Button';
+import { Button, PRIMARY_ACTION } from '@careerline/ui/Button';
 import { DecisionNote } from '../components/DecisionNote';
-import { QueryState } from '../components/PageState';
+import { QueryState } from '@careerline/ui/PageState';
 import type { Candidate, CandidateReport as Report, CandidateTestResult } from '../lib/api';
 import { combineResults, recruiterQueries } from '../lib/api/queries';
-import { formatDate, formatPercent } from '../lib/format';
+import { formatDate, formatPercent } from '@careerline/shared';
 import { FIT, overallScore } from '../lib/recruiter/candidateReport';
 import { LEVEL_LABELS } from '../lib/tests/catalog';
-import { Section } from '../components/Section';
-import { StatusLabel } from '../components/StatusLabel';
+import { Section } from '@careerline/ui/Section';
+import { StatusLabel } from '@careerline/ui/StatusLabel';
 
 const BACK_LINK =
   'w-fit text-[14px] font-medium text-indigo-700 underline hover:text-indigo-900 focus-ring';

@@ -1,4 +1,4 @@
-import type { ResultReport } from '../api/types';
+import type { ResultReport } from '@careerline/shared';
 
 interface WaitOptions {
   readonly tries?: number;

@@ -1,15 +1,15 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiDelete, apiGet, apiPost, apiPut } from '..';
-import { hasStatus } from '../ApiError';
+import { hasStatus } from '@careerline/shared';
 import { queryKeys } from '../queryKeys';
-import { API_ROUTES } from '../routes';
+import { API_ROUTES } from '@careerline/shared';
 import type {
   AccountDeletion,
   AccountDeletionRequest,
   ConsentChange,
   Consents,
   DataExport,
-} from '../types';
+} from '@careerline/shared';
 
 export const privacyQueries = {
   consents: () =>

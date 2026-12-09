@@ -1,21 +1,21 @@
 import { useId, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Alert } from '../components/Alert';
-import { Button, SECONDARY_ACTION } from '../components/Button';
+import { Alert } from '@careerline/ui/Alert';
+import { Button, SECONDARY_ACTION } from '@careerline/ui/Button';
 import { ChangeBlock } from '../components/ChangeBlock';
 import { DecisionNote } from '../components/DecisionNote';
 import { ProgrammeCard } from '../components/ProgrammeCard';
-import { QueryState } from '../components/PageState';
+import { QueryState } from '@careerline/ui/PageState';
 import type { ResultDetail, ResultRecommendation, SubskillScore } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import {
   programmeQueries,
   resultQueries,
   useDownloadReport,
   useRecordProgrammeClick,
 } from '../lib/api/queries';
-import { formatDate, formatPercent } from '../lib/format';
+import { formatDate, formatPercent } from '@careerline/shared';
 import { LEVEL_LABELS } from '../lib/tests/catalog';
 
 const STILL_PREPARING = 'Your report is still being prepared. Try again in a minute.';

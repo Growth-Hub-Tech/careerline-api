@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useParams } from 'react-router-dom';
-import { Alert } from '../components/Alert';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
+import { Alert } from '@careerline/ui/Alert';
+import { Button } from '@careerline/ui/Button';
+import { Card } from '@careerline/ui/Card';
 import { FlowHeader } from '../components/FlowHeader';
-import { PageLoader } from '../components/Loader';
+import { PageLoader } from '@careerline/ui/Loader';
 import { ProgrammeCard } from '../components/ProgrammeCard';
-import { LoadFailed } from '../components/PageState';
-import { hasStatus } from '../lib/api/ApiError';
-import { describeError } from '../lib/api/describeError';
+import { LoadFailed } from '@careerline/ui/PageState';
+import { hasStatus } from '@careerline/shared';
+import { describeError } from '@careerline/shared';
 import {
   beginnerQueries,
   profileQueries,

@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert } from '../components/Alert';
-import { Button } from '../components/Button';
-import { ConfirmDialog } from '../components/Dialog';
-import { Section } from '../components/Section';
-import { QueryState } from '../components/PageState';
-import { Select } from '../components/Select';
-import { Table, type TableColumn } from '../components/Table';
-import { TextField } from '../components/TextField';
+import { Alert } from '@careerline/ui/Alert';
+import { Button } from '@careerline/ui/Button';
+import { ConfirmDialog } from '@careerline/ui/Dialog';
+import { Section } from '@careerline/ui/Section';
+import { QueryState } from '@careerline/ui/PageState';
+import { Select } from '@careerline/ui/Select';
+import { Table, type TableColumn } from '@careerline/ui/Table';
+import { TextField } from '@careerline/ui/TextField';
 import type { OrganisationRole, OrganisationUser } from '../lib/api';
-import { hasStatus } from '../lib/api/ApiError';
-import { describeError } from '../lib/api/describeError';
+import { hasStatus } from '@careerline/shared';
+import { describeError } from '@careerline/shared';
 import {
   organisationQueries,
   useAccount,
@@ -18,7 +18,7 @@ import {
   useChangeOrganisationRole,
   useRemoveOrganisationUser,
 } from '../lib/api/queries';
-import { formatDate } from '../lib/format';
+import { formatDate } from '@careerline/shared';
 
 const ROLES: readonly { value: OrganisationRole; label: string; article: string }[] = [
   { value: 'owner', label: 'Owner', article: 'an owner' },

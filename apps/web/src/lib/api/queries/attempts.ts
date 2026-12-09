@@ -1,9 +1,9 @@
 import { queryOptions, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { waitForReport } from '../../tests/report';
 import { apiGet, apiPatch, apiPost } from '..';
-import { fetchAll } from '../fetchAll';
+import { fetchAll } from '@careerline/shared';
 import { queryKeys } from '../queryKeys';
-import { API_ROUTES } from '../routes';
+import { API_ROUTES } from '@careerline/shared';
 import type {
   AnswerRequest,
   AttemptReview,
@@ -11,7 +11,7 @@ import type {
   ResultDetail,
   ResultPage,
   ResultReport,
-} from '../types';
+} from '@careerline/shared';
 
 const PAGE_SIZE = 50;
 

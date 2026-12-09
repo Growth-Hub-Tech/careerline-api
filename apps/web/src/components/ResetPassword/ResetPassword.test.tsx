@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { apiPost } from '../../lib/api';
-import { ApiError } from '../../lib/api/ApiError';
+import { ApiError } from '@careerline/shared';
 import { ResetPassword } from './ResetPassword';
 
 vi.mock('../../lib/api', async (importOriginal) => ({

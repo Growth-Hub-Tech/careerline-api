@@ -1,12 +1,12 @@
 import { useId, useState, type DragEvent } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Alert } from '../components/Alert';
-import { Button, SECONDARY_ACTION } from '../components/Button';
-import { QueryState } from '../components/PageState';
-import { Table, type TableColumn } from '../components/Table';
+import { Alert } from '@careerline/ui/Alert';
+import { Button, SECONDARY_ACTION } from '@careerline/ui/Button';
+import { QueryState } from '@careerline/ui/PageState';
+import { Table, type TableColumn } from '@careerline/ui/Table';
 import type { RoleSummary, TeamMemberCreate } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import {
   combineResults,
   organisationQueries,

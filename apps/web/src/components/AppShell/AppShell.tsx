@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { LuBell, LuLogOut, LuMenu, LuX } from 'react-icons/lu';
 import logo from '../../assets/careerline.png';
-import { MAIN_ID, SkipLink } from '../SkipLink';
+import { MAIN_ID, SkipLink } from '@careerline/ui/SkipLink';
 import type { NavEntry, UserNavigation } from './navigation';
 
 interface ShellUser {

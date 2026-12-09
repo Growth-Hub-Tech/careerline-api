@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { Alert } from '../components/Alert';
-import { Button, SECONDARY_ACTION } from '../components/Button';
-import { QueryState } from '../components/PageState';
-import { StatusLabel } from '../components/StatusLabel';
+import { Alert } from '@careerline/ui/Alert';
+import { Button, SECONDARY_ACTION } from '@careerline/ui/Button';
+import { QueryState } from '@careerline/ui/PageState';
+import { StatusLabel } from '@careerline/ui/StatusLabel';
 import type { AssessmentSummary, Organisation, Role, TeamMember } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import {
   catalogQueries,
   combineResults,

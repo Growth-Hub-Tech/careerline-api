@@ -1,9 +1,9 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiPost } from '..';
-import { hasStatus } from '../ApiError';
-import { fetchAll } from '../fetchAll';
+import { hasStatus } from '@careerline/shared';
+import { fetchAll } from '@careerline/shared';
 import { queryKeys } from '../queryKeys';
-import { API_ROUTES } from '../routes';
+import { API_ROUTES } from '@careerline/shared';
 import type {
   Candidate,
   CandidateCreate,
@@ -14,7 +14,7 @@ import type {
   InvitationPage,
   InvitationPublic,
   InvitationPublicPage,
-} from '../types';
+} from '@careerline/shared';
 
 const PAGE_SIZE = 50;
 

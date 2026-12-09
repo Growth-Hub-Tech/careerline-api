@@ -4,17 +4,17 @@ import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Alert } from '../components/Alert';
-import { Button } from '../components/Button';
+import { Alert } from '@careerline/ui/Alert';
+import { Button } from '@careerline/ui/Button';
 import { CreditsStrip } from '../components/CreditsStrip';
-import { Dialog } from '../components/Dialog';
-import { Select } from '../components/Select';
-import { StatusLabel } from '../components/StatusLabel';
-import { Table, type TableColumn } from '../components/Table';
-import { TextField } from '../components/TextField';
-import { QueryState } from '../components/PageState';
+import { Dialog } from '@careerline/ui/Dialog';
+import { Select } from '@careerline/ui/Select';
+import { StatusLabel } from '@careerline/ui/StatusLabel';
+import { Table, type TableColumn } from '@careerline/ui/Table';
+import { TextField } from '@careerline/ui/TextField';
+import { QueryState } from '@careerline/ui/PageState';
 import type { AssessmentSummary, Candidate, Invitation } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import {
   catalogQueries,
   combineResults,
@@ -23,7 +23,7 @@ import {
   useRevokeInvitation,
   useSendInvitation,
 } from '../lib/api/queries';
-import { formatDate } from '../lib/format';
+import { formatDate } from '@careerline/shared';
 import { INVITATION_STATUS, SHORTLIST_LIMIT } from '../lib/recruiter/invitations';
 
 const STATUS_FILTERS = [

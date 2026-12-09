@@ -1,9 +1,9 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '..';
-import { fetchAll } from '../fetchAll';
+import { fetchAll } from '@careerline/shared';
 import { queryClient, STALE_TIME } from '../queryClient';
 import { queryKeys } from '../queryKeys';
-import { API_ROUTES } from '../routes';
+import { API_ROUTES } from '@careerline/shared';
 import type {
   Acknowledgement,
   Audit,
@@ -22,7 +22,7 @@ import type {
   Targets,
   TeamMemberCreate,
   TeamMemberPage,
-} from '../types';
+} from '@careerline/shared';
 
 const PAGE_SIZE = 50;
 

@@ -1,4 +1,4 @@
-import type { AssessmentSummary, LevelName, Skill } from '../api/types';
+import type { AssessmentSummary, LevelName, Skill } from '@careerline/shared';
 
 export const LEVEL_LABELS: Record<LevelName, string> = {
   BEGINNER: 'Beginner',

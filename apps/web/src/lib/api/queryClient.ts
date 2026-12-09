@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { ApiError } from './ApiError';
+import { ApiError } from '@careerline/shared';
 
 const MINUTE = 60_000;
 

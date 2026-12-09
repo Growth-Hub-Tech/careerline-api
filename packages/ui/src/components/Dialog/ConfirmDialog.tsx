@@ -1,4 +1,4 @@
-import { describeError } from '../../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { Dialog } from './Dialog';

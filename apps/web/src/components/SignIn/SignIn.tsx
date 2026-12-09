@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { describeAuthError } from '../../lib/api/describeError';
+import { describeAuthError } from '@careerline/shared';
 import { applyFieldErrors } from '../../lib/forms/applyFieldErrors';
 import { userNeedsType, useSignIn, useUserStore } from '../../lib/user';
 import { signInSchema, type SignInValues } from '../../lib/validation/auth';
-import { Alert } from '../Alert';
+import { Alert } from '@careerline/ui/Alert';
 import { AUTH_PATHS, AuthTitle, DashedLink, SplitAuthLayout, TextField } from '../Auth';
-import { Button } from '../Button';
+import { Button } from '@careerline/ui/Button';
 
 export const SignIn = () => {
   const navigate = useNavigate();

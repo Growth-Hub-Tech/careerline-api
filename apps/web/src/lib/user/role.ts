@@ -1,4 +1,4 @@
-import type { Account } from '../api/types';
+import type { Account } from '@careerline/shared';
 import type { User, UserType } from './types';
 
 type OrganisationRole = NonNullable<Account['organisation_role']>;

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { ContactChannels } from '../components/ContactMain/ContactMain';
-import { LINK_CLASS } from '../components/Button';
+import { LINK_CLASS } from '@careerline/ui/Button';
 
 export const Support = () => {
   const contactId = useId();

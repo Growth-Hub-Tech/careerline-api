@@ -2,11 +2,11 @@ import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { LuCheck, LuX } from 'react-icons/lu';
-import { PageLoader } from '../components/Loader';
-import { LoadFailed } from '../components/PageState';
-import { StatusLabel } from '../components/StatusLabel';
+import { PageLoader } from '@careerline/ui/Loader';
+import { LoadFailed } from '@careerline/ui/PageState';
+import { StatusLabel } from '@careerline/ui/StatusLabel';
 import type { ReviewItem } from '../lib/api';
-import { hasStatus } from '../lib/api/ApiError';
+import { hasStatus } from '@careerline/shared';
 import { attemptQueries } from '../lib/api/queries';
 import { POLL_INTERVAL } from '../lib/api/queryClient';
 

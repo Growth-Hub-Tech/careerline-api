@@ -421,6 +421,18 @@ docker compose up -d --wait
 
 A rollback does not undo database migrations. If the bad commit added a migration, fix forward with a new commit.
 
+**Rolling back to a commit from before the monorepo** (any commit where the API was not yet in `apps/api`) does not work through **Run workflow**: the workflow builds from `apps/api`, which that commit does not have. Its image already exists in the registry, so switch the server back to it instead. As `root` on the server:
+
+```bash
+cd /srv/careerline
+grep '^API_IMAGE=' .env                          # the image running now
+sed -i 's|^API_IMAGE=.*|API_IMAGE=ghcr.io/growth-hub-tech/careerline-api:sha-<12-char commit>|' .env
+docker compose pull api worker && docker compose up -d --wait
+curl -fsS https://<your API address>/healthz
+```
+
+The `sha-<12-char commit>` tag is in the older Deploy run's `Now: ...` line. You may need `docker login ghcr.io` first, with a GitHub token that can read packages.
+
 ## 17. Backups
 
 As `root` on the server:

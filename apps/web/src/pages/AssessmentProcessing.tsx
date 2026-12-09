@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Alert } from '../components/Alert';
-import { Button } from '../components/Button';
-import { PageLoader } from '../components/Loader';
+import { Alert } from '@careerline/ui/Alert';
+import { Button } from '@careerline/ui/Button';
+import { PageLoader } from '@careerline/ui/Loader';
 import type { IntakeSubmission } from '../lib/api';
-import { ApiError } from '../lib/api/ApiError';
-import { describeError } from '../lib/api/describeError';
+import { ApiError } from '@careerline/shared';
+import { describeError } from '@careerline/shared';
 import { useSubmitIntake } from '../lib/api/queries';
 import { flaggedAnswers } from '../lib/beginner/flaggedAnswers';
 import { clearIntakeProgress } from '../lib/beginner/intakeProgress';

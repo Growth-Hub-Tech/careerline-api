@@ -1,16 +1,16 @@
 import { useId } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Alert } from '../components/Alert';
-import { Button, LINK_CLASS } from '../components/Button';
-import { QueryState } from '../components/PageState';
-import { ProgressBar } from '../components/ProgressBar';
-import { StatusLabel } from '../components/StatusLabel';
-import { Table, type TableColumn } from '../components/Table';
+import { Alert } from '@careerline/ui/Alert';
+import { Button, LINK_CLASS } from '@careerline/ui/Button';
+import { QueryState } from '@careerline/ui/PageState';
+import { ProgressBar } from '@careerline/ui/ProgressBar';
+import { StatusLabel } from '@careerline/ui/StatusLabel';
+import { Table, type TableColumn } from '@careerline/ui/Table';
 import type { Audit, Benchmark, MemberDelta, TeamMember } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import { combineResults, organisationQueries, useRetestAudit } from '../lib/api/queries';
-import { formatPoints, formatPercent } from '../lib/format';
+import { formatPoints, formatPercent } from '@careerline/shared';
 import { AUDIT_STATUS, MEMBER_STATUS } from '../lib/organisation/labels';
 import { LEVEL_LABELS } from '../lib/tests/catalog';
 

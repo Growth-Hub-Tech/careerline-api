@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { describeAuthError } from '../../lib/api/describeError';
+import { describeAuthError } from '@careerline/shared';
 import { applyFieldErrors } from '../../lib/forms/applyFieldErrors';
 import { readPendingEmail, useRegister } from '../../lib/user';
 import { completeProfileSchema, type CompleteProfileValues } from '../../lib/validation/auth';
-import { Alert } from '../Alert';
+import { Alert } from '@careerline/ui/Alert';
 import { AUTH_PATHS, AuthTitle, SplitAuthLayout, TextField } from '../Auth';
-import { Button } from '../Button';
+import { Button } from '@careerline/ui/Button';
 
 export const CompleteProfile = () => {
   const [email] = useState(() => readPendingEmail() ?? '');

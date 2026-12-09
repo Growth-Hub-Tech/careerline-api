@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { queryKeys } from '../api/queryKeys';
-import type { Account } from '../api/types';
+import type { Account } from '@careerline/shared';
 import { registerAccount, signInWithPassword, signOutOfApi } from './auth';
 import { forgetPendingEmail } from './pendingEmail';
 import { useUserStore } from './store';

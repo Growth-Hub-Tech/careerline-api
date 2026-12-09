@@ -4,17 +4,17 @@ import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Alert } from '../components/Alert';
-import { Button, LINK_CLASS } from '../components/Button';
-import { ConfirmDialog } from '../components/Dialog';
-import { QueryState } from '../components/PageState';
-import { Checkbox } from '../components/Checkbox';
-import { Select } from '../components/Select';
-import { Textarea } from '../components/Textarea';
-import { TextField } from '../components/TextField';
+import { Alert } from '@careerline/ui/Alert';
+import { Button, LINK_CLASS } from '@careerline/ui/Button';
+import { ConfirmDialog } from '@careerline/ui/Dialog';
+import { QueryState } from '@careerline/ui/PageState';
+import { Checkbox } from '@careerline/ui/Checkbox';
+import { Select } from '@careerline/ui/Select';
+import { Textarea } from '@careerline/ui/Textarea';
+import { TextField } from '@careerline/ui/TextField';
 import type { Account, Profile } from '../lib/api';
-import { ApiError } from '../lib/api/ApiError';
-import { describeError } from '../lib/api/describeError';
+import { ApiError } from '@careerline/shared';
+import { describeError } from '@careerline/shared';
 import {
   profileQueries,
   useAccount,
@@ -31,7 +31,7 @@ import {
   profileValues,
   type ProfileValues,
 } from '../lib/validation/profile';
-import { Section } from '../components/Section';
+import { Section } from '@careerline/ui/Section';
 
 const detailsSchema = z.object({
   fullName: fullName.min(1, 'Enter your name'),

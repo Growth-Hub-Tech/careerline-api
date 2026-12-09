@@ -1,21 +1,21 @@
 import { useId, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Alert } from '../components/Alert';
-import { Button, PRIMARY_ACTION, LINK_CLASS } from '../components/Button';
-import { Dialog } from '../components/Dialog';
-import { QueryState } from '../components/PageState';
-import { StatusLabel, type Status } from '../components/StatusLabel';
-import { Table, type TableColumn } from '../components/Table';
+import { Alert } from '@careerline/ui/Alert';
+import { Button, PRIMARY_ACTION, LINK_CLASS } from '@careerline/ui/Button';
+import { Dialog } from '@careerline/ui/Dialog';
+import { QueryState } from '@careerline/ui/PageState';
+import { StatusLabel, type Status } from '@careerline/ui/StatusLabel';
+import { Table, type TableColumn } from '@careerline/ui/Table';
 import type { Payment, Subscription } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import {
   combineResults,
   paymentQueries,
   useCancelSubscription,
   useResumeSubscription,
 } from '../lib/api/queries';
-import { formatDate, formatMoney } from '../lib/format';
+import { formatDate, formatMoney } from '@careerline/shared';
 
 const PRICING = `/pricing?return=${encodeURIComponent('/billing')}`;
 

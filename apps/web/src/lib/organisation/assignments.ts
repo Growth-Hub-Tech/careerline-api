@@ -1,5 +1,5 @@
 import type { AssessmentSummary, AuditCreate, Role, TeamMember } from '../api';
-import { formatDate } from '../format';
+import { formatDate } from '@careerline/shared';
 
 export const assignedTestTitle = (
   role: Role | undefined,

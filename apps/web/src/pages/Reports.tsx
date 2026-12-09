@@ -1,12 +1,12 @@
 import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { EmptyState } from '../components/EmptyState';
-import { QueryState } from '../components/PageState';
-import { Table, type TableColumn } from '../components/Table';
+import { EmptyState } from '@careerline/ui/EmptyState';
+import { QueryState } from '@careerline/ui/PageState';
+import { Table, type TableColumn } from '@careerline/ui/Table';
 import type { ResultSummary } from '../lib/api';
 import { profileQueries, resultQueries } from '../lib/api/queries';
-import { formatDate } from '../lib/format';
+import { formatDate } from '@careerline/shared';
 import { LEVEL_LABELS } from '../lib/tests/catalog';
 
 const SkillLevels = () => {

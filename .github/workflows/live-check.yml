@@ -10,7 +10,12 @@ on:
 
 jobs:
   check:
-    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    # Netlify deploys only: the API's own Deploy workflow also reports a deployment (its URL is
+    # the API's /healthz), and that is not a website to check
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+      !endsWith(github.event.deployment_status.environment_url, '/healthz'))
     runs-on: ubuntu-latest
 
     steps:

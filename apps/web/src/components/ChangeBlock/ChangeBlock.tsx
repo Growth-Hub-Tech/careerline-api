@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { profileQueries } from '../../lib/api/queries';
-import { formatDate, formatPoints } from '../../lib/format';
+import { formatDate, formatPoints } from '@careerline/shared';
 import { LEVEL_LABELS } from '../../lib/tests/catalog';
 
 interface ChangeBlockProps {

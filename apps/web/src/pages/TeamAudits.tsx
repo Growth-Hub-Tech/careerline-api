@@ -1,13 +1,13 @@
 import { useId } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { PRIMARY_ACTION, SECONDARY_ACTION, LINK_CLASS } from '../components/Button';
-import { QueryState } from '../components/PageState';
-import { StatusLabel } from '../components/StatusLabel';
-import { Table, type TableColumn } from '../components/Table';
+import { PRIMARY_ACTION, SECONDARY_ACTION, LINK_CLASS } from '@careerline/ui/Button';
+import { QueryState } from '@careerline/ui/PageState';
+import { StatusLabel } from '@careerline/ui/StatusLabel';
+import { Table, type TableColumn } from '@careerline/ui/Table';
 import type { AuditSummary, Organisation } from '../lib/api';
 import { combineResults, organisationQueries } from '../lib/api/queries';
-import { formatDate } from '../lib/format';
+import { formatDate } from '@careerline/shared';
 import { AUDIT_STATUS } from '../lib/organisation/labels';
 
 const COLUMNS: readonly TableColumn<AuditSummary>[] = [

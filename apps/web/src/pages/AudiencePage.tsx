@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { LuCheck } from 'react-icons/lu';
 import { DecisionNote } from '../components/DecisionNote';
-import { PRIMARY_ACTION, SECONDARY_ACTION } from '../components/Button';
+import { PRIMARY_ACTION, SECONDARY_ACTION } from '@careerline/ui/Button';
 import { AUDIENCES, type AudienceKey } from '../content/audiences';
-import { Section } from '../components/Section';
+import { Section } from '@careerline/ui/Section';
 
 export const AudiencePage = ({ audience: key }: { audience: AudienceKey }) => {
   const audience = AUDIENCES.find((item) => item.key === key) ?? AUDIENCES[0];

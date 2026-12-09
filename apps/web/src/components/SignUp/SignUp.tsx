@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { rememberPendingEmail } from '../../lib/user';
 import { signUpSchema, type SignUpValues } from '../../lib/validation/auth';
 import { AUTH_PATHS, AuthTitle, DashedLink, SplitAuthLayout, TextField } from '../Auth';
-import { Button } from '../Button';
+import { Button } from '@careerline/ui/Button';
 
 // The email is kept for the next step (Complete profile), which creates the account
 export const SignUp = () => {

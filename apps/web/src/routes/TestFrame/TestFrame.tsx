@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { AuthHeader } from '../../components/Auth';
-import { MAIN_ID, SkipLink } from '../../components/SkipLink';
+import { MAIN_ID, SkipLink } from '@careerline/ui/SkipLink';
 
 export const TestFrame = () => (
   <div className="flex min-h-dvh flex-col bg-indigo-200">

@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { apiGet, apiPatch, apiPost } from '..';
 import { STALE_TIME } from '../queryClient';
 import { queryKeys } from '../queryKeys';
-import { API_ROUTES } from '../routes';
+import { API_ROUTES } from '@careerline/shared';
 import type {
   BeginnerPath,
   Budget,
@@ -14,7 +14,7 @@ import type {
   ProgrammeClickRequest,
   SkillHistory,
   SkillProfile,
-} from '../types';
+} from '@careerline/shared';
 
 export const beginnerQueries = {
   intake: () =>

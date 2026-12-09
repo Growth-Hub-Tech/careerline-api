@@ -1,22 +1,22 @@
 import { useState } from 'react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
-import { Alert } from '../components/Alert';
-import { Button } from '../components/Button';
-import { QueryState } from '../components/PageState';
-import { Select } from '../components/Select';
-import { Table, type TableColumn } from '../components/Table';
+import { Alert } from '@careerline/ui/Alert';
+import { Button } from '@careerline/ui/Button';
+import { QueryState } from '@careerline/ui/PageState';
+import { Select } from '@careerline/ui/Select';
+import { Table, type TableColumn } from '@careerline/ui/Table';
 import type { LevelName, RoleSummary, Target, Targets } from '../lib/api';
-import { describeError } from '../lib/api/describeError';
+import { describeError } from '@careerline/shared';
 import {
   combineResults,
   organisationQueries,
   roleQueries,
   useSetTargets,
 } from '../lib/api/queries';
-import { formatDate } from '../lib/format';
+import { formatDate } from '@careerline/shared';
 import { LEVEL_ORDER } from '../lib/organisation/levels';
 import { LEVEL_LABELS } from '../lib/tests/catalog';
-import { ConfirmDialog } from '../components/Dialog';
+import { ConfirmDialog } from '@careerline/ui/Dialog';
 
 interface DraftRow {
   readonly role_id: number;

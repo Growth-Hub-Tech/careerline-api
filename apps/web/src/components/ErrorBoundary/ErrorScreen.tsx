@@ -1,5 +1,5 @@
-import { Button, SECONDARY_ACTION } from '../Button';
-import { ErrorPage } from '../ErrorPage';
+import { Button, SECONDARY_ACTION } from '@careerline/ui/Button';
+import { ErrorPage } from '@careerline/ui/ErrorPage';
 
 interface ErrorScreenProps {
   readonly onRetry?: () => void;

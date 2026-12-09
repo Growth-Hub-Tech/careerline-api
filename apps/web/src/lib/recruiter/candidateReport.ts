@@ -1,4 +1,4 @@
-import type { Status } from '../../components/StatusLabel';
+import type { Status } from '@careerline/ui/StatusLabel';
 import type { CandidateReport, CandidateTestResult } from '../api';
 
 export const overallScore = (results: readonly CandidateTestResult[]) => {
