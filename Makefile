@@ -11,7 +11,7 @@ TURBO := pnpm exec turbo
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev dev-all dev-api dev-web dev-landing dev-admin build lint typecheck \
-	format format-check test migrate seed openapi api-compat db-up db-down clean deploy-api deploy-web \
+	format format-check test migrate seed admin-seed openapi api-compat db-up db-down clean deploy-api deploy-web \
 	deploy-landing deploy-admin
 
 help: ## List the commands
@@ -66,6 +66,9 @@ migrate: ## Migrate the database in DATABASE_URL to the latest version
 
 seed: ## Load the seed files (skills, questions, roles) into DATABASE_URL
 	cd $(API) && scripts/py python -m app.db.seed
+
+admin-seed: ## Create the first admin in DATABASE_URL (ADMIN_SEED_EMAIL, ADMIN_SEED_PASSWORD, or asks)
+	cd $(API) && scripts/py python -m app.admin.seed
 
 openapi: ## Regenerate apps/api/openapi.json and the shared TypeScript API types (packages/shared)
 	cd $(API) && scripts/py python scripts/export_openapi.py

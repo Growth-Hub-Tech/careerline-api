@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.routes import (
     accounts,
+    admin,
     attempts,
     auth,
     beginner_path,
@@ -53,3 +54,4 @@ api_router.include_router(recruiter.router)
 api_router.include_router(invitations.router)
 api_router.include_router(features.router)
 api_router.include_router(referrals.router)
+api_router.include_router(admin.router)

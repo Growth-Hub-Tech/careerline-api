@@ -14,6 +14,15 @@ export const API_ROUTES = {
     passwordReset: '/accounts/password-reset/confirm',
   },
   features: '/features',
+  admin: {
+    login: '/admin/auth/login',
+    logout: '/admin/auth/logout',
+    me: '/admin/me',
+    password: '/admin/me/password',
+    featureFlags: '/admin/feature-flags',
+    featureFlag: (key: string) => `/admin/feature-flags/${segment(key)}`,
+    auditLog: '/admin/audit-log',
+  },
   referrals: '/referrals',
   beginner: {
     intake: '/beginner-path/intake',

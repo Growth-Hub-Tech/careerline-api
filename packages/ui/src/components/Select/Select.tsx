@@ -35,7 +35,7 @@ export const Select = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={selectId} className="text-[14px] font-medium text-slate-800">
+      <label htmlFor={selectId} className="text-[14px] font-medium text-slate-800 dark:text-fg">
         {label}
       </label>
       <div className="relative">
@@ -45,10 +45,10 @@ export const Select = ({
           aria-describedby={hasMessage ? messageId : undefined}
           value={value}
           defaultValue={isUncontrolled && placeholder ? '' : defaultValue}
-          className={`h-11 w-full appearance-none rounded-lg border bg-white py-2 pr-10 pl-2 text-[16px] text-slate-950 transition-colors focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-slate-400 ${
+          className={`h-11 w-full appearance-none rounded-lg border bg-white py-2 pr-10 pl-2 text-[16px] text-slate-950 transition-colors focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-slate-400 dark:bg-surface dark:text-fg ${
             error
               ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
-              : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-100'
+              : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-100 dark:border-line dark:focus:ring-indigo-900'
           } ${className}`}
           {...rest}
         >
@@ -66,7 +66,7 @@ export const Select = ({
         <LuChevronDown
           size={18}
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-slate-500"
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-slate-500 dark:text-fg-muted"
         />
       </div>
       {error ? (

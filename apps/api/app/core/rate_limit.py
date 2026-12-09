@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.core.config import settings
+from app.core.exceptions import RateLimitedError
 
 # Events older than this are deleted as new ones come in (no limit looks back further)
 KEEP_SECONDS = 24 * 3600
@@ -96,3 +97,36 @@ async def hit(
         return RateLimitResult(allowed=False, retry_after=max(1, math.ceil(wait)))
     await record(db, bucket_key)
     return RateLimitResult(allowed=True)
+
+
+def limited_error(result: RateLimitResult, message: str) -> RateLimitedError:
+    return RateLimitedError(message, headers={"Retry-After": str(result.retry_after)})
+
+
+async def refuse_if_limited(
+    db: AsyncSession, limits: list[tuple[str, int]], window: int, message: str
+) -> None:
+    """For password checks: refuse when any bucket already holds its limit of failures.
+
+    The first bucket is locked until this request's transaction ends, so parallel guesses for
+    one account are counted one after another and can't slip past the limit together.
+    """
+    await db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:b))"), {"b": limits[0][0]})
+    for key, limit in limits:
+        used, wait = await count(db, key, window)
+        if used >= limit:
+            raise limited_error(
+                RateLimitResult(allowed=False, retry_after=max(1, int(wait) + 1)), message
+            )
+
+
+async def record_failures(db: AsyncSession, buckets: list[str]) -> None:
+    """Count a failed attempt and commit at once, before the error is answered.
+
+    The error would roll the request's transaction back. Committing here, on the same
+    connection, also releases the lock taken in refuse_if_limited: a second connection would
+    deadlock when parallel attempts already hold every connection in the pool.
+    """
+    for key in buckets:
+        await record(db, key)
+    await db.commit()

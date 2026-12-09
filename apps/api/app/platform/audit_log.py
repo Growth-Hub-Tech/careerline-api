@@ -8,6 +8,7 @@ import hashlib
 import hmac
 from typing import Any, Literal
 
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -49,3 +50,27 @@ async def record(
     db.add(entry)
     await db.flush()
     return entry
+
+
+async def page(
+    db: AsyncSession,
+    *,
+    limit: int,
+    offset: int,
+    action: str | None = None,
+    actor_kind: str | None = None,
+    organisation_id: int | None = None,
+) -> tuple[list[AuditLog], int]:
+    """Newest first, optionally filtered; returns the page and the total."""
+    query = select(AuditLog)
+    if action:
+        query = query.where(AuditLog.action == action)
+    if actor_kind:
+        query = query.where(AuditLog.actor_kind == actor_kind)
+    if organisation_id is not None:
+        query = query.where(AuditLog.organisation_id == organisation_id)
+    total = await db.scalar(select(func.count()).select_from(query.subquery()))
+    rows = await db.scalars(
+        query.order_by(AuditLog.occurred_at.desc(), AuditLog.id.desc()).limit(limit).offset(offset)
+    )
+    return list(rows.all()), int(total or 0)

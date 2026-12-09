@@ -7,6 +7,7 @@ CareerLine AI: skill tests, proficiency levels, results and learning paths for i
 | `apps/api`                   | The API and background worker                    | Python 3.13, FastAPI, SQLAlchemy, Alembic, Postgres 16 | DigitalOcean Droplet (Docker Compose), from `main`                              |
 | `apps/web`                   | The website: sign-in, dashboards, tests, results | React 19, Vite, Tailwind 4, TanStack Query             | Netlify site `career-line.netlify.app`, from `main`                             |
 | `apps/landing`               | The landing pages, prerendered to static HTML    | React 19, Vite, Tailwind 4 (no router, no API calls)   | Netlify site `careerline-landing.netlify.app`, proxied by the website's address |
+| `apps/admin`                 | The admin area for CareerLine staff              | React 19, Vite, Tailwind 4, TanStack Query (dark mode) | Netlify site `careerline-admin.netlify.app`                                     |
 | `packages/ui`                | Design tokens, light/dark theme, components      | React, Tailwind 4 (TypeScript source, no build step)   |                                                                                 |
 | `packages/shared`            | API client, routes, API types, format helpers    | TypeScript (source, no build step)                     |                                                                                 |
 | `packages/validation`        | Zod form schemas (the API stays the authority)   | TypeScript, Zod 4 (source, no build step)              |                                                                                 |
@@ -45,13 +46,14 @@ Run `make help` to list them.
 | `make dev`                            | Runs the API and the website together                                                                                                                                                |
 | `make dev-all`                        | Runs every app                                                                                                                                                                       |
 | `make dev-api` / `make dev-web`       | Runs one app only                                                                                                                                                                    |
-| `make dev-landing` / `make dev-admin` | Runs the landing site or admin app (added in later stages)                                                                                                                           |
+| `make dev-landing` / `make dev-admin` | Runs the landing site (:5174) or the admin app (:5175, its `/api` proxied to `ADMIN_API_PROXY`, default `http://localhost:8000`)                                                     |
 | `make build`                          | Builds every app. The API's build checks that `openapi.json` is up to date                                                                                                           |
 | `make lint`                           | Runs ESLint and ruff                                                                                                                                                                 |
 | `make typecheck`                      | Runs tsc and mypy                                                                                                                                                                    |
 | `make test`                           | Runs Vitest and pytest. The API's integration tests need `TEST_DATABASE_URL`, which `make db-up` prints                                                                              |
 | `make format` / `make format-check`   | Runs Prettier and ruff format (`format-check` changes nothing, as in CI)                                                                                                             |
 | `make migrate` / `make seed`          | Migrates `DATABASE_URL` / loads the seed files                                                                                                                                       |
+| `make admin-seed`                     | Creates the first admin, with a temporary password (see `apps/api/docs/admin.md`)                                                                                                    |
 | `make openapi`                        | Regenerates `apps/api/openapi.json` and the shared API types                                                                                                                         |
 | `make db-up` / `make db-down`         | Starts / deletes the throwaway Postgres                                                                                                                                              |
 | `make clean`                          | Deletes build output, `node_modules` and caches                                                                                                                                      |
@@ -91,6 +93,13 @@ Use pnpm directly with filters: `pnpm --filter @careerline/web test:watch`, or `
   - Production branch: `main`
 
   Visitors never use that address directly. The website's `netlify.toml` proxies `/`, `/how-it-works`, the audience pages, `/help`, `/privacy`, `/terms`, `/contact` and `/_landing/*` to it, so marketing URLs stay on `career-line.netlify.app`. Deploy the landing site before a website deploy that adds a proxied path. To roll back, publish the previous deploy in Netlify.
+
+- **Admin:** Netlify builds `apps/admin` (`apps/admin/netlify.toml`) into the site `careerline-admin.netlify.app`. Site settings:
+  - Base directory: the repo root
+  - Package directory: `apps/admin`
+  - Production branch: `main`
+
+  It proxies `/api` to the server, so the admin cookie stays on the admin address. Add `https://careerline-admin.netlify.app` to the server's `CORS_ORIGINS` before the first sign-in. The site is never indexed and can't be framed. Create the first admin with `make admin-seed` (`apps/api/docs/admin.md`).
 
 ## More
 

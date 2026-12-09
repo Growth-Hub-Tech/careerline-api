@@ -4,7 +4,7 @@ The server decides with is_on(); GET /features only tells the frontend what to s
 no row is off, so code can check a flag before anyone has created it.
 """
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.platform import FeatureFlag
@@ -25,3 +25,36 @@ async def all_for(db: AsyncSession, organisation_id: int | None = None) -> dict[
     """Every flag, on or off for this caller (organisation_id: the caller's organisation)."""
     flags = (await db.scalars(select(FeatureFlag).order_by(FeatureFlag.key))).all()
     return {flag.key: _on(flag, organisation_id) for flag in flags}
+
+
+async def list_flags(db: AsyncSession) -> list[FeatureFlag]:
+    return list((await db.scalars(select(FeatureFlag).order_by(FeatureFlag.key))).all())
+
+
+async def set_flag(
+    db: AsyncSession,
+    key: str,
+    *,
+    enabled: bool,
+    organisation_ids: list[int],
+    description: str | None,
+) -> tuple[FeatureFlag, dict[str, object]]:
+    """Create or change a flag; returns it and what it was before (empty for a new flag).
+
+    The row is locked first, so two admins changing one flag at once can't both read the old
+    value and record the wrong "before" in the audit log.
+    """
+    flag = await db.scalar(select(FeatureFlag).where(FeatureFlag.key == key).with_for_update())
+    before: dict[str, object] = {}
+    if flag is None:
+        flag = FeatureFlag(key=key)
+        db.add(flag)
+    else:
+        before = {"enabled": flag.enabled, "organisation_ids": list(flag.organisation_ids)}
+    flag.enabled = enabled
+    flag.organisation_ids = sorted(set(organisation_ids))
+    flag.description = description
+    flag.updated_at = func.now()
+    await db.flush()
+    await db.refresh(flag)
+    return flag, before

@@ -118,6 +118,12 @@ RULES = (
         owner="app/platform/",
         allowed=frozenset(),
     ),
+    Rule(
+        "the admin tables (admins, their sessions)",
+        _module("app.models.admin"),
+        owner="app/admin/",
+        allowed=frozenset(),
+    ),
 )
 
 

@@ -30,6 +30,7 @@ There is one starting migration, `migrations/versions/b7d24e6f0c13_initial_schem
 | `5fecba266610` | – | Email removed: drops `email_outbox`, `test_mailbox_messages`, `contact_messages`, `account_tokens` and `learner.email_verified_at` (with their rows), deletes queued `send_email` jobs, adds `ix_invitations_email` (invitations are in-app). |
 | `860fc69a50bb` | – | `feature_flags` (a large feature's switch, plus the organisations it is on for while off) and `audit_logs` (insert-only: a trigger refuses UPDATE). Owned by `app/platform/`. New empty tables. |
 | `2c219a338d5b` | – | `organisations`: `name_normalized` (unique: no two organisations share a name, ignoring case, spacing and Unicode form; stops and lists any existing clash), `description`, `website`, `contact_email`, `country`, `suspended_at`. `organisation_members.role` may be `viewer`. `learner.account_kind` (`organisation` for current members). New empty `referrals`. Expand only. |
+| `9b3e1d7a4c20` | – | `platform_admins` (CareerLine staff: separate from learners, Argon2 password, `must_change_password`) and `admin_sessions` (one per admin sign-in; only the token's SHA-256 is stored). Owned by `app/admin/`. New empty tables. |
 
 - `scripts/start.sh` runs `alembic upgrade head` on every start (every Render deploy). If it fails, the server never starts.
 - New change: edit the models, `alembic revision --autogenerate -m "add x to y"`, read the generated file, `alembic upgrade head`. CI fails with more than one head.

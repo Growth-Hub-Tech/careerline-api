@@ -9,6 +9,9 @@ rule before the route runs:
 - self: signed in, and the {learner_id} in the path is the caller's own (403 otherwise)
 - an organisation permission: signed in, member of an organisation whose role grants the
   permission, and when the path names an organisation, it is the caller's (403 otherwise)
+- admin_session: a signed-in CareerLine admin (the admin cookie; a learner's session never counts)
+- admin: the same, once the admin has replaced their temporary password (403
+  password_change_required until then)
 
 What each organisation role may do is ROLE_PERMISSIONS (app/organisations/access.py). Ownership of single records (an attempt,
 a payment) is still checked by the route that loads the record.
@@ -20,9 +23,17 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.accounts.session_service import CurrentSession
+from app.admin.auth import PasswordChangeRequiredError
+from app.admin.sessions import CurrentAdmin
 from app.api import API_PREFIX
-from app.api.deps import credentials_error, current_membership, get_db, optional_current_session
-from app.core.exceptions import ForbiddenError, NotFoundError
+from app.api.deps import (
+    credentials_error,
+    current_membership,
+    get_db,
+    optional_current_admin,
+    optional_current_session,
+)
+from app.core.exceptions import ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.logging import get_logger
 from app.organisations.access import Membership, Permission, is_suspended, role_can
 
@@ -35,7 +46,7 @@ class OrganisationSuspendedError(ForbiddenError):
 
 @dataclass(frozen=True)
 class Policy:
-    kind: str  # public | signed_in | self | organisation
+    kind: str  # public | signed_in | self | organisation | admin_session | admin
 
     def allows_role(self, role: str | None) -> bool:
         return self.kind != "organisation"
@@ -58,6 +69,8 @@ class OrgPermission(Policy):
 PUBLIC = Policy("public")
 SIGNED_IN = Policy("signed_in")
 SELF = Policy("self")
+ADMIN_SESSION = Policy("admin_session")
+ADMIN = Policy("admin")
 
 
 def org(permission: Permission) -> OrgPermission:
@@ -115,6 +128,15 @@ POLICIES: dict[str, Policy] = {
     "GET /referrals": SIGNED_IN,
     "POST /referrals": SIGNED_IN,
     "GET /features": PUBLIC,  # signed in, it also counts flags on for your organisation
+    # The admin area: the admin cookie only. Signing in is the one public admin route; until the
+    # temporary password is replaced, only "me", sign-out and changing it work.
+    "POST /admin/auth/login": PUBLIC,
+    "POST /admin/auth/logout": ADMIN_SESSION,
+    "GET /admin/me": ADMIN_SESSION,
+    "POST /admin/me/password": ADMIN_SESSION,
+    "GET /admin/feature-flags": ADMIN,
+    "PUT /admin/feature-flags/{key}": ADMIN,
+    "GET /admin/audit-log": ADMIN,
     # Results and their PDF report: the routes check the result is yours
     "GET /results": SIGNED_IN,
     "GET /results/{result_id}": SIGNED_IN,
@@ -193,6 +215,7 @@ async def authorize(
     request: Request,
     current: CurrentSession | None = Depends(optional_current_session),
     membership: Membership | None = Depends(current_membership),
+    admin: CurrentAdmin | None = Depends(optional_current_admin),
     db: AsyncSession = Depends(get_db, scope="function"),
 ) -> None:
     """Applies the route's rule. A global dependency: it runs before every route."""
@@ -204,6 +227,12 @@ async def authorize(
         logger.error("route_without_access_rule", method=request.method, path=path)
         raise ForbiddenError("You are not allowed to do this")
     if policy.kind == "public":
+        return
+    if policy.kind in ("admin_session", "admin"):
+        if admin is None:
+            raise UnauthorizedError("Sign in to the admin area")
+        if policy.kind == "admin" and admin.admin.must_change_password:
+            raise PasswordChangeRequiredError("Change your temporary password first")
         return
     if current is None:
         raise credentials_error()

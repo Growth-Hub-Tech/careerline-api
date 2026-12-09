@@ -1,0 +1,51 @@
+# The admin app (apps/admin) for CareerLine staff. Netlify site settings: Base directory =
+# (repo root), Package directory = apps/admin. The site's address must be in the API server's
+# CORS_ORIGINS, or every sign-in is refused (see apps/api/docs/admin.md).
+[build]
+  command = "pnpm exec turbo run build --filter=@careerline/admin"
+  publish = "apps/admin/dist"
+  # Skip the build when nothing the admin app depends on changed
+  ignore = "npx --yes turbo-ignore@2 @careerline/admin"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The API on the admin site's own address, so the host-only admin cookie is first-party.
+# Must stay before the single-page redirect.
+[[redirects]]
+  from = "/api/*"
+  to = "https://134-209-189-0.sslip.io/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Never indexed, never framed, and only this site's own scripts and API
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src 'self' https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/theme.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

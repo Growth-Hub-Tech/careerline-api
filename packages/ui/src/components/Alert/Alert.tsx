@@ -13,23 +13,27 @@ interface VariantStyle {
 const VARIANTS: Record<AlertVariant, VariantStyle> = {
   info: {
     icon: LuInfo,
-    wrapper: 'border-indigo-200 bg-indigo-50 text-indigo-950',
-    iconClass: 'text-indigo-700',
+    wrapper:
+      'border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-100',
+    iconClass: 'text-indigo-700 dark:text-indigo-300',
   },
   success: {
     icon: LuCircleCheck,
-    wrapper: 'border-teal-200 bg-teal-50 text-teal-900',
-    iconClass: 'text-teal-700',
+    wrapper:
+      'border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-100',
+    iconClass: 'text-teal-700 dark:text-teal-300',
   },
   warning: {
     icon: LuTriangleAlert,
-    wrapper: 'border-amber-200 bg-amber-50 text-amber-900',
-    iconClass: 'text-amber-700',
+    wrapper:
+      'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100',
+    iconClass: 'text-amber-700 dark:text-amber-300',
   },
   error: {
     icon: LuCircleAlert,
-    wrapper: 'border-red-200 bg-red-50 text-red-900',
-    iconClass: 'text-red-600',
+    wrapper:
+      'border-red-200 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100',
+    iconClass: 'text-red-600 dark:text-red-300',
   },
 };
 
