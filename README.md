@@ -6,8 +6,9 @@ CareerLine AI: skill tests, proficiency levels, results and learning paths for i
 | ---------------------------- | ------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------- |
 | `apps/api`                   | The API and background worker                    | Python 3.13, FastAPI, SQLAlchemy, Alembic, Postgres 16 | DigitalOcean Droplet (Docker Compose), from `main`  |
 | `apps/web`                   | The website: sign-in, dashboards, tests, results | React 19, Vite, Tailwind 4, TanStack Query             | Netlify site `career-line.netlify.app`, from `main` |
-| `packages/ui`                | Design tokens and generic React components       | React, Tailwind 4 (TypeScript source, no build step)   |                                                     |
+| `packages/ui`                | Design tokens, light/dark theme, components      | React, Tailwind 4 (TypeScript source, no build step)   |                                                     |
 | `packages/shared`            | API client, routes, API types, format helpers    | TypeScript (source, no build step)                     |                                                     |
+| `packages/validation`        | Zod form schemas (the API stays the authority)   | TypeScript, Zod 4 (source, no build step)              |                                                     |
 | `packages/config/eslint`     | Shared ESLint rules                              |                                                        |                                                     |
 | `packages/config/prettier`   | Shared Prettier settings                         |                                                        |                                                     |
 | `packages/config/typescript` | Shared TypeScript settings                       |                                                        |                                                     |

@@ -5,7 +5,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { describeAuthError } from '@careerline/shared';
 import { applyFieldErrors } from '../../lib/forms/applyFieldErrors';
 import { readPendingEmail, useRegister } from '../../lib/user';
-import { completeProfileSchema, type CompleteProfileValues } from '../../lib/validation/auth';
+import { completeProfileSchema, type CompleteProfileValues } from '@careerline/validation';
 import { Alert } from '@careerline/ui/Alert';
 import { AUTH_PATHS, AuthTitle, SplitAuthLayout, TextField } from '../Auth';
 import { Button } from '@careerline/ui/Button';

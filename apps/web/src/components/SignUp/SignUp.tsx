@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { rememberPendingEmail } from '../../lib/user';
-import { signUpSchema, type SignUpValues } from '../../lib/validation/auth';
+import { signUpSchema, type SignUpValues } from '@careerline/validation';
 import { AUTH_PATHS, AuthTitle, DashedLink, SplitAuthLayout, TextField } from '../Auth';
 import { Button } from '@careerline/ui/Button';
 

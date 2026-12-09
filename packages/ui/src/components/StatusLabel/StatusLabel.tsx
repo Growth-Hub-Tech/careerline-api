@@ -8,11 +8,26 @@ interface StatusStyle {
 }
 
 const STATUSES: Record<Status, StatusStyle> = {
-  neutral: { wrapper: 'bg-gray-100 text-slate-700', dot: 'bg-slate-400' },
-  info: { wrapper: 'bg-indigo-50 text-indigo-800', dot: 'bg-indigo-600' },
-  success: { wrapper: 'bg-teal-50 text-teal-800', dot: 'bg-teal-600' },
-  warning: { wrapper: 'bg-amber-50 text-amber-800', dot: 'bg-amber-500' },
-  error: { wrapper: 'bg-red-50 text-red-700', dot: 'bg-red-600' },
+  neutral: {
+    wrapper: 'bg-gray-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
+    dot: 'bg-slate-400',
+  },
+  info: {
+    wrapper: 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
+    dot: 'bg-indigo-600 dark:bg-indigo-400',
+  },
+  success: {
+    wrapper: 'bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200',
+    dot: 'bg-teal-600 dark:bg-teal-400',
+  },
+  warning: {
+    wrapper: 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
+    dot: 'bg-amber-500 dark:bg-amber-400',
+  },
+  error: {
+    wrapper: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-200',
+    dot: 'bg-red-600 dark:bg-red-400',
+  },
 };
 
 interface StatusLabelProps {

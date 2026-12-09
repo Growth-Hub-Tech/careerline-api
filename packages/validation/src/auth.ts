@@ -53,7 +53,27 @@ export const completeProfileSchema = z
     message: 'Passwords do not match',
   });
 
+// Settings: the account's name and phone number
+export const accountDetailsSchema = z.object({
+  fullName: fullName.min(1, 'Enter your name'),
+  phone,
+});
+
+// Settings: change the password while signed in
+export const changePasswordSchema = z
+  .object({
+    current: z.string().min(1, 'Enter your current password'),
+    next: newPassword,
+    repeat: z.string(),
+  })
+  .refine((values) => values.next === values.repeat, {
+    message: 'The passwords do not match',
+    path: ['repeat'],
+  });
+
 export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type CompleteProfileValues = z.infer<typeof completeProfileSchema>;
+export type AccountDetailsValues = z.infer<typeof accountDetailsSchema>;
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

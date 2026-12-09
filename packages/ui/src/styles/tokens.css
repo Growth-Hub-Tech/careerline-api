@@ -94,3 +94,61 @@
   font-weight: 700;
   color: var(--color-slate-950);
 }
+
+/* Dark theme: opt in with data-theme="dark" on <html> (admin from the start; web per page) */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Semantic tokens: components that use these follow the theme without a dark: class */
+:root {
+  --cl-surface: #ffffff;
+  --cl-surface-muted: var(--color-slate-50);
+  --cl-surface-raised: #ffffff;
+  --cl-fg: var(--color-slate-950);
+  --cl-fg-muted: var(--color-slate-600);
+  --cl-line: var(--color-slate-200);
+  --cl-accent: var(--color-indigo-600);
+  --cl-accent-fg: var(--color-indigo-700);
+  --cl-success: var(--color-teal-700);
+  --cl-warning: var(--color-amber-700);
+  --cl-danger: #b91c1c;
+  /* Charts: one series hue, validated against each surface (3:1 or more) */
+  --cl-chart-series: var(--color-indigo-600);
+  --cl-chart-grid: var(--color-slate-100);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --cl-surface: var(--color-slate-950);
+  --cl-surface-muted: #191d27;
+  --cl-surface-raised: #2a3040;
+  --cl-fg: var(--color-slate-50);
+  --cl-fg-muted: var(--color-slate-300);
+  --cl-line: var(--color-slate-800);
+  --cl-accent: var(--color-indigo-400);
+  --cl-accent-fg: var(--color-indigo-300);
+  --cl-success: var(--color-teal-400);
+  --cl-warning: var(--color-amber-300);
+  --cl-danger: #f87171;
+  --cl-chart-series: var(--color-indigo-400);
+  --cl-chart-grid: var(--color-slate-800);
+}
+
+@theme inline {
+  --color-surface: var(--cl-surface);
+  --color-surface-muted: var(--cl-surface-muted);
+  --color-surface-raised: var(--cl-surface-raised);
+  --color-fg: var(--cl-fg);
+  --color-fg-muted: var(--cl-fg-muted);
+  --color-line: var(--cl-line);
+  --color-accent: var(--cl-accent);
+  --color-accent-fg: var(--cl-accent-fg);
+  --color-success: var(--cl-success);
+  --color-warning: var(--cl-warning);
+  --color-danger: var(--cl-danger);
+  --color-chart-series: var(--cl-chart-series);
+  --color-chart-grid: var(--cl-chart-grid);
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(32 37 49 / 0.06), 0 1px 3px rgb(32 37 49 / 0.08);
+  --shadow-popover: 0 8px 24px rgb(32 37 49 / 0.14);
+}

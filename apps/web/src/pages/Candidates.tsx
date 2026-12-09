@@ -3,7 +3,6 @@ import { useQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Alert } from '@careerline/ui/Alert';
 import { Button } from '@careerline/ui/Button';
 import { CreditsStrip } from '../components/CreditsStrip';
@@ -15,6 +14,7 @@ import { TextField } from '@careerline/ui/TextField';
 import { QueryState } from '@careerline/ui/PageState';
 import type { AssessmentSummary, Candidate, Invitation } from '../lib/api';
 import { describeError } from '@careerline/shared';
+import { assignTestSchema, type AssignTestValues } from '@careerline/validation';
 import {
   catalogQueries,
   combineResults,
@@ -38,15 +38,6 @@ const EXPIRY_OPTIONS = [3, 7, 14, 30].map((days) => ({
 
 const CANCELLABLE: readonly Invitation['status'][] = ['sent', 'accepted'];
 
-const assignSchema = z.object({
-  fullName: z.string().trim().min(1, 'Enter the candidate’s name'),
-  email: z.string().trim().email('Enter a valid email address'),
-  testId: z.string().min(1, 'Pick the test to send'),
-  expiresInDays: z.string(),
-});
-
-type AssignValues = z.infer<typeof assignSchema>;
-
 interface AssignFormProps {
   readonly tests: readonly AssessmentSummary[];
   readonly candidates: readonly Candidate[];
@@ -66,8 +57,8 @@ const AssignForm = ({ tests, candidates }: AssignFormProps) => {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<AssignValues>({
-    resolver: zodResolver(assignSchema),
+  } = useForm<AssignTestValues>({
+    resolver: zodResolver(assignTestSchema),
     defaultValues: { fullName: '', email: '', testId: '', expiresInDays: '7' },
   });
 

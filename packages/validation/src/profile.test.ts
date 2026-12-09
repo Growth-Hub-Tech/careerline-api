@@ -1,4 +1,4 @@
-import type { Profile } from '../api';
+import type { Profile } from '@careerline/shared';
 import { profileSchema, profileUpdate, profileValues, type ProfileValues } from './profile';
 
 const EMPTY: ProfileValues = {

@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import type { Budget, Profile, ProfileUpdate } from '../api';
+import type { Budget, Profile, ProfileUpdate } from '@careerline/shared';
 
 // The limits the API checks (app/schemas/profile.py)
 const LINKEDIN = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//i;

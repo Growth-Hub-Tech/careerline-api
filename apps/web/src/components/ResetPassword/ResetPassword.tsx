@@ -5,11 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useResetPassword } from '../../lib/api/queries';
 import { describeAuthError } from '@careerline/shared';
 import { applyFieldErrors } from '../../lib/forms/applyFieldErrors';
-import {
-  RESET_PIN,
-  resetPasswordSchema,
-  type ResetPasswordValues,
-} from '../../lib/validation/auth';
+import { RESET_PIN, resetPasswordSchema, type ResetPasswordValues } from '@careerline/validation';
 import { Alert } from '@careerline/ui/Alert';
 import { AUTH_PATHS, AuthText, AuthTitle, CardAuthLayout, DashedLink, TextField } from '../Auth';
 import { Button } from '@careerline/ui/Button';
