@@ -1,0 +1,13 @@
+dist
+coverage
+node_modules
+.docusaurus
+.next
+.nuxt
+build
+.cache
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+src/lib/api/schema.d.ts
+docs/openapi.json

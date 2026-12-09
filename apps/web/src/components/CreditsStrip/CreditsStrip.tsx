@@ -1,0 +1,42 @@
+import { useId } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { LuWallet } from 'react-icons/lu';
+import { paymentQueries } from '../../lib/api/queries';
+import { describeCredits } from '../../lib/tests/catalog';
+import { LINK_CLASS } from '@careerline/ui/Button';
+
+interface CreditsStripProps {
+  readonly returnTo?: string;
+}
+
+export const CreditsStrip = ({ returnTo = '/dashboard' }: CreditsStripProps) => {
+  const headingId = useId();
+  const { data: credits } = useQuery(paymentQueries.credits());
+
+  if (!credits) return null;
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-white px-5 py-4"
+    >
+      <h2 id={headingId} className="sr-only">
+        Your credits
+      </h2>
+      <p className="inline-flex items-center gap-2 text-[15px] font-medium text-slate-800">
+        <LuWallet size={18} aria-hidden="true" className="text-indigo-700" />
+        You have {describeCredits(credits.credits_balance)}
+      </p>
+      <Link
+        to={`/pricing?return=${encodeURIComponent(returnTo)}`}
+        className={`${LINK_CLASS} text-[14px]`}
+      >
+        Buy credits
+      </Link>
+      <Link to="/credits" className={`${LINK_CLASS} text-[14px]`}>
+        View history
+      </Link>
+    </section>
+  );
+};

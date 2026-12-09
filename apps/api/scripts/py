@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Runs a Python tool from the API's virtual environment (apps/api/.venv) when it exists,
+# otherwise from PATH (as in CI, where pip installs globally). Used by package.json and make.
+set -e
+cd "$(dirname "$0")/.."
+tool="$1"
+shift
+if [ -x ".venv/bin/$tool" ]; then
+  exec ".venv/bin/$tool" "$@"
+fi
+exec "$tool" "$@"

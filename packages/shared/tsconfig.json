@@ -1,0 +1,7 @@
+{
+  "extends": "@careerline/typescript-config/library.json",
+  "compilerOptions": {
+    "types": ["vite/client", "vitest/globals"]
+  },
+  "include": ["src"]
+}

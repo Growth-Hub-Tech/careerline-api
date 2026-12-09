@@ -1,0 +1,30 @@
+# Environment variables (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+.python-version
+
+# Python and tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs
+*.log
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Output of scripts/check_questions.py and scripts/rebalance_distractors.py
+biased.csv
+review.csv
+rebalanced_review.csv
+rebalanced_updates.sql
