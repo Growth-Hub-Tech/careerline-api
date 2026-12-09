@@ -348,6 +348,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/features': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Features */
+    get: operations['list_features_api_v1_features_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/invitations': {
     parameters: {
       query?: never;
@@ -1891,6 +1908,18 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[Features] */
+    ApiResponse_Features_: {
+      data?: components['schemas']['Features'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Heatmap] */
     ApiResponse_Heatmap_: {
       data?: components['schemas']['Heatmap'] | null;
@@ -2967,6 +2996,16 @@ export interface components {
        * @constant
        */
       success: false;
+    };
+    /** Features */
+    Features: {
+      /**
+       * Features
+       * @description Every feature flag and whether it is on for the caller. A flag not listed is off.
+       */
+      features: {
+        [key: string]: boolean;
+      };
     };
     /**
      * Heatmap
@@ -5190,6 +5229,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_features_api_v1_features_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Features_'];
         };
       };
     };

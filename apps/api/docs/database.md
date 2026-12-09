@@ -28,6 +28,7 @@ There is one starting migration, `migrations/versions/b7d24e6f0c13_initial_schem
 | `d7f2b5c9a3e4` | 25 | `subscription_plans` (filled by the seed loader), `subscriptions` (at most one active or past_due per person), `payments.subscription_id`. Two new tables and an empty column. |
 | `e8a3c6d1f4b5` | 28 | `profiles` (what each person tells us about themselves; who may see it is their consent). New empty table. |
 | `5fecba266610` | – | Email removed: drops `email_outbox`, `test_mailbox_messages`, `contact_messages`, `account_tokens` and `learner.email_verified_at` (with their rows), deletes queued `send_email` jobs, adds `ix_invitations_email` (invitations are in-app). |
+| `860fc69a50bb` | – | `feature_flags` (a large feature's switch, plus the organisations it is on for while off) and `audit_logs` (insert-only: a trigger refuses UPDATE). Owned by `app/platform/`. New empty tables. |
 
 - `scripts/start.sh` runs `alembic upgrade head` on every start (every Render deploy). If it fails, the server never starts.
 - New change: edit the models, `alembic revision --autogenerate -m "add x to y"`, read the generated file, `alembic upgrade head`. CI fails with more than one head.

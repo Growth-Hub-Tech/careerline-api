@@ -23,6 +23,13 @@ The apps keep their own detailed rules, which still apply:
   - Declare every dependency you import; pnpm doesn't allow undeclared ones.
 - **Builds read `VITE_*` variables;** `turbo.json` lists them. Add new build-time variables there, or Turbo hides them from the build.
 
+## One owner per domain
+
+Each domain has one package that owns its rules and writes its tables. Everything else calls that package's functions.
+
+- **API:** `app/platform/` owns feature flags and the audit log. Organisations, questions, attempts, the OpenAI SDK and the Paystack client each have an owner (`app/organisations/`, `app/question_bank/`, `app/assessments/`, `app/ai/providers/`, `app/billing/providers/`) that code is moving into. `tests/test_architecture.py` lists who may use each one today and fails on anyone new. When you move code into its owner, remove it from that list.
+- **Web:** form schemas live in `packages/validation`, API routes and types in `packages/shared`, and components in `packages/ui`.
+
 ## Rules that protect production
 
 1. **API changes inside `/api/v1` are additive:** new endpoints and new optional fields only.

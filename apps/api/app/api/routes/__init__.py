@@ -5,6 +5,7 @@ from app.api.routes import (
     attempts,
     auth,
     beginner_path,
+    features,
     invitations,
     learners,
     organisation_users,
@@ -49,3 +50,4 @@ api_router.include_router(organisation_users.router)
 api_router.include_router(organisations.router)
 api_router.include_router(recruiter.router)
 api_router.include_router(invitations.router)
+api_router.include_router(features.router)

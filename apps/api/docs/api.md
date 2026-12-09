@@ -289,6 +289,7 @@ type Envelope<T> = { success: true; message: string | null; data: T };
 - A **breaking** change (removing or renaming a field or endpoint, changing a type, making a field required) is never made silently. The old one is first marked `deprecated` in `openapi.json` and kept for at least one week (or a `/api/v2` route is added), and it is announced as below.
 - **How changes are announced:** every PR that changes the API
   1. regenerates and commits `openapi.json` (CI fails otherwise), so the PR diff shows exactly what changed;
+     CI also runs `scripts/check_api_compat.py` (`make api-compat`), which fails on a removed endpoint or response field, a response field that can now be null, a new required input, or a changed type, compared with `main`;
   2. has the label `api-change` (and `breaking-change` if it breaks anything);
   3. adds a line to the Changelog below;
   4. is posted in the team channel with the PR link when merged into `dev` (the test server deploys `dev`).
@@ -310,6 +311,7 @@ type Envelope<T> = { success: true; message: string | null; data: T };
 
 Newest first. One line per API change, with the PR.
 
+- **Feature flags**: new `GET /features` (public): `{"features": {"<key>": true|false}}`, every flag and whether it is on for the caller. Signed in as an organisation member, flags turned on for that organisation count too. A flag not listed is off. Additive; migration `860fc69a50bb` adds `feature_flags` and `audit_logs`.
 - **Email removed** (**breaking**, released with the website that stops using it): CareerLine sends no email. Gone: `POST /contact`, `GET`/`DELETE /test-mailbox`, `POST /accounts/verify-email` and `/accounts/verify-email/resend`, and `email_verified` on `GET /accounts/me`. Invitations are in-app: `POST /invitations` and starting an audit (or a re-test) need an account for every invitee, and so does `POST /recruiter/candidates` (`409 no_account` otherwise, naming them); new `GET /invitations/received` lists the signed-in account's invitations; `POST /invitations/token/{token}/accept` is `403` for any account but the invited one. The data export no longer has `contact_messages` or `account.email_verified_at`.
 - **Day 31** (gap fixes, nothing that needed a team decision): additive only, no route or existing field changed meaning. New: `POST /subscriptions/me/resume` (see "Subscriptions", 6); `grace_ends_at` on the subscription; `409 retest_too_soon` with `details.try_again_on` on `POST .../audits/{audit_id}/retest` (cooldown `RETEST_COOLDOWN_DAYS`, 14); `409 shortlist_full` on `POST /recruiter/candidates` (limit `RECRUITER_SHORTLIST_LIMIT`, 25); `shared` on each candidate report result (and each `latest_result`); consent keys `aux_hr_sharing` and `incubate_sharing` (off by default). No migration.
 - **Day 30**: ready for launch: every endpoint is real and this file plus `openapi.json` is the contract the website ships against; from here a breaking change follows "Versioning" above. The launch checklist is `docs/launch.md`. No route or response shape changed.

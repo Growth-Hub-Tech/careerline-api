@@ -13,6 +13,7 @@ export const API_ROUTES = {
     password: '/accounts/me/password',
     passwordReset: '/accounts/password-reset/confirm',
   },
+  features: '/features',
   beginner: {
     intake: '/beginner-path/intake',
     recommendations: '/beginner-path/recommendations',

@@ -779,6 +779,39 @@
         "title": "ApiResponse[DataExport]",
         "type": "object"
       },
+      "ApiResponse_Features_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Features"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[Features]",
+        "type": "object"
+      },
       "ApiResponse_Heatmap_": {
         "properties": {
           "data": {
@@ -3585,6 +3618,23 @@
           "error"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "Features": {
+        "properties": {
+          "features": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Every feature flag and whether it is on for the caller. A flag not listed is off.",
+            "title": "Features",
+            "type": "object"
+          }
+        },
+        "required": [
+          "features"
+        ],
+        "title": "Features",
         "type": "object"
       },
       "Heatmap": {
@@ -8150,6 +8200,27 @@
         "summary": "Get My Credits",
         "tags": [
           "Payments"
+        ]
+      }
+    },
+    "/api/v1/features": {
+      "get": {
+        "operationId": "list_features_api_v1_features_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Features_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Features",
+        "tags": [
+          "Features"
         ]
       }
     },

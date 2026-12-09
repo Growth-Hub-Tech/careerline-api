@@ -11,7 +11,7 @@ TURBO := pnpm exec turbo
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev dev-all dev-api dev-web dev-landing dev-admin build lint typecheck \
-	format format-check test migrate seed openapi db-up db-down clean deploy-api deploy-web \
+	format format-check test migrate seed openapi api-compat db-up db-down clean deploy-api deploy-web \
 	deploy-landing deploy-admin
 
 help: ## List the commands
@@ -70,6 +70,9 @@ seed: ## Load the seed files (skills, questions, roles) into DATABASE_URL
 openapi: ## Regenerate apps/api/openapi.json and the shared TypeScript API types (packages/shared)
 	cd $(API) && scripts/py python scripts/export_openapi.py
 	pnpm --filter @careerline/shared api:types
+
+api-compat: ## Check that openapi.json breaks no client of origin/main (run git fetch first)
+	cd $(API) && scripts/py python scripts/check_api_compat.py --base-ref origin/main
 
 db-up: ## Start a throwaway Postgres 16 on port $(DB_PORT) for local runs and tests
 	@docker start $(DB_CONTAINER) >/dev/null 2>&1 || docker run -d --name $(DB_CONTAINER) \

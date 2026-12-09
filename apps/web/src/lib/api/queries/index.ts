@@ -5,5 +5,6 @@ export * from './catalog';
 export * from './combine';
 export * from './organisation';
 export * from './payments';
+export * from './platform';
 export * from './privacy';
 export * from './recruiter';

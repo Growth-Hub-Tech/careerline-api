@@ -8,6 +8,7 @@ export type AccountUpdate = Schemas['AccountUpdate'];
 export type ChangePasswordRequest = Schemas['ChangePasswordRequest'];
 export type TokenResponse = Schemas['TokenResponse'];
 export type Acknowledgement = Schemas['Acknowledgement'];
+export type Features = Schemas['Features'];
 export type IntakeQuestionnaire = Schemas['IntakeQuestionnaire'];
 export type IntakeQuestion = Schemas['IntakeQuestion'];
 export type IntakeSubmission = Schemas['IntakeSubmission'];

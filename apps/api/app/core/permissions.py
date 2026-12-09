@@ -149,6 +149,7 @@ POLICIES: dict[str, Policy] = {
     "GET /beginner-path/intake": PUBLIC,
     "GET /payments/credit-packs": PUBLIC,
     "GET /subscriptions/plans": PUBLIC,
+    "GET /features": PUBLIC,  # signed in, it also counts flags on for your organisation
     # Results and their PDF report: the routes check the result is yours
     "GET /results": SIGNED_IN,
     "GET /results/{result_id}": SIGNED_IN,
