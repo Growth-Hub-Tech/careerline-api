@@ -10,7 +10,7 @@ from app.schemas.common import (
     PHONE_MAX_LENGTH,
 )
 
-AccountType = Literal["learner", "recruiter", "organisation_admin"]
+AccountType = Literal["learner", "recruiter", "organisation_admin", "organisation_viewer"]
 
 
 class Account(BaseModel):
@@ -20,9 +20,14 @@ class Account(BaseModel):
     phone: str | None
     account_type: AccountType
     organisation_id: int | None = None
-    organisation_role: Literal["owner", "admin", "recruiter"] | None = Field(
+    organisation_role: Literal["owner", "admin", "recruiter", "viewer"] | None = Field(
         default=None,
-        description="The role in organisation_id (owner and admin = organisation_admin)",
+        description="The role in organisation_id (owner and admin = organisation_admin, "
+        "viewer = organisation_viewer)",
+    )
+    account_kind: Literal["individual", "organisation"] = Field(
+        default="individual",
+        description="organisation while the account belongs to an organisation",
     )
     permissions: list[str] = Field(
         default_factory=list,

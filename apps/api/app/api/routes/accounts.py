@@ -23,6 +23,7 @@ ACCOUNT_TYPES = {
     "owner": "organisation_admin",
     "admin": "organisation_admin",
     "recruiter": "recruiter",
+    "viewer": "organisation_viewer",
 }
 
 
@@ -36,6 +37,7 @@ def account_of(learner: Learner, membership: Membership | None) -> Account:
         account_type=ACCOUNT_TYPES.get(role or "", "learner"),
         organisation_id=membership.organisation_id if membership else None,
         organisation_role=role,
+        account_kind=learner.account_kind,
         permissions=sorted(permissions_for(role)),
         created_at=learner.created_at,
     )

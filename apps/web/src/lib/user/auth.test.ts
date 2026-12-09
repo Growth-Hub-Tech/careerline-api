@@ -60,7 +60,23 @@ describe('creating an account', () => {
         email: 'skye@example.com',
         phone: '08012345678',
         password: 'secret123',
+        account_type: 'individual',
       },
+      { auth: false },
+    );
+  });
+
+  it('creates the organisation with the account and passes on a referral code', async () => {
+    const organisation = { name: 'Acme Ltd', industry: 'Retail' };
+    await registerAccount({ ...REGISTRATION, organisation, referralCode: 'abc123' });
+
+    expect(apiPost).toHaveBeenCalledWith(
+      '/auth/register',
+      expect.objectContaining({
+        account_type: 'organisation',
+        organisation,
+        referral_code: 'abc123',
+      }),
       { auth: false },
     );
   });

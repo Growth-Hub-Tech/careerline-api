@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_session, get_db
 from app.api.routes.organisation_users import acting_member
 from app.core.responses import EnvelopeRoute, errors
-from app.organisations import audits, capability, team
+from app.organisations import audits, capability, profile, team
 from app.organisations.access import Membership
 from app.schemas.common import Page
 from app.schemas.organisations import (
@@ -20,6 +20,7 @@ from app.schemas.organisations import (
     GroupBy,
     Heatmap,
     Organisation,
+    OrganisationUpdate,
     RosterResult,
     RosterUpload,
     Targets,
@@ -47,6 +48,24 @@ async def get_my_organisation(
     db: AsyncSession = Depends(get_db, scope="function"),
     actor: Membership = Depends(acting_member),
 ):
+    return await team.get_organisation(db, actor.organisation_id)
+
+
+# THE ORGANISATION'S PROFILE: owners and admins change it; the name stays unique (409)
+@router.patch(
+    "/{organisation_id}",
+    response_model=Organisation,
+    responses=errors(401, 403, 404, 409, 422),
+    description="Owners and admins. Send only the fields to change. 409 "
+    "organisation_name_taken: another organisation has this name (ignoring case and spacing).",
+)
+async def update_organisation(
+    organisation_id: int,
+    data: OrganisationUpdate,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    actor: Membership = Depends(acting_member),
+):
+    await profile.update_profile(db, actor.organisation_id, data.fields())
     return await team.get_organisation(db, actor.organisation_id)
 
 

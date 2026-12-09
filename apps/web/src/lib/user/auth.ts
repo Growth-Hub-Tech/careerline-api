@@ -1,7 +1,12 @@
 import { apiGet, apiPost, API_ROUTES } from '../api';
 import { ApiError } from '@careerline/shared';
 import { SESSION_COOKIE_BLOCKED } from '@careerline/shared';
-import type { Account, RegisterRequest, TokenResponse } from '@careerline/shared';
+import type {
+  Account,
+  OrganisationProfile,
+  RegisterRequest,
+  TokenResponse,
+} from '@careerline/shared';
 
 interface Credentials {
   readonly email: string;
@@ -11,6 +16,9 @@ interface Credentials {
 export interface Registration extends Credentials {
   readonly fullName: string;
   readonly phone: string;
+  /** An organisation account: the organisation is created with this account as its owner */
+  readonly organisation?: OrganisationProfile;
+  readonly referralCode?: string;
 }
 
 // The account says who this is on any device (its organisation role). It is read right after
@@ -47,8 +55,18 @@ export const registerAccount = async ({
   fullName,
   phone,
   password,
+  organisation,
+  referralCode,
 }: Registration): Promise<Account> => {
-  const details: RegisterRequest = { full_name: fullName, email, phone, password };
+  const details: RegisterRequest = {
+    full_name: fullName,
+    email,
+    phone,
+    password,
+    account_type: organisation ? 'organisation' : 'individual',
+    ...(organisation ? { organisation } : {}),
+    ...(referralCode ? { referral_code: referralCode } : {}),
+  };
   await apiPost<unknown>(API_ROUTES.auth.register, details, { auth: false });
   return accountAfterSignIn();
 };

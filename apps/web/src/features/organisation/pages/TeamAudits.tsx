@@ -10,6 +10,7 @@ import { combineResults } from '../../../lib/api/queries';
 import { organisationQueries } from '../api/organisation';
 import { formatDate } from '@careerline/shared';
 import { AUDIT_STATUS } from '../lib/labels';
+import { useOrganisationCan } from '../lib/permissions';
 
 const COLUMNS: readonly TableColumn<AuditSummary>[] = [
   {
@@ -65,6 +66,8 @@ const Seats = ({ organisation }: { organisation: Organisation }) => {
 };
 
 export const TeamAudits = () => {
+  const canManageAudits = useOrganisationCan('organisation.audits.manage');
+  const canManageTeam = useOrganisationCan('organisation.team.manage');
   const team = useQueries({
     queries: [organisationQueries.me(), organisationQueries.audits()],
     combine: combineResults,
@@ -83,12 +86,16 @@ export const TeamAudits = () => {
           <>
             <Seats organisation={organisation} />
             <div className="flex flex-wrap gap-3">
-              <Link to="/team/audits/new" className={`${PRIMARY_ACTION} w-fit`}>
-                Start an audit
-              </Link>
-              <Link to="/team/import" className={`${SECONDARY_ACTION} w-fit`}>
-                Upload staff list
-              </Link>
+              {canManageAudits && (
+                <Link to="/team/audits/new" className={`${PRIMARY_ACTION} w-fit`}>
+                  Start an audit
+                </Link>
+              )}
+              {canManageTeam && (
+                <Link to="/team/import" className={`${SECONDARY_ACTION} w-fit`}>
+                  Upload staff list
+                </Link>
+              )}
               <Link to="/team/heatmap" className={`${SECONDARY_ACTION} w-fit`}>
                 See the heatmap
               </Link>

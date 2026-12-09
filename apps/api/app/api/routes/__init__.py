@@ -16,6 +16,7 @@ from app.api.routes import (
     programmes,
     recommendations,
     recruiter,
+    referrals,
     results,
     roles,
     skills,
@@ -51,3 +52,4 @@ api_router.include_router(organisations.router)
 api_router.include_router(recruiter.router)
 api_router.include_router(invitations.router)
 api_router.include_router(features.router)
+api_router.include_router(referrals.router)

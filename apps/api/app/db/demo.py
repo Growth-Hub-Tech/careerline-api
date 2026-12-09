@@ -22,6 +22,7 @@ from app.core.security import hash_password, verify_password
 from app.db.session import AsyncSessionLocal
 from app.models.models import Learner, LearnerStatus
 from app.models.organisations import Organisation, OrganisationMember
+from app.organisations.profile import normalise_organisation_name
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -106,7 +107,11 @@ async def load_into(db: AsyncSession) -> dict[str, Any]:
     company = await db.get(Organisation, DEMO_ORGANISATION_ID)
     if company is None:
         company = Organisation(
-            id=DEMO_ORGANISATION_ID, name=DEMO_COMPANY, industry="Technology", size="11-50"
+            id=DEMO_ORGANISATION_ID,
+            name=DEMO_COMPANY,
+            name_normalized=normalise_organisation_name(DEMO_COMPANY),
+            industry="Technology",
+            size="11-50",
         )
         db.add(company)
         await db.flush()
@@ -137,6 +142,7 @@ async def load_into(db: AsyncSession) -> dict[str, Any]:
         else:
             member.organisation_id = DEMO_ORGANISATION_ID
             member.role = demo.role
+        learner.account_kind = "individual" if demo.role is None else "organisation"
     company.seats_total = max(company.seats_total or 0, DEMO_SEATS)
     roster = await _load_demo_roster(db)
     professional = await db.scalar(select(Learner).where(Learner.email == DEMO_PROFESSIONAL))

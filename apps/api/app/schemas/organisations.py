@@ -1,9 +1,9 @@
 # Organisation audit (PRD 6.2): upload the team, test everyone for their role, then see
 # benchmarks, a capability heatmap and progress against targets.
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, HttpUrl, UrlConstraints
 
 from app.schemas.common import LevelName
 
@@ -13,14 +13,48 @@ GroupBy = Literal["department", "role", "member"]
 CellBand = Literal["strong", "developing", "weak", "not_tested"]
 
 
+ORGANISATION_NAME_MAX_LENGTH = 160
+
+
 class Organisation(BaseModel):
     organisation_id: int
     name: str
     industry: str | None
     size: str | None
+    description: str | None = None
+    website: str | None = None
+    contact_email: str | None = None
+    country: str | None = None
     seats_total: int
     seats_used: int
     created_at: datetime
+
+
+class OrganisationProfile(BaseModel):
+    """An organisation's own details. Its name is unique: 409 organisation_name_taken."""
+
+    name: str = Field(min_length=1, max_length=ORGANISATION_NAME_MAX_LENGTH, pattern=r"\S")
+    description: str | None = Field(default=None, max_length=1000)
+    industry: str | None = Field(default=None, max_length=80)
+    size: str | None = Field(default=None, max_length=40)
+    website: Annotated[HttpUrl, UrlConstraints(max_length=200)] | None = None
+    contact_email: EmailStr | None = Field(default=None, max_length=100)
+    country: str | None = Field(default=None, max_length=80)
+
+    def fields(self) -> dict[str, Any]:
+        """Column values, with the website as text."""
+        values = self.model_dump(exclude_unset=True)
+        if values.get("website") is not None:
+            values["website"] = str(values["website"])
+        return values
+
+
+class OrganisationUpdate(OrganisationProfile):
+    """Send only the fields to change (null clears an optional one; the name cannot be null)."""
+
+    name: str = Field(  # type: ignore[assignment]
+        default=None, min_length=1, max_length=ORGANISATION_NAME_MAX_LENGTH, pattern=r"\S"
+    )
 
 
 class TeamMember(BaseModel):

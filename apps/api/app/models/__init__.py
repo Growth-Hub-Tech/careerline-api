@@ -15,6 +15,7 @@ from app.models import (  # noqa: F401
     programmes,
     rate_limits,
     recruiting,
+    referrals,
     reports,
     roles,
     subscriptions,

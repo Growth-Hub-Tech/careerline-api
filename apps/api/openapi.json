@@ -7,11 +7,22 @@
             "title": "Account Id",
             "type": "integer"
           },
+          "account_kind": {
+            "default": "individual",
+            "description": "organisation while the account belongs to an organisation",
+            "enum": [
+              "individual",
+              "organisation"
+            ],
+            "title": "Account Kind",
+            "type": "string"
+          },
           "account_type": {
             "enum": [
               "learner",
               "recruiter",
-              "organisation_admin"
+              "organisation_admin",
+              "organisation_viewer"
             ],
             "title": "Account Type",
             "type": "string"
@@ -47,7 +58,8 @@
                 "enum": [
                   "owner",
                   "admin",
-                  "recruiter"
+                  "recruiter",
+                  "viewer"
                 ],
                 "type": "string"
               },
@@ -55,7 +67,7 @@
                 "type": "null"
               }
             ],
-            "description": "The role in organisation_id (owner and admin = organisation_admin)",
+            "description": "The role in organisation_id (owner and admin = organisation_admin, viewer = organisation_viewer)",
             "title": "Organisation Role"
           },
           "permissions": {
@@ -1546,6 +1558,39 @@
         "title": "ApiResponse[Programme]",
         "type": "object"
       },
+      "ApiResponse_Referral_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Referral"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[Referral]",
+        "type": "object"
+      },
       "ApiResponse_Report_": {
         "properties": {
           "data": {
@@ -1948,6 +1993,43 @@
           }
         },
         "title": "ApiResponse[list[Plan]]",
+        "type": "object"
+      },
+      "ApiResponse_list_Referral__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Referral"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[Referral]]",
         "type": "object"
       },
       "AssessmentAccess": {
@@ -4417,10 +4499,43 @@
       },
       "Organisation": {
         "properties": {
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
           "industry": {
             "anyOf": [
@@ -4459,6 +4574,17 @@
               }
             ],
             "title": "Size"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
           }
         },
         "required": [
@@ -4471,6 +4597,187 @@
           "created_at"
         ],
         "title": "Organisation",
+        "type": "object"
+      },
+      "OrganisationProfile": {
+        "description": "An organisation's own details. Its name is unique: 409 organisation_name_taken.",
+        "properties": {
+          "contact_email": {
+            "anyOf": [
+              {
+                "format": "email",
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "OrganisationProfile",
+        "type": "object"
+      },
+      "OrganisationUpdate": {
+        "description": "Send only the fields to change (null clears an optional one; the name cannot be null).",
+        "properties": {
+          "contact_email": {
+            "anyOf": [
+              {
+                "format": "email",
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "title": "OrganisationUpdate",
         "type": "object"
       },
       "OrganisationUser": {
@@ -4497,7 +4804,8 @@
             "enum": [
               "owner",
               "admin",
-              "recruiter"
+              "recruiter",
+              "viewer"
             ],
             "title": "Role",
             "type": "string"
@@ -4524,7 +4832,8 @@
             "enum": [
               "owner",
               "admin",
-              "recruiter"
+              "recruiter",
+              "viewer"
             ],
             "title": "Role",
             "type": "string"
@@ -4564,7 +4873,8 @@
             "enum": [
               "owner",
               "admin",
-              "recruiter"
+              "recruiter",
+              "viewer"
             ],
             "title": "Role",
             "type": "string"
@@ -5540,8 +5850,93 @@
         "title": "ProgrammeSummary",
         "type": "object"
       },
+      "Referral": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "invited_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only this email may sign up through it",
+            "title": "Invited Email"
+          },
+          "signed_up": {
+            "title": "Signed Up",
+            "type": "boolean"
+          },
+          "signed_up_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Up At"
+          },
+          "url": {
+            "description": "The sign-up link to share",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "url",
+          "invited_email",
+          "signed_up",
+          "signed_up_at",
+          "created_at"
+        ],
+        "title": "Referral",
+        "type": "object"
+      },
+      "ReferralCreate": {
+        "properties": {
+          "invited_email": {
+            "anyOf": [
+              {
+                "format": "email",
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invited Email"
+          }
+        },
+        "title": "ReferralCreate",
+        "type": "object"
+      },
       "RegisterRequest": {
         "properties": {
+          "account_type": {
+            "default": "individual",
+            "description": "organisation: also creates `organisation`, with this account as its owner",
+            "enum": [
+              "individual",
+              "organisation"
+            ],
+            "title": "Account Type",
+            "type": "string"
+          },
           "email": {
             "format": "email",
             "maxLength": 100,
@@ -5554,6 +5949,17 @@
             "title": "Full Name",
             "type": "string"
           },
+          "organisation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrganisationProfile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required for (and only for) an organisation account"
+          },
           "password": {
             "maxLength": 128,
             "minLength": 8,
@@ -5564,6 +5970,19 @@
             "maxLength": 20,
             "title": "Phone",
             "type": "string"
+          },
+          "referral_code": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From a referral link. An unknown, used or not-for-you code is ignored.",
+            "title": "Referral Code"
           }
         },
         "required": [
@@ -9087,6 +9506,104 @@
         ]
       }
     },
+    "/api/v1/organisations/{organisation_id}": {
+      "patch": {
+        "description": "Owners and admins. Send only the fields to change. 409 organisation_name_taken: another organisation has this name (ignoring case and spacing).",
+        "operationId": "update_organisation_api_v1_organisations__organisation_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganisationUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Organisation_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Organisation",
+        "tags": [
+          "Organisation audit"
+        ]
+      }
+    },
     "/api/v1/organisations/{organisation_id}/audits": {
       "get": {
         "description": "Owners and admins. Newest first.",
@@ -12302,6 +12819,106 @@
         "summary": "Get Candidate Report",
         "tags": [
           "Recruiter"
+        ]
+      }
+    },
+    "/api/v1/referrals": {
+      "get": {
+        "operationId": "list_my_referrals_api_v1_referrals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_Referral__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List My Referrals",
+        "tags": [
+          "Referrals"
+        ]
+      },
+      "post": {
+        "operationId": "create_referral_api_v1_referrals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferralCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Referral_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Referral",
+        "tags": [
+          "Referrals"
         ]
       }
     },

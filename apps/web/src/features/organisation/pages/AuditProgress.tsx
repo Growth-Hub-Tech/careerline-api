@@ -11,6 +11,7 @@ import type { Audit, Benchmark, MemberDelta, TeamMember } from '../../../lib/api
 import { describeError } from '@careerline/shared';
 import { combineResults } from '../../../lib/api/queries';
 import { organisationQueries, useRetestAudit } from '../api/organisation';
+import { useOrganisationCan } from '../lib/permissions';
 import { formatPoints, formatPercent } from '@careerline/shared';
 import { AUDIT_STATUS, MEMBER_STATUS } from '../lib/labels';
 import { LEVEL_LABELS } from '../../../lib/tests/catalog';
@@ -179,6 +180,7 @@ const Retest = ({ audit }: { audit: Audit }) => {
 // The audit and the people in its roles
 const AuditView = ({ audit, team }: { audit: Audit; team: readonly TeamMember[] }) => {
   const members = team.filter((item) => audit.role_ids.includes(item.role_id));
+  const canRetest = useOrganisationCan('organisation.audits.manage');
 
   return (
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
@@ -202,7 +204,7 @@ const AuditView = ({ audit, team }: { audit: Audit; team: readonly TeamMember[] 
         </p>
       </header>
 
-      {audit.status === 'completed' && <Retest audit={audit} />}
+      {audit.status === 'completed' && canRetest && <Retest audit={audit} />}
 
       {audit.baseline_audit_id != null && <RetestChanges auditId={audit.audit_id} />}
 

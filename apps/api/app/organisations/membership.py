@@ -89,6 +89,7 @@ async def add_user(
         organisation_id=actor.organisation_id, learner_id=learner.learner_id, role=role
     )
     db.add(member)
+    learner.account_kind = "organisation"
     await db.flush()
     await db.refresh(member)
     return _user(member, learner)
@@ -110,8 +111,9 @@ async def change_role(
 
 
 async def remove_user(db: AsyncSession, actor: OrganisationMember, learner_id: int) -> None:
-    member, _ = await _member(db, actor.organisation_id, learner_id)
+    member, learner = await _member(db, actor.organisation_id, learner_id)
     _check_owner_change(actor, member.role)
     if member.role == "owner" and await _owners(db, member.organisation_id) <= 1:
         raise ConflictError("An organisation needs at least one owner")
     await db.delete(member)
+    learner.account_kind = "individual"

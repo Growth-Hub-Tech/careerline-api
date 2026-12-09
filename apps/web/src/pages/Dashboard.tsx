@@ -5,9 +5,10 @@ import heroImage from '../assets/beginner-hero.webp';
 import { Alert } from '@careerline/ui/Alert';
 import { CreditsStrip } from '../components/CreditsStrip';
 import { LINK_CLASS, PRIMARY_ACTION, SECONDARY_ACTION } from '@careerline/ui/Button';
-import { recruiterQueries } from '../features/organisation';
+import { OnboardingChecklist, recruiterQueries } from '../features/organisation';
+import { useAccount } from '../lib/api/queries';
 import { invitationTasks } from '../lib/tasks/buildTasks';
-import { useCurrentUser, type UserType } from '../lib/user';
+import { accountCan, useCurrentUser, type UserType } from '../lib/user';
 import { firstNameOf } from '@careerline/shared';
 
 const FEATURES = [
@@ -141,6 +142,12 @@ const InvitationsNotice = () => {
   );
 };
 
+// Owners and admins of a new organisation get its first steps; the API decides who that is
+const OrganisationSetup = () => {
+  const { data: account } = useAccount();
+  return account && accountCan(account, 'organisation.manage') ? <OnboardingChecklist /> : null;
+};
+
 export const Dashboard = () => {
   const { name, userType } = useCurrentUser();
   const firstName = firstNameOf(name);
@@ -159,6 +166,7 @@ export const Dashboard = () => {
       </div>
 
       <InvitationsNotice />
+      {userType === 'organization' && <OrganisationSetup />}
       {(userType === 'self-test' || userType === 'recruiter') && <CreditsStrip />}
       {userType === 'beginner' ? <BeginnerHome /> : <AreaHome area={AREAS[userType]} />}
     </div>

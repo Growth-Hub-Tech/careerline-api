@@ -15,6 +15,7 @@ import type {
   HeatmapGrouping,
   Organisation,
   OrganisationRole,
+  OrganisationUpdate,
   OrganisationUser,
   OrganisationUserList,
   RosterResult,
@@ -76,6 +77,27 @@ export const organisationQueries = {
       },
     }),
 
+  // What a new organisation has set up so far (the profile step reads the organisation record). Totals come from one-row pages, so a large roster
+  // isn't loaded just to tick a box
+  onboarding: () =>
+    queryOptions({
+      queryKey: queryKeys.organisation.onboarding,
+      queryFn: async ({ signal }) => {
+        const id = await organisationId();
+        const firstRow = { query: { limit: 1, offset: 0 }, signal };
+        const [members, audits, users] = await Promise.all([
+          apiGet<TeamMemberPage>(API_ROUTES.organisations.members(id), firstRow),
+          apiGet<AuditPage>(API_ROUTES.organisations.audits(id), firstRow),
+          apiGet<OrganisationUserList>(API_ROUTES.organisations.users(id), { signal }),
+        ]);
+        return {
+          roster: members.total > 0,
+          colleague: users.items.length > 1,
+          audit: audits.total > 0,
+        };
+      },
+    }),
+
   audit: (auditId: number) =>
     queryOptions({
       queryKey: queryKeys.organisation.audit(auditId),
@@ -112,6 +134,17 @@ export const organisationQueries = {
 
 type Users = readonly OrganisationUser[];
 
+// Owners and admins change the organisation's details; the name must stay unique (409
+// organisation_name_taken)
+export const useUpdateOrganisation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (changes: OrganisationUpdate) =>
+      apiPatch<Organisation>(API_ROUTES.organisations.profile(await organisationId()), changes),
+    onSuccess: (organisation) => client.setQueryData(queryKeys.organisation.me, organisation),
+  });
+};
+
 export const useAddOrganisationUser = () => {
   const client = useQueryClient();
   return useMutation({
@@ -120,8 +153,10 @@ export const useAddOrganisationUser = () => {
         email,
         role,
       }),
-    onSuccess: (added) =>
-      client.setQueryData<Users>(queryKeys.organisation.users, (users = []) => [...users, added]),
+    onSuccess: (added) => {
+      client.setQueryData<Users>(queryKeys.organisation.users, (users = []) => [...users, added]);
+      return client.invalidateQueries({ queryKey: queryKeys.organisation.onboarding });
+    },
   });
 };
 
@@ -144,10 +179,12 @@ export const useRemoveOrganisationUser = () => {
   return useMutation({
     mutationFn: async (learnerId: number) =>
       apiDelete<Acknowledgement>(API_ROUTES.organisations.user(await organisationId(), learnerId)),
-    onSuccess: (_reply, learnerId) =>
+    onSuccess: (_reply, learnerId) => {
       client.setQueryData<Users>(queryKeys.organisation.users, (users = []) =>
         users.filter((user) => user.learner_id !== learnerId),
-      ),
+      );
+      return client.invalidateQueries({ queryKey: queryKeys.organisation.onboarding });
+    },
   });
 };
 
@@ -170,6 +207,7 @@ const useAuditMutation = <T>(start: (organisationId: number, input: T) => Promis
       Promise.all([
         client.invalidateQueries({ queryKey: queryKeys.organisation.audits }),
         client.invalidateQueries({ queryKey: queryKeys.organisation.members }),
+        client.invalidateQueries({ queryKey: queryKeys.organisation.onboarding }),
       ]),
   });
 };

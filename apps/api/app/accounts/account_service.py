@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import case, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.accounts import referrals
 from app.accounts.session_service import revoke_all_sessions, start_session
 from app.core import rate_limit
 from app.core.exceptions import BadRequestError, RateLimitedError, UnauthorizedError
@@ -16,6 +17,7 @@ from app.core.security import (
     verify_password,
 )
 from app.models.models import Learner, LearnerStatus
+from app.organisations import profile as organisation_profile
 from app.schemas.auth import RegisterRequest
 from app.schemas.common import PASSWORD_MAX_LENGTH
 
@@ -143,6 +145,10 @@ async def register(
     )
     db.add(learner)
     await db.flush()
+    if data.organisation is not None:
+        # Same transaction: a taken name (409) leaves no account behind either
+        await organisation_profile.create_with_owner(db, learner, data.organisation.fields())
+    await referrals.redeem(db, data.referral_code, learner)
     _, token = await start_session(db, learner, user_agent)
     logger.info("learner_registered", learner_id=learner.learner_id)
     return {"access_token": token, "token_type": "bearer", "learner_id": learner.learner_id}

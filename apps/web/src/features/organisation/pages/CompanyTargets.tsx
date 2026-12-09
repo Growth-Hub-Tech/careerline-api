@@ -11,6 +11,7 @@ import { combineResults, roleQueries } from '../../../lib/api/queries';
 import { organisationQueries, useSetTargets } from '../api/organisation';
 import { formatDate } from '@careerline/shared';
 import { LEVEL_ORDER } from '../lib/levels';
+import { useOrganisationCan } from '../lib/permissions';
 import { LEVEL_LABELS } from '../../../lib/tests/catalog';
 import { ConfirmDialog } from '@careerline/ui/Dialog';
 
@@ -221,6 +222,7 @@ interface TargetsViewProps {
 
 const TargetsView = ({ targets, roles }: TargetsViewProps) => {
   const [isEditing, setIsEditing] = useState(false);
+  const canEdit = useOrganisationCan('organisation.audits.manage');
 
   if (isEditing) {
     return <Draft targets={targets} roles={roles} onDone={() => setIsEditing(false)} />;
@@ -238,9 +240,11 @@ const TargetsView = ({ targets, roles }: TargetsViewProps) => {
           getRowKey={(row) => `${row.role_id}-${row.skill_id}`}
         />
       )}
-      <Button fullWidth={false} className="self-start" onClick={() => setIsEditing(true)}>
-        Edit targets
-      </Button>
+      {canEdit && (
+        <Button fullWidth={false} className="self-start" onClick={() => setIsEditing(true)}>
+          Edit targets
+        </Button>
+      )}
     </div>
   );
 };

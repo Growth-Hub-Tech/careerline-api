@@ -89,6 +89,11 @@ class Learner(Base):
     learner_status: Mapped[LearnerStatus] = mapped_column(
         pg_enum(LearnerStatus, "learnerstatus"), default=LearnerStatus.ACTIVE
     )
+    # "organisation" while the account belongs to an organisation, else "individual"
+    # (kept in step by app/organisations/membership.py)
+    account_kind: Mapped[str] = mapped_column(
+        String(20), nullable=False, server_default="individual"
+    )
     created_at: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[DateTime] = mapped_column(
         DateTime, server_default=func.now(), onupdate=func.now()

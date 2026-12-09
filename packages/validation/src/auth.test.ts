@@ -40,12 +40,24 @@ describe('signInSchema', () => {
 });
 
 describe('signUpSchema', () => {
+  const individual = { accountType: 'individual' };
+
   it('needs a valid email', () => {
-    expect(signUpSchema.safeParse({ email: 'skye@example.com' }).success).toBe(true);
-    expect(messagesOf(signUpSchema.safeParse({ email: '' }))).toEqual(['Email is required']);
-    expect(messagesOf(signUpSchema.safeParse({ email: 'nope' }))).toEqual([
+    expect(signUpSchema.safeParse({ ...individual, email: 'skye@example.com' }).success).toBe(true);
+    expect(messagesOf(signUpSchema.safeParse({ ...individual, email: '' }))).toEqual([
+      'Email is required',
+    ]);
+    expect(messagesOf(signUpSchema.safeParse({ ...individual, email: 'nope' }))).toEqual([
       'Enter a valid email address',
     ]);
+  });
+
+  it('keeps the account type, which is one person or an organisation', () => {
+    const email = 'skye@example.com';
+    expect(signUpSchema.parse({ email, accountType: 'organisation' }).accountType).toBe(
+      'organisation',
+    );
+    expect(signUpSchema.safeParse({ email, accountType: 'team' }).success).toBe(false);
   });
 });
 
@@ -140,7 +152,9 @@ describe('the limits the API accepts', () => {
         confirmPassword: password,
       }).success,
     ).toBe(true);
-    expect(signUpSchema.safeParse({ email: emailOf(LIMITS.email) }).success).toBe(true);
+    expect(
+      signUpSchema.safeParse({ email: emailOf(LIMITS.email), accountType: 'individual' }).success,
+    ).toBe(true);
   });
 
   it.each([
@@ -163,8 +177,8 @@ describe('the limits the API accepts', () => {
   });
 
   it('refuses an email over 100 characters', () => {
-    expect(messagesOf(signUpSchema.safeParse({ email: emailOf(101) }))).toEqual([
-      'Use 100 characters or fewer',
-    ]);
+    expect(
+      messagesOf(signUpSchema.safeParse({ email: emailOf(101), accountType: 'individual' })),
+    ).toEqual(['Use 100 characters or fewer']);
   });
 });

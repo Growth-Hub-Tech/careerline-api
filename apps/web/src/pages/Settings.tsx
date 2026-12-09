@@ -21,7 +21,7 @@ import {
   useUpdateAccount,
   useUpdateProfile,
 } from '../lib/api/queries';
-import { useCurrentUser, useSignOutEverywhere } from '../lib/user';
+import { accountCan, useCurrentUser, useSignOutEverywhere } from '../lib/user';
 import {
   accountDetailsSchema,
   BUDGET_OPTIONS,
@@ -34,6 +34,8 @@ import {
   type ProfileValues,
 } from '@careerline/validation';
 import { Section } from '@careerline/ui/Section';
+import { OrganisationProfileSection } from '../features/organisation';
+import { ReferralLinks } from '../features/account';
 
 // A saved name shows everywhere at once: the account in the cache is replaced, and the signed-in
 // user follows it
@@ -326,6 +328,8 @@ export const Settings = () => {
         {(details) => (
           <>
             <Details account={details} />
+            {accountCan(details, 'organisation.manage') && <OrganisationProfileSection />}
+            <ReferralLinks />
             {takesTests && <YourProfile />}
             <ChangePassword />
             <SignOutEverywhere />

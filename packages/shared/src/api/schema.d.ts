@@ -594,6 +594,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/organisations/{organisation_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Organisation
+     * @description Owners and admins. Send only the fields to change. 409 organisation_name_taken: another organisation has this name (ignoring case and spacing).
+     */
+    patch: operations['update_organisation_api_v1_organisations__organisation_id__patch'];
+    trace?: never;
+  };
   '/api/v1/organisations/{organisation_id}/audits': {
     parameters: {
       query?: never;
@@ -1270,6 +1290,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/referrals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List My Referrals */
+    get: operations['list_my_referrals_api_v1_referrals_get'];
+    put?: never;
+    /** Create Referral */
+    post: operations['create_referral_api_v1_referrals_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/reports/{token}': {
     parameters: {
       query?: never;
@@ -1616,10 +1654,17 @@ export interface components {
       /** Account Id */
       account_id: number;
       /**
+       * Account Kind
+       * @description organisation while the account belongs to an organisation
+       * @default individual
+       * @enum {string}
+       */
+      account_kind: 'individual' | 'organisation';
+      /**
        * Account Type
        * @enum {string}
        */
-      account_type: 'learner' | 'recruiter' | 'organisation_admin';
+      account_type: 'learner' | 'recruiter' | 'organisation_admin' | 'organisation_viewer';
       /**
        * Created At
        * Format: date-time
@@ -1636,9 +1681,9 @@ export interface components {
       organisation_id?: number | null;
       /**
        * Organisation Role
-       * @description The role in organisation_id (owner and admin = organisation_admin)
+       * @description The role in organisation_id (owner and admin = organisation_admin, viewer = organisation_viewer)
        */
-      organisation_role?: ('owner' | 'admin' | 'recruiter') | null;
+      organisation_role?: ('owner' | 'admin' | 'recruiter' | 'viewer') | null;
       /**
        * Permissions
        * @description What organisation_role may do (organisation.users.manage, ...), sorted; empty outside an organisation. The API checks every request itself.
@@ -2189,6 +2234,18 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[Referral] */
+    ApiResponse_Referral_: {
+      data?: components['schemas']['Referral'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Report] */
     ApiResponse_Report_: {
       data?: components['schemas']['Report'] | null;
@@ -2326,6 +2383,19 @@ export interface components {
     ApiResponse_list_Plan__: {
       /** Data */
       data?: components['schemas']['Plan'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[Referral]] */
+    ApiResponse_list_Referral__: {
+      /** Data */
+      data?: components['schemas']['Referral'][] | null;
       /** Message */
       message?: string | null;
       /**
@@ -3291,11 +3361,17 @@ export interface components {
     };
     /** Organisation */
     Organisation: {
+      /** Contact Email */
+      contact_email?: string | null;
+      /** Country */
+      country?: string | null;
       /**
        * Created At
        * Format: date-time
        */
       created_at: string;
+      /** Description */
+      description?: string | null;
       /** Industry */
       industry: string | null;
       /** Name */
@@ -3308,6 +3384,48 @@ export interface components {
       seats_used: number;
       /** Size */
       size: string | null;
+      /** Website */
+      website?: string | null;
+    };
+    /**
+     * OrganisationProfile
+     * @description An organisation's own details. Its name is unique: 409 organisation_name_taken.
+     */
+    OrganisationProfile: {
+      /** Contact Email */
+      contact_email?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Industry */
+      industry?: string | null;
+      /** Name */
+      name: string;
+      /** Size */
+      size?: string | null;
+      /** Website */
+      website?: string | null;
+    };
+    /**
+     * OrganisationUpdate
+     * @description Send only the fields to change (null clears an optional one; the name cannot be null).
+     */
+    OrganisationUpdate: {
+      /** Contact Email */
+      contact_email?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Industry */
+      industry?: string | null;
+      /** Name */
+      name?: string;
+      /** Size */
+      size?: string | null;
+      /** Website */
+      website?: string | null;
     };
     /**
      * OrganisationUser
@@ -3329,7 +3447,7 @@ export interface components {
        * Role
        * @enum {string}
        */
-      role: 'owner' | 'admin' | 'recruiter';
+      role: 'owner' | 'admin' | 'recruiter' | 'viewer';
     };
     /** OrganisationUserCreate */
     OrganisationUserCreate: {
@@ -3342,7 +3460,7 @@ export interface components {
        * Role
        * @enum {string}
        */
-      role: 'owner' | 'admin' | 'recruiter';
+      role: 'owner' | 'admin' | 'recruiter' | 'viewer';
     };
     /** OrganisationUserList */
     OrganisationUserList: {
@@ -3357,7 +3475,7 @@ export interface components {
        * Role
        * @enum {string}
        */
-      role: 'owner' | 'admin' | 'recruiter';
+      role: 'owner' | 'admin' | 'recruiter' | 'viewer';
     };
     /** Page[AssessmentSummary] */
     Page_AssessmentSummary_: {
@@ -3697,8 +3815,44 @@ export interface components {
        */
       provider_type: 'incubate' | 'partner';
     };
+    /** Referral */
+    Referral: {
+      /** Code */
+      code: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Invited Email
+       * @description Only this email may sign up through it
+       */
+      invited_email: string | null;
+      /** Signed Up */
+      signed_up: boolean;
+      /** Signed Up At */
+      signed_up_at: string | null;
+      /**
+       * Url
+       * @description The sign-up link to share
+       */
+      url: string;
+    };
+    /** ReferralCreate */
+    ReferralCreate: {
+      /** Invited Email */
+      invited_email?: string | null;
+    };
     /** RegisterRequest */
     RegisterRequest: {
+      /**
+       * Account Type
+       * @description organisation: also creates `organisation`, with this account as its owner
+       * @default individual
+       * @enum {string}
+       */
+      account_type: 'individual' | 'organisation';
       /**
        * Email
        * Format: email
@@ -3706,10 +3860,17 @@ export interface components {
       email: string;
       /** Full Name */
       full_name: string;
+      /** @description Required for (and only for) an organisation account */
+      organisation?: components['schemas']['OrganisationProfile'] | null;
       /** Password */
       password: string;
       /** Phone */
       phone: string;
+      /**
+       * Referral Code
+       * @description From a referral link. An unknown, used or not-for-you code is ignored.
+       */
+      referral_code?: string | null;
     };
     /**
      * Report
@@ -5904,6 +6065,77 @@ export interface operations {
       };
       /** @description Not allowed: e.g. this belongs to another person */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_organisation_api_v1_organisations__organisation_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OrganisationUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Organisation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
         headers: {
           [name: string]: unknown;
         };
@@ -8171,6 +8403,86 @@ export interface operations {
       };
       /** @description Not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_my_referrals_api_v1_referrals_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_Referral__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  create_referral_api_v1_referrals_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReferralCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Referral_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
         headers: {
           [name: string]: unknown;
         };

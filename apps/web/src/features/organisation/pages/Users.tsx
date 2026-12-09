@@ -25,6 +25,7 @@ const ROLES: readonly { value: OrganisationRole; label: string; article: string 
   { value: 'owner', label: 'Owner', article: 'an owner' },
   { value: 'admin', label: 'Admin', article: 'an admin' },
   { value: 'recruiter', label: 'Recruiter', article: 'a recruiter' },
+  { value: 'viewer', label: 'Viewer (read only)', article: 'a viewer' },
 ];
 
 const roleLabel = (role: OrganisationRole) => ROLES.find((item) => item.value === role)?.label;

@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { organisationProfileSchema } from './organisation';
 
 // The longest values the API accepts (the account's database columns, and a password cap)
 export const LIMITS = { name: 100, email: 100, phone: 20, password: 128 } as const;
@@ -24,7 +25,11 @@ export const signInSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
-export const signUpSchema = z.object({ email });
+// Sign up: the email, and whether the account is for one person or an organisation
+export const signUpSchema = z.object({
+  email,
+  accountType: z.enum(['individual', 'organisation']),
+});
 
 // Emails are not sent yet, so every account resets its password with this PIN
 export const RESET_PIN = '1234';
@@ -41,17 +46,25 @@ export const resetPasswordSchema = z
     message: 'Passwords do not match',
   });
 
+const profileFields = {
+  fullName: fullName.min(2, 'Enter your full name'),
+  phone: phone.regex(/^\+?[\d\s()-]{7,}$/, 'Enter a valid phone number'),
+  password: newPassword,
+  confirmPassword: z.string().min(1, 'Confirm your password'),
+};
+
+const passwordsMatch = (values: { password: string; confirmPassword: string }) =>
+  values.password === values.confirmPassword;
+const passwordsMismatch = { path: ['confirmPassword'], message: 'Passwords do not match' };
+
 export const completeProfileSchema = z
-  .object({
-    fullName: fullName.min(2, 'Enter your full name'),
-    phone: phone.regex(/^\+?[\d\s()-]{7,}$/, 'Enter a valid phone number'),
-    password: newPassword,
-    confirmPassword: z.string().min(1, 'Confirm your password'),
-  })
-  .refine((values) => values.password === values.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'Passwords do not match',
-  });
+  .object(profileFields)
+  .refine(passwordsMatch, passwordsMismatch);
+
+// An organisation account: the same, with the organisation it creates
+export const completeOrganisationSignUpSchema = z
+  .object({ ...profileFields, organisation: organisationProfileSchema })
+  .refine(passwordsMatch, passwordsMismatch);
 
 // Settings: the account's name and phone number
 export const accountDetailsSchema = z.object({
@@ -75,5 +88,6 @@ export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type CompleteProfileValues = z.infer<typeof completeProfileSchema>;
+export type CompleteOrganisationSignUpValues = z.infer<typeof completeOrganisationSignUpSchema>;
 export type AccountDetailsValues = z.infer<typeof accountDetailsSchema>;
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

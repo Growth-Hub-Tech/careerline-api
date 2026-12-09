@@ -14,6 +14,7 @@ export const API_ROUTES = {
     passwordReset: '/accounts/password-reset/confirm',
   },
   features: '/features',
+  referrals: '/referrals',
   beginner: {
     intake: '/beginner-path/intake',
     recommendations: '/beginner-path/recommendations',
@@ -80,6 +81,7 @@ export const API_ROUTES = {
   },
   organisations: {
     me: '/organisations/me',
+    profile: (organisationId: number) => `/organisations/${organisationId}`,
     users: (organisationId: number) => `/organisations/${organisationId}/users`,
     user: (organisationId: number, learnerId: number) =>
       `/organisations/${organisationId}/users/${learnerId}`,

@@ -17,15 +17,20 @@ a payment) is still checked by the route that loads the record.
 from dataclasses import dataclass
 
 from fastapi import Depends, Request
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.accounts.session_service import CurrentSession
 from app.api import API_PREFIX
-from app.api.deps import credentials_error, current_membership, optional_current_session
+from app.api.deps import credentials_error, current_membership, get_db, optional_current_session
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.core.logging import get_logger
-from app.organisations.access import Membership, Permission, role_can
+from app.organisations.access import Membership, Permission, is_suspended, role_can
 
 logger = get_logger(__name__)
+
+
+class OrganisationSuspendedError(ForbiddenError):
+    code = "organisation_suspended"
 
 
 @dataclass(frozen=True)
@@ -107,6 +112,8 @@ POLICIES: dict[str, Policy] = {
     "GET /beginner-path/intake": PUBLIC,
     "GET /payments/credit-packs": PUBLIC,
     "GET /subscriptions/plans": PUBLIC,
+    "GET /referrals": SIGNED_IN,
+    "POST /referrals": SIGNED_IN,
     "GET /features": PUBLIC,  # signed in, it also counts flags on for your organisation
     # Results and their PDF report: the routes check the result is yours
     "GET /results": SIGNED_IN,
@@ -157,6 +164,7 @@ POLICIES: dict[str, Policy] = {
     "GET /recruiter/candidates/{candidate_id}/report": org(P.CANDIDATES_READ),
     # Organisations
     "GET /organisations/me": org(P.ORGANISATION_READ),
+    "PATCH /organisations/{organisation_id}": org(P.ORGANISATION_MANAGE),
     "GET /organisations/{organisation_id}/users": org(P.USERS_READ),
     "POST /organisations/{organisation_id}/users": org(P.USERS_MANAGE),
     "PATCH /organisations/{organisation_id}/users/{learner_id}": org(P.USERS_MANAGE),
@@ -185,6 +193,7 @@ async def authorize(
     request: Request,
     current: CurrentSession | None = Depends(optional_current_session),
     membership: Membership | None = Depends(current_membership),
+    db: AsyncSession = Depends(get_db, scope="function"),
 ) -> None:
     """Applies the route's rule. A global dependency: it runs before every route."""
     route = request.scope.get("route")
@@ -213,3 +222,7 @@ async def authorize(
     if path_org is not None and str(path_org) != str(membership.organisation_id):
         # 404 (as the sample contract always answered): never confirm another organisation exists
         raise NotFoundError(f"Organisation {path_org} not found")
+    if await is_suspended(db, membership.organisation_id):
+        raise OrganisationSuspendedError(
+            "This organisation is suspended. Contact CareerLine support."
+        )

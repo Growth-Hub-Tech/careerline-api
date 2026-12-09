@@ -7,6 +7,7 @@ import { StatusLabel } from '@careerline/ui/StatusLabel';
 import type { TeamMember } from '../../../lib/api';
 import { organisationQueries } from '../api/organisation';
 import { MEMBER_STATUS } from '../lib/labels';
+import { useOrganisationCan } from '../lib/permissions';
 import {
   countStatuses,
   percentOf,
@@ -245,6 +246,7 @@ const Summary = ({ members }: { members: readonly TeamMember[] }) => {
 
 export const TeamSummary = () => {
   const members = useQuery(organisationQueries.members());
+  const canManageTeam = useOrganisationCan('organisation.team.manage');
 
   return (
     <div className="flex w-full min-w-0 flex-1 flex-col">
@@ -256,9 +258,11 @@ export const TeamSummary = () => {
               <p className="text-[15px] text-slate-600">
                 Upload your staff list to see the summary.
               </p>
-              <Link to="/team/import" className="w-fit font-medium text-indigo-700 underline">
-                Upload staff list
-              </Link>
+              {canManageTeam && (
+                <Link to="/team/import" className="w-fit font-medium text-indigo-700 underline">
+                  Upload staff list
+                </Link>
+              )}
             </div>
           ) : (
             <Summary members={list} />

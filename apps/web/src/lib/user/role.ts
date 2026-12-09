@@ -7,6 +7,8 @@ const ORGANISATION_USER_TYPES: Readonly<Record<OrganisationRole, UserType>> = {
   owner: 'organization',
   admin: 'organization',
   recruiter: 'recruiter',
+  // Sees the organisation's screens; the API refuses every change (read permissions only)
+  viewer: 'organization',
 };
 
 const ORGANISATION_TYPES: readonly UserType[] = Object.values(ORGANISATION_USER_TYPES);

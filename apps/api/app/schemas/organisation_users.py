@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr
 
-OrganisationRole = Literal["owner", "admin", "recruiter"]
+OrganisationRole = Literal["owner", "admin", "recruiter", "viewer"]
 
 
 class OrganisationUser(BaseModel):
