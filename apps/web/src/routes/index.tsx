@@ -1,4 +1,4 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import type { RouteObject } from 'react-router-dom';
 import { MainLayout } from './MainLayout/MainLayout.tsx';
 import { NoFooterLayout } from './NoFooterLayout/NoFooterLayout.tsx';
 import { AppLayout } from './AppLayout/AppLayout.tsx';
@@ -7,8 +7,6 @@ import { RequireAccess } from './guards/RequireAccess.tsx';
 import { SessionRoot } from './SessionRoot.tsx';
 import { accessFor } from './access';
 import {
-  Home,
-  Contact,
   Dashboard,
   Assessment,
   AssessmentStart,
@@ -19,11 +17,6 @@ import {
   TestStart,
   TestAttempt,
   Invitation,
-  AudiencePage,
-  HowItWorks,
-  Help,
-  PrivacyPolicy,
-  Terms,
   Settings,
   Support,
   Tasks,
@@ -65,20 +58,7 @@ export const getRoutes = (): RouteObject[] => [
     children: [
       {
         element: <MainLayout />,
-        children: [
-          { path: '/', element: <Home /> },
-          { path: '/contact', element: <Contact /> },
-          { path: '/pricing', element: <Pricing /> },
-          // the quote form is gone: the contact page has the team's details
-          { path: '/quote', element: <Navigate to="/contact" replace /> },
-          { path: '/how-it-works', element: <HowItWorks /> },
-          { path: '/help', element: <Help /> },
-          { path: '/privacy', element: <PrivacyPolicy /> },
-          { path: '/terms', element: <Terms /> },
-          { path: '/for-individuals', element: <AudiencePage audience="individuals" /> },
-          { path: '/for-organizations', element: <AudiencePage audience="organizations" /> },
-          { path: '/for-recruiters', element: <AudiencePage audience="recruiters" /> },
-        ],
+        children: [{ path: '/pricing', element: <Pricing /> }],
       },
       ...authRoutes,
       {

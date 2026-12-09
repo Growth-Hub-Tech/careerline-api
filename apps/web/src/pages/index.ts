@@ -1,5 +1,3 @@
-export * from './Home';
-export * from './Contact';
 export * from './Dashboard';
 export * from './Assessment';
 export * from './AssessmentResults';
@@ -26,10 +24,6 @@ export * from './TeamSummary';
 export * from './EmployeeReport';
 export * from './CompanyTargets';
 export * from './Billing';
-export * from './AudiencePage';
-export * from './HowItWorks';
-export * from './Help';
-export * from './Legal';
 export * from './Settings';
 export * from './Support';
 export * from './Tasks';

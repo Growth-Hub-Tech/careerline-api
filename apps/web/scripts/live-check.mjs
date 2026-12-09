@@ -23,6 +23,11 @@ const checks = [
       Boolean(response.headers.get('content-security-policy')),
   },
   {
+    name: 'Landing pages arrive prerendered (proxied from the landing site)',
+    url: `${SITE_URL}/help`,
+    pass: async (response) => response.ok && (await response.text()).includes('Help Center</h1>'),
+  },
+  {
     name: 'A deep link still opens the app',
     url: `${SITE_URL}/pricing`,
     pass: async (response) => response.ok,

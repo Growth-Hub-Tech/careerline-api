@@ -2,16 +2,17 @@
 
 CareerLine AI: skill tests, proficiency levels, results and learning paths for individuals and organisations. This repository holds every part of it.
 
-| Path                         | What                                             | Stack                                                  | Deployed to                                         |
-| ---------------------------- | ------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------- |
-| `apps/api`                   | The API and background worker                    | Python 3.13, FastAPI, SQLAlchemy, Alembic, Postgres 16 | DigitalOcean Droplet (Docker Compose), from `main`  |
-| `apps/web`                   | The website: sign-in, dashboards, tests, results | React 19, Vite, Tailwind 4, TanStack Query             | Netlify site `career-line.netlify.app`, from `main` |
-| `packages/ui`                | Design tokens, light/dark theme, components      | React, Tailwind 4 (TypeScript source, no build step)   |                                                     |
-| `packages/shared`            | API client, routes, API types, format helpers    | TypeScript (source, no build step)                     |                                                     |
-| `packages/validation`        | Zod form schemas (the API stays the authority)   | TypeScript, Zod 4 (source, no build step)              |                                                     |
-| `packages/config/eslint`     | Shared ESLint rules                              |                                                        |                                                     |
-| `packages/config/prettier`   | Shared Prettier settings                         |                                                        |                                                     |
-| `packages/config/typescript` | Shared TypeScript settings                       |                                                        |                                                     |
+| Path                         | What                                             | Stack                                                  | Deployed to                                                                     |
+| ---------------------------- | ------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `apps/api`                   | The API and background worker                    | Python 3.13, FastAPI, SQLAlchemy, Alembic, Postgres 16 | DigitalOcean Droplet (Docker Compose), from `main`                              |
+| `apps/web`                   | The website: sign-in, dashboards, tests, results | React 19, Vite, Tailwind 4, TanStack Query             | Netlify site `career-line.netlify.app`, from `main`                             |
+| `apps/landing`               | The landing pages, prerendered to static HTML    | React 19, Vite, Tailwind 4 (no router, no API calls)   | Netlify site `careerline-landing.netlify.app`, proxied by the website's address |
+| `packages/ui`                | Design tokens, light/dark theme, components      | React, Tailwind 4 (TypeScript source, no build step)   |                                                                                 |
+| `packages/shared`            | API client, routes, API types, format helpers    | TypeScript (source, no build step)                     |                                                                                 |
+| `packages/validation`        | Zod form schemas (the API stays the authority)   | TypeScript, Zod 4 (source, no build step)              |                                                                                 |
+| `packages/config/eslint`     | Shared ESLint rules                              |                                                        |                                                                                 |
+| `packages/config/prettier`   | Shared Prettier settings                         |                                                        |                                                                                 |
+| `packages/config/typescript` | Shared TypeScript settings                       |                                                        |                                                                                 |
 
 Turborepo runs the tasks and pnpm manages the JavaScript packages. The API stays pure Python: `apps/api/package.json` only lets `turbo` and `make` run its Python tools. Its Docker image contains no Node code.
 
@@ -29,7 +30,7 @@ make install        # pnpm packages + apps/api/.venv with the Python tools
 make db-up          # throwaway Postgres 16 on port 55439
 cp apps/api/.env.example apps/api/.env      # then set DATABASE_URL and SECRET_KEY
 make migrate seed
-make dev            # API on :8000 and the website on :5173
+make dev            # API on :8000, the website (with the landing pages) on :5173
 ```
 
 The website reads `VITE_API_URL` from `apps/web/.env.development` (`http://localhost:8000/api/v1`).
@@ -83,6 +84,13 @@ Use pnpm directly with filters: `pnpm --filter @careerline/web test:watch`, or `
   - Production branch: `main`
 
   An API-only commit doesn't rebuild the site (`turbo-ignore`). To roll back, publish the previous deploy in Netlify.
+
+- **Landing pages:** Netlify builds `apps/landing` (`apps/landing/netlify.toml`) into the site `careerline-landing.netlify.app`. Site settings:
+  - Base directory: the repo root
+  - Package directory: `apps/landing`
+  - Production branch: `main`
+
+  Visitors never use that address directly. The website's `netlify.toml` proxies `/`, `/how-it-works`, the audience pages, `/help`, `/privacy`, `/terms`, `/contact` and `/_landing/*` to it, so marketing URLs stay on `career-line.netlify.app`. Deploy the landing site before a website deploy that adds a proxied path. To roll back, publish the previous deploy in Netlify.
 
 ## More
 

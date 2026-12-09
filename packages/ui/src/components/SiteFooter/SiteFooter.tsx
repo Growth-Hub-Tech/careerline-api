@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import logo from '../../assets/careerline.png';
 
 interface FooterLink {
@@ -58,7 +57,8 @@ const LINK_GROUPS: readonly LinkGroup[] = [
   },
 ];
 
-export const Footer = () => (
+// The public site's footer, shared by the landing pages and the website's public pages
+export const SiteFooter = () => (
   <footer className="w-full bg-white pt-10 pb-8 sm:pt-16">
     <div className="mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
       <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-[1.1fr_1fr_1fr_1fr_1fr]">
@@ -76,9 +76,9 @@ export const Footer = () => (
           <div key={heading} className="min-w-0">
             <h3 className="font-heading text-[15px] font-bold text-[#1f2230]">
               {to ? (
-                <Link to={to} className="transition-colors hover:text-[#6C5CCF]">
+                <a href={to} className="transition-colors hover:text-[#6C5CCF]">
                   {heading}
-                </Link>
+                </a>
               ) : (
                 heading
               )}
@@ -87,9 +87,9 @@ export const Footer = () => (
               {links.map(({ label, to: href }) => (
                 <li key={label}>
                   {href ? (
-                    <Link to={href} className={LINK_CLASS}>
+                    <a href={href} className={LINK_CLASS}>
                       {label}
-                    </Link>
+                    </a>
                   ) : (
                     <span className={LINK_CLASS}>{label}</span>
                   )}

@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { PRIMARY_ACTION } from '@careerline/ui/Button';
 import { Section } from '@careerline/ui/Section';
 
@@ -61,12 +60,12 @@ export const HowItWorks = () => (
               <li key={step}>{step}</li>
             ))}
           </ol>
-          <Link
-            to={group.path}
+          <a
+            href={group.path}
             className="w-fit font-medium text-indigo-700 underline hover:text-indigo-900"
           >
             More for {group.title.toLowerCase()}
-          </Link>
+          </a>
         </Section>
       ))}
     </div>
@@ -80,8 +79,8 @@ export const HowItWorks = () => (
       </p>
     </Section>
 
-    <Link to="/sign-up" className={`${PRIMARY_ACTION} w-fit`}>
+    <a href="/sign-up" className={`${PRIMARY_ACTION} w-fit`}>
       Get started
-    </Link>
+    </a>
   </div>
 );

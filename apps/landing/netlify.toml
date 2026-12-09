@@ -1,0 +1,33 @@
+# The landing site (apps/landing). Netlify site settings: Base directory = (repo root),
+# Package directory = apps/landing. The website (career-line.netlify.app) proxies the landing
+# pages and /_landing/* to this site, so visitors only ever see the website's address; the
+# canonical links in every page point there.
+[build]
+  command = "pnpm exec turbo run build --filter=@careerline/landing"
+  publish = "apps/landing/dist"
+  # Skip the build when nothing the landing site depends on changed
+  ignore = "npx --yes turbo-ignore@2 @careerline/landing"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The same protections as the website. The pages make no API calls, so connect-src is 'self'.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src 'self' https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+
+[[headers]]
+  for = "/_landing/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/_landing/signed-in.js"
+  [headers.values]
+    Cache-Control = "no-cache"

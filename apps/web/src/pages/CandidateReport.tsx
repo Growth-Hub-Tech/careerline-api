@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Button, PRIMARY_ACTION } from '@careerline/ui/Button';
-import { DecisionNote } from '../components/DecisionNote';
+import { DecisionNote } from '@careerline/ui/DecisionNote';
 import { QueryState } from '@careerline/ui/PageState';
 import type { Candidate, CandidateReport as Report, CandidateTestResult } from '../lib/api';
 import { combineResults, recruiterQueries } from '../lib/api/queries';

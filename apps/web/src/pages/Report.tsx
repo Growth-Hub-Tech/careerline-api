@@ -4,7 +4,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { Alert } from '@careerline/ui/Alert';
 import { Button, SECONDARY_ACTION } from '@careerline/ui/Button';
 import { ChangeBlock } from '../components/ChangeBlock';
-import { DecisionNote } from '../components/DecisionNote';
+import { DecisionNote } from '@careerline/ui/DecisionNote';
 import { ProgrammeCard } from '../components/ProgrammeCard';
 import { QueryState } from '@careerline/ui/PageState';
 import type { ResultDetail, ResultRecommendation, SubskillScore } from '../lib/api';

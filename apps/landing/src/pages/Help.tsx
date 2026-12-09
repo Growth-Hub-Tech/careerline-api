@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { HELP_TOPICS } from '../content/help';
 
 export const Help = () => (
@@ -33,9 +32,9 @@ export const Help = () => (
 
     <p className="text-[16px] text-slate-700">
       Still stuck?{' '}
-      <Link to="/contact" className="font-medium text-indigo-700 underline hover:text-indigo-900">
+      <a href="/contact" className="font-medium text-indigo-700 underline hover:text-indigo-900">
         Contact support
-      </Link>
+      </a>
     </p>
   </div>
 );

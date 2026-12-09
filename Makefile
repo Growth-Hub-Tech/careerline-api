@@ -22,8 +22,8 @@ install: ## Install JS packages (pnpm) and the API's Python tools (apps/api/.ven
 	@test -x $(VENV)/bin/python || $(PYTHON) -m venv $(VENV)
 	$(VENV)/bin/pip install -q -r $(API)/requirements-dev.txt
 
-dev: ## Run the API and the website together
-	$(TURBO) run dev --filter=@careerline/api --filter=@careerline/web
+dev: ## Run the API, the website and the landing pages together (open http://localhost:5173)
+	$(TURBO) run dev --filter=@careerline/api --filter=@careerline/web --filter=@careerline/landing
 
 dev-all: ## Run every app (API, website, landing, admin)
 	$(TURBO) run dev
@@ -34,7 +34,7 @@ dev-api: ## Run the API only (uvicorn --reload, port $$PORT or 8000)
 dev-web: ## Run the website only (Vite)
 	$(TURBO) run dev --filter=@careerline/web
 
-dev-landing: ## Run the landing site only
+dev-landing: ## Run the landing pages only (http://localhost:5174/_landing/)
 	$(TURBO) run dev --filter=@careerline/landing
 
 dev-admin: ## Run the admin app only

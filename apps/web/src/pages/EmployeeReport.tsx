@@ -3,7 +3,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { LuCircleCheck, LuTriangleAlert } from 'react-icons/lu';
-import { DecisionNote } from '../components/DecisionNote';
+import { DecisionNote } from '@careerline/ui/DecisionNote';
 import { QueryState } from '@careerline/ui/PageState';
 import { ProgrammeCard } from '../components/ProgrammeCard';
 import { StatusLabel } from '@careerline/ui/StatusLabel';

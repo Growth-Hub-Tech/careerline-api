@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import {
   LEGAL_UPDATED,
   PRIVACY_SECTIONS,
@@ -36,9 +35,9 @@ const LegalPage = ({ title, intro, sections }: LegalPageProps) => (
 
     <p className="text-[16px] text-slate-700">
       Questions?{' '}
-      <Link to="/contact" className={LINK_CLASS}>
+      <a href="/contact" className={LINK_CLASS}>
         Contact us
-      </Link>
+      </a>
     </p>
   </article>
 );
@@ -50,9 +49,9 @@ export const PrivacyPolicy = () => (
       <>
         This page explains what CareerLine AI collects, why, and who can see it. You can manage your
         data at any time in your{' '}
-        <Link to="/settings/privacy" className={LINK_CLASS}>
+        <a href="/settings/privacy" className={LINK_CLASS}>
           privacy centre
-        </Link>
+        </a>
         .
       </>
     }

@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom';
 import { LuCheck } from 'react-icons/lu';
-import { DecisionNote } from '../components/DecisionNote';
+import { DecisionNote } from '@careerline/ui/DecisionNote';
 import { PRIMARY_ACTION, SECONDARY_ACTION } from '@careerline/ui/Button';
 import { AUDIENCES, type AudienceKey } from '../content/audiences';
 import { Section } from '@careerline/ui/Section';
@@ -16,13 +15,13 @@ export const AudiencePage = ({ audience: key }: { audience: AudienceKey }) => {
         </h1>
         <p className="max-w-[60ch] text-[18px] leading-[1.6] text-slate-700">{audience.intro}</p>
         <div className="flex flex-wrap gap-3">
-          <Link to={audience.action.to} className={`${PRIMARY_ACTION} w-fit`}>
+          <a href={audience.action.to} className={`${PRIMARY_ACTION} w-fit`}>
             {audience.action.label}
-          </Link>
+          </a>
           {audience.secondary && (
-            <Link to={audience.secondary.to} className={`${SECONDARY_ACTION} w-fit`}>
+            <a href={audience.secondary.to} className={`${SECONDARY_ACTION} w-fit`}>
               {audience.secondary.label}
-            </Link>
+            </a>
           )}
         </div>
       </header>

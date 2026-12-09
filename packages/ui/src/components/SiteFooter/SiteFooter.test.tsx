@@ -1,8 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { Footer } from './Footer';
+import { SiteFooter } from './SiteFooter';
 
-describe('Footer', () => {
+describe('SiteFooter', () => {
   it.each([
     ['Pricing', '/pricing'],
     ['How It Works', '/how-it-works'],
@@ -11,11 +10,7 @@ describe('Footer', () => {
     ['Terms', '/terms'],
     ['Contact', '/contact'],
   ])('links %s to %s', (name, href) => {
-    render(
-      <MemoryRouter>
-        <Footer />
-      </MemoryRouter>,
-    );
+    render(<SiteFooter />);
 
     expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
   });
@@ -25,11 +20,7 @@ describe('Footer', () => {
     ['For Organizations', '/for-organizations'],
     ['For Recruiters', '/for-recruiters'],
   ])('links the %s group to its page', (name, href) => {
-    render(
-      <MemoryRouter>
-        <Footer />
-      </MemoryRouter>,
-    );
+    render(<SiteFooter />);
 
     expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
   });
