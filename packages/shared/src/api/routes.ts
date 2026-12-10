@@ -75,6 +75,9 @@ export const API_ROUTES = {
     list: '/results',
     detail: (resultId: number) => `/results/${resultId}`,
     report: (resultId: number) => `/results/${resultId}/report`,
+    sharing: (resultId: number) => `/results/${resultId}/sharing`,
+    image: (resultId: number) => `/results/${resultId}/image.png`,
+    verify: (resultNumber: string) => `/public/results/${segment(resultNumber)}`,
   },
   recruiter: {
     candidates: '/recruiter/candidates',
@@ -85,6 +88,7 @@ export const API_ROUTES = {
     list: '/invitations',
     received: '/invitations/received',
     revoke: (invitationId: number) => `/invitations/${invitationId}/revoke`,
+    resend: (invitationId: number) => `/invitations/${invitationId}/resend`,
     byToken: (token: string) => `/invitations/token/${segment(token)}`,
     accept: (token: string) => `/invitations/token/${segment(token)}/accept`,
   },
@@ -104,6 +108,47 @@ export const API_ROUTES = {
       `/organisations/${organisationId}/audits/${auditId}/deltas`,
     heatmap: (organisationId: number) => `/organisations/${organisationId}/heatmap`,
     targets: (organisationId: number) => `/organisations/${organisationId}/targets`,
+    assessments: (organisationId: number) => `/organisations/${organisationId}/assessments`,
+    assessment: (organisationId: number, assessmentId: number) =>
+      `/organisations/${organisationId}/assessments/${assessmentId}`,
+  },
+  orgAssessments: {
+    archive: (oid: number, aid: number) => `/organisations/${oid}/assessments/${aid}/archive`,
+    restore: (oid: number, aid: number) => `/organisations/${oid}/assessments/${aid}/restore`,
+    version: (oid: number, aid: number, vid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}`,
+    settings: (oid: number, aid: number, vid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/settings`,
+    clone: (oid: number, aid: number, vid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/clone`,
+    generate: (oid: number, aid: number, vid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/generate`,
+    approve: (oid: number, aid: number, vid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/approve`,
+    publish: (oid: number, aid: number, vid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/publish`,
+    questions: (oid: number, aid: number, vid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/questions`,
+    question: (oid: number, aid: number, vid: number, qid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/questions/${qid}`,
+    regenerate: (oid: number, aid: number, vid: number, qid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/questions/${qid}/regenerate`,
+    invitations: (oid: number, aid: number) =>
+      `/organisations/${oid}/assessments/${aid}/invitations`,
+    bulkInvitations: (oid: number, aid: number) =>
+      `/organisations/${oid}/assessments/${aid}/invitations/bulk`,
+    results: (oid: number, aid: number) => `/organisations/${oid}/assessments/${aid}/results`,
+    resultsCsv: (oid: number, aid: number) =>
+      `/organisations/${oid}/assessments/${aid}/results.csv`,
+    result: (oid: number, aid: number, attemptId: number) =>
+      `/organisations/${oid}/assessments/${aid}/results/${attemptId}`,
+    aiReport: (oid: number, aid: number, attemptId: number) =>
+      `/organisations/${oid}/assessments/${aid}/results/${attemptId}/ai-report`,
+  },
+  assessmentAttempts: {
+    detail: (attemptId: number) => `/assessment-attempts/${attemptId}`,
+    answers: (attemptId: number) => `/assessment-attempts/${attemptId}/answers`,
+    submit: (attemptId: number) => `/assessment-attempts/${attemptId}/submit`,
   },
   roles: {
     list: '/roles',

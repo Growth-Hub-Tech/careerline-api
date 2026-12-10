@@ -118,3 +118,31 @@ export type ReviewItem = Schemas['ReviewItem'];
 export type SkillProfile = Schemas['SkillProfile'];
 export type JobTitle = Schemas['JobTitleItem'];
 export type JobTitleList = Schemas['JobTitleList'];
+
+// Organisation assessments: the builder, invitations to them, taking them and their results
+export type AssessmentSettings = Schemas['AssessmentSettings'];
+export type OrgAssessmentCreate = Schemas['AssessmentCreate'];
+export type OrgAssessmentUpdate = Schemas['AssessmentUpdate'];
+export type OrgAssessmentSummary = Schemas['OrgAssessmentSummary'];
+export type OrgAssessmentPage = Schemas['Page_OrgAssessmentSummary_'];
+export type OrgAssessmentDetail = Schemas['OrgAssessmentDetail'];
+export type AssessmentVersionSummary = Schemas['VersionSummary'];
+export type AssessmentVersion = Schemas['VersionDetail'];
+export type AssessmentQuestion = Schemas['QuestionOut'];
+export type AssessmentQuestionInput = Schemas['QuestionIn'];
+export type AssessmentQuestionFormat = AssessmentQuestionInput['format'];
+export type AssessmentInvitationCreate = Schemas['AssessmentInvitationCreate'];
+export type BulkInvitationCreate = Schemas['BulkInvitationCreate'];
+export type BulkInvitationResult = Schemas['BulkInvitationResult'];
+export type CandidateResult = Schemas['CandidateResult'];
+export type CandidateResultPage = Schemas['Page_CandidateResult_'];
+export type CandidateResultDetail = Schemas['CandidateResultDetail'];
+export type AssessmentAttemptState = Schemas['AssessmentAttemptState'];
+export type AssessmentAnswerSave = Schemas['AnswerSave'];
+export type ConsentRequirement = Schemas['ConsentRequirement'];
+export type InvitationAccept = Schemas['InvitationAccept'];
+
+// Sharing and verifying a result
+export type ResultSharing = Schemas['ResultSharing'];
+export type ResultSharingUpdate = Schemas['ResultSharingUpdate'];
+export type VerifiedResult = Schemas['VerifiedResult'];
