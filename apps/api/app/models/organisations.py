@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 
 from app.db.base import Base
 
-ORGANISATION_ROLES = ("owner", "admin", "recruiter")
+ORGANISATION_ROLES = ("owner", "admin", "recruiter", "viewer")
 # Seats of an organisation without an organisation plan
 DEFAULT_SEATS = 25
 
@@ -27,8 +27,17 @@ class Organisation(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
+    # normalise_organisation_name(name) (app/organisations/profile.py): two organisations never
+    # share a name, whatever the case, spacing or Unicode form
+    name_normalized: Mapped[str | None] = mapped_column(String(160), nullable=True, unique=True)
+    description: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     industry: Mapped[str | None] = mapped_column(String(80), nullable=True)
     size: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    website: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    contact_email: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    country: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    # Set by a platform admin: every organisation route answers 403 organisation_suspended
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # How many people the team roster may hold. An organisation plan sets it
     seats_total: Mapped[int] = mapped_column(
         Integer, nullable=False, default=DEFAULT_SEATS, server_default=str(DEFAULT_SEATS)
@@ -45,7 +54,7 @@ class OrganisationMember(Base):
     __table_args__ = (
         UniqueConstraint("learner_id", name="uq_organisation_members_learner_id"),
         CheckConstraint(
-            "role IN ('owner', 'admin', 'recruiter')", name="ck_organisation_members_role"
+            "role IN ('owner', 'admin', 'recruiter', 'viewer')", name="ck_organisation_members_role"
         ),
         Index("ix_organisation_members_organisation_id", "organisation_id"),
     )

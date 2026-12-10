@@ -13,9 +13,9 @@ from sqlalchemy import text
 
 import app.integrations.openai_client as openai_client
 from app.api import API_PREFIX
+from app.assessments.adaptive_engine import DEFAULT_PLAN
 from app.core.config import settings
 from app.jobs.runner import JobRunner
-from app.services.adaptive_engine import DEFAULT_PLAN
 from tests.integration.conftest import (
     answer,
     assert_error_envelope,

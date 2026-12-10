@@ -3,6 +3,13 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_learner, get_db, require_same_learner
+from app.assessments.test_taking_service import (
+    answer_question,
+    attempt_result,
+    current_state,
+)
+from app.assessments.test_taking_service import cancel as cancel_test
+from app.assessments.test_taking_service import start_or_resume as start_attempt
 from app.core.exceptions import BadRequestError, ForbiddenError, GoneError, NotFoundError
 from app.core.responses import EnvelopeRoute, errors, ok
 from app.models.models import AttemptStatus, Learner, TestAttempt
@@ -14,13 +21,6 @@ from app.schemas.attempts import (
     SubmitRequest,
 )
 from app.services.explanations import attempt_review
-from app.services.test_taking_service import (
-    answer_question,
-    attempt_result,
-    current_state,
-)
-from app.services.test_taking_service import cancel as cancel_test
-from app.services.test_taking_service import start_or_resume as start_attempt
 
 # Create a router for attempt endpoints
 router = APIRouter(prefix="/attempts", tags=["Attempts"], route_class=EnvelopeRoute)

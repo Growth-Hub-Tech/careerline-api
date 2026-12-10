@@ -21,6 +21,76 @@
   status = 200
   force = true
 
+# The quote form is gone: the contact page has the team's details
+[[redirects]]
+  from = "/quote"
+  to = "/contact"
+  status = 301
+  force = true
+
+# The landing pages (apps/landing) are their own Netlify site, served on this address so the
+# marketing URLs and the sign-in cookie's address stay the same. Keep these paths the same as
+# PAGES in apps/landing/src/pages.tsx (apps/landing's tests check it).
+[[redirects]]
+  from = "/"
+  to = "https://careerline-landing.netlify.app/"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/how-it-works"
+  to = "https://careerline-landing.netlify.app/how-it-works"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/for-individuals"
+  to = "https://careerline-landing.netlify.app/for-individuals"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/for-organizations"
+  to = "https://careerline-landing.netlify.app/for-organizations"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/for-recruiters"
+  to = "https://careerline-landing.netlify.app/for-recruiters"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/help"
+  to = "https://careerline-landing.netlify.app/help"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/privacy"
+  to = "https://careerline-landing.netlify.app/privacy"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/terms"
+  to = "https://careerline-landing.netlify.app/terms"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/contact"
+  to = "https://careerline-landing.netlify.app/contact"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/_landing/*"
+  to = "https://careerline-landing.netlify.app/_landing/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

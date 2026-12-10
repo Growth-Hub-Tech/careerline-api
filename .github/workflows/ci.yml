@@ -64,6 +64,14 @@ jobs:
       - name: openapi.json is up to date
         run: python scripts/export_openapi.py --check
 
+      # A removed endpoint or field, a new required input or a changed type fails here. A PR
+      # labelled breaking-change (docs/api.md, "Versioning") skips it: re-run after labelling.
+      - name: openapi.json stays compatible with main
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'breaking-change') }}
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          python scripts/check_api_compat.py --base-ref origin/main
+
   test:
     name: Migrations, startup and tests
     runs-on: ubuntu-latest

@@ -1,0 +1,617 @@
+"""Recruiting: candidates and invitations, always within the caller's organisation.
+
+- A candidate is one email per organisation. Their status follows their invitations: completed
+  when one is completed, in_progress when one is accepted, invited when one is waiting (sent and
+  not expired), otherwise added.
+- Invitations are in-app: only an email that has a CareerLine account can be a candidate or be
+  invited (409 no_account otherwise), and the invitee sees it in GET /invitations/received. Nothing is
+  emailed. POST /invitations (kind candidate) finds or adds the candidate by candidate_id or
+  email. Revoking a sent or accepted invitation is allowed (again: no change); an expired or
+  completed one is a 409.
+- Another organisation's candidates and invitations are a 404, never a 403.
+- The invitee: GET /invitations/token/{token} is public (who invited them, which test); accepting
+  needs the invited account (another account is a 403), starts the invited test free of charge
+  (the organisation invited them) and ties the invitation to that account. Expired: 410.
+  Revoked or completed: 409.
+"""
+
+import secrets
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.assessments.adaptive_engine import DEFAULT_PLAN
+from app.assessments.test_taking_service import start_or_resume
+from app.core.config import settings
+from app.core.exceptions import ConflictError, ExpiredError, ForbiddenError, NotFoundError
+from app.core.logging import get_logger
+from app.models.history import SkillHistory
+from app.models.models import (
+    AttemptStatus,
+    Learner,
+    LearnerStatus,
+    LevelName,
+    Skill,
+    Subskill,
+    TestAttempt,
+)
+from app.models.organisations import Organisation, OrganisationMember
+from app.models.recruiting import Candidate, Invitation
+from app.models.roles import JobRole, JobRoleSkill
+from app.schemas.common import Page
+from app.schemas.invitations import Invitation as InvitationOut
+from app.schemas.invitations import InvitationCreate, InvitationPublic
+from app.schemas.recruiter import Candidate as CandidateOut
+from app.schemas.recruiter import CandidateCreate, CandidateReport, CandidateTestResult
+from app.services import reports, test_catalogue
+
+logger = get_logger(__name__)
+
+RECRUITER_SHORTLIST_LIMIT = 25  # a recruiter's shortlist (the organisation's candidates)
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _email(value: str) -> str:
+    return value.strip().lower()
+
+
+class NoAccountError(ConflictError):
+    code = "no_account"
+
+
+async def emails_with_accounts(db: AsyncSession, emails: set[str]) -> set[str]:
+    """The (lowercase) emails of these that belong to an account that can sign in."""
+    wanted = {_email(e) for e in emails}
+    if not wanted:
+        return set()
+    found = await db.scalars(
+        select(func.lower(Learner.email)).where(
+            func.lower(Learner.email).in_(wanted),
+            Learner.learner_status.is_distinct_from(LearnerStatus.INACTIVE),
+        )
+    )
+    return set(found)
+
+
+async def _require_account(db: AsyncSession, email: str) -> None:
+    """Candidates and invitees are accounts: invitations are in-app."""
+    if not await emails_with_accounts(db, {email}):
+        raise NoAccountError(
+            f"{email} has no CareerLine account yet. Ask them to sign up with this email, "
+            "then invite them."
+        )
+
+
+def invite_url(token: str) -> str:
+    return f"{settings.FRONTEND_URL.rstrip('/')}/invitations/{token}"
+
+
+def invitation_status(row: Invitation) -> str:
+    if row.status == "sent" and row.expires_at <= _now():
+        return "expired"
+    return row.status
+
+
+# ---------- candidates ----------
+
+
+async def _role_titles(db: AsyncSession, role_ids: set[int]) -> dict[int, str]:
+    if not role_ids:
+        return {}
+    rows = await db.execute(
+        select(JobRole.role_id, JobRole.title).where(JobRole.role_id.in_(role_ids))
+    )
+    return {role_id: title for role_id, title in rows.all()}
+
+
+LEVEL_ORDER = [level.value for level in LevelName]
+
+
+def _meets(level: str, target: str | None) -> bool:
+    """Without a role target, JUNIOR and up counts as a pass."""
+    return LEVEL_ORDER.index(level) >= LEVEL_ORDER.index(target or "JUNIOR")
+
+
+def fit_for(results: list[tuple[str, str | None]]) -> str:
+    """(level, the role's target level or None) per result -> strong_fit when every level meets
+    its target, possible_fit when the worst is one level short, otherwise not_a_fit. Without a
+    target: MID and up strong, JUNIOR possible, BEGINNER not."""
+    worst = 0
+    for level, target in results:
+        gap = LEVEL_ORDER.index(target or "MID") - LEVEL_ORDER.index(level)
+        worst = max(worst, gap)
+    return "strong_fit" if worst <= 0 else "possible_fit" if worst == 1 else "not_a_fit"
+
+
+def _shared_with_recruiters(invitation: Invitation) -> bool:
+    """the marker each result carries. Today a completed invited test is shared with the
+    organisation that invited the candidate; nothing hides a result yet."""
+    return invitation.status == "completed"
+
+
+async def _completed_results(
+    db: AsyncSession, candidates: list[Candidate]
+) -> dict[int, list[tuple[CandidateTestResult, SkillHistory]]]:
+    """Every finished invited test per candidate, newest first."""
+    by_id = {c.id: c for c in candidates}
+    out: dict[int, list[tuple[CandidateTestResult, SkillHistory]]] = {c.id: [] for c in candidates}
+    if not by_id:
+        return out
+    rows = (
+        await db.execute(
+            select(Invitation, SkillHistory, Skill.skill_name)
+            .join(SkillHistory, SkillHistory.attempt_id == Invitation.attempt_id)
+            .join(Skill, Skill.skill_id == Invitation.skill_id)
+            .where(Invitation.candidate_id.in_(by_id), Invitation.status == "completed")
+            .order_by(SkillHistory.recorded_at.desc(), SkillHistory.id.desc())
+        )
+    ).all()
+    role_ids = {c.role_id for c in candidates if c.role_id is not None}
+    targets: dict[tuple[int, int], str] = {}
+    if role_ids:
+        for role_id, skill_id, target in (
+            await db.execute(
+                select(
+                    JobRoleSkill.role_id, JobRoleSkill.skill_id, JobRoleSkill.target_level
+                ).where(JobRoleSkill.role_id.in_(role_ids))
+            )
+        ).all():
+            targets[(role_id, skill_id)] = target.value
+    for invitation, history, skill_name in rows:
+        candidate = by_id[invitation.candidate_id]
+        target = (
+            targets.get((candidate.role_id, invitation.skill_id))
+            if candidate.role_id is not None
+            else None
+        )
+        result = CandidateTestResult(
+            test_id=test_catalogue.TEST_ID_OFFSET + invitation.skill_id,
+            test_title=skill_name,
+            level=history.level,
+            percentage_score=float(history.score),
+            passed=_meets(history.level.value, target),
+            completed_at=history.recorded_at,
+            result_id=history.attempt_id,
+            shared=_shared_with_recruiters(invitation),
+        )
+        out[candidate.id].append((result, history))
+    return out
+
+
+async def latest_results(
+    db: AsyncSession, candidates: list[Candidate]
+) -> dict[int, CandidateTestResult]:
+    """The newest finished invited test per candidate."""
+    return {
+        cid: results[0][0]
+        for cid, results in (await _completed_results(db, candidates)).items()
+        if results
+    }
+
+
+def _candidate_status(invitations: list[Invitation]) -> str:
+    states = {invitation_status(i) for i in invitations}
+    if "completed" in states:
+        return "completed"
+    if "accepted" in states:
+        return "in_progress"
+    if "sent" in states:
+        return "invited"
+    return "added"
+
+
+async def _candidates_out(db: AsyncSession, rows: list[Candidate]) -> list[CandidateOut]:
+    ids = [c.id for c in rows]
+    invitations: dict[int, list[Invitation]] = {i: [] for i in ids}
+    if ids:
+        for inv in await db.scalars(select(Invitation).where(Invitation.candidate_id.in_(ids))):
+            invitations[inv.candidate_id].append(inv)  # type: ignore[index]
+    titles = await _role_titles(db, {c.role_id for c in rows if c.role_id is not None})
+    results = await latest_results(db, rows)
+    return [
+        CandidateOut(
+            candidate_id=c.id,
+            full_name=c.full_name,
+            email=c.email,
+            role_id=c.role_id,
+            role_title=titles.get(c.role_id) if c.role_id is not None else None,
+            status=_candidate_status(invitations[c.id]),
+            added_at=c.created_at,
+            latest_result=results.get(c.id),
+        )
+        for c in rows
+    ]
+
+
+async def own_candidate(db: AsyncSession, organisation_id: int, candidate_id: int) -> Candidate:
+    row = await db.get(Candidate, candidate_id)
+    if row is None or row.organisation_id != organisation_id:
+        raise NotFoundError(f"Candidate {candidate_id} not found")
+    return row
+
+
+async def list_candidates(
+    db: AsyncSession, actor: OrganisationMember, status: str | None, limit: int, offset: int
+) -> Page[CandidateOut]:
+    rows = list(
+        await db.scalars(
+            select(Candidate)
+            .where(Candidate.organisation_id == actor.organisation_id)
+            .order_by(Candidate.created_at.desc(), Candidate.id.desc())
+        )
+    )
+    items = await _candidates_out(db, rows)
+    if status:
+        items = [c for c in items if c.status == status]
+    return Page[CandidateOut](
+        items=items[offset : offset + limit], total=len(items), limit=limit, offset=offset
+    )
+
+
+async def get_candidate(
+    db: AsyncSession, actor: OrganisationMember, candidate_id: int
+) -> CandidateOut:
+    row = await own_candidate(db, actor.organisation_id, candidate_id)
+    (out,) = await _candidates_out(db, [row])
+    return out
+
+
+async def _check_role(db: AsyncSession, role_id: int | None) -> None:
+    if role_id is not None and await db.get(JobRole, role_id) is None:
+        raise NotFoundError(f"Role {role_id} not found")
+
+
+class ShortlistFullError(ConflictError):
+    code = "shortlist_full"
+
+
+async def add_candidate(
+    db: AsyncSession, actor: OrganisationMember, data: CandidateCreate
+) -> CandidateOut:
+    await _check_role(db, data.role_id)
+    email = _email(str(data.email))
+    # one at a time per organisation, so the shortlist limit holds under concurrent adds
+    await db.execute(
+        select(Organisation.id).where(Organisation.id == actor.organisation_id).with_for_update()
+    )
+    exists = await db.scalar(
+        select(Candidate.id).where(
+            Candidate.organisation_id == actor.organisation_id, Candidate.email == email
+        )
+    )
+    if exists is not None:
+        raise ConflictError(f"{email} is already one of your candidates (candidate {exists})")
+    await _require_account(db, email)
+    limit = RECRUITER_SHORTLIST_LIMIT
+    count = await db.scalar(
+        select(func.count(Candidate.id)).where(Candidate.organisation_id == actor.organisation_id)
+    )
+    if (count or 0) >= limit:
+        raise ShortlistFullError(
+            f"Your shortlist is full: it holds {limit} candidates",
+            details={"limit": limit, "count": count},
+        )
+    row = Candidate(
+        organisation_id=actor.organisation_id,
+        full_name=data.full_name.strip(),
+        email=email,
+        role_id=data.role_id,
+        added_by=actor.learner_id,
+        created_at=_now(),
+    )
+    db.add(row)
+    try:
+        async with db.begin_nested():
+            await db.flush()
+    except IntegrityError:
+        raise ConflictError(f"{email} is already one of your candidates") from None
+    (out,) = await _candidates_out(db, [row])
+    return out
+
+
+# ---------- invitations ----------
+
+
+async def _skill_names(db: AsyncSession, skill_ids: set[int]) -> dict[int, str]:
+    if not skill_ids:
+        return {}
+    rows = await db.execute(
+        select(Skill.skill_id, Skill.skill_name).where(Skill.skill_id.in_(skill_ids))
+    )
+    return {skill_id: name for skill_id, name in rows.all()}
+
+
+def _invitation_out(row: Invitation, skill_name: str) -> InvitationOut:
+    status = invitation_status(row)
+    return InvitationOut(
+        invitation_id=row.id,
+        token=row.token,
+        kind=row.kind,
+        status=status,
+        email=row.email,
+        full_name=row.full_name,
+        test_id=test_catalogue.TEST_ID_OFFSET + row.skill_id,
+        test_title=skill_name,
+        candidate_id=row.candidate_id,
+        organisation_id=row.organisation_id,
+        attempt_id=row.attempt_id,
+        result_id=row.attempt_id if status == "completed" else None,
+        invite_url=invite_url(row.token),
+        sent_at=row.sent_at,
+        accepted_at=row.accepted_at,
+        completed_at=row.completed_at,
+        expires_at=row.expires_at,
+    )
+
+
+async def invitations_out(db: AsyncSession, rows: list[Invitation]) -> list[InvitationOut]:
+    names = await _skill_names(db, {r.skill_id for r in rows})
+    return [_invitation_out(r, names.get(r.skill_id, "")) for r in rows]
+
+
+async def _candidate_for(
+    db: AsyncSession, actor: OrganisationMember, data: InvitationCreate, email: str
+) -> Candidate:
+    if data.candidate_id is not None:
+        return await own_candidate(db, actor.organisation_id, data.candidate_id)
+    found = await db.scalar(
+        select(Candidate).where(
+            Candidate.organisation_id == actor.organisation_id, Candidate.email == email
+        )
+    )
+    if found is not None:
+        return found
+    row = Candidate(
+        organisation_id=actor.organisation_id,
+        full_name=data.full_name.strip(),
+        email=email,
+        added_by=actor.learner_id,
+        created_at=_now(),
+    )
+    db.add(row)
+    await db.flush()
+    return row
+
+
+async def send_invitation(
+    db: AsyncSession, actor: OrganisationMember, data: InvitationCreate
+) -> InvitationOut:
+    if data.organisation_id is not None and data.organisation_id != actor.organisation_id:
+        raise NotFoundError(f"Organisation {data.organisation_id} not found")
+    test = await test_catalogue.get_test(db, data.test_id)  # 404 for a test nobody can take
+    email = _email(str(data.email))
+    await _require_account(db, email)
+    candidate_id = None
+    if data.kind == "candidate":
+        candidate = await _candidate_for(db, actor, data, email)
+        candidate_id = candidate.id
+    now = _now()
+    row = Invitation(
+        token=secrets.token_urlsafe(32),
+        organisation_id=actor.organisation_id,
+        kind=data.kind,
+        candidate_id=candidate_id,
+        email=email,
+        full_name=data.full_name.strip(),
+        skill_id=test.skill_id,
+        message=data.message,
+        status="sent",
+        sent_by=actor.learner_id,
+        sent_at=now,
+        expires_at=now + timedelta(days=data.expires_in_days),
+    )
+    db.add(row)
+    await db.flush()
+    logger.info("invitation_sent", invitation_id=row.id, organisation_id=actor.organisation_id)
+    return _invitation_out(row, test.title)
+
+
+async def _own_invitation(
+    db: AsyncSession, actor: OrganisationMember, invitation_id: int
+) -> Invitation:
+    row = await db.get(Invitation, invitation_id)
+    if row is None or row.organisation_id != actor.organisation_id:
+        raise NotFoundError(f"Invitation {invitation_id} not found")
+    return row
+
+
+async def list_invitations(
+    db: AsyncSession, actor: OrganisationMember, limit: int, offset: int
+) -> Page[InvitationOut]:
+    where = Invitation.organisation_id == actor.organisation_id
+    total = await db.scalar(select(func.count()).select_from(Invitation).where(where))
+    rows = list(
+        await db.scalars(
+            select(Invitation)
+            .where(where)
+            .order_by(Invitation.sent_at.desc(), Invitation.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+    )
+    return Page[InvitationOut](
+        items=await invitations_out(db, rows), total=total or 0, limit=limit, offset=offset
+    )
+
+
+async def get_invitation(
+    db: AsyncSession, actor: OrganisationMember, invitation_id: int
+) -> InvitationOut:
+    (out,) = await invitations_out(db, [await _own_invitation(db, actor, invitation_id)])
+    return out
+
+
+async def revoke_invitation(
+    db: AsyncSession, actor: OrganisationMember, invitation_id: int
+) -> InvitationOut:
+    row = await _own_invitation(db, actor, invitation_id)
+    status = invitation_status(row)
+    if status in ("expired", "completed"):
+        raise ConflictError(f"This invitation is {status}: it cannot be revoked")
+    if status != "revoked":
+        row.status, row.revoked_at = "revoked", _now()
+        await db.flush()
+    (out,) = await invitations_out(db, [row])
+    return out
+
+
+# ---------- the invitee ----------
+
+
+async def _by_token(db: AsyncSession, token: str, *, lock: bool = False) -> Invitation:
+    query = select(Invitation).where(Invitation.token == token)
+    if lock:
+        query = query.with_for_update()
+    row = await db.scalar(query)
+    if row is None:
+        raise NotFoundError("This invitation link is not valid")
+    if invitation_status(row) == "expired":
+        raise ExpiredError("This invitation has expired. Ask for a new one.")
+    return row
+
+
+async def _publics(db: AsyncSession, rows: list[Invitation]) -> list[InvitationPublic]:
+    if not rows:
+        return []
+    organisations = {
+        organisation_id: name
+        for organisation_id, name in await db.execute(
+            select(Organisation.id, Organisation.name).where(
+                Organisation.id.in_({r.organisation_id for r in rows})
+            )
+        )
+    }
+    names = await _skill_names(db, {r.skill_id for r in rows})
+    return [
+        InvitationPublic(
+            token=row.token,
+            status=invitation_status(row),
+            invited_by=organisations.get(row.organisation_id, ""),
+            full_name=row.full_name,
+            test_id=test_catalogue.TEST_ID_OFFSET + row.skill_id,
+            test_title=names.get(row.skill_id, ""),
+            duration_minutes=DEFAULT_PLAN.minutes,
+            message=row.message,
+            expires_at=row.expires_at,
+            attempt_id=row.attempt_id,
+        )
+        for row in rows
+    ]
+
+
+async def _public(db: AsyncSession, row: Invitation) -> InvitationPublic:
+    return (await _publics(db, [row]))[0]
+
+
+async def open_invitation(db: AsyncSession, token: str) -> InvitationPublic:
+    return await _public(db, await _by_token(db, token))
+
+
+async def received_invitations(
+    db: AsyncSession, learner: Learner, limit: int, offset: int
+) -> Page[InvitationPublic]:
+    """The invitations sent to the learner's email, newest first (revoked ones are left out)."""
+    where = (Invitation.email == _email(learner.email), Invitation.status != "revoked")
+    total = await db.scalar(select(func.count()).select_from(Invitation).where(*where))
+    rows = list(
+        await db.scalars(
+            select(Invitation)
+            .where(*where)
+            .order_by(Invitation.sent_at.desc(), Invitation.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+    )
+    return Page[InvitationPublic](
+        items=await _publics(db, rows), total=total or 0, limit=limit, offset=offset
+    )
+
+
+async def accept_invitation(db: AsyncSession, token: str, learner: Learner) -> InvitationPublic:
+    learner_id = learner.learner_id
+    row = await _by_token(db, token, lock=True)
+    if row.email != _email(learner.email):
+        raise ForbiddenError("This invitation is for another account")
+    if row.status in ("revoked", "completed"):
+        raise ConflictError(f"This invitation is {row.status}")
+    if row.status == "accepted":
+        if row.accepted_by != learner_id:
+            raise ConflictError("This invitation was already accepted by another account")
+        attempt = await db.get(TestAttempt, row.attempt_id) if row.attempt_id else None
+        if attempt is not None and attempt.attempt_status == AttemptStatus.IN_PROGRESS:
+            return await _public(db, row)
+        # the test was cancelled or ran out before a result: start it again
+    state = await start_or_resume(db, learner_id, row.skill_id, charge=False)
+    row.status, row.accepted_at, row.accepted_by = "accepted", _now(), learner_id
+    row.attempt_id = state.attempt_id
+    await db.flush()
+    logger.info("invitation_accepted", invitation_id=row.id, attempt_id=row.attempt_id)
+    return await _public(db, row)
+
+
+# ---------- the candidate report ----------
+
+
+async def candidate_report(
+    db: AsyncSession, actor: OrganisationMember, candidate_id: int, link_for: Any
+) -> CandidateReport:
+    candidate = await own_candidate(db, actor.organisation_id, candidate_id)
+    results = (await _completed_results(db, [candidate]))[candidate.id]
+    if not results:
+        raise NotFoundError(f"Candidate {candidate_id} has not finished an invited test yet")
+    titles = await _role_titles(db, {candidate.role_id} if candidate.role_id else set())
+    targets: dict[int, str] = {}
+    if candidate.role_id is not None:
+        targets = {
+            skill_id: target.value
+            for skill_id, target in (
+                await db.execute(
+                    select(JobRoleSkill.skill_id, JobRoleSkill.target_level).where(
+                        JobRoleSkill.role_id == candidate.role_id
+                    )
+                )
+            ).all()
+        }
+    latest_per_test: dict[int, tuple[CandidateTestResult, SkillHistory]] = {}
+    for result, history in results:  # newest first: keep each test's newest
+        latest_per_test.setdefault(result.test_id, (result, history))
+    fit = fit_for(
+        [
+            (r.level.value, targets.get(r.test_id - test_catalogue.TEST_ID_OFFSET))
+            for r, _ in latest_per_test.values()
+        ]
+    )
+    newest, history = results[0]
+    subskills = await _subskill_names(db, set(history.strengths) | set(history.weaknesses))
+    summary = f"Confirmed {newest.level.value} in {newest.test_title}"
+    strong = [subskills[i] for i in history.strengths if i in subskills]
+    weak = [subskills[i] for i in history.weaknesses if i in subskills]
+    if strong:
+        summary += f": strong on {', '.join(strong)}"
+    if weak:
+        summary += f"{',' if strong else ':'} developing on {', '.join(weak)}"
+    report = await reports.recruiter_report_link(db, newest.result_id, link_for)
+    return CandidateReport(
+        candidate_id=candidate.id,
+        full_name=candidate.full_name,
+        role_title=titles.get(candidate.role_id) if candidate.role_id is not None else None,
+        fit=fit,
+        summary=summary + ".",
+        results=[r for r, _ in results],
+        report_url=report,
+    )
+
+
+async def _subskill_names(db: AsyncSession, ids: set[int]) -> dict[int, str]:
+    if not ids:
+        return {}
+    rows = await db.execute(
+        select(Subskill.subskill_id, Subskill.subskill_name).where(Subskill.subskill_id.in_(ids))
+    )
+    return {i: name for i, name in rows.all()}

@@ -1,6 +1,6 @@
 """The question-quality check for the whole bank (Day 8; it replaces check_option_bias.py).
 
-Reads the seed files (no database needed) and runs app/services/question_quality.py on every
+Reads the seed files (no database needed) and runs app/question_bank/question_quality.py on every
 question, the same check the seed loader uses to give each question its status:
 
 - ACTIVE: served in tests (it may still have review notes for the experts)
@@ -38,7 +38,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from app.db.seed import SEEDS_DIR, read_seed_rows  # noqa: E402
-from app.services import question_quality as quality  # noqa: E402
+from app.question_bank import question_quality as quality  # noqa: E402
 
 REVIEW_FIELDS = [
     "question_id",

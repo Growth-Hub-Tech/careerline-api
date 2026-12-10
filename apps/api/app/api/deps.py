@@ -6,17 +6,17 @@ app/core/permissions.authorize (a global dependency) before it runs.
 
 from fastapi import Depends, Request
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.accounts.session_service import CurrentSession, find_active_session
+from app.admin import sessions as admin_sessions
 from app.api import API_PREFIX
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.security import SESSION_COOKIE, decode_token
 from app.db.session import get_db
 from app.models.models import Learner
-from app.models.organisations import OrganisationMember
-from app.services.session_service import CurrentSession, find_active_session
+from app.organisations.access import Membership, membership_of
 
 __all__ = [
     "get_db",
@@ -25,6 +25,8 @@ __all__ = [
     "get_current_learner",
     "current_membership",
     "require_same_learner",
+    "optional_current_admin",
+    "get_current_admin",
 ]
 
 # OAuth2PasswordBearer tells FastAPI (and /docs) where to look for the token. auto_error=False:
@@ -40,21 +42,21 @@ def credentials_error() -> UnauthorizedError:
     )
 
 
-def _session_token(request: Request) -> str | None:
-    """The bearer token, or else the website's session cookie.
+def _cookie_counts(request: Request) -> bool:
+    """Another site can make a browser send a cookie but cannot set the Origin header, so on a
+    request that changes something a cookie counts only from one of CORS_ORIGINS (CSRF)."""
+    return request.method in SAFE_METHODS or request.headers.get("origin") in set(
+        settings.CORS_ORIGINS
+    )
 
-    Another site can make a browser send the cookie but cannot set the Origin header, so on a
-    request that changes something the cookie counts only from one of CORS_ORIGINS (CSRF).
-    """
+
+def _session_token(request: Request) -> str | None:
+    """The bearer token, or else the website's session cookie (see _cookie_counts)."""
     scheme, _, token = (request.headers.get("Authorization") or "").partition(" ")
     if scheme.lower() == "bearer" and token.strip():
         return token.strip()
     cookie = request.cookies.get(SESSION_COOKIE)
-    if not cookie:
-        return None
-    if request.method not in SAFE_METHODS and request.headers.get("origin") not in set(
-        settings.CORS_ORIGINS
-    ):
+    if not cookie or not _cookie_counts(request):
         return None
     return cookie
 
@@ -91,17 +93,31 @@ async def get_current_learner(current: CurrentSession = Depends(get_current_sess
 async def current_membership(
     current: CurrentSession | None = Depends(optional_current_session),
     db: AsyncSession = Depends(get_db, scope="function"),
-) -> OrganisationMember | None:
+) -> Membership | None:
     if current is None:
         return None
-    return await db.scalar(
-        select(OrganisationMember).where(
-            OrganisationMember.learner_id == current.learner.learner_id
-        )
-    )
+    return await membership_of(db, current.learner.learner_id)
 
 
 # Stops a logged-in learner from reading or changing another learner's data
 def require_same_learner(learner_id: int, current_learner: Learner):
     if learner_id != current_learner.learner_id:
         raise ForbiddenError("You can only access your own data")
+
+
+# The signed-in admin (the admin cookie only: no bearer token, and never a learner's session)
+async def optional_current_admin(
+    request: Request, db: AsyncSession = Depends(get_db, scope="function")
+) -> admin_sessions.CurrentAdmin | None:
+    token = request.cookies.get(admin_sessions.ADMIN_SESSION_COOKIE)
+    if not token or not _cookie_counts(request):
+        return None
+    return await admin_sessions.find_active(db, token)
+
+
+async def get_current_admin(
+    current: admin_sessions.CurrentAdmin | None = Depends(optional_current_admin),
+) -> admin_sessions.CurrentAdmin:
+    if current is None:
+        raise UnauthorizedError("Sign in to the admin area")
+    return current

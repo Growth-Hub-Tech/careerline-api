@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
-import { ContactChannels } from '../components/ContactMain/ContactMain';
+import { ContactChannels } from '@careerline/ui/ContactChannels';
+import { config } from '../config';
 import { LINK_CLASS } from '@careerline/ui/Button';
 
 export const Support = () => {
@@ -27,7 +28,7 @@ export const Support = () => {
           Tell us what happened. For a payment problem, include your payment reference. For an
           error, include the reference number shown in the message.
         </p>
-        <ContactChannels />
+        <ContactChannels contact={config.contact} />
       </section>
     </div>
   );

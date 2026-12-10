@@ -31,7 +31,7 @@ class AttemptStatus(str, enum.Enum):
     EXPIRED = "EXPIRED"  # the time ran out with too few answers for a result
 
 
-# set by the question-quality check when the seeds load (app/services/question_quality.py)
+# set by the question-quality check when the seeds load (app/question_bank/question_quality.py)
 class QuestionStatus(str, enum.Enum):
     ACTIVE = "ACTIVE"  # served in tests
     NEEDS_REVIEW = "NEEDS_REVIEW"  # has a blocking issue; not served
@@ -88,6 +88,11 @@ class Learner(Base):
     registration_date: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
     learner_status: Mapped[LearnerStatus] = mapped_column(
         pg_enum(LearnerStatus, "learnerstatus"), default=LearnerStatus.ACTIVE
+    )
+    # "organisation" while the account belongs to an organisation, else "individual"
+    # (kept in step by app/organisations/membership.py)
+    account_kind: Mapped[str] = mapped_column(
+        String(20), nullable=False, server_default="individual"
     )
     created_at: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[DateTime] = mapped_column(

@@ -24,6 +24,7 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.assessments.attempt_repo import get_options_for_question
 from app.core.config import settings
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.logging import get_logger
@@ -40,7 +41,6 @@ from app.models.models import (
     Subskill,
     TestAttempt,
 )
-from app.repositories.attempt_repo import get_options_for_question
 from app.schemas.attempts import AttemptReview, ReviewItem, ReviewOption
 
 logger = get_logger(__name__)
@@ -175,7 +175,7 @@ async def queue_explanations(db: AsyncSession, attempt_id: int) -> None:
 
 async def attempt_review(db: AsyncSession, attempt_id: int, learner_id: int) -> AttemptReview:
     # Imported here: test_taking_service queues this module's job when a test ends
-    from app.services import test_taking_service as test_taking
+    from app.assessments import test_taking_service as test_taking
 
     attempt = await db.scalar(
         select(TestAttempt).where(TestAttempt.attempt_id == attempt_id).with_for_update()

@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import text
 
 from app.api import API_PREFIX
-from app.services import adaptive_engine
+from app.assessments import adaptive_engine
 from tests.integration.conftest import assert_error_envelope
 from tests.integration.test_recruiter import invite, recruiter  # noqa: F401
 

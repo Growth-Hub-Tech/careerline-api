@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import text
 
 from app.api import API_PREFIX
-from app.services.recruiting import fit_for
+from app.organisations.recruiting import fit_for
 from tests.integration.conftest import assert_error_envelope, take_test
 from tests.integration.test_recruiter import add_candidate, recruiter, rival  # noqa: F401
 from tests.integration.test_recruiter import invite as _invite

@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import NotFoundError
 from app.models.models import Skill
 from app.models.roles import JobRole, JobRoleSkill, JobTitle
-from app.repositories.question_repo import testable_skill_ids
+from app.question_bank.question_repo import testable_skill_ids
 from app.schemas.common import Page
 from app.schemas.roles import JobTitleItem, JobTitleList, Role, RoleSkill, RoleSummary
 from app.services.test_catalogue import TEST_ID_OFFSET

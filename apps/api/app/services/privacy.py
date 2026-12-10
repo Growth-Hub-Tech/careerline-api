@@ -37,6 +37,8 @@ import jwt
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.accounts.account_service import check_current_password
+from app.accounts.session_service import revoke_all_sessions
 from app.core.config import settings
 from app.core.exceptions import ExpiredError, NotFoundError
 from app.core.logging import get_logger
@@ -56,7 +58,6 @@ from app.models.models import (
     Skill,
     TestAttempt,
 )
-from app.models.organisations import Organisation, OrganisationMember
 from app.models.payments import CreditTransaction, Payment, PaystackEvent
 from app.models.privacy import (
     CONSENT_KEYS,
@@ -69,6 +70,7 @@ from app.models.profiles import PersonProfile
 from app.models.programmes import ProgrammeClick
 from app.models.reports import ResultReport
 from app.models.subscriptions import Subscription, SubscriptionPlan
+from app.organisations import export as organisation_export
 from app.schemas.privacy import AccountDeletion as AccountDeletionOut
 from app.schemas.privacy import (
     AccountDeletionRequest,
@@ -77,8 +79,6 @@ from app.schemas.privacy import (
     ConsentUpdate,
 )
 from app.schemas.privacy import DataExport as DataExportOut
-from app.services.account_service import check_current_password
-from app.services.session_service import revoke_all_sessions
 
 logger = get_logger(__name__)
 
@@ -412,13 +412,7 @@ async def build_export(db: AsyncSession, learner_id: int) -> dict[str, Any]:
     ]
     out["organisations"] = [
         {"organisation": name, "role": member.role, "since": _iso(member.created_at)}
-        for member, name in (
-            await db.execute(
-                select(OrganisationMember, Organisation.name)
-                .join(Organisation, Organisation.id == OrganisationMember.organisation_id)
-                .where(OrganisationMember.learner_id == learner_id)
-            )
-        ).all()
+        for member, name in await organisation_export.memberships(db, learner_id)
     ]
     out["sign_in_sessions"] = [
         {
@@ -524,11 +518,11 @@ async def erase_learner(db: AsyncSession, learner_id: int) -> None:
         BeginnerIntake,
         DataExport,
         ProgrammeClick,
-        OrganisationMember,
         LearnerProfile,
         PersonProfile,
     ):
         await db.execute(delete(model).where(model.learner_id == learner_id))
+    await organisation_export.erase_memberships(db, learner_id)
     await db.execute(delete(ResultReport).where(ResultReport.attempt_id.in_(attempt_ids)))
     if references:
         await db.execute(

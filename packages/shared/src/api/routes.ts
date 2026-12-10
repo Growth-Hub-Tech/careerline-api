@@ -13,6 +13,17 @@ export const API_ROUTES = {
     password: '/accounts/me/password',
     passwordReset: '/accounts/password-reset/confirm',
   },
+  features: '/features',
+  admin: {
+    login: '/admin/auth/login',
+    logout: '/admin/auth/logout',
+    me: '/admin/me',
+    password: '/admin/me/password',
+    featureFlags: '/admin/feature-flags',
+    featureFlag: (key: string) => `/admin/feature-flags/${segment(key)}`,
+    auditLog: '/admin/audit-log',
+  },
+  referrals: '/referrals',
   beginner: {
     intake: '/beginner-path/intake',
     recommendations: '/beginner-path/recommendations',
@@ -79,6 +90,7 @@ export const API_ROUTES = {
   },
   organisations: {
     me: '/organisations/me',
+    profile: (organisationId: number) => `/organisations/${organisationId}`,
     users: (organisationId: number) => `/organisations/${organisationId}/users`,
     user: (organisationId: number, learnerId: number) =>
       `/organisations/${organisationId}/users/${learnerId}`,

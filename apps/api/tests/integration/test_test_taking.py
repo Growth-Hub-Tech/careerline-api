@@ -7,9 +7,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import text
 
-import app.services.test_taking_service as test_taking
+import app.assessments.test_taking_service as test_taking
 from app.api import API_PREFIX
-from app.services.adaptive_engine import DEFAULT_PLAN, LEVEL_PLANS
+from app.assessments.adaptive_engine import DEFAULT_PLAN, LEVEL_PLANS
 from tests.integration.conftest import (
     answer,
     assert_error_envelope,

@@ -2,7 +2,7 @@
 
 from sqlalchemy import text
 
-from app.services.adaptive_engine import DEFAULT_PLAN
+from app.assessments.adaptive_engine import DEFAULT_PLAN
 from tests.integration.conftest import take_test
 
 

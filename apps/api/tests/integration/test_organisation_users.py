@@ -92,6 +92,28 @@ async def test_a_learner_without_an_organisation_is_a_learner(client, db):
         None,
         None,
     )
+    assert me["permissions"] == []
+
+
+async def test_the_account_lists_what_its_role_may_do(client, db, org):
+    ada, bola = add_learner(db, "ada"), add_learner(db, "bola")
+    await add(client, db, org, org["owner"], "ada@example.com", "admin")
+    await add(client, db, org, org["owner"], "bola@example.com", "recruiter")
+
+    async def permissions(learner_id: int) -> list[str]:
+        me = await client.get(f"{API}/accounts/me", headers=headers_for(db, learner_id))
+        return me.json()["data"]["permissions"]
+
+    owner, admin, recruiter = (
+        await permissions(org["owner"]),
+        await permissions(ada),
+        await permissions(bola),
+    )
+    assert owner == sorted(owner)
+    assert "organisation.owners.manage" in owner
+    assert "organisation.users.manage" in admin and "organisation.owners.manage" not in admin
+    assert "organisation.users.manage" not in recruiter
+    assert "recruiter.candidates.manage" in recruiter
 
 
 async def test_only_an_owner_makes_owners(client, db, org):

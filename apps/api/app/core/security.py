@@ -6,7 +6,7 @@ that verifies one replaces it with an Argon2id hash (needs_rehash).
 
 Session tokens: a signed JWT with the learner id (sub) and the server-side session id (sid).
 The session row decides whether the token still works, so signing out (or resetting the
-password) ends it at once. See app/services/session_service.py. Sign-in returns the token and
+password) ends it at once. See app/accounts/session_service.py. Sign-in returns the token and
 also sets it in the SESSION_COOKIE cookie for the website (app/api/routes/auth.py).
 """
 

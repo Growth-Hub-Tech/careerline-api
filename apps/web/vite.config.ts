@@ -1,4 +1,4 @@
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -55,6 +55,24 @@ const securityHeaders = (connectTo: readonly string[], noindex: boolean): Plugin
   };
 };
 
+// The landing pages' paths, read from the proxy rules in netlify.toml (the one list of them)
+const landingPaths = () =>
+  [
+    ...readFileSync(resolve(import.meta.dirname, 'netlify.toml'), 'utf8').matchAll(
+      /from = "([^"*]+)"\s+to = "https:\/\/careerline-landing\.netlify\.app/g,
+    ),
+  ].map((match) => match[1]);
+
+// In development the landing pages come from the landing dev server (apps/landing, port 5174),
+// as Netlify proxies them in production. Its files live under /_landing/.
+const landingDevProxy = (target = process.env.LANDING_DEV_URL ?? 'http://localhost:5174') => {
+  const exact = landingPaths().map((path) => path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return {
+    [`^(${exact.join('|')})(\\?.*)?$`]: { target, rewrite: (path: string) => `/_landing${path}` },
+    '/_landing': { target, ws: true },
+  };
+};
+
 export default defineConfig(({ command, mode }) => {
   const plugins = [react(), tailwindcss()];
 
@@ -76,6 +94,7 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     plugins,
+    server: { proxy: landingDevProxy() },
     build: {
       rollupOptions: {
         output: {

@@ -1,0 +1,28 @@
+{
+  "name": "@careerline/validation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zod form schemas shared by every CareerLine frontend (hints for users; the API's Pydantic models stay the authority)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@careerline/shared": "workspace:*",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@careerline/eslint-config": "workspace:*",
+    "@careerline/typescript-config": "workspace:*",
+    "eslint": "^9.39.1",
+    "jsdom": "^29.1.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.4",
+    "vitest": "^5.0.5"
+  }
+}

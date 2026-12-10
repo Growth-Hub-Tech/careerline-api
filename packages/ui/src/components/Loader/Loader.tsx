@@ -44,10 +44,10 @@ interface PageLoaderStyle {
 
 const PAGE_STYLES: Record<PageLoaderVariant, PageLoaderStyle> = {
   light: {
-    wrapper: 'text-indigo-600',
+    wrapper: 'text-indigo-600 dark:text-indigo-400',
     ring: 'lg',
-    title: 'font-heading text-[18px] leading-[1.3] font-bold text-slate-950',
-    description: 'text-[14px] leading-[1.55] text-slate-600',
+    title: 'font-heading text-[18px] leading-[1.3] font-bold text-slate-950 dark:text-fg',
+    description: 'text-[14px] leading-[1.55] text-slate-600 dark:text-fg-muted',
   },
   brand: {
     wrapper: 'bg-indigo-600 text-amber-500',

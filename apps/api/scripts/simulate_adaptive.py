@@ -1,7 +1,7 @@
 """Simulate the adaptive test (Day 9): do the scores separate the levels?
 
-Simulated people at each level take the real engine's test (app/services/adaptive_engine.py
-with the real picking, app/services/question_picking.py) on a question bank shaped like ours:
+Simulated people at each level take the real engine's test (app/assessments/adaptive_engine.py
+with the real picking, app/question_bank/question_picking.py) on a question bank shaped like ours:
 5 subskills and 25 questions per level. Each person has a true ability inside their level
 (0-1 BEGINNER, 1-2 JUNIOR, 2-3 MID, 3-4 ADVANCED, spread evenly) and answers each question
 right with the model's chance. Real questions are not exactly as hard as their label says, so
@@ -31,14 +31,14 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from app.services.adaptive_engine import (  # noqa: E402
+from app.assessments.adaptive_engine import (  # noqa: E402
     LEVELS,
     Answer,
     EngineConfig,
     next_level,
     score_attempt,
 )
-from app.services.question_picking import pick_next  # noqa: E402
+from app.question_bank.question_picking import pick_next  # noqa: E402
 
 SUBSKILLS = 5
 PER_LEVEL = 25

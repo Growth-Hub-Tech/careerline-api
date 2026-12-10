@@ -12,9 +12,9 @@ import time
 import pytest
 from sqlalchemy import text
 
+import app.assessments.scoring_service as scoring_service
+import app.assessments.test_taking_service as test_taking_service
 import app.integrations.openai_client as openai_client
-import app.services.scoring_service as scoring_service
-import app.services.test_taking_service as test_taking_service
 from app.api import API_PREFIX
 from app.core.config import settings
 from app.jobs.runner import JobRunner

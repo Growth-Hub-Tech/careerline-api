@@ -133,7 +133,7 @@ def test_the_job_title_ladder():
 
 
 def test_expert_decisions_point_at_real_questions():
-    from app.services.question_quality import DECISIONS
+    from app.question_bank.question_quality import DECISIONS
 
     questions = set(_ids("questions", "question_id"))
     reviews = read_question_reviews()
@@ -143,7 +143,7 @@ def test_expert_decisions_point_at_real_questions():
 
 
 def test_every_question_has_a_status_from_the_quality_check():
-    from app.services.question_quality import ISSUE_TEXT
+    from app.question_bank.question_quality import ISSUE_TEXT
 
     statuses = {str(row["status"].value) for row in ROWS["questions"]}
     assert statuses <= {"ACTIVE", "NEEDS_REVIEW", "RETIRED"}

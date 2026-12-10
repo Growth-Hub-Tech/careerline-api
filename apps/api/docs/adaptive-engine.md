@@ -1,6 +1,6 @@
 # The adaptive test engine (Day 9) and taking a test (Day 10)
 
-Code: `app/services/adaptive_engine.py` (scoring and the next level), `app/services/question_picking.py` (which question). Plain arithmetic, no database, fully unit-tested (`tests/test_adaptive_engine.py`, `tests/test_question_picking.py`). Since Day 10 it runs behind the API: `app/services/test_taking_service.py` (see "Behind the API" below and docs/api.md, "Taking a test").
+Code: `app/assessments/adaptive_engine.py` (scoring and the next level), `app/question_bank/question_picking.py` (which question). Plain arithmetic, no database, fully unit-tested (`tests/test_adaptive_engine.py`, `tests/test_question_picking.py`). Since Day 10 it runs behind the API: `app/assessments/test_taking_service.py` (see "Behind the API" below and docs/api.md, "Taking a test").
 
 ## How a test runs
 

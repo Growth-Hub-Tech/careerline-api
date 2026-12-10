@@ -9,70 +9,44 @@ rule before the route runs:
 - self: signed in, and the {learner_id} in the path is the caller's own (403 otherwise)
 - an organisation permission: signed in, member of an organisation whose role grants the
   permission, and when the path names an organisation, it is the caller's (403 otherwise)
+- admin_session: a signed-in CareerLine admin (the admin cookie; a learner's session never counts)
+- admin: the same, once the admin has replaced their temporary password (403
+  password_change_required until then)
 
-What each organisation role may do is ROLE_PERMISSIONS. Ownership of single records (an attempt,
+What each organisation role may do is ROLE_PERMISSIONS (app/organisations/access.py). Ownership of single records (an attempt,
 a payment) is still checked by the route that loads the record.
 """
 
 from dataclasses import dataclass
-from enum import StrEnum
 
 from fastapi import Depends, Request
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.accounts.session_service import CurrentSession
+from app.admin.auth import PasswordChangeRequiredError
+from app.admin.sessions import CurrentAdmin
 from app.api import API_PREFIX
-from app.api.deps import credentials_error, current_membership, optional_current_session
-from app.core.exceptions import ForbiddenError, NotFoundError
+from app.api.deps import (
+    credentials_error,
+    current_membership,
+    get_db,
+    optional_current_admin,
+    optional_current_session,
+)
+from app.core.exceptions import ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.logging import get_logger
-from app.models.organisations import OrganisationMember
-from app.services.session_service import CurrentSession
+from app.organisations.access import Membership, Permission, is_suspended, role_can
 
 logger = get_logger(__name__)
 
 
-class Role(StrEnum):
-    OWNER = "owner"
-    ADMIN = "admin"
-    RECRUITER = "recruiter"
-
-
-class Permission(StrEnum):
-    ORGANISATION_READ = "organisation.read"
-    USERS_READ = "organisation.users.read"
-    USERS_MANAGE = "organisation.users.manage"  # add, change and remove admins and recruiters
-    OWNERS_MANAGE = "organisation.owners.manage"  # make, demote and remove owners
-    TEAM_READ = "organisation.team.read"  # the audit roster (people being tested)
-    TEAM_MANAGE = "organisation.team.manage"
-    AUDITS_READ = "organisation.audits.read"  # audits, benchmarks, heatmap, targets
-    AUDITS_MANAGE = "organisation.audits.manage"
-    CANDIDATES_READ = "recruiter.candidates.read"
-    CANDIDATES_MANAGE = "recruiter.candidates.manage"
-    INVITATIONS_READ = "invitations.read"
-    INVITATIONS_MANAGE = "invitations.manage"
-
-
-ROLE_PERMISSIONS: dict[Role, set[Permission]] = {
-    Role.OWNER: set(Permission),
-    Role.ADMIN: set(Permission) - {Permission.OWNERS_MANAGE},
-    Role.RECRUITER: {
-        Permission.ORGANISATION_READ,
-        Permission.CANDIDATES_READ,
-        Permission.CANDIDATES_MANAGE,
-        Permission.INVITATIONS_READ,
-        Permission.INVITATIONS_MANAGE,
-    },
-}
-
-
-def role_can(role: str | None, permission: Permission) -> bool:
-    try:
-        return role is not None and permission in ROLE_PERMISSIONS[Role(role)]
-    except ValueError:
-        return False
+class OrganisationSuspendedError(ForbiddenError):
+    code = "organisation_suspended"
 
 
 @dataclass(frozen=True)
 class Policy:
-    kind: str  # public | signed_in | self | organisation
+    kind: str  # public | signed_in | self | organisation | admin_session | admin
 
     def allows_role(self, role: str | None) -> bool:
         return self.kind != "organisation"
@@ -95,6 +69,8 @@ class OrgPermission(Policy):
 PUBLIC = Policy("public")
 SIGNED_IN = Policy("signed_in")
 SELF = Policy("self")
+ADMIN_SESSION = Policy("admin_session")
+ADMIN = Policy("admin")
 
 
 def org(permission: Permission) -> OrgPermission:
@@ -149,6 +125,18 @@ POLICIES: dict[str, Policy] = {
     "GET /beginner-path/intake": PUBLIC,
     "GET /payments/credit-packs": PUBLIC,
     "GET /subscriptions/plans": PUBLIC,
+    "GET /referrals": SIGNED_IN,
+    "POST /referrals": SIGNED_IN,
+    "GET /features": PUBLIC,  # signed in, it also counts flags on for your organisation
+    # The admin area: the admin cookie only. Signing in is the one public admin route; until the
+    # temporary password is replaced, only "me", sign-out and changing it work.
+    "POST /admin/auth/login": PUBLIC,
+    "POST /admin/auth/logout": ADMIN_SESSION,
+    "GET /admin/me": ADMIN_SESSION,
+    "POST /admin/me/password": ADMIN_SESSION,
+    "GET /admin/feature-flags": ADMIN,
+    "PUT /admin/feature-flags/{key}": ADMIN,
+    "GET /admin/audit-log": ADMIN,
     # Results and their PDF report: the routes check the result is yours
     "GET /results": SIGNED_IN,
     "GET /results/{result_id}": SIGNED_IN,
@@ -198,6 +186,7 @@ POLICIES: dict[str, Policy] = {
     "GET /recruiter/candidates/{candidate_id}/report": org(P.CANDIDATES_READ),
     # Organisations
     "GET /organisations/me": org(P.ORGANISATION_READ),
+    "PATCH /organisations/{organisation_id}": org(P.ORGANISATION_MANAGE),
     "GET /organisations/{organisation_id}/users": org(P.USERS_READ),
     "POST /organisations/{organisation_id}/users": org(P.USERS_MANAGE),
     "PATCH /organisations/{organisation_id}/users/{learner_id}": org(P.USERS_MANAGE),
@@ -225,7 +214,9 @@ def policy_key(method: str, path: str) -> str:
 async def authorize(
     request: Request,
     current: CurrentSession | None = Depends(optional_current_session),
-    membership: OrganisationMember | None = Depends(current_membership),
+    membership: Membership | None = Depends(current_membership),
+    admin: CurrentAdmin | None = Depends(optional_current_admin),
+    db: AsyncSession = Depends(get_db, scope="function"),
 ) -> None:
     """Applies the route's rule. A global dependency: it runs before every route."""
     route = request.scope.get("route")
@@ -236,6 +227,12 @@ async def authorize(
         logger.error("route_without_access_rule", method=request.method, path=path)
         raise ForbiddenError("You are not allowed to do this")
     if policy.kind == "public":
+        return
+    if policy.kind in ("admin_session", "admin"):
+        if admin is None:
+            raise UnauthorizedError("Sign in to the admin area")
+        if policy.kind == "admin" and admin.admin.must_change_password:
+            raise PasswordChangeRequiredError("Change your temporary password first")
         return
     if current is None:
         raise credentials_error()
@@ -254,3 +251,7 @@ async def authorize(
     if path_org is not None and str(path_org) != str(membership.organisation_id):
         # 404 (as the sample contract always answered): never confirm another organisation exists
         raise NotFoundError(f"Organisation {path_org} not found")
+    if await is_suspended(db, membership.organisation_id):
+        raise OrganisationSuspendedError(
+            "This organisation is suspended. Contact CareerLine support."
+        )

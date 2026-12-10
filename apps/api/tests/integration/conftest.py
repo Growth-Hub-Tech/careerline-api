@@ -19,7 +19,7 @@ from app.api import API_PREFIX
 from app.core.config import settings
 from app.db import seed
 from app.db.session import engine as app_engine
-from app.services import question_quality
+from app.question_bank import question_quality
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PASSWORD = "correct-horse-battery"

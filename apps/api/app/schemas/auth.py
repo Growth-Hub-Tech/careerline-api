@@ -1,4 +1,6 @@
-from pydantic import BaseModel, EmailStr, Field
+from typing import Literal
+
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.schemas.common import (
     EMAIL_MAX_LENGTH,
@@ -6,6 +8,7 @@ from app.schemas.common import (
     PASSWORD_MAX_LENGTH,
     PHONE_MAX_LENGTH,
 )
+from app.schemas.organisations import OrganisationProfile
 
 
 class RegisterRequest(BaseModel):
@@ -14,6 +17,24 @@ class RegisterRequest(BaseModel):
     email: EmailStr = Field(max_length=EMAIL_MAX_LENGTH)
     phone: str = Field(max_length=PHONE_MAX_LENGTH)
     password: str = Field(min_length=8, max_length=PASSWORD_MAX_LENGTH)
+    account_type: Literal["individual", "organisation"] = Field(
+        default="individual",
+        description="organisation: also creates `organisation`, with this account as its owner",
+    )
+    organisation: OrganisationProfile | None = Field(
+        default=None, description="Required for (and only for) an organisation account"
+    )
+    referral_code: str | None = Field(
+        default=None,
+        max_length=24,
+        description="From a referral link. An unknown, used or not-for-you code is ignored.",
+    )
+
+    @model_validator(mode="after")
+    def _organisation_matches_account_type(self) -> "RegisterRequest":
+        if (self.account_type == "organisation") != (self.organisation is not None):
+            raise ValueError("Send organisation exactly when account_type is organisation")
+        return self
 
 
 # OAuth2 token response: kept at the top level (not in the envelope) so /docs "Authorize" and OAuth2 clients work

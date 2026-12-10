@@ -6,7 +6,7 @@ import random
 
 import pytest
 
-from app.services.adaptive_engine import (
+from app.assessments.adaptive_engine import (
     LEVEL_PLANS,
     LEVELS,
     Answer,

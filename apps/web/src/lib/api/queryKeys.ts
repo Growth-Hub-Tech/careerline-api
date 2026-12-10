@@ -4,6 +4,8 @@ import type { HeatmapGrouping } from '@careerline/shared';
 // everything under it.
 export const queryKeys = {
   account: ['account'] as const,
+  features: ['features'] as const,
+  referrals: ['referrals'] as const,
 
   organisation: {
     all: ['organisation'] as const,
@@ -17,6 +19,7 @@ export const queryKeys = {
     heatmap: (groupBy: HeatmapGrouping, auditId: number | undefined) =>
       ['organisation', 'heatmap', groupBy, auditId ?? null] as const,
     targets: ['organisation', 'targets'] as const,
+    onboarding: ['organisation', 'onboarding'] as const,
   },
 
   roles: {

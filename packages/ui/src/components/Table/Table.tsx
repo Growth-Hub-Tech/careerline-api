@@ -56,11 +56,11 @@ export const Table = <T extends object>({
 
   return (
     <div
-      className={`w-full overflow-x-auto rounded-lg border border-slate-200 bg-white ${className}`}
+      className={`w-full overflow-x-auto rounded-lg border border-slate-200 bg-white dark:border-line dark:bg-surface ${className}`}
     >
       <table className="w-full border-collapse text-[14px]">
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-gray-50">
+        <thead className="bg-gray-50 dark:bg-surface-muted">
           <tr>
             {columns.map(({ key, header, sortable, align = 'left' }) => {
               const active = sort?.key === key;
@@ -80,7 +80,7 @@ export const Table = <T extends object>({
                   key={key}
                   scope="col"
                   aria-sort={ariaSort}
-                  className={`px-4 py-3 text-[13px] font-semibold text-slate-700 ${ALIGN[align]}`}
+                  className={`px-4 py-3 text-[13px] font-semibold text-slate-700 dark:text-fg-muted ${ALIGN[align]}`}
                 >
                   {sortable ? (
                     <button
@@ -105,16 +105,22 @@ export const Table = <T extends object>({
         </thead>
         <tbody>
           {rows.length === 0 ? (
-            <tr className="border-t border-slate-100">
-              <td colSpan={columns.length} className="px-4 py-10 text-center text-slate-500">
+            <tr className="border-t border-slate-100 dark:border-line">
+              <td
+                colSpan={columns.length}
+                className="px-4 py-10 text-center text-slate-500 dark:text-fg-muted"
+              >
                 {empty ?? 'No results found.'}
               </td>
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={getRowKey(row)} className="border-t border-slate-100 hover:bg-gray-50/60">
+              <tr
+                key={getRowKey(row)}
+                className="border-t border-slate-100 hover:bg-gray-50/60 dark:border-line dark:hover:bg-surface-muted"
+              >
                 {columns.map(({ key, align = 'left', render }) => (
-                  <td key={key} className={`px-4 py-3 text-slate-800 ${ALIGN[align]}`}>
+                  <td key={key} className={`px-4 py-3 text-slate-800 dark:text-fg ${ALIGN[align]}`}>
                     {render ? render(row) : String((row as Record<string, unknown>)[key] ?? '')}
                   </td>
                 ))}

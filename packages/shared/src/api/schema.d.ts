@@ -62,6 +62,134 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/audit-log': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Audit Log */
+    get: operations['list_audit_log_api_v1_admin_audit_log_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Login
+     * @description Signs an admin in and sets the careerline_admin_session cookie (8 hours). A wrong password and an unknown email get the same 401; after 5 failures for one email (or 10 from one IP address) in 15 minutes, 429 whatever the password. There is no admin sign-up: admins are created with `python -m app.admin.seed`.
+     */
+    post: operations['login_api_v1_admin_auth_login_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Logout */
+    post: operations['logout_api_v1_admin_auth_logout_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/feature-flags': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Flags */
+    get: operations['list_flags_api_v1_admin_feature_flags_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/feature-flags/{key}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set Flag
+     * @description Creates the flag or changes it. Recorded in the audit log.
+     */
+    put: operations['set_flag_api_v1_admin_feature_flags__key__put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Me */
+    get: operations['me_api_v1_admin_me_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/me/password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Change Password
+     * @description Replaces the password (also the temporary one: this route works before it is changed). 400 wrong_password, 400 weak_password. Every other session of this admin ends.
+     */
+    post: operations['change_password_api_v1_admin_me_password_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/attempts/learner/{learner_id}': {
     parameters: {
       query?: never;
@@ -348,6 +476,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/features': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Features */
+    get: operations['list_features_api_v1_features_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/invitations': {
     parameters: {
       query?: never;
@@ -575,6 +720,26 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Organisation
+     * @description Owners and admins. Send only the fields to change. 409 organisation_name_taken: another organisation has this name (ignoring case and spacing).
+     */
+    patch: operations['update_organisation_api_v1_organisations__organisation_id__patch'];
     trace?: never;
   };
   '/api/v1/organisations/{organisation_id}/audits': {
@@ -1253,6 +1418,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/referrals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List My Referrals */
+    get: operations['list_my_referrals_api_v1_referrals_get'];
+    put?: never;
+    /** Create Referral */
+    post: operations['create_referral_api_v1_referrals_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/reports/{token}': {
     parameters: {
       query?: never;
@@ -1599,10 +1782,17 @@ export interface components {
       /** Account Id */
       account_id: number;
       /**
+       * Account Kind
+       * @description organisation while the account belongs to an organisation
+       * @default individual
+       * @enum {string}
+       */
+      account_kind: 'individual' | 'organisation';
+      /**
        * Account Type
        * @enum {string}
        */
-      account_type: 'learner' | 'recruiter' | 'organisation_admin';
+      account_type: 'learner' | 'recruiter' | 'organisation_admin' | 'organisation_viewer';
       /**
        * Created At
        * Format: date-time
@@ -1619,9 +1809,14 @@ export interface components {
       organisation_id?: number | null;
       /**
        * Organisation Role
-       * @description The role in organisation_id (owner and admin = organisation_admin)
+       * @description The role in organisation_id (owner and admin = organisation_admin, viewer = organisation_viewer)
        */
-      organisation_role?: ('owner' | 'admin' | 'recruiter') | null;
+      organisation_role?: ('owner' | 'admin' | 'recruiter' | 'viewer') | null;
+      /**
+       * Permissions
+       * @description What organisation_role may do (organisation.users.manage, ...), sorted; empty outside an organisation. The API checks every request itself.
+       */
+      permissions?: string[];
       /** Phone */
       phone: string | null;
     };
@@ -1672,6 +1867,74 @@ export interface components {
        */
       status: 'accepted';
     };
+    /** AdminAccount */
+    AdminAccount: {
+      /** Email */
+      email: string;
+      /** Last Login At */
+      last_login_at: string | null;
+      /**
+       * Must Change Password
+       * @description Every admin route but changing the password answers 403 password_change_required until this is false
+       */
+      must_change_password: boolean;
+      /**
+       * Role
+       * @constant
+       */
+      role: 'superadmin';
+    };
+    /** AdminFeatureFlag */
+    AdminFeatureFlag: {
+      /** Description */
+      description: string | null;
+      /**
+       * Enabled
+       * @description On for everyone
+       */
+      enabled: boolean;
+      /** Key */
+      key: string;
+      /**
+       * Organisation Ids
+       * @description On for these organisations while off
+       */
+      organisation_ids: number[];
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** AdminFeatureFlagUpdate */
+    AdminFeatureFlagUpdate: {
+      /** Description */
+      description?: string | null;
+      /** Enabled */
+      enabled: boolean;
+      /** Organisation Ids */
+      organisation_ids?: number[];
+    };
+    /** AdminLogin */
+    AdminLogin: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /** Password */
+      password: string;
+    };
+    /** AdminPasswordChange */
+    AdminPasswordChange: {
+      /** Current Password */
+      current_password: string;
+      /**
+       * New Password
+       * @description At least 12 characters, not a well-known password and not the email
+       */
+      new_password: string;
+    };
     /** AnswerItem */
     AnswerItem: {
       /** Question Id */
@@ -1713,6 +1976,30 @@ export interface components {
     /** ApiResponse[Acknowledgement] */
     ApiResponse_Acknowledgement_: {
       data?: components['schemas']['Acknowledgement'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AdminAccount] */
+    ApiResponse_AdminAccount_: {
+      data?: components['schemas']['AdminAccount'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AdminFeatureFlag] */
+    ApiResponse_AdminFeatureFlag_: {
+      data?: components['schemas']['AdminFeatureFlag'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -1891,6 +2178,18 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[Features] */
+    ApiResponse_Features_: {
+      data?: components['schemas']['Features'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Heatmap] */
     ApiResponse_Heatmap_: {
       data?: components['schemas']['Heatmap'] | null;
@@ -1990,6 +2289,18 @@ export interface components {
     /** ApiResponse[Page[AssessmentSummary]] */
     ApiResponse_Page_AssessmentSummary__: {
       data?: components['schemas']['Page_AssessmentSummary_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Page[AuditEntry]] */
+    ApiResponse_Page_AuditEntry__: {
+      data?: components['schemas']['Page_AuditEntry_'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2155,6 +2466,18 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[Referral] */
+    ApiResponse_Referral_: {
+      data?: components['schemas']['Referral'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Report] */
     ApiResponse_Report_: {
       data?: components['schemas']['Report'] | null;
@@ -2275,6 +2598,19 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[list[AdminFeatureFlag]] */
+    ApiResponse_list_AdminFeatureFlag__: {
+      /** Data */
+      data?: components['schemas']['AdminFeatureFlag'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[list[CreditPack]] */
     ApiResponse_list_CreditPack__: {
       /** Data */
@@ -2292,6 +2628,19 @@ export interface components {
     ApiResponse_list_Plan__: {
       /** Data */
       data?: components['schemas']['Plan'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[Referral]] */
+    ApiResponse_list_Referral__: {
+      /** Data */
+      data?: components['schemas']['Referral'][] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2550,6 +2899,35 @@ export interface components {
       baseline_audit_id: number;
       /** Items */
       items: components['schemas']['MemberDelta'][];
+    };
+    /** AuditEntry */
+    AuditEntry: {
+      /** Action */
+      action: string;
+      /** Actor Id */
+      actor_id: number | null;
+      /**
+       * Actor Kind
+       * @enum {string}
+       */
+      actor_kind: 'account' | 'admin' | 'system';
+      /** Details */
+      details: {
+        [key: string]: unknown;
+      };
+      /** Id */
+      id: number;
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /** Organisation Id */
+      organisation_id: number | null;
+      /** Target Id */
+      target_id: string | null;
+      /** Target Type */
+      target_type: string | null;
     };
     /**
      * AuditRetest
@@ -2968,6 +3346,16 @@ export interface components {
        */
       success: false;
     };
+    /** Features */
+    Features: {
+      /**
+       * Features
+       * @description Every feature flag and whether it is on for the caller. A flag not listed is off.
+       */
+      features: {
+        [key: string]: boolean;
+      };
+    };
     /**
      * Heatmap
      * @description Rows are departments, roles or people; columns are skills; cells are average scores.
@@ -3247,11 +3635,17 @@ export interface components {
     };
     /** Organisation */
     Organisation: {
+      /** Contact Email */
+      contact_email?: string | null;
+      /** Country */
+      country?: string | null;
       /**
        * Created At
        * Format: date-time
        */
       created_at: string;
+      /** Description */
+      description?: string | null;
       /** Industry */
       industry: string | null;
       /** Name */
@@ -3264,6 +3658,48 @@ export interface components {
       seats_used: number;
       /** Size */
       size: string | null;
+      /** Website */
+      website?: string | null;
+    };
+    /**
+     * OrganisationProfile
+     * @description An organisation's own details. Its name is unique: 409 organisation_name_taken.
+     */
+    OrganisationProfile: {
+      /** Contact Email */
+      contact_email?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Industry */
+      industry?: string | null;
+      /** Name */
+      name: string;
+      /** Size */
+      size?: string | null;
+      /** Website */
+      website?: string | null;
+    };
+    /**
+     * OrganisationUpdate
+     * @description Send only the fields to change (null clears an optional one; the name cannot be null).
+     */
+    OrganisationUpdate: {
+      /** Contact Email */
+      contact_email?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Industry */
+      industry?: string | null;
+      /** Name */
+      name?: string;
+      /** Size */
+      size?: string | null;
+      /** Website */
+      website?: string | null;
     };
     /**
      * OrganisationUser
@@ -3285,7 +3721,7 @@ export interface components {
        * Role
        * @enum {string}
        */
-      role: 'owner' | 'admin' | 'recruiter';
+      role: 'owner' | 'admin' | 'recruiter' | 'viewer';
     };
     /** OrganisationUserCreate */
     OrganisationUserCreate: {
@@ -3298,7 +3734,7 @@ export interface components {
        * Role
        * @enum {string}
        */
-      role: 'owner' | 'admin' | 'recruiter';
+      role: 'owner' | 'admin' | 'recruiter' | 'viewer';
     };
     /** OrganisationUserList */
     OrganisationUserList: {
@@ -3313,12 +3749,23 @@ export interface components {
        * Role
        * @enum {string}
        */
-      role: 'owner' | 'admin' | 'recruiter';
+      role: 'owner' | 'admin' | 'recruiter' | 'viewer';
     };
     /** Page[AssessmentSummary] */
     Page_AssessmentSummary_: {
       /** Items */
       items: components['schemas']['AssessmentSummary'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[AuditEntry] */
+    Page_AuditEntry_: {
+      /** Items */
+      items: components['schemas']['AuditEntry'][];
       /** Limit */
       limit: number;
       /** Offset */
@@ -3653,8 +4100,44 @@ export interface components {
        */
       provider_type: 'incubate' | 'partner';
     };
+    /** Referral */
+    Referral: {
+      /** Code */
+      code: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Invited Email
+       * @description Only this email may sign up through it
+       */
+      invited_email: string | null;
+      /** Signed Up */
+      signed_up: boolean;
+      /** Signed Up At */
+      signed_up_at: string | null;
+      /**
+       * Url
+       * @description The sign-up link to share
+       */
+      url: string;
+    };
+    /** ReferralCreate */
+    ReferralCreate: {
+      /** Invited Email */
+      invited_email?: string | null;
+    };
     /** RegisterRequest */
     RegisterRequest: {
+      /**
+       * Account Type
+       * @description organisation: also creates `organisation`, with this account as its owner
+       * @default individual
+       * @enum {string}
+       */
+      account_type: 'individual' | 'organisation';
       /**
        * Email
        * Format: email
@@ -3662,10 +4145,17 @@ export interface components {
       email: string;
       /** Full Name */
       full_name: string;
+      /** @description Required for (and only for) an organisation account */
+      organisation?: components['schemas']['OrganisationProfile'] | null;
       /** Password */
       password: string;
       /** Phone */
       phone: string;
+      /**
+       * Referral Code
+       * @description From a referral link. An unknown, used or not-for-you code is ignored.
+       */
+      referral_code?: string | null;
     };
     /**
      * Report
@@ -4334,6 +4824,328 @@ export interface operations {
       };
       /** @description Bad request: invalid input (the message says what is wrong) */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_audit_log_api_v1_admin_audit_log_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+        action?: string | null;
+        actor_kind?: string | null;
+        organisation_id?: number | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_AuditEntry__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  login_api_v1_admin_auth_login_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminLogin'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminAccount_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  logout_api_v1_admin_auth_logout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Acknowledgement_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_flags_api_v1_admin_feature_flags_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_AdminFeatureFlag__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  set_flag_api_v1_admin_feature_flags__key__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminFeatureFlagUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminFeatureFlag_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  me_api_v1_admin_me_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminAccount_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  change_password_api_v1_admin_me_password_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminPasswordChange'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminAccount_'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
         headers: {
           [name: string]: unknown;
         };
@@ -5194,6 +6006,26 @@ export interface operations {
       };
     };
   };
+  list_features_api_v1_features_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Features_'];
+        };
+      };
+    };
+  };
   list_sent_invitations_api_v1_invitations_get: {
     parameters: {
       query?: {
@@ -5840,6 +6672,77 @@ export interface operations {
       };
       /** @description Not allowed: e.g. this belongs to another person */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_organisation_api_v1_organisations__organisation_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OrganisationUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Organisation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
         headers: {
           [name: string]: unknown;
         };
@@ -8107,6 +9010,86 @@ export interface operations {
       };
       /** @description Not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_my_referrals_api_v1_referrals_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_Referral__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  create_referral_api_v1_referrals_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReferralCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Referral_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
         headers: {
           [name: string]: unknown;
         };

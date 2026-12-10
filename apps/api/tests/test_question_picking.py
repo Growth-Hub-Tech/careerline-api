@@ -4,7 +4,7 @@ least-seen questions first (no database). (The fixed test's pick_balanced went o
 import random
 from dataclasses import dataclass
 
-from app.services.question_picking import pick_next
+from app.question_bank.question_picking import pick_next
 
 
 @dataclass(frozen=True)

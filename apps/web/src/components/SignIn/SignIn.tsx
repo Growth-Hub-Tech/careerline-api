@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { describeAuthError } from '@careerline/shared';
 import { applyFieldErrors } from '../../lib/forms/applyFieldErrors';
 import { userNeedsType, useSignIn, useUserStore } from '../../lib/user';
-import { signInSchema, type SignInValues } from '../../lib/validation/auth';
+import { signInSchema, type SignInValues } from '@careerline/validation';
 import { Alert } from '@careerline/ui/Alert';
 import { AUTH_PATHS, AuthTitle, DashedLink, SplitAuthLayout, TextField } from '../Auth';
 import { Button } from '@careerline/ui/Button';

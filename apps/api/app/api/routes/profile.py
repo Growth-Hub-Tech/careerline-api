@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.accounts import profile as profile_service
 from app.api.deps import get_current_learner, get_db
 from app.core.responses import EnvelopeRoute, errors
 from app.models.history import SkillHistory
@@ -10,7 +11,6 @@ from app.schemas.attempts import SubskillRef
 from app.schemas.history import SkillHistory as SkillHistoryOut
 from app.schemas.history import SkillHistoryEntry
 from app.schemas.profile import Profile, ProfileUpdate, SkillLevel, SkillProfile
-from app.services import profile as profile_service
 
 # MY PROFILE and MY SKILLS: every finished test is saved to the skill history
 router = APIRouter(prefix="/profile", tags=["Profile"], route_class=EnvelopeRoute)

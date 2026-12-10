@@ -8,6 +8,8 @@ export const account = (overrides: Partial<Account> = {}): Account => ({
   account_type: 'learner',
   organisation_id: null,
   organisation_role: null,
+  account_kind: 'individual',
+  permissions: [],
   created_at: '2026-10-01T09:00:00Z',
   ...overrides,
 });

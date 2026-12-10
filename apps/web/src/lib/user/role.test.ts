@@ -1,4 +1,5 @@
-import { needsUserType, userTypeFor } from './role';
+import { account } from '../../test/fixtures/account';
+import { accountCan, needsUserType, userTypeFor } from './role';
 import type { User } from './types';
 
 const user = (userType: User['userType']): User => ({
@@ -38,5 +39,22 @@ describe('who still needs to pick a type', () => {
   it('is not an organisation member, even on a new device', () => {
     expect(needsUserType(user('organization'), undefined)).toBe(false);
     expect(needsUserType(user('recruiter'), undefined)).toBe(false);
+  });
+});
+
+describe('accountCan', () => {
+  it('follows the permissions the API sent with the account', () => {
+    const admin = account({
+      organisation_role: 'admin',
+      permissions: ['organisation.users.manage'],
+    });
+    expect(accountCan(admin, 'organisation.users.manage')).toBe(true);
+    expect(accountCan(admin, 'organisation.owners.manage')).toBe(false);
+  });
+
+  it('allows nothing when the API sent no list (an older API, or no organisation)', () => {
+    expect(accountCan(account({ organisation_role: 'owner' }), 'organisation.users.manage')).toBe(
+      false,
+    );
   });
 });

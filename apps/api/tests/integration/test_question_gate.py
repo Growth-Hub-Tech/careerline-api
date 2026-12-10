@@ -4,9 +4,9 @@ has enough of them."""
 from sqlalchemy import text
 
 from app.api import API_PREFIX
+from app.assessments.adaptive_engine import DEFAULT_PLAN
 from app.db.seed import load
-from app.services import question_quality
-from app.services.adaptive_engine import DEFAULT_PLAN
+from app.question_bank import question_quality
 from tests.integration.conftest import assert_error_envelope, take_test
 
 API = API_PREFIX

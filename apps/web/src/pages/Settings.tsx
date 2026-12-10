@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Alert } from '@careerline/ui/Alert';
 import { Button, LINK_CLASS } from '@careerline/ui/Button';
 import { ConfirmDialog } from '@careerline/ui/Dialog';
@@ -22,23 +21,21 @@ import {
   useUpdateAccount,
   useUpdateProfile,
 } from '../lib/api/queries';
-import { useCurrentUser, useSignOutEverywhere } from '../lib/user';
-import { fullName, newPassword, phone } from '../lib/validation/auth';
+import { accountCan, useCurrentUser, useSignOutEverywhere } from '../lib/user';
 import {
+  accountDetailsSchema,
   BUDGET_OPTIONS,
+  changePasswordSchema,
+  type AccountDetailsValues,
+  type ChangePasswordValues,
   profileSchema,
   profileUpdate,
   profileValues,
   type ProfileValues,
-} from '../lib/validation/profile';
+} from '@careerline/validation';
 import { Section } from '@careerline/ui/Section';
-
-const detailsSchema = z.object({
-  fullName: fullName.min(1, 'Enter your name'),
-  phone,
-});
-
-type DetailsValues = z.infer<typeof detailsSchema>;
+import { OrganisationProfileSection } from '../features/organisation';
+import { ReferralLinks } from '../features/account';
 
 // A saved name shows everywhere at once: the account in the cache is replaced, and the signed-in
 // user follows it
@@ -50,8 +47,8 @@ const Details = ({ account }: { account: Account }) => {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<DetailsValues>({
-    resolver: zodResolver(detailsSchema),
+  } = useForm<AccountDetailsValues>({
+    resolver: zodResolver(accountDetailsSchema),
     defaultValues: { fullName: account.full_name, phone: account.phone ?? '' },
   });
 
@@ -208,19 +205,6 @@ const YourProfile = () => {
   );
 };
 
-const passwordSchema = z
-  .object({
-    current: z.string().min(1, 'Enter your current password'),
-    next: newPassword,
-    repeat: z.string(),
-  })
-  .refine((values) => values.next === values.repeat, {
-    message: 'The passwords do not match',
-    path: ['repeat'],
-  });
-
-type PasswordValues = z.infer<typeof passwordSchema>;
-
 const ChangePassword = () => {
   const changePassword = useChangePassword();
   const [changed, setChanged] = useState(false);
@@ -231,8 +215,8 @@ const ChangePassword = () => {
     reset,
     setError: setFieldError,
     formState: { errors, isSubmitting },
-  } = useForm<PasswordValues>({
-    resolver: zodResolver(passwordSchema),
+  } = useForm<ChangePasswordValues>({
+    resolver: zodResolver(changePasswordSchema),
     defaultValues: { current: '', next: '', repeat: '' },
   });
 
@@ -344,6 +328,8 @@ export const Settings = () => {
         {(details) => (
           <>
             <Details account={details} />
+            {accountCan(details, 'organisation.manage') && <OrganisationProfileSection />}
+            <ReferralLinks />
             {takesTests && <YourProfile />}
             <ChangePassword />
             <SignOutEverywhere />

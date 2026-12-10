@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from app.services.adaptive_engine import EngineConfig
+from app.assessments.adaptive_engine import EngineConfig
 from scripts.simulate_adaptive import simulate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]

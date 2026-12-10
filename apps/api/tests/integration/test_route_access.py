@@ -91,6 +91,9 @@ def expected(policy: Policy, user: str, path: str) -> str:
         return "allowed"
     if user == "anonymous":
         return "401"
+    if policy.kind in ("admin_session", "admin"):
+        # A learner's session never opens the admin area, whatever their organisation role
+        return "401"
     if policy.kind in ("signed_in", "self"):
         return "allowed"
     # An organisation permission: a member whose role grants it; when the path names an

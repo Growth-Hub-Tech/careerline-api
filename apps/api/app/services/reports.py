@@ -25,6 +25,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.assessments.test_taking_service import attempt_result
 from app.core.config import settings
 from app.core.exceptions import ExpiredError, NotFoundError
 from app.core.logging import get_logger
@@ -51,7 +52,6 @@ from app.schemas.results import (
 )
 from app.services.programmes import best_programme_for_skill
 from app.services.report_pdf import HistoryLine, ReportData, SubskillLine, build_report_pdf
-from app.services.test_taking_service import attempt_result
 
 logger = get_logger(__name__)
 

@@ -25,7 +25,7 @@ export const TextField = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-[14px] font-medium text-slate-800">
+      <label htmlFor={inputId} className="text-[14px] font-medium text-slate-800 dark:text-fg">
         {label}
       </label>
       <div className="relative">
@@ -34,12 +34,12 @@ export const TextField = ({
           type={isPassword && isShown ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={hasMessage ? messageId : undefined}
-          className={`h-11 w-full rounded-lg border bg-white p-2 text-[16px] text-slate-950 transition-colors placeholder:text-slate-400 focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-slate-400 read-only:border-transparent read-only:bg-gray-50 read-only:text-slate-500 read-only:focus:ring-0 ${
+          className={`h-11 w-full rounded-lg border bg-white p-2 text-[16px] text-slate-950 transition-colors placeholder:text-slate-400 focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-slate-400 read-only:border-transparent read-only:bg-gray-50 read-only:text-slate-500 read-only:focus:ring-0 dark:bg-surface dark:text-fg dark:read-only:bg-surface-muted dark:read-only:text-fg-muted ${
             isPassword ? 'pr-11' : ''
           } ${
             error
               ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
-              : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-100'
+              : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-100 dark:border-line dark:focus:ring-indigo-900'
           } ${className}`}
           {...rest}
         />
@@ -61,11 +61,11 @@ export const TextField = ({
         )}
       </div>
       {error ? (
-        <p id={messageId} role="alert" className="text-[13px] text-red-600">
+        <p id={messageId} role="alert" className="text-[13px] text-red-600 dark:text-red-400">
           {error}
         </p>
       ) : hint ? (
-        <p id={messageId} className="text-[13px] text-slate-500">
+        <p id={messageId} className="text-[13px] text-slate-500 dark:text-fg-muted">
           {hint}
         </p>
       ) : null}
