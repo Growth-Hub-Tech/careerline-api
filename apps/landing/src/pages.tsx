@@ -33,7 +33,7 @@ const audiencePage = (key: AudienceKey): LandingPage => {
   };
 };
 
-// Every landing page. apps/web/netlify.toml proxies exactly these paths to the landing site:
+// Every landing page. apps/web/netlify.toml redirects exactly these paths to the landing site:
 // keep the two lists the same (a test checks it).
 export const PAGES: readonly LandingPage[] = [
   {
