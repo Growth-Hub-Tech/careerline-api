@@ -20,7 +20,23 @@ export const queryKeys = {
       ['organisation', 'heatmap', groupBy, auditId ?? null] as const,
     targets: ['organisation', 'targets'] as const,
     onboarding: ['organisation', 'onboarding'] as const,
+    assessments: ['organisation', 'assessments'] as const,
+    assessmentList: (archived: boolean) =>
+      ['organisation', 'assessments', 'list', archived] as const,
+    assessment: (assessmentId: number) => ['organisation', 'assessments', assessmentId] as const,
+    assessmentVersion: (assessmentId: number, versionId: number) =>
+      ['organisation', 'assessments', assessmentId, 'versions', versionId] as const,
+    assessmentInvitations: (assessmentId: number) =>
+      ['organisation', 'assessments', assessmentId, 'invitations'] as const,
+    assessmentResults: (assessmentId: number, versionId: number | null) =>
+      ['organisation', 'assessments', assessmentId, 'results', versionId] as const,
+    assessmentResult: (assessmentId: number, attemptId: number) =>
+      ['organisation', 'assessments', assessmentId, 'result', attemptId] as const,
   },
+
+  assessmentAttempt: (attemptId: number) => ['assessment-attempts', attemptId] as const,
+  resultSharing: (resultId: number) => ['results', resultId, 'sharing'] as const,
+  verifiedResult: (resultNumber: string) => ['verify', resultNumber] as const,
 
   roles: {
     list: ['roles', 'list'] as const,

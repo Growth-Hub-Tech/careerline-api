@@ -16,7 +16,8 @@ import {
   useStartAttempt,
 } from '../lib/api/queries';
 import { clearAttempt, readAttempt, saveAttempt } from '../lib/tests/attemptStore';
-import { describeCredits, FORMAT_LABELS } from '../lib/tests/catalog';
+import { describeCredits, FORMAT_LABELS, LEVEL_LABELS } from '../lib/tests/catalog';
+import { Select } from '@careerline/ui/Select';
 
 const describeAccess = ({ reason, price_credits, credits_balance }: AssessmentAccess) => {
   if (reason === 'free') return 'This test is free.';
@@ -85,12 +86,18 @@ const InProgress = ({ attemptId, attemptPath, onCancelled }: InProgressProps) =>
   );
 };
 
+const CLAIMED_LEVELS = (['BEGINNER', 'JUNIOR', 'MID', 'ADVANCED'] as const).map((value) => ({
+  value,
+  label: LEVEL_LABELS[value],
+}));
+
 const StartTest = ({ test }: { test: AssessmentDetail }) => {
   const navigate = useNavigate();
   const startAttempt = useStartAttempt();
   // A second click before the first reply must not start (and pay for) a second attempt
   const starting = useRef(false);
   const [saved, setSaved] = useState(() => readAttempt(test.test_id));
+  const [claimedLevel, setClaimedLevel] = useState('');
   const attemptPath = `/tests/${test.test_id}/attempt`;
 
   if (saved) {
@@ -109,20 +116,33 @@ const StartTest = ({ test }: { test: AssessmentDetail }) => {
   const start = () => {
     if (starting.current) return;
     starting.current = true;
-    startAttempt.mutate(test.skill_id, {
-      onSuccess: (attempt) => {
-        saveAttempt({ testId: test.test_id, title: test.title, attemptId: attempt.attempt_id });
-        navigate(attemptPath);
+    startAttempt.mutate(
+      { skillId: test.skill_id, claimedLevel },
+      {
+        onSuccess: (attempt) => {
+          saveAttempt({ testId: test.test_id, title: test.title, attemptId: attempt.attempt_id });
+          navigate(attemptPath);
+        },
+        onError: () => {
+          starting.current = false;
+        },
       },
-      onError: () => {
-        starting.current = false;
-      },
-    });
+    );
   };
 
   return (
     <div className="flex flex-col items-start gap-5">
       {startAttempt.isError && <Alert variant="error">{describeError(startAttempt.error)}</Alert>}
+      <div className="w-full max-w-[360px]">
+        <Select
+          label="What level do you think you are? (optional)"
+          placeholder="I'd rather not say"
+          options={CLAIMED_LEVELS}
+          value={claimedLevel}
+          hint="We show it next to your result. The test decides your level."
+          onChange={(event) => setClaimedLevel(event.target.value)}
+        />
+      </div>
       <Button
         fullWidth={false}
         isLoading={startAttempt.isPending || startAttempt.isSuccess}

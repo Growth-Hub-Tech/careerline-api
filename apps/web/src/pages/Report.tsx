@@ -17,6 +17,7 @@ import {
 } from '../lib/api/queries';
 import { formatDate, formatPercent } from '@careerline/shared';
 import { LEVEL_LABELS } from '../lib/tests/catalog';
+import { ResultSharingPanel } from '../features/assessments';
 
 const STILL_PREPARING = 'Your report is still being prepared. Try again in a minute.';
 const NOT_CREATED = 'We could not create your report. Try again in a few minutes.';
@@ -151,6 +152,14 @@ const NamedList = ({ title, items }: { title: string; items: readonly string[] }
   );
 };
 
+// The claimed level never counts as the level: the test decides it
+const CLAIM_TEXT: Record<NonNullable<ResultDetail['claim_check']>, string> = {
+  matches: 'Your assessed level matches the level you claimed.',
+  above_claim: 'You were assessed above the level you claimed.',
+  below_claim:
+    'You were assessed below the level you claimed. The steps below show what to work on next.',
+};
+
 const SkillReport = ({ result }: { result: ResultDetail }) => {
   const headingId = useId();
   const level = LEVEL_LABELS[result.level];
@@ -164,8 +173,12 @@ const SkillReport = ({ result }: { result: ResultDetail }) => {
         <div className="grid gap-3 text-[17px] font-semibold text-slate-950 sm:grid-cols-2 sm:text-[22px]">
           <p>Skill: {result.skill_name}</p>
           <p>Date: {formatDate(result.completed_at)}</p>
-          <p>Level: {level}</p>
+          <p>Assessed level: {level}</p>
+          {result.claimed_level && <p>Your claimed level: {LEVEL_LABELS[result.claimed_level]}</p>}
         </div>
+        {result.claim_check && (
+          <p className="text-[15px] text-slate-600">{CLAIM_TEXT[result.claim_check]}</p>
+        )}
 
         {result.subskills.length > 0 && (
           <div className="flex flex-col gap-4">
@@ -289,6 +302,10 @@ const ResultView = ({ result }: { result: ResultDetail }) => (
     <NextSteps recommendations={result.recommendations} resultId={result.result_id} />
 
     <SkillReport result={result} />
+
+    <div className="w-full max-w-[1100px]">
+      <ResultSharingPanel resultId={result.result_id} />
+    </div>
 
     <div className="w-full max-w-[1100px]">
       <DecisionNote benchmark={describeBenchmark(result)} />

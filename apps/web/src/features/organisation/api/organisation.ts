@@ -36,7 +36,8 @@ const meQuery = () =>
 
 // The signed-in user belongs to one organisation: every query below finds its id through the
 // cached organisation record, so pages never fetch or pass it
-const organisationId = async () => (await queryClient.ensureQueryData(meQuery())).organisation_id;
+export const organisationId = async () =>
+  (await queryClient.ensureQueryData(meQuery())).organisation_id;
 
 export const organisationQueries = {
   me: meQuery,

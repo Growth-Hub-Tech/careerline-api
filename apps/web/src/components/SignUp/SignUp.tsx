@@ -17,11 +17,13 @@ const ACCOUNT_TYPES: readonly { value: AccountType; title: string; description: 
 ];
 
 // The email, account type and any referral code are kept for the next step (Complete
-// profile), which creates the account
+// profile), which creates the account. An invitation link sends ?email=: the invited email is
+// fixed (only that account can accept) and the account is an individual one.
 export const SignUp = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const referralCode = params.get('ref')?.trim() || undefined;
+  const invitedEmail = params.get('email')?.trim() || undefined;
 
   const {
     register,
@@ -29,7 +31,7 @@ export const SignUp = () => {
     formState: { errors, isSubmitting },
   } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { email: '', accountType: 'individual' },
+    defaultValues: { email: invitedEmail ?? '', accountType: 'individual' },
   });
 
   const submit = handleSubmit((values) => {
@@ -42,7 +44,7 @@ export const SignUp = () => {
       <AuthTitle>Create your free account</AuthTitle>
 
       <form onSubmit={submit} noValidate className="mt-10 flex flex-col gap-8">
-        <fieldset className="flex flex-col gap-3">
+        <fieldset className={`flex flex-col gap-3 ${invitedEmail ? 'hidden' : ''}`}>
           <legend className="mb-3 text-sm font-medium text-slate-800">
             Who is this account for?
           </legend>
@@ -72,6 +74,8 @@ export const SignUp = () => {
           autoComplete="email"
           placeholder="Enter your email"
           error={errors.email?.message}
+          readOnly={invitedEmail !== undefined}
+          hint={invitedEmail ? 'Your invitation is for this email.' : undefined}
           {...register('email')}
         />
         <Button type="submit" isLoading={isSubmitting}>

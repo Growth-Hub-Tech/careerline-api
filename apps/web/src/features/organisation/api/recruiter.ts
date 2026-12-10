@@ -10,6 +10,7 @@ import type {
   CandidatePage,
   CandidateReport,
   Invitation,
+  InvitationAccept,
   InvitationCreate,
   InvitationPage,
   InvitationPublic,
@@ -131,10 +132,15 @@ export const useRevokeInvitation = () => {
 export const useAcceptInvitation = (token: string) => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      const accepted = await apiPost<InvitationPublic>(API_ROUTES.invitations.accept(token));
-      if (accepted.attempt_id === null) throw new Error('The test could not be started.');
-      return { ...accepted, attempt_id: accepted.attempt_id };
+    // The consents the invitee ticked go with it (an organisation assessment needs them all)
+    mutationFn: async (consents: InvitationAccept['consents']) => {
+      const accepted = await apiPost<InvitationPublic>(API_ROUTES.invitations.accept(token), {
+        consents,
+      });
+      if (accepted.attempt_id === null && accepted.assessment_attempt_id == null) {
+        throw new Error('The test could not be started.');
+      }
+      return accepted;
     },
     onSuccess: (invitation) => {
       client.setQueryData(queryKeys.invitation(token), invitation);

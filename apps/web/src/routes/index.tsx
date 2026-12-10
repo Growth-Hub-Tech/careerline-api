@@ -36,6 +36,7 @@ import { NotFound } from '../components/NotFound/NotFound.tsx';
 import { NoAccess } from '../components/NoAccess';
 import { authRoutes } from '../authRoutes';
 import { organisationRoutes } from '../features/organisation';
+import { assessmentAttemptRoutes, verifyRoutes } from '../features/assessments';
 
 export const getRoutes = (): RouteObject[] => [
   {
@@ -78,6 +79,7 @@ export const getRoutes = (): RouteObject[] => [
               guard(accessFor('/tests/:testId/attempt'), [
                 { path: '/tests/:testId/attempt', element: <TestAttempt /> },
               ]),
+              ...assessmentAttemptRoutes,
             ],
           },
           guard(accessFor('/assessment'), [
@@ -94,6 +96,7 @@ export const getRoutes = (): RouteObject[] => [
         children: [
           { path: '/no-access', element: <NoAccess /> },
           { path: '/invitations/:token', element: <Invitation /> },
+          ...verifyRoutes,
           { path: '*', element: <NotFound /> },
         ],
       },

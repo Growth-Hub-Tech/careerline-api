@@ -1,0 +1,251 @@
+import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../../../lib/api';
+import { queryKeys } from '../../../lib/api/queryKeys';
+import { API_ROUTES } from '@careerline/shared';
+import type {
+  AssessmentInvitationCreate,
+  AssessmentQuestionInput,
+  AssessmentSettings,
+  AssessmentVersion,
+  BulkInvitationCreate,
+  BulkInvitationResult,
+  CandidateResultDetail,
+  CandidateResultPage,
+  Invitation,
+  InvitationPage,
+  OrgAssessmentCreate,
+  OrgAssessmentDetail,
+  OrgAssessmentPage,
+  OrgAssessmentUpdate,
+} from '@careerline/shared';
+import { organisationId } from './organisation';
+
+const PAGE_SIZE = 100;
+const R = API_ROUTES.orgAssessments;
+
+// A draft being written by the AI is polled until it is done
+const GENERATION_POLL_MS = 3000;
+
+export const assessmentQueries = {
+  list: (archived: boolean) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.assessmentList(archived),
+      queryFn: async ({ signal }) =>
+        apiGet<OrgAssessmentPage>(API_ROUTES.organisations.assessments(await organisationId()), {
+          query: { archived, limit: PAGE_SIZE, offset: 0 },
+          signal,
+        }),
+    }),
+
+  detail: (assessmentId: number) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.assessment(assessmentId),
+      queryFn: async ({ signal }) =>
+        apiGet<OrgAssessmentDetail>(
+          API_ROUTES.organisations.assessment(await organisationId(), assessmentId),
+          { signal },
+        ),
+    }),
+
+  version: (assessmentId: number, versionId: number) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.assessmentVersion(assessmentId, versionId),
+      queryFn: async ({ signal }) =>
+        apiGet<AssessmentVersion>(R.version(await organisationId(), assessmentId, versionId), {
+          signal,
+        }),
+      refetchInterval: (query) =>
+        query.state.data?.generation_status === 'generating' ? GENERATION_POLL_MS : false,
+    }),
+
+  invitations: (assessmentId: number) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.assessmentInvitations(assessmentId),
+      queryFn: async ({ signal }) =>
+        apiGet<InvitationPage>(R.invitations(await organisationId(), assessmentId), {
+          query: { limit: PAGE_SIZE, offset: 0 },
+          signal,
+        }),
+    }),
+
+  results: (assessmentId: number, versionId: number | null) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.assessmentResults(assessmentId, versionId),
+      queryFn: async ({ signal }) =>
+        apiGet<CandidateResultPage>(R.results(await organisationId(), assessmentId), {
+          query: { limit: PAGE_SIZE, offset: 0, ...(versionId ? { version_id: versionId } : {}) },
+          signal,
+        }),
+      placeholderData: keepPreviousData,
+    }),
+
+  result: (assessmentId: number, attemptId: number) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.assessmentResult(assessmentId, attemptId),
+      queryFn: async ({ signal }) =>
+        apiGet<CandidateResultDetail>(R.result(await organisationId(), assessmentId, attemptId), {
+          signal,
+        }),
+    }),
+};
+
+// Every change refreshes everything cached for that assessment (and the list)
+const useRefresh = () => {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: queryKeys.organisation.assessments });
+};
+
+export const useCreateAssessment = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (data: OrgAssessmentCreate) =>
+      apiPost<OrgAssessmentDetail>(
+        API_ROUTES.organisations.assessments(await organisationId()),
+        data,
+      ),
+    onSuccess: refresh,
+  });
+};
+
+export const useUpdateAssessment = (assessmentId: number) => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (data: OrgAssessmentUpdate) =>
+      apiPatch<OrgAssessmentDetail>(
+        API_ROUTES.organisations.assessment(await organisationId(), assessmentId),
+        data,
+      ),
+    onSuccess: refresh,
+  });
+};
+
+export const useArchiveAssessment = (assessmentId: number) => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (archived: boolean) => {
+      const oid = await organisationId();
+      const path = archived ? R.archive(oid, assessmentId) : R.restore(oid, assessmentId);
+      return apiPost<OrgAssessmentDetail>(path);
+    },
+    onSuccess: refresh,
+  });
+};
+
+type VersionAction = 'clone' | 'generate' | 'approve' | 'publish';
+
+// One mutation per version step; each answers with the version it changed or created
+export const useVersionAction = (assessmentId: number, action: VersionAction) => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (versionId: number) =>
+      apiPost<AssessmentVersion>(R[action](await organisationId(), assessmentId, versionId)),
+    onSuccess: refresh,
+  });
+};
+
+export const useSaveSettings = (assessmentId: number, versionId: number) => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (settings: AssessmentSettings) =>
+      apiPut<AssessmentVersion>(
+        R.settings(await organisationId(), assessmentId, versionId),
+        settings,
+      ),
+    onSuccess: refresh,
+  });
+};
+
+interface QuestionChange {
+  readonly questionId?: number;
+  readonly question: AssessmentQuestionInput;
+}
+
+export const useSaveQuestion = (assessmentId: number, versionId: number) => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async ({ questionId, question }: QuestionChange) => {
+      const oid = await organisationId();
+      return questionId === undefined
+        ? apiPost<AssessmentVersion>(R.questions(oid, assessmentId, versionId), question)
+        : apiPut<AssessmentVersion>(R.question(oid, assessmentId, versionId, questionId), question);
+    },
+    onSuccess: refresh,
+  });
+};
+
+export const useDeleteQuestion = (assessmentId: number, versionId: number) => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (questionId: number) =>
+      apiDelete<AssessmentVersion>(
+        R.question(await organisationId(), assessmentId, versionId, questionId),
+      ),
+    onSuccess: refresh,
+  });
+};
+
+export const useRegenerateQuestion = (assessmentId: number, versionId: number) => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (questionId: number) =>
+      apiPost<AssessmentVersion>(
+        R.regenerate(await organisationId(), assessmentId, versionId, questionId),
+      ),
+    onSuccess: refresh,
+  });
+};
+
+export const useInviteToAssessment = (assessmentId: number) => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (data: AssessmentInvitationCreate) =>
+      apiPost<Invitation>(R.invitations(await organisationId(), assessmentId), data),
+    onSuccess: refresh,
+  });
+};
+
+export const useBulkInvite = (assessmentId: number) => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (data: BulkInvitationCreate) =>
+      apiPost<BulkInvitationResult>(R.bulkInvitations(await organisationId(), assessmentId), data),
+    onSuccess: refresh,
+  });
+};
+
+export const useResendInvitation = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (invitationId: number) =>
+      apiPost<Invitation>(API_ROUTES.invitations.resend(invitationId)),
+    onSuccess: refresh,
+  });
+};
+
+export const useRevokeAssessmentInvitation = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (invitationId: number) =>
+      apiPost<Invitation>(API_ROUTES.invitations.revoke(invitationId)),
+    onSuccess: refresh,
+  });
+};
+
+export const useMakeAiReport = (assessmentId: number, attemptId: number) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () =>
+      apiPost<CandidateResultDetail>(R.aiReport(await organisationId(), assessmentId, attemptId)),
+    onSuccess: (detail) =>
+      queryClient.setQueryData(
+        queryKeys.organisation.assessmentResult(assessmentId, attemptId),
+        detail,
+      ),
+  });
+};
+
+// The CSV path, for a download link (the session cookie goes with it)
+export const resultsCsvPath = async (assessmentId: number, versionId: number | null) => {
+  const path = R.resultsCsv(await organisationId(), assessmentId);
+  return versionId ? `${path}?version_id=${versionId}` : path;
+};

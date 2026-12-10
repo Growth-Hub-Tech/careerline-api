@@ -70,8 +70,12 @@ const refreshSpending = (client: QueryClient) =>
 export const useStartAttempt = () => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (skillId: number) =>
-      apiPost<AttemptState>(API_ROUTES.attempts.start, { skill_id: skillId }),
+    // claimedLevel: the level the person says they have; kept beside the result, never scored
+    mutationFn: ({ skillId, claimedLevel }: { skillId: number; claimedLevel?: string }) =>
+      apiPost<AttemptState>(API_ROUTES.attempts.start, {
+        skill_id: skillId,
+        ...(claimedLevel ? { declared_level: claimedLevel } : {}),
+      }),
     onSuccess: (attempt) => {
       client.setQueryData(queryKeys.attempts.attempt(attempt.attempt_id), attempt);
       return refreshSpending(client);

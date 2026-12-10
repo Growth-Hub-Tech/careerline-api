@@ -1,0 +1,281 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Alert } from '@careerline/ui/Alert';
+import { Button } from '@careerline/ui/Button';
+import { QueryState } from '@careerline/ui/PageState';
+import { Section } from '@careerline/ui/Section';
+import { Select } from '@careerline/ui/Select';
+import { StatusLabel } from '@careerline/ui/StatusLabel';
+import { Table, type TableColumn } from '@careerline/ui/Table';
+import { TextField } from '@careerline/ui/TextField';
+import { Textarea } from '@careerline/ui/Textarea';
+import { describeError, formatDate } from '@careerline/shared';
+import type { BulkInvitationResult, Invitation, OrgAssessmentDetail } from '@careerline/shared';
+import { parseInvitees } from '@careerline/validation';
+import {
+  assessmentQueries,
+  useBulkInvite,
+  useInviteToAssessment,
+  useResendInvitation,
+  useRevokeAssessmentInvitation,
+} from '../../api/assessments';
+import { ASSESSMENTS_MANAGE } from '../../lib/assessments';
+import { INVITATION_STATUS } from '../../lib/invitations';
+import { useOrganisationCan } from '../../lib/permissions';
+
+const EXPIRY_OPTIONS = [3, 7, 14, 30].map((days) => ({
+  value: String(days),
+  label: `${days} days`,
+}));
+
+const inviteSchema = z.object({
+  fullName: z.string().trim().min(1, 'Enter their name').max(120, 'Use 120 characters or fewer'),
+  email: z.email('Enter a valid email address'),
+  expiresInDays: z.string(),
+});
+type InviteValues = z.infer<typeof inviteSchema>;
+
+const BULK_EXPIRY_DAYS = 7;
+
+const OPEN: readonly Invitation['status'][] = ['sent', 'expired'];
+
+const CopyLink = ({ url }: { readonly url: string }) => {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      variant="transparent"
+      onClick={async () => {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+      }}
+    >
+      {copied ? 'Copied' : 'Copy link'}
+    </Button>
+  );
+};
+
+const InviteOne = ({ assessmentId }: { readonly assessmentId: number }) => {
+  const invite = useInviteToAssessment(assessmentId);
+  const [sent, setSent] = useState<Invitation>();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<InviteValues>({
+    resolver: zodResolver(inviteSchema),
+    defaultValues: { fullName: '', email: '', expiresInDays: '7' },
+  });
+
+  const submit = handleSubmit((values) => {
+    setSent(undefined);
+    invite.mutate(
+      {
+        full_name: values.fullName,
+        email: values.email,
+        expires_in_days: Number(values.expiresInDays),
+      },
+      {
+        onSuccess: (invitation) => {
+          setSent(invitation);
+          reset();
+        },
+      },
+    );
+  });
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <TextField label="Full name" {...register('fullName')} error={errors.fullName?.message} />
+        <TextField
+          label="Email"
+          type="email"
+          {...register('email')}
+          error={errors.email?.message}
+        />
+        <Select label="Link works for" options={EXPIRY_OPTIONS} {...register('expiresInDays')} />
+      </div>
+      {invite.error && <Alert variant="error">{describeError(invite.error)}</Alert>}
+      {sent?.invite_url && (
+        <Alert variant="success">
+          Invitation ready for {sent.email}. CareerLine sends no email: share this link with them.{' '}
+          <CopyLink url={sent.invite_url} />
+        </Alert>
+      )}
+      <Button type="submit" className="w-fit" isLoading={invite.isPending}>
+        Create invitation
+      </Button>
+    </form>
+  );
+};
+
+const InviteMany = ({ assessmentId }: { readonly assessmentId: number }) => {
+  const bulk = useBulkInvite(assessmentId);
+  const [text, setText] = useState('');
+  const [invalid, setInvalid] = useState<number[]>([]);
+  const [result, setResult] = useState<BulkInvitationResult>();
+
+  const send = () => {
+    const parsed = parseInvitees(text);
+    setInvalid(parsed.invalid);
+    setResult(undefined);
+    if (parsed.invalid.length > 0 || parsed.rows.length === 0) return;
+    bulk.mutate(
+      {
+        invitations: parsed.rows.map((row) => ({ email: row.email, full_name: row.fullName })),
+        expires_in_days: BULK_EXPIRY_DAYS,
+      },
+      {
+        onSuccess: (answer) => {
+          setResult(answer);
+          setText('');
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Textarea
+        label="People to invite"
+        hint="One per line: email and name, separated by a comma. Paste a CSV with up to 500 people. Each link works for 7 days."
+        rows={6}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        error={invalid.length > 0 ? `No valid email on line ${invalid.join(', ')}` : undefined}
+      />
+      {bulk.error && <Alert variant="error">{describeError(bulk.error)}</Alert>}
+      <Button className="w-fit" disabled={!text.trim()} isLoading={bulk.isPending} onClick={send}>
+        Create invitations
+      </Button>
+      {result && (
+        <div className="flex flex-col gap-3">
+          <Alert variant={result.skipped > 0 ? 'warning' : 'success'}>
+            {result.sent} invitations created, {result.skipped} skipped. Copy each link below to
+            share it.
+          </Alert>
+          <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto text-[14px]">
+            {result.rows.map((row) => (
+              <li key={row.row} className="flex flex-wrap items-center gap-2">
+                <span className="font-medium">{row.email}</span>
+                {row.invite_url ? (
+                  <CopyLink url={row.invite_url} />
+                ) : (
+                  <span className="text-slate-600">Skipped: {row.reason}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const InvitationActions = ({ invitation }: { readonly invitation: Invitation }) => {
+  const resend = useResendInvitation();
+  const revoke = useRevokeAssessmentInvitation();
+  const error = resend.error ?? revoke.error;
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {invitation.status === 'sent' && invitation.invite_url && (
+        <CopyLink url={invitation.invite_url} />
+      )}
+      {OPEN.includes(invitation.status) && (
+        <Button
+          variant="transparent"
+          isLoading={resend.isPending}
+          onClick={() => resend.mutate(invitation.invitation_id)}
+        >
+          New link
+        </Button>
+      )}
+      {invitation.status === 'sent' && (
+        <Button
+          variant="transparent"
+          isLoading={revoke.isPending}
+          onClick={() => revoke.mutate(invitation.invitation_id)}
+        >
+          Cancel
+        </Button>
+      )}
+      {error && <span className="text-[13px] text-red-700">{describeError(error)}</span>}
+    </div>
+  );
+};
+
+const columns = (canManage: boolean): TableColumn<Invitation>[] => [
+  {
+    key: 'person',
+    header: 'Candidate',
+    render: (row) => (
+      <span className="flex flex-col">
+        <span className="font-medium">{row.full_name}</span>
+        <span className="text-[13px] text-slate-600">{row.email}</span>
+      </span>
+    ),
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    render: (row) => (
+      <StatusLabel status={INVITATION_STATUS[row.status].tone}>
+        {INVITATION_STATUS[row.status].label}
+      </StatusLabel>
+    ),
+  },
+  {
+    key: 'opened',
+    header: 'Opened',
+    render: (row) => (row.opened_at ? formatDate(row.opened_at) : 'Not yet'),
+  },
+  { key: 'sent', header: 'Created', render: (row) => formatDate(row.sent_at) },
+  { key: 'expires', header: 'Expires', render: (row) => formatDate(row.expires_at) },
+  ...(canManage
+    ? [
+        {
+          key: 'actions',
+          header: 'Actions',
+          render: (row: Invitation) => <InvitationActions invitation={row} />,
+        },
+      ]
+    : []),
+];
+
+// Who has been invited to the published version, and the tools to invite more
+export const InvitationsPanel = ({ assessment }: { readonly assessment: OrgAssessmentDetail }) => {
+  const query = useQuery(assessmentQueries.invitations(assessment.assessment_id));
+  const canManage = useOrganisationCan(ASSESSMENTS_MANAGE);
+  const published = assessment.published_version_id !== null;
+
+  return (
+    <div className="flex flex-col gap-8">
+      {!published && <Alert variant="info">Publish a version before inviting candidates.</Alert>}
+      {canManage && published && !assessment.archived && (
+        <>
+          <Section title="Invite one person">
+            <InviteOne assessmentId={assessment.assessment_id} />
+          </Section>
+          <Section title="Invite many people">
+            <InviteMany assessmentId={assessment.assessment_id} />
+          </Section>
+        </>
+      )}
+      <QueryState query={query} loadingTitle="Loading invitations">
+        {(page) => (
+          <Table
+            caption="Invitations"
+            columns={columns(canManage)}
+            rows={page.items}
+            getRowKey={(row) => String(row.invitation_id)}
+            empty={<p className="p-4 text-[15px] text-slate-600">No one has been invited yet.</p>}
+          />
+        )}
+      </QueryState>
+    </div>
+  );
+};

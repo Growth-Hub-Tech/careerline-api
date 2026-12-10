@@ -44,8 +44,9 @@ const InvalidLink = () => (
   </Page>
 );
 
-const useSkills = (testId: number) => {
-  const { data } = useQuery(catalogQueries.test(testId));
+// enabled false: an organisation assessment, which is not a catalogue test
+const useSkills = (testId: number, enabled = true) => {
+  const { data } = useQuery({ ...catalogQueries.test(testId), enabled });
   return data;
 };
 
@@ -73,6 +74,53 @@ const SkillChips = ({ testId }: { testId: number }) => {
   );
 };
 
+// An organisation assessment: who is asking, what for, and what it covers
+const AssessmentFacts = ({ invitation }: { invitation: InvitationPublic }) => {
+  const { assessment, organisation } = invitation;
+  if (!assessment) return null;
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <section className="flex flex-col gap-2 rounded-xl border border-slate-200 p-5">
+        <h2 className="text-[18px] font-semibold text-slate-700">About {invitation.invited_by}</h2>
+        {organisation?.description && (
+          <p className="text-[15px] text-slate-600">{organisation.description}</p>
+        )}
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px] text-slate-600">
+          {organisation?.industry && (
+            <>
+              <dt className="font-medium">Industry</dt>
+              <dd>{organisation.industry}</dd>
+            </>
+          )}
+          {organisation?.country && (
+            <>
+              <dt className="font-medium">Country</dt>
+              <dd>{organisation.country}</dd>
+            </>
+          )}
+          {organisation?.website && (
+            <>
+              <dt className="font-medium">Website</dt>
+              <dd className="break-all">{organisation.website}</dd>
+            </>
+          )}
+        </dl>
+      </section>
+      <section className="flex flex-col gap-2 rounded-xl border border-slate-200 p-5">
+        <h2 className="text-[18px] font-semibold text-slate-700">{assessment.name}</h2>
+        {assessment.description && (
+          <p className="text-[15px] text-slate-600">{assessment.description}</p>
+        )}
+        <p className="text-[14px] text-slate-600">
+          {assessment.question_count} questions · {assessment.time_limit_minutes} minutes ·{' '}
+          {assessment.skills.join(', ')}
+        </p>
+      </section>
+    </div>
+  );
+};
+
 // Before signing in: who invited the person, to what, and how to carry on
 const Welcome = ({ invitation }: { invitation: InvitationPublic }) => {
   const location = useLocation();
@@ -90,7 +138,11 @@ const Welcome = ({ invitation }: { invitation: InvitationPublic }) => {
           </p>
         </div>
 
-        <SkillChips testId={invitation.test_id} />
+        {invitation.assessment ? (
+          <AssessmentFacts invitation={invitation} />
+        ) : (
+          <SkillChips testId={invitation.test_id} />
+        )}
 
         <p className="text-center text-[20px] font-medium text-slate-600 sm:text-[24px]">
           Expires on {formatLongDate(invitation.expires_at)}.
@@ -115,11 +167,20 @@ const Welcome = ({ invitation }: { invitation: InvitationPublic }) => {
                 For New Candidate
               </h2>
               <p className="text-[16px] text-slate-600">
-                Create your account with the email address this invitation was sent to. Your test
-                then waits for you in Tasks.
+                Create your account with the email address this invitation was sent to
+                {invitation.email ? ` (${invitation.email})` : ''}. Your test then waits for you in
+                Tasks.
               </p>
             </div>
-            <Link to={AUTH_PATHS.signUp} state={{ from: location }} className={AMBER_BUTTON}>
+            <Link
+              to={
+                invitation.email
+                  ? `${AUTH_PATHS.signUp}?email=${encodeURIComponent(invitation.email)}`
+                  : AUTH_PATHS.signUp
+              }
+              state={{ from: location }}
+              className={AMBER_BUTTON}
+            >
               Create Account and Continue
             </Link>
           </section>
@@ -158,19 +219,49 @@ const Fact = ({ label, value }: { label: string; value: ReactNode }) => (
 // Signed in: what the test is, the rules, and the start button
 const Ready = ({ token, invitation }: { token: string; invitation: InvitationPublic }) => {
   const navigate = useNavigate();
+  const user = useUser();
   const accept = useAcceptInvitation(token);
-  const test = useSkills(invitation.test_id);
-  const [agreed, setAgreed] = useState(false);
+  const test = useSkills(invitation.test_id, !invitation.assessment);
+  const [agreed, setAgreed] = useState<ReadonlySet<string>>(new Set());
   const rulesId = useId();
-  const attemptId = invitation.status === 'accepted' ? invitation.attempt_id : null;
+  const consents = invitation.consents_required ?? [];
+  const wrongAccount =
+    invitation.email !== null &&
+    invitation.email !== undefined &&
+    user !== null &&
+    user.email.toLowerCase() !== invitation.email;
 
-  const open = (id: number) => {
-    saveAttempt({ testId: invitation.test_id, title: invitation.test_title, attemptId: id });
+  const open = (accepted: InvitationPublic) => {
+    if (accepted.assessment_attempt_id != null) {
+      navigate(`/assessment-attempts/${accepted.assessment_attempt_id}`);
+      return;
+    }
+    if (accepted.attempt_id === null) return;
+    saveAttempt({
+      testId: invitation.test_id,
+      title: invitation.test_title,
+      attemptId: accepted.attempt_id,
+    });
     navigate(`/tests/${invitation.test_id}/attempt`);
   };
 
+  const started =
+    invitation.status === 'accepted' &&
+    (invitation.assessment_attempt_id != null || invitation.attempt_id !== null);
+
+  const toggle = (kind: string, on: boolean) =>
+    setAgreed((current) => {
+      const next = new Set(current);
+      if (on) next.add(kind);
+      else next.delete(kind);
+      return next;
+    });
+
   const start = () =>
-    accept.mutate(undefined, { onSuccess: (accepted) => open(accepted.attempt_id) });
+    accept.mutate(
+      consents.map(({ kind, version }) => ({ kind, version })),
+      { onSuccess: open },
+    );
 
   return (
     <Page>
@@ -188,11 +279,24 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
           )}
         </div>
 
+        {invitation.assessment && <AssessmentFacts invitation={invitation} />}
+
         <dl className="grid gap-4 sm:grid-cols-3 sm:gap-10">
           <Fact label="Candidate" value={invitation.full_name} />
           <Fact label="Duration" value={`${invitation.duration_minutes} mins`} />
-          {test && <Fact label="Questions" value={test.question_count} />}
+          {invitation.assessment ? (
+            <Fact label="Questions" value={invitation.assessment.question_count} />
+          ) : (
+            test && <Fact label="Questions" value={test.question_count} />
+          )}
         </dl>
+
+        {wrongAccount && (
+          <Alert variant="warning">
+            This invitation is for {invitation.email}. Sign out and sign in with that email to
+            accept it.
+          </Alert>
+        )}
 
         <section
           aria-labelledby={rulesId}
@@ -227,31 +331,37 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
 
         {accept.isError && <Alert variant="error">{describeError(accept.error)}</Alert>}
 
-        {attemptId !== null && !accept.isSuccess ? (
+        {started && !accept.isSuccess ? (
           <Button
             variant="accent"
-            onClick={() => open(attemptId)}
+            onClick={() => open(invitation)}
             className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"
           >
             Continue the Test
           </Button>
         ) : (
-          <div className="flex flex-col gap-5">
-            <Checkbox
-              label={`I agree to share this result with ${invitation.invited_by}`}
-              checked={agreed}
-              onChange={(event) => setAgreed(event.target.checked)}
-            />
+          <fieldset className="flex flex-col gap-5">
+            <legend className="mb-2 text-[18px] font-semibold text-slate-700">
+              Before you start, please confirm
+            </legend>
+            {consents.map((consent) => (
+              <Checkbox
+                key={consent.kind}
+                label={consent.text}
+                checked={agreed.has(consent.kind)}
+                onChange={(event) => toggle(consent.kind, event.target.checked)}
+              />
+            ))}
             <Button
               variant="accent"
-              disabled={!agreed}
+              disabled={wrongAccount || consents.some((consent) => !agreed.has(consent.kind))}
               isLoading={accept.isPending || accept.isSuccess}
               onClick={start}
               className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"
             >
               Start Test Now
             </Button>
-          </div>
+          </fieldset>
         )}
 
         <p className="text-center text-[14px] text-slate-600">
