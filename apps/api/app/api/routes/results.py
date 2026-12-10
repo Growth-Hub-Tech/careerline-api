@@ -3,10 +3,19 @@ from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_learner, get_db
+from app.assessments import sharing
+from app.core import rate_limit
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Learner
 from app.schemas.common import Page
-from app.schemas.results import Report, ResultDetail, ResultSummary
+from app.schemas.results import (
+    Report,
+    ResultDetail,
+    ResultSharing,
+    ResultSharingUpdate,
+    ResultSummary,
+    VerifiedResult,
+)
 from app.services.reports import (
     list_results,
     make_report_again,
@@ -19,6 +28,11 @@ from app.services.reports import (
 router = APIRouter(prefix="/results", tags=["Results"], route_class=EnvelopeRoute)
 # The download link of a ready report: the signed token in the path is the proof
 downloads = APIRouter(prefix="/reports", tags=["Results"], route_class=EnvelopeRoute)
+# Verifying a shared result: public, by its number
+public = APIRouter(prefix="/public/results", tags=["Results"], route_class=EnvelopeRoute)
+
+# Verifications per IP address per minute
+VERIFY_LIMIT = 60
 
 
 def _link_for(request: Request):
@@ -110,3 +124,87 @@ async def download_result_report(token: str, db: AsyncSession = Depends(get_db, 
             "Cache-Control": "private, no-store",
         },
     )
+
+
+def _image_url(request: Request, result_id: int) -> str:
+    return str(request.url_for("download_result_image", result_id=result_id))
+
+
+# SHARING: the result number, the public verification switch, the image
+@router.get(
+    "/{result_id}/sharing",
+    response_model=ResultSharing,
+    responses=errors(401, 404),
+    description="Gives the result its number on the first call. Private until is_public is on.",
+)
+async def get_result_sharing(
+    result_id: int,
+    request: Request,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    current_learner: Learner = Depends(get_current_learner),
+):
+    return await sharing.sharing(
+        db, result_id, current_learner.learner_id, _image_url(request, result_id)
+    )
+
+
+@router.patch(
+    "/{result_id}/sharing",
+    response_model=ResultSharing,
+    responses=errors(401, 404, 422),
+    description="is_public on: anyone with verify_url (or the number) can check the result. "
+    "show_score off: they see the level only.",
+)
+async def update_result_sharing(
+    result_id: int,
+    data: ResultSharingUpdate,
+    request: Request,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    current_learner: Learner = Depends(get_current_learner),
+):
+    return await sharing.update_sharing(
+        db, result_id, current_learner.learner_id, data, _image_url(request, result_id)
+    )
+
+
+@router.get(
+    "/{result_id}/image.png",
+    response_class=Response,
+    responses={200: {"content": {"image/png": {}}, "description": "The image"}, **errors(401, 404)},
+    description="The result as a 1200x630 PNG, with its number and verification address.",
+)
+async def download_result_image(
+    result_id: int,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    current_learner: Learner = Depends(get_current_learner),
+):
+    png, filename = await sharing.image(db, result_id, current_learner.learner_id)
+    return Response(
+        content=png,
+        media_type="image/png",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "private, no-store",
+        },
+    )
+
+
+@public.get(
+    "/{result_number}",
+    response_model=VerifiedResult,
+    responses=errors(404, 429),
+    description="Checks a shared result. 404 not_found: no public result has this number "
+    "(also when its owner keeps it private). At most 60 checks a minute per address.",
+)
+async def verify_result(
+    result_number: str, request: Request, db: AsyncSession = Depends(get_db, scope="function")
+):
+    limited = await rate_limit.hit(
+        db,
+        rate_limit.bucket("verify_result", rate_limit.client_ip(request) or "unknown"),
+        limit=VERIFY_LIMIT,
+        window_seconds=60,
+    )
+    if not limited.allowed:
+        raise rate_limit.limited_error(limited, "Too many checks. Try again in a minute.")
+    return await sharing.verify(db, result_number[:20])

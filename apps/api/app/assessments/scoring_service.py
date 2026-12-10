@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.providers.openai import fallback_recommendation
 from app.assessments.adaptive_engine import SubskillResult
 from app.core.logging import get_logger
-from app.integrations.openai_client import fallback_recommendation
 from app.repositories.recommendation_repo import get_subskill_names, save_recommendations
 from app.services.ai_recommendations import ai_enabled, queue_ai_recommendations
 

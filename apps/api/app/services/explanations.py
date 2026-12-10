@@ -24,11 +24,11 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.providers import openai as openai_client
 from app.assessments.attempt_repo import get_options_for_question
 from app.core.config import settings
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.logging import get_logger
-from app.integrations import openai_client
 from app.jobs.queue import enqueue
 from app.jobs.registry import job
 from app.models.explanations import QuestionExplanation

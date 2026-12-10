@@ -92,3 +92,16 @@ async def update_profile(db: AsyncSession, organisation_id: int, changes: dict[s
     for field, value in changes.items():
         setattr(organisation, field, value)
     await _flush_or_taken(db, organisation.name)
+
+
+async def organisation_names(db: AsyncSession, organisation_ids: set[int]) -> dict[int, str]:
+    if not organisation_ids:
+        return {}
+    rows = await db.execute(
+        select(Organisation.id, Organisation.name).where(Organisation.id.in_(organisation_ids))
+    )
+    return {organisation_id: name for organisation_id, name in rows.all()}
+
+
+async def get_organisation(db: AsyncSession, organisation_id: int) -> Organisation | None:
+    return await db.get(Organisation, organisation_id)

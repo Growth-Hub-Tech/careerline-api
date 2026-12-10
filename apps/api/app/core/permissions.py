@@ -142,6 +142,15 @@ POLICIES: dict[str, Policy] = {
     "GET /results/{result_id}": SIGNED_IN,
     "GET /results/{result_id}/report": SIGNED_IN,
     "POST /results/{result_id}/report": SIGNED_IN,
+    "GET /results/{result_id}/sharing": SIGNED_IN,
+    "PATCH /results/{result_id}/sharing": SIGNED_IN,
+    "GET /results/{result_id}/image.png": SIGNED_IN,
+    # Verifying a shared result: only results their owner made public answer
+    "GET /public/results/{result_number}": PUBLIC,
+    # Taking an organisation assessment: the routes check the attempt is yours
+    "GET /assessment-attempts/{attempt_id}": SIGNED_IN,
+    "PUT /assessment-attempts/{attempt_id}/answers": SIGNED_IN,
+    "POST /assessment-attempts/{attempt_id}/submit": SIGNED_IN,
     # A report's download link: the signed token in the path is the proof
     "GET /reports/{token}": PUBLIC,
     # A learner's own things (they answer for the caller)
@@ -179,6 +188,7 @@ POLICIES: dict[str, Policy] = {
     "GET /invitations": org(P.INVITATIONS_READ),
     "GET /invitations/{invitation_id}": org(P.INVITATIONS_READ),
     "POST /invitations/{invitation_id}/revoke": org(P.INVITATIONS_MANAGE),
+    "POST /invitations/{invitation_id}/resend": org(P.INVITATIONS_MANAGE),
     # Recruiters
     "GET /recruiter/candidates": org(P.CANDIDATES_READ),
     "POST /recruiter/candidates": org(P.CANDIDATES_MANAGE),
@@ -202,6 +212,68 @@ POLICIES: dict[str, Policy] = {
     "GET /organisations/{organisation_id}/heatmap": org(P.AUDITS_READ),
     "GET /organisations/{organisation_id}/targets": org(P.AUDITS_READ),
     "PUT /organisations/{organisation_id}/targets": org(P.AUDITS_MANAGE),
+    # Organisation assessments (behind the organisation_assessments flag)
+    "GET /organisations/{organisation_id}/assessments": org(P.ASSESSMENTS_READ),
+    "POST /organisations/{organisation_id}/assessments": org(P.ASSESSMENTS_MANAGE),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}": org(P.ASSESSMENTS_READ),
+    "PATCH /organisations/{organisation_id}/assessments/{assessment_id}": org(P.ASSESSMENTS_MANAGE),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/archive": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/restore": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}": org(
+        P.ASSESSMENTS_READ
+    ),
+    "PUT /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/settings": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/clone": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/generate": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/questions": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "PUT /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/questions/{question_id}": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "DELETE /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/questions/{question_id}": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/questions/{question_id}/regenerate": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/approve": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/publish": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/invitations": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/invitations/bulk": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}/invitations": org(
+        P.ASSESSMENTS_READ
+    ),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}/results": org(
+        P.ASSESSMENTS_READ
+    ),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}/results.csv": org(
+        P.ASSESSMENTS_READ
+    ),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}": org(
+        P.ASSESSMENTS_READ
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/ai-report": org(
+        P.ASSESSMENTS_MANAGE
+    ),
 }
 
 

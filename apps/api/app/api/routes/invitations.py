@@ -1,17 +1,19 @@
 """Invitations: an organisation invites someone to take one test from the catalogue.
 Access: app/core/permissions.py."""
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Body, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_learner, get_db
 from app.api.routes.organisation_users import acting_member
+from app.core.rate_limit import client_ip
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Learner
 from app.organisations import recruiting
 from app.organisations.access import Membership
 from app.schemas.common import Page
 from app.schemas.invitations import Invitation, InvitationCreate, InvitationPublic
+from app.schemas.org_assessments import InvitationAccept
 
 router = APIRouter(prefix="/invitations", tags=["Invitations"], route_class=EnvelopeRoute)
 
@@ -90,6 +92,22 @@ async def revoke_invitation(
     return await recruiting.revoke_invitation(db, actor, invitation_id)
 
 
+@router.post(
+    "/{invitation_id}/resend",
+    response_model=Invitation,
+    responses=errors(401, 403, 404, 409),
+    description="A new link for a waiting or expired invitation: the old link stops working and "
+    "expires_at starts again (never past an assessment's deadline). Share the new invite_url. "
+    "409: accepted, completed or revoked.",
+)
+async def resend_invitation(
+    invitation_id: int,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    actor: Membership = Depends(acting_member),
+):
+    return await recruiting.resend_invitation(db, actor, invitation_id)
+
+
 # THE INVITEE: public view of one invitation, then accept (signed in as the invited account)
 @router.get(
     "/token/{token}",
@@ -108,11 +126,24 @@ async def open_invitation(token: str, db: AsyncSession = Depends(get_db, scope="
     description="Starts the invited test (free: the organisation invited them) and returns its "
     "attempt_id; take it with /attempts/{attempt_id}/... Only the invited account may accept "
     "(another one is a 403). Accepting twice is fine; a revoked or completed invitation is a "
-    "409; expired is a 410.",
+    "409; expired is a 410. Send back the consents_required the invitation lists (kind and "
+    "version): each is recorded with the time, a hash of the IP address and the browser. An "
+    "organisation assessment needs all of them (422 consent_required otherwise) and returns "
+    "assessment_attempt_id: take it with /assessment-attempts/{id}. 409 not_available: "
+    "outside the assessment's availability.",
 )
 async def accept_invitation(
     token: str,
+    request: Request,
+    data: InvitationAccept | None = Body(default=None),
     db: AsyncSession = Depends(get_db, scope="function"),
     current_learner: Learner = Depends(get_current_learner),
 ):
-    return await recruiting.accept_invitation(db, token, current_learner)
+    return await recruiting.accept_invitation(
+        db,
+        token,
+        current_learner,
+        data.consents if data else [],
+        client_ip(request),
+        request.headers.get("user-agent"),
+    )

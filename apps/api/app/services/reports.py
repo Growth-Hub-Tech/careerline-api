@@ -34,6 +34,7 @@ from app.models.history import SkillHistory
 from app.models.models import (
     AttemptStatus,
     Learner,
+    ProficiencyLevel,
     Skill,
     Subskill,
     SubskillRecommendation,
@@ -148,6 +149,16 @@ async def result_detail(db: AsyncSession, result_id: int, learner_id: int) -> Re
     skill_name = await db.scalar(select(Skill.skill_name).where(Skill.skill_id == attempt.skill_id))
     programme_id = await best_programme_for_skill(db, attempt.skill_id)
     previous = await previous_result(db, attempt)
+    claimed_name = (
+        await db.scalar(
+            select(ProficiencyLevel.level_name).where(
+                ProficiencyLevel.level_id == attempt.declared_level_id
+            )
+        )
+        if attempt.declared_level_id is not None
+        else None
+    )
+    claimed = LevelName(claimed_name.value) if claimed_name is not None else None
     return ResultDetail(
         result_id=attempt.attempt_id,
         attempt_id=attempt.attempt_id,
@@ -177,7 +188,17 @@ async def result_detail(db: AsyncSession, result_id: int, learner_id: int) -> Re
         ],
         previous_result=previous,
         score_delta=float(result.score) - previous.percentage_score if previous else None,
+        claimed_level=claimed,
+        claim_check=_claim_check(claimed, result.level),
     )
+
+
+def _claim_check(claimed: LevelName | None, assessed: LevelName) -> str | None:
+    if claimed is None:
+        return None
+    order = list(LevelName)
+    gap = order.index(LevelName(assessed.value)) - order.index(claimed)
+    return "matches" if gap == 0 else "above_claim" if gap > 0 else "below_claim"
 
 
 async def previous_result(db: AsyncSession, attempt: TestAttempt) -> PreviousResult | None:

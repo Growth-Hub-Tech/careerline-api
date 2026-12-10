@@ -10,8 +10,9 @@ class StartAttemptRequest(BaseModel):
     skill_id: int
     declared_level: str | None = Field(
         default=None,
-        deprecated=True,
-        description="Retired: ignored. The test finds the level itself.",
+        max_length=20,
+        description="The level the person claims (BEGINNER, JUNIOR, MID or ADVANCED). Kept to "
+        "compare with the assessed level; the test still finds the level itself.",
     )
 
 

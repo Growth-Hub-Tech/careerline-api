@@ -62,6 +62,14 @@ class ResultDetail(ResultSummary):
         default=None,
         description="percentage_score minus the previous result's (null without one)",
     )
+    claimed_level: LevelName | None = Field(
+        default=None, description="The level the person claimed before the test (null: none)"
+    )
+    claim_check: Literal["matches", "above_claim", "below_claim"] | None = Field(
+        default=None,
+        description="The assessed level (level) against the claimed one: the claim is never "
+        "taken as the level",
+    )
 
 
 class Report(BaseModel):
@@ -72,3 +80,34 @@ class Report(BaseModel):
     download_url: str | None
     expires_at: datetime | None
     generated_at: datetime | None
+
+
+class ResultSharing(BaseModel):
+    """How one result is shared. Private until is_public is turned on."""
+
+    result_id: int
+    result_number: str = Field(description="e.g. SKL-2026-000042: what employers verify")
+    is_public: bool
+    show_score: bool = Field(description="Off: the verification page shows the level only")
+    verify_url: str = Field(description="The public page anyone can open (works once public)")
+    image_url: str = Field(description="A PNG of the result, for the owner to download")
+
+
+class ResultSharingUpdate(BaseModel):
+    is_public: bool | None = None
+    show_score: bool | None = None
+
+
+class VerifiedResult(BaseModel):
+    """What anyone with the result number sees, once its owner made it public."""
+
+    result_number: str
+    holder_name: str
+    skill_name: str
+    level: LevelName
+    percentage_score: float | None = Field(description="null when the owner hides the score")
+    completed_at: datetime
+    issued_by: str = "CareerLine"
+    signature_valid: bool = Field(
+        description="false: the result no longer matches what was issued (do not trust it)"
+    )

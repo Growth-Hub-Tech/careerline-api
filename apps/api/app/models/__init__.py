@@ -2,6 +2,7 @@
 from app.models import (  # noqa: F401
     accounts,
     admin,
+    assessments,
     audits,
     beginner,
     explanations,

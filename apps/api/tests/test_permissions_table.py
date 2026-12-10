@@ -38,13 +38,15 @@ def test_owners_can_do_everything_an_admin_can_and_more():
     assert Permission.OWNERS_MANAGE not in ROLE_PERMISSIONS[Role.ADMIN]
 
 
-def test_recruiters_only_work_with_candidates_and_invitations():
+def test_recruiters_only_work_with_candidates_invitations_and_assessments():
     assert ROLE_PERMISSIONS[Role.RECRUITER] == {
         Permission.ORGANISATION_READ,
         Permission.CANDIDATES_READ,
         Permission.CANDIDATES_MANAGE,
         Permission.INVITATIONS_READ,
         Permission.INVITATIONS_MANAGE,
+        Permission.ASSESSMENTS_READ,
+        Permission.ASSESSMENTS_MANAGE,
     }
 
 

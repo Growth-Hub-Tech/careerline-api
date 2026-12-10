@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-import app.integrations.openai_client as openai_client
+import app.ai.providers.openai as openai_client
 from app.core.config import settings
 from app.services.explanations import question_digest, standard_explanation
 

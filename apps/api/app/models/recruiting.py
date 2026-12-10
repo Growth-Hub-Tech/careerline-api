@@ -18,6 +18,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
@@ -61,6 +62,15 @@ class Invitation(Base):
         Index("ix_invitations_audit", "audit_id"),
         # GET /invitations/received: the invitations sent to one account's email
         Index("ix_invitations_email", "email"),
+        Index("ix_invitations_assessment", "assessment_id", "sent_at"),
+        # one live invitation per person per assessment (a revoked one can be sent again)
+        Index(
+            "uq_invitations_assessment_email",
+            "assessment_id",
+            "email",
+            unique=True,
+            postgresql_where=text("assessment_id IS NOT NULL AND status <> 'revoked'"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -101,3 +111,44 @@ class Invitation(Base):
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # An organisation assessment (skill_id then holds its first skill, for older readers)
+    assessment_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("assessments.id", ondelete="SET NULL"), nullable=True
+    )
+    assessment_version_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("assessment_versions.id", ondelete="SET NULL"), nullable=True
+    )
+    # when the link was first opened, and how often a new link was sent
+    opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resent_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    last_resent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class InvitationConsent(Base):
+    """What the invitee agreed to before starting: one row per consent, with the wording's
+    version, when, a hash of the IP address and the browser."""
+
+    __tablename__ = "invitation_consents"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('on_behalf', 'terms', 'monitoring')", name="ck_invitation_consents_kind"
+        ),
+        UniqueConstraint(
+            "invitation_id", "learner_id", "kind", "version", name="uq_invitation_consents"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    invitation_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("invitations.id", ondelete="CASCADE"), nullable=False
+    )
+    learner_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("learner.learner_id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    version: Mapped[str] = mapped_column(String(20), nullable=False)
+    accepted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    ip_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    user_agent: Mapped[str | None] = mapped_column(String(300), nullable=True)

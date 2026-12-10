@@ -12,9 +12,9 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.providers import openai as openai_client
 from app.core.config import settings
 from app.core.logging import get_logger
-from app.integrations import openai_client
 from app.jobs.queue import enqueue
 from app.jobs.registry import job
 from app.models.models import Subskill, SubskillRecommendation

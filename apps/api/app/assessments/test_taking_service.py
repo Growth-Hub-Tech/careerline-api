@@ -46,6 +46,7 @@ from app.models.models import (
     AttemptStatus,
     LevelName,
     Option,
+    ProficiencyLevel,
     Question,
     QuestionStatus,
     Skill,
@@ -427,11 +428,27 @@ async def _starting_level(db: AsyncSession, learner_id: int, skill_id: int) -> s
     return level_from_years(years) or engine.ADAPTIVE_START_LEVEL
 
 
+async def _level_id(db: AsyncSession, level: str | None) -> int | None:
+    """The id of a level named in any case (None for no name or an unknown one)."""
+    name = (level or "").strip().upper()
+    if name not in {lvl.value for lvl in LevelName}:
+        return None
+    return await db.scalar(
+        select(ProficiencyLevel.level_id).where(ProficiencyLevel.level_name == LevelName(name))
+    )
+
+
 async def start_or_resume(
-    db: AsyncSession, learner_id: int, skill_id: int, *, charge: bool = False
+    db: AsyncSession,
+    learner_id: int,
+    skill_id: int,
+    *,
+    charge: bool = False,
+    claimed_level: str | None = None,
 ) -> AttemptState:
     """charge: take the test's price in credits when a new test starts (the API does; the demo
-    data loader does not)."""
+    data loader does not). claimed_level: the level the person says they have; kept to compare
+    with the result, never used to pick questions or score."""
     if await db.get(Skill, skill_id) is None:
         raise NotFoundError(f"Skill {skill_id} not found")
     # One start at a time per person and skill (two taps on "Start" give one test)
@@ -476,6 +493,7 @@ async def start_or_resume(
         question_count=plan.questions,
         expires_at=_now() + timedelta(seconds=plan.seconds),
         attempt_status=AttemptStatus.IN_PROGRESS,
+        declared_level_id=await _level_id(db, claimed_level),
     )
     db.add(attempt)
     await db.flush()

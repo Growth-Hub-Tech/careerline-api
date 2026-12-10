@@ -1,0 +1,319 @@
+"""An organisation's view of the attempts at its assessments: the results table (to compare
+candidates who took the same version), one result in detail, a CSV export and the AI report.
+
+The callers (app/organisations/assessments.py) have already checked the assessment belongs to
+the caller's organisation; every query here is also limited to that assessment's versions.
+"""
+
+import csv
+import io
+from datetime import UTC, datetime
+from typing import Any, Literal
+
+from sqlalchemy import Select, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.ai import tasks as ai_tasks
+from app.assessments.builder import settings_of, skill_name_map
+from app.assessments.fixed_form import is_right, submit_overdue
+from app.core.exceptions import ConflictError, NotFoundError
+from app.models.assessments import AssessmentAttempt, AssessmentQuestion, AssessmentVersion
+from app.models.models import Learner
+from app.schemas.org_assessments import (
+    AIReport,
+    AnsweredQuestion,
+    CandidateResult,
+    CandidateResultDetail,
+    DifficultyScore,
+    SkillScore,
+)
+
+ResultFilter = Literal["all", "in_progress", "passed", "failed"]
+ResultSort = Literal["score", "submitted_at", "name"]
+
+STRENGTH_FROM = 70
+GAP_UNDER = 50
+
+
+async def _version_ids(db: AsyncSession, assessment_id: int) -> list[int]:
+    return list(
+        await db.scalars(
+            select(AssessmentVersion.id).where(AssessmentVersion.assessment_id == assessment_id)
+        )
+    )
+
+
+def _query(
+    assessment_version_ids: list[int],
+    version_id: int | None,
+    status: ResultFilter,
+    search: str | None,
+) -> Select:
+    query = (
+        select(AssessmentAttempt, AssessmentVersion.version_no, Learner)
+        .join(AssessmentVersion, AssessmentVersion.id == AssessmentAttempt.version_id)
+        .join(Learner, Learner.learner_id == AssessmentAttempt.learner_id)
+        .where(AssessmentAttempt.version_id.in_(assessment_version_ids))
+    )
+    if version_id is not None:
+        query = query.where(AssessmentAttempt.version_id == version_id)
+    if status == "in_progress":
+        query = query.where(AssessmentAttempt.status == "in_progress")
+    elif status in ("passed", "failed"):
+        query = query.where(
+            AssessmentAttempt.status == "submitted",
+            AssessmentAttempt.passed.is_(status == "passed"),
+        )
+    if search:
+        like = f"%{search.strip().lower()}%"
+        query = query.where(
+            or_(func.lower(Learner.full_name).like(like), func.lower(Learner.email).like(like))
+        )
+    return query
+
+
+def _skills(scores: list[dict] | None, names: dict[int, str]) -> list[SkillScore]:
+    return [
+        SkillScore(
+            skill_id=s["skill_id"],
+            skill_name=names.get(s["skill_id"], ""),
+            correct=s["correct"],
+            total=s["total"],
+            percentage=s["percentage"],
+        )
+        for s in scores or []
+    ]
+
+
+def _result(
+    attempt: AssessmentAttempt, version_no: int, learner: Learner, names: dict[int, str]
+) -> CandidateResult:
+    done = attempt.status == "submitted"
+    return CandidateResult(
+        attempt_id=attempt.id,
+        invitation_id=attempt.invitation_id,
+        version_id=attempt.version_id,
+        version_no=version_no,
+        full_name=learner.full_name,
+        email=learner.email,
+        status=attempt.status,
+        started_at=attempt.started_at,
+        submitted_at=attempt.submitted_at,
+        duration_seconds=int((attempt.submitted_at - attempt.started_at).total_seconds())
+        if done and attempt.submitted_at
+        else None,
+        score=float(attempt.score) if done and attempt.score is not None else None,
+        passed=attempt.passed if done else None,
+        skills=_skills(attempt.skill_scores if done else None, names),
+    )
+
+
+async def _names_for(db: AsyncSession, attempts: list[AssessmentAttempt]) -> dict[int, str]:
+    return await skill_name_map(
+        db, {s["skill_id"] for a in attempts for s in (a.skill_scores or [])}
+    )
+
+
+async def list_results(
+    db: AsyncSession,
+    assessment_id: int,
+    *,
+    version_id: int | None,
+    status: ResultFilter,
+    search: str | None,
+    sort: ResultSort,
+    limit: int,
+    offset: int,
+) -> tuple[list[CandidateResult], int]:
+    ids = await _version_ids(db, assessment_id)
+    if version_id is not None and version_id not in ids:
+        raise NotFoundError(f"Version {version_id} not found")
+    await submit_overdue(db, ids)
+    query = _query(ids, version_id, status, search)
+    total = await db.scalar(select(func.count()).select_from(query.subquery()))
+    orders: dict[str, tuple[Any, ...]] = {
+        "score": (AssessmentAttempt.score.desc().nulls_last(), AssessmentAttempt.id),
+        "submitted_at": (AssessmentAttempt.submitted_at.desc().nulls_last(), AssessmentAttempt.id),
+        "name": (func.lower(Learner.full_name), AssessmentAttempt.id),
+    }
+    order = orders[sort]
+    rows = (await db.execute(query.order_by(*order).limit(limit).offset(offset))).all()
+    names = await _names_for(db, [a for a, _, _ in rows])
+    return [_result(a, no, learner, names) for a, no, learner in rows], total or 0
+
+
+async def _attempt(
+    db: AsyncSession, assessment_id: int, attempt_id: int
+) -> tuple[AssessmentAttempt, AssessmentVersion, Learner]:
+    row = (
+        await db.execute(
+            select(AssessmentAttempt, AssessmentVersion, Learner)
+            .join(AssessmentVersion, AssessmentVersion.id == AssessmentAttempt.version_id)
+            .join(Learner, Learner.learner_id == AssessmentAttempt.learner_id)
+            .where(
+                AssessmentAttempt.id == attempt_id,
+                AssessmentVersion.assessment_id == assessment_id,
+            )
+        )
+    ).first()
+    if row is None:
+        raise NotFoundError(f"Result {attempt_id} not found")
+    attempt, version, learner = row
+    await submit_overdue(db, [version.id])
+    return attempt, version, learner
+
+
+async def result_detail(
+    db: AsyncSession, assessment_id: int, assessment_name: str, attempt_id: int
+) -> CandidateResultDetail:
+    attempt, version, learner = await _attempt(db, assessment_id, attempt_id)
+    settings = settings_of(version)
+    questions = list(
+        await db.scalars(
+            select(AssessmentQuestion)
+            .where(AssessmentQuestion.version_id == version.id)
+            .order_by(AssessmentQuestion.position)
+        )
+    )
+    names = await skill_name_map(db, set(settings.skill_ids))
+    base = _result(attempt, version.version_no, learner, names)
+    done = attempt.status == "submitted"
+    answers = attempt.answers or {}
+    skills = base.skills
+    return CandidateResultDetail(
+        **base.model_dump(),
+        assessment_name=assessment_name,
+        passing_score=settings.passing_score,
+        expected_level=settings.expected_level,
+        difficulty={k: DifficultyScore(**v) for k, v in (attempt.difficulty_scores or {}).items()},
+        strengths=[s.skill_name for s in skills if s.percentage >= STRENGTH_FROM],
+        gaps=[s.skill_name for s in skills if s.percentage < GAP_UNDER],
+        questions=[
+            AnsweredQuestion(
+                question_id=q.id,
+                position=q.position,
+                skill_id=q.skill_id,
+                difficulty=q.difficulty,
+                prompt=q.prompt,
+                options=list(q.options),
+                correct=list(q.correct),
+                selected=list(answers.get(str(q.id), [])),
+                is_correct=is_right(q, answers.get(str(q.id))),
+            )
+            for q in questions
+        ]
+        if done
+        else [],
+        ai_report=AIReport.model_validate(attempt.ai_report) if attempt.ai_report else None,
+    )
+
+
+def _evidence(detail: CandidateResultDetail) -> dict[str, str]:
+    evidence = {
+        "overall": f"Scored {detail.score}% (passing score {detail.passing_score}%): "
+        + ("passed" if detail.passed else "did not pass"),
+    }
+    for s in detail.skills:
+        evidence[f"skill:{s.skill_id}"] = (
+            f"{s.skill_name}: {s.correct} of {s.total} right ({s.percentage}%)"
+        )
+    for name, d in detail.difficulty.items():
+        evidence[f"difficulty:{name}"] = (
+            f"{name} questions: {d.correct} of {d.total} right ({d.percentage}%)"
+        )
+    if detail.duration_seconds is not None:
+        evidence["time"] = f"Took {round(detail.duration_seconds / 60)} minutes"
+    return evidence
+
+
+async def make_ai_report(
+    db: AsyncSession, assessment_id: int, assessment_name: str, attempt_id: int
+) -> CandidateResultDetail:
+    detail = await result_detail(db, assessment_id, assessment_name, attempt_id)
+    if detail.status != "submitted":
+        raise ConflictError("The candidate has not finished this assessment yet")
+    checked = await ai_tasks.candidate_summary(
+        assessment_name=assessment_name,
+        passing_score=detail.passing_score,
+        evidence=_evidence(detail),
+    )
+    report = AIReport(**checked, generated_at=datetime.now(UTC), model=ai_tasks.MODEL)
+    attempt = await db.get(AssessmentAttempt, attempt_id)
+    assert attempt is not None
+    attempt.ai_report = report.model_dump(mode="json")
+    await db.flush()
+    detail.ai_report = report
+    return detail
+
+
+def _cell(value: object) -> str:
+    """A CSV cell a spreadsheet will not run as a formula."""
+    text = "" if value is None else str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
+async def results_csv(db: AsyncSession, assessment_id: int, version_id: int | None) -> str:
+    ids = await _version_ids(db, assessment_id)
+    if version_id is not None and version_id not in ids:
+        raise NotFoundError(f"Version {version_id} not found")
+    await submit_overdue(db, ids)
+    rows = (
+        await db.execute(
+            _query(ids, version_id, "all", None).order_by(
+                AssessmentAttempt.version_id, AssessmentAttempt.id
+            )
+        )
+    ).all()
+    names = await _names_for(db, [a for a, _, _ in rows])
+    skill_ids = sorted({s["skill_id"] for a, _, _ in rows for s in (a.skill_scores or [])})
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(
+        [
+            "Name",
+            "Email",
+            "Version",
+            "Status",
+            "Started",
+            "Submitted",
+            "Minutes",
+            "Score %",
+            "Passed",
+            *[f"{names.get(i, i)} %" for i in skill_ids],
+        ]
+    )
+    for attempt, version_no, learner in rows:
+        result = _result(attempt, version_no, learner, names)
+        per_skill = {s.skill_id: s.percentage for s in result.skills}
+        writer.writerow(
+            [
+                _cell(result.full_name),
+                _cell(result.email),
+                result.version_no,
+                result.status,
+                result.started_at.isoformat(),
+                result.submitted_at.isoformat() if result.submitted_at else "",
+                round(result.duration_seconds / 60, 1) if result.duration_seconds else "",
+                result.score if result.score is not None else "",
+                "" if result.passed is None else ("yes" if result.passed else "no"),
+                *[per_skill.get(i, "") for i in skill_ids],
+            ]
+        )
+    return out.getvalue()
+
+
+async def attempt_counts(db: AsyncSession, assessment_ids: list[int]) -> dict[int, tuple[int, int]]:
+    """(started, submitted) attempts per assessment."""
+    if not assessment_ids:
+        return {}
+    rows = await db.execute(
+        select(
+            AssessmentVersion.assessment_id,
+            func.count(AssessmentAttempt.id),
+            func.count(AssessmentAttempt.id).filter(AssessmentAttempt.status == "submitted"),
+        )
+        .join(AssessmentAttempt, AssessmentAttempt.version_id == AssessmentVersion.id)
+        .where(AssessmentVersion.assessment_id.in_(assessment_ids))
+        .group_by(AssessmentVersion.assessment_id)
+    )
+    return {aid: (started, done) for aid, started, done in rows.all()}

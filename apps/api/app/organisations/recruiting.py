@@ -23,6 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.assessments import builder, fixed_form
 from app.assessments.adaptive_engine import DEFAULT_PLAN
 from app.assessments.test_taking_service import start_or_resume
 from app.core.config import settings
@@ -41,9 +42,11 @@ from app.models.models import (
 from app.models.organisations import Organisation, OrganisationMember
 from app.models.recruiting import Candidate, Invitation
 from app.models.roles import JobRole, JobRoleSkill
+from app.organisations import consents
 from app.schemas.common import Page
 from app.schemas.invitations import Invitation as InvitationOut
 from app.schemas.invitations import InvitationCreate, InvitationPublic
+from app.schemas.org_assessments import ConsentGiven, InvitedAssessment, InvitingOrganisation
 from app.schemas.recruiter import Candidate as CandidateOut
 from app.schemas.recruiter import CandidateCreate, CandidateReport, CandidateTestResult
 from app.services import reports, test_catalogue
@@ -327,7 +330,12 @@ async def _skill_names(db: AsyncSession, skill_ids: set[int]) -> dict[int, str]:
     return {skill_id: name for skill_id, name in rows.all()}
 
 
-def _invitation_out(row: Invitation, skill_name: str) -> InvitationOut:
+def _invitation_out(
+    row: Invitation,
+    skill_name: str,
+    assessment_name: str | None = None,
+    assessment_attempt_id: int | None = None,
+) -> InvitationOut:
     status = invitation_status(row)
     return InvitationOut(
         invitation_id=row.id,
@@ -347,12 +355,32 @@ def _invitation_out(row: Invitation, skill_name: str) -> InvitationOut:
         accepted_at=row.accepted_at,
         completed_at=row.completed_at,
         expires_at=row.expires_at,
+        assessment_id=row.assessment_id,
+        assessment_version_id=row.assessment_version_id,
+        assessment_name=assessment_name,
+        assessment_attempt_id=assessment_attempt_id,
+        opened_at=row.opened_at,
+        resent_count=row.resent_count or 0,
     )
 
 
 async def invitations_out(db: AsyncSession, rows: list[Invitation]) -> list[InvitationOut]:
     names = await _skill_names(db, {r.skill_id for r in rows})
-    return [_invitation_out(r, names.get(r.skill_id, "")) for r in rows]
+    facts = await builder.version_facts(
+        db, {r.assessment_version_id for r in rows if r.assessment_version_id is not None}
+    )
+    attempts = await fixed_form.attempt_ids_for_invitations(
+        db, {r.id for r in rows if r.assessment_version_id is not None}
+    )
+    return [
+        _invitation_out(
+            r,
+            names.get(r.skill_id, ""),
+            facts[r.assessment_version_id][0].name if r.assessment_version_id in facts else None,
+            attempts.get(r.id),
+        )
+        for r in rows
+    ]
 
 
 async def _candidate_for(
@@ -476,33 +504,77 @@ async def _by_token(db: AsyncSession, token: str, *, lock: bool = False) -> Invi
     return row
 
 
+def _invited_assessment(facts: tuple) -> InvitedAssessment:
+    assessment, version, skills = facts
+    settings = builder.settings_of(version)
+    return InvitedAssessment(
+        assessment_id=assessment.id,
+        name=assessment.name,
+        description=assessment.description,
+        assessment_type=settings.assessment_type,
+        skills=skills,
+        question_count=settings.question_count,
+        time_limit_minutes=settings.time_limit_minutes,
+        available_from=settings.available_from,
+        available_until=settings.available_until,
+    )
+
+
 async def _publics(db: AsyncSession, rows: list[Invitation]) -> list[InvitationPublic]:
     if not rows:
         return []
     organisations = {
-        organisation_id: name
-        for organisation_id, name in await db.execute(
-            select(Organisation.id, Organisation.name).where(
-                Organisation.id.in_({r.organisation_id for r in rows})
-            )
+        o.id: o
+        for o in await db.scalars(
+            select(Organisation).where(Organisation.id.in_({r.organisation_id for r in rows}))
         )
     }
     names = await _skill_names(db, {r.skill_id for r in rows})
-    return [
-        InvitationPublic(
-            token=row.token,
-            status=invitation_status(row),
-            invited_by=organisations.get(row.organisation_id, ""),
-            full_name=row.full_name,
-            test_id=test_catalogue.TEST_ID_OFFSET + row.skill_id,
-            test_title=names.get(row.skill_id, ""),
-            duration_minutes=DEFAULT_PLAN.minutes,
-            message=row.message,
-            expires_at=row.expires_at,
-            attempt_id=row.attempt_id,
+    facts = await builder.version_facts(
+        db, {r.assessment_version_id for r in rows if r.assessment_version_id is not None}
+    )
+    attempts = await fixed_form.attempt_ids_for_invitations(
+        db, {r.id for r in rows if r.assessment_version_id is not None}
+    )
+    out = []
+    for row in rows:
+        organisation = organisations.get(row.organisation_id)
+        name = organisation.name if organisation else ""
+        assessment = (
+            _invited_assessment(facts[row.assessment_version_id])
+            if row.assessment_version_id in facts
+            else None
         )
-        for row in rows
-    ]
+        out.append(
+            InvitationPublic(
+                token=row.token,
+                status=invitation_status(row),
+                invited_by=name,
+                full_name=row.full_name,
+                test_id=test_catalogue.TEST_ID_OFFSET + row.skill_id,
+                test_title=assessment.name if assessment else names.get(row.skill_id, ""),
+                duration_minutes=assessment.time_limit_minutes
+                if assessment
+                else DEFAULT_PLAN.minutes,
+                message=row.message,
+                expires_at=row.expires_at,
+                attempt_id=row.attempt_id,
+                email=row.email,
+                organisation=InvitingOrganisation(
+                    name=name,
+                    description=organisation.description,
+                    industry=organisation.industry,
+                    website=organisation.website,
+                    country=organisation.country,
+                )
+                if organisation
+                else None,
+                assessment=assessment,
+                assessment_attempt_id=attempts.get(row.id),
+                consents_required=consents.requirements(name),
+            )
+        )
+    return out
 
 
 async def _public(db: AsyncSession, row: Invitation) -> InvitationPublic:
@@ -510,7 +582,11 @@ async def _public(db: AsyncSession, row: Invitation) -> InvitationPublic:
 
 
 async def open_invitation(db: AsyncSession, token: str) -> InvitationPublic:
-    return await _public(db, await _by_token(db, token))
+    row = await _by_token(db, token)
+    if row.opened_at is None and row.status == "sent":
+        row.opened_at = _now()
+        await db.flush()
+    return await _public(db, row)
 
 
 async def received_invitations(
@@ -533,13 +609,23 @@ async def received_invitations(
     )
 
 
-async def accept_invitation(db: AsyncSession, token: str, learner: Learner) -> InvitationPublic:
+async def accept_invitation(
+    db: AsyncSession,
+    token: str,
+    learner: Learner,
+    given: list[ConsentGiven] | None = None,
+    ip: str | None = None,
+    user_agent: str | None = None,
+) -> InvitationPublic:
     learner_id = learner.learner_id
     row = await _by_token(db, token, lock=True)
     if row.email != _email(learner.email):
         raise ForbiddenError("This invitation is for another account")
     if row.status in ("revoked", "completed"):
         raise ConflictError(f"This invitation is {row.status}")
+    if row.assessment_version_id is not None:
+        return await _accept_assessment(db, row, learner_id, given or [], ip, user_agent)
+    await consents.record(db, row.id, learner_id, given or [], ip, user_agent)
     if row.status == "accepted":
         if row.accepted_by != learner_id:
             raise ConflictError("This invitation was already accepted by another account")
@@ -553,6 +639,63 @@ async def accept_invitation(db: AsyncSession, token: str, learner: Learner) -> I
     await db.flush()
     logger.info("invitation_accepted", invitation_id=row.id, attempt_id=row.attempt_id)
     return await _public(db, row)
+
+
+async def _accept_assessment(
+    db: AsyncSession,
+    row: Invitation,
+    learner_id: int,
+    given: list[ConsentGiven],
+    ip: str | None,
+    user_agent: str | None,
+) -> InvitationPublic:
+    """An organisation assessment: every consent first, then its one attempt."""
+    if row.status == "accepted" and row.accepted_by != learner_id:
+        raise ConflictError("This invitation was already accepted by another account")
+    consents.require_all(given)
+    await consents.record(db, row.id, learner_id, given, ip, user_agent)
+    assert row.assessment_version_id is not None
+    attempt = await fixed_form.start_for_invitation(
+        db, row.assessment_version_id, learner_id, row.id
+    )
+    if row.status != "accepted":
+        row.status, row.accepted_at, row.accepted_by = "accepted", _now(), learner_id
+    await db.flush()
+    logger.info("invitation_accepted", invitation_id=row.id, assessment_attempt_id=attempt.id)
+    return await _public(db, row)
+
+
+async def resend_invitation(
+    db: AsyncSession, actor: OrganisationMember, invitation_id: int
+) -> InvitationOut:
+    """A new link (the old one stops working) and a new expiry, as long as the original."""
+    row = await db.scalar(
+        select(Invitation).where(Invitation.id == invitation_id).with_for_update()
+    )
+    if row is None or row.organisation_id != actor.organisation_id:
+        raise NotFoundError(f"Invitation {invitation_id} not found")
+    status = invitation_status(row)
+    if status not in ("sent", "expired"):
+        raise ConflictError(f"This invitation is {status}: only a waiting or expired one is resent")
+    now = _now()
+    expires = now + max(row.expires_at - row.sent_at, timedelta(days=1))
+    if row.assessment_version_id is not None:
+        facts = await builder.version_facts(db, {row.assessment_version_id})
+        if row.assessment_version_id in facts:
+            settings = builder.settings_of(facts[row.assessment_version_id][1])
+            for limit in (settings.invitation_deadline, settings.available_until):
+                if limit is not None:
+                    expires = min(expires, limit)
+        if expires <= now:
+            raise ConflictError("The assessment's invitation deadline has passed")
+    row.token = secrets.token_urlsafe(32)
+    row.expires_at, row.opened_at = expires, None
+    row.resent_count = (row.resent_count or 0) + 1
+    row.last_resent_at = now
+    await db.flush()
+    logger.info("invitation_resent", invitation_id=row.id, count=row.resent_count)
+    (out,) = await invitations_out(db, [row])
+    return out
 
 
 # ---------- the candidate report ----------

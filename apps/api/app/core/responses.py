@@ -90,6 +90,7 @@ ERRORS = {
     422: "Validation error: the request body or parameters are invalid (see details)",
     429: "Too many requests: slow down and retry after the Retry-After seconds",
     500: "Server error: something went wrong on our side",
+    502: "Bad gateway: an outside service (the AI) gave an answer we could not use; try again",
     503: "Service unavailable: try again shortly",
 }
 

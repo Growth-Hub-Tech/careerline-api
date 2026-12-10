@@ -5,6 +5,12 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
+from app.schemas.org_assessments import (
+    ConsentRequirement,
+    InvitedAssessment,
+    InvitingOrganisation,
+)
+
 InvitationKind = Literal["candidate", "team_member"]
 InvitationStatus = Literal["sent", "accepted", "completed", "expired", "revoked"]
 
@@ -40,6 +46,15 @@ class Invitation(BaseModel):
     accepted_at: datetime | None
     completed_at: datetime | None
     expires_at: datetime
+    assessment_id: int | None = Field(
+        default=None,
+        description="Set for an organisation assessment (test_id is then its first skill)",
+    )
+    assessment_version_id: int | None = None
+    assessment_name: str | None = None
+    assessment_attempt_id: int | None = None
+    opened_at: datetime | None = Field(default=None, description="When the link was first opened")
+    resent_count: int = 0
 
 
 class InvitationPublic(BaseModel):
@@ -55,3 +70,17 @@ class InvitationPublic(BaseModel):
     message: str | None
     expires_at: datetime
     attempt_id: int | None
+    email: str | None = Field(
+        default=None, description="The invited email: sign in or register with exactly this one"
+    )
+    organisation: InvitingOrganisation | None = None
+    assessment: InvitedAssessment | None = Field(
+        default=None, description="Set for an organisation assessment"
+    )
+    assessment_attempt_id: int | None = Field(
+        default=None, description="Once accepted: take it with /assessment-attempts/{id}"
+    )
+    consents_required: list[ConsentRequirement] = Field(
+        default_factory=list,
+        description="Send each one back (kind and version) when accepting",
+    )

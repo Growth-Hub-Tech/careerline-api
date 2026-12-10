@@ -51,9 +51,7 @@ RULES = (
         "the OpenAI SDK",
         _module("openai"),
         owner="app/ai/providers/",
-        allowed=frozenset(
-            {"app/integrations/openai_client.py", "scripts/rebalance_distractors.py"}
-        ),
+        allowed=frozenset({"scripts/rebalance_distractors.py"}),
         text=("api.openai.com",),
     ),
     Rule(
@@ -111,6 +109,12 @@ RULES = (
                 "app/services/reports.py",
             }
         ),
+    ),
+    Rule(
+        "the organisation assessment tables (versions, questions, attempts, shared results)",
+        _module("app.models.assessments"),
+        owner="app/assessments/",
+        allowed=frozenset(),
     ),
     Rule(
         "the platform tables (feature flags, audit log)",
@@ -184,7 +188,7 @@ def test_the_allowed_list_has_no_stale_entries(rule: Rule):
 def test_the_rules_see_both_kinds_of_import():
     assert _module("openai")(("openai", "OpenAI"))
     assert _module("openai")(("openai.types", None))
-    assert not _module("openai")(("app.integrations", "openai_client"))
+    assert not _module("openai")(("app.ai.providers", "openai"))
     assert _module("app.integrations.paystack")(("app.integrations", "paystack"))
     assert _names("app.models.models", "Question")(("app.models.models", "Question"))
     assert not _names("app.models.models", "Question")(("app.models.models", "Skill"))

@@ -48,7 +48,9 @@ def score_or_none(attempt):
     "question's level, total_questions and expires_at: BEGINNER 12 questions at 60s each, "
     "JUNIOR 14 at 53s, MID 16 at 47s, ADVANCED 18 at 40s. Harder after a right answer and "
     "easier after a wrong one. "
-    "declared_level is retired and ignored. 409 skill_not_ready: the skill cannot be tested yet. "
+    "declared_level: the level the person claims (BEGINNER, JUNIOR, MID or ADVANCED); it is kept "
+    "and shown next to the assessed level, never used to pick questions or score (an unknown "
+    "value is ignored). 409 skill_not_ready: the skill cannot be tested yet. "
     "A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 "
     "payment_required without enough credits (see GET /tests/{test_id}/access).",
 )
@@ -57,7 +59,13 @@ async def start_test_attempt(
     db: AsyncSession = Depends(get_db, scope="function"),
     current_learner: Learner = Depends(get_current_learner),
 ):
-    return await start_attempt(db, current_learner.learner_id, data.skill_id, charge=True)
+    return await start_attempt(
+        db,
+        current_learner.learner_id,
+        data.skill_id,
+        charge=True,
+        claimed_level=data.declared_level,
+    )
 
 
 # THE QUESTION TO ANSWER NOW (resume after a reload)

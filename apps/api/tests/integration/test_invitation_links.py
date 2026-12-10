@@ -34,7 +34,22 @@ async def test_the_link_shows_who_invited_them(client, recruiter, learner, skill
     response = await client.get(f"{API}/invitations/token/{sent['token']}")
     assert response.status_code == 200, response.text
     assert "X-Sample-Data" not in response.headers
-    assert response.json()["data"] == {
+    data = response.json()["data"]
+    # what an organisation assessment adds; a catalogue test has no assessment
+    added = {
+        k: data.pop(k)
+        for k in (
+            "email",
+            "organisation",
+            "assessment",
+            "assessment_attempt_id",
+            "consents_required",
+        )
+    }
+    assert added["email"] == "ada@example.com" and added["assessment"] is None
+    assert added["organisation"]["name"] == "Acme Recruiting"
+    assert [c["kind"] for c in added["consents_required"]] == ["on_behalf", "terms", "monitoring"]
+    assert data == {
         "token": sent["token"],
         "status": "sent",
         "invited_by": "Acme Recruiting",
