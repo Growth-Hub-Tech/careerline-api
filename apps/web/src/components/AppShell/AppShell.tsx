@@ -80,7 +80,7 @@ export const AppShell = ({ user, navigation, onSignOut, children }: AppShellProp
             {open ? <LuX size={24} aria-hidden="true" /> : <LuMenu size={24} aria-hidden="true" />}
           </button>
 
-          <Link to="/" aria-label="CareerLine AI home" className="rounded-md focus-ring">
+          <Link to="/dashboard" aria-label="CareerLine AI home" className="rounded-md focus-ring">
             <img src={logo} alt="" decoding="async" className="block h-7 w-auto sm:h-8" />
           </Link>
         </div>

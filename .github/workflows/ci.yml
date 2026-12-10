@@ -197,7 +197,7 @@ jobs:
         run: pnpm exec turbo run lint typecheck test build size --filter='!@careerline/api'
         env:
           # The production build checks this is a full URL and writes it into the CSP
-          VITE_API_URL: https://career-line.netlify.app/api/v1
+          VITE_API_URL: https://app-careerline.netlify.app/api/v1
 
       - name: Dependency audit (report only)
         run: pnpm audit --prod || echo "::warning::pnpm audit found vulnerable dependencies; see this job's log."

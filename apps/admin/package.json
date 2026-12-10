@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "The admin area for CareerLine staff (careerline-admin.netlify.app)",
+  "description": "The admin area for CareerLine staff (admin-careerline.netlify.app)",
   "engines": {
     "node": ">=22 <23"
   },

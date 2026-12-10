@@ -1,7 +1,6 @@
-# The landing site (apps/landing). Netlify site settings: Base directory = (repo root),
-# Package directory = apps/landing. The website (career-line.netlify.app) proxies the landing
-# pages and /_landing/* to this site, so visitors only ever see the website's address; the
-# canonical links in every page point there.
+# The landing site (apps/landing) at career-line.netlify.app. Netlify site settings: Base
+# directory = (repo root), Package directory = apps/landing. The website (the app) is its own site,
+# app-careerline.netlify.app, and sends the landing paths here.
 [build]
   command = "pnpm exec turbo run build --filter=@careerline/landing"
   publish = "apps/landing/dist"
@@ -10,6 +9,14 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Every path this site has no page for is the app's: sign-in, sign-up, pricing, and the
+# invitation and referral links sent out under this address. Not forced, so the pages and
+# /_landing/* are still served from here. The query string is kept.
+[[redirects]]
+  from = "/*"
+  to = "https://app-careerline.netlify.app/:splat"
+  status = 302
 
 # The same protections as the website. The pages make no API calls, so connect-src is 'self'.
 [[headers]]
