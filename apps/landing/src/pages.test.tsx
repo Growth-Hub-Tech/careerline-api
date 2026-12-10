@@ -3,17 +3,15 @@ import { App } from './App';
 import { PAGES } from './pages';
 import webNetlifyToml from '../../web/netlify.toml?raw';
 
-// The website's netlify.toml proxies these paths here: a page missing there is unreachable, and a
-// path there with no page shows the landing site's 404
+// The website's netlify.toml redirects these paths here: a page missing there is unreachable from
+// the app, and a path there with no page bounces back to the app
 const proxiedPaths = () =>
   [
-    ...webNetlifyToml.matchAll(
-      /from = "([^"*]+)"\s+to = "https:\/\/careerline-landing\.netlify\.app/g,
-    ),
+    ...webNetlifyToml.matchAll(/from = "([^"*]+)"\s+to = "https:\/\/career-line\.netlify\.app/g),
   ].map((match) => match[1]);
 
 describe('landing pages', () => {
-  it('are exactly the paths the website proxies here', () => {
+  it('are exactly the paths the website redirects here', () => {
     expect(proxiedPaths().sort()).toEqual(PAGES.map((page) => page.path).sort());
   });
 

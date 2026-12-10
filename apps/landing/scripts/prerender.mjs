@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const assets = join(dist, '_landing');
 
-// The address the pages are read on (the website's), for canonical links
+// The landing site's address, for canonical links
 const site = (process.env.VITE_SITE_URL ?? 'https://career-line.netlify.app').replace(/\/$/, '');
 // Netlify deploy previews (CONTEXT is set by Netlify) are never indexed
 const noindex = Boolean(process.env.CONTEXT) && process.env.CONTEXT !== 'production';

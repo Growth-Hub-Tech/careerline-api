@@ -12,7 +12,7 @@ vi.mock('../../../lib/api', async (importOriginal) => ({
 
 const link = (code: string, signedUpAt: string | null = null) => ({
   code,
-  url: `https://career-line.netlify.app/sign-up?ref=${code}`,
+  url: `https://app-careerline.netlify.app/sign-up?ref=${code}`,
   invited_email: null,
   signed_up: signedUpAt !== null,
   signed_up_at: signedUpAt,

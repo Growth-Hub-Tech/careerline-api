@@ -27,10 +27,13 @@ const mainNav = () => screen.getByRole('navigation', { name: 'Main' });
 const sidebar = () => screen.getByTestId('app-sidebar');
 
 describe('AppShell', () => {
-  it('links the logo to the homepage', () => {
+  it('links the logo to the dashboard', () => {
     setup();
 
-    expect(screen.getByRole('link', { name: 'CareerLine AI home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'CareerLine AI home' })).toHaveAttribute(
+      'href',
+      '/dashboard',
+    );
   });
 
   it('renders the page content inside main', () => {

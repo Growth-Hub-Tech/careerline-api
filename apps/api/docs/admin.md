@@ -1,13 +1,13 @@
 # The admin area
 
-CareerLine staff run the platform from the admin app (`apps/admin`, `careerline-admin.netlify.app`). Its API is `/api/v1/admin/*`.
+CareerLine staff run the platform from the admin app (`apps/admin`, `admin-careerline.netlify.app`). Its API is `/api/v1/admin/*`.
 
 ## Admin accounts are not learner accounts
 
 - Admins live in `platform_admins`, separate from `learner`. Learner accounts can never become admins, and admins can never act as learners.
 - An admin's sign-in is a row in `admin_sessions`. The browser holds a random token in the `careerline_admin_session` cookie. The cookie is HttpOnly, Secure and SameSite Strict, host-only (no `Domain`), and sent only to `/api/v1/admin`. Only the token's SHA-256 is stored.
 - A learner's token or cookie never opens an admin route (401), and an admin's cookie never opens a learner route (401). `tests/integration/test_admin.py` checks both.
-- A change (POST, PUT, PATCH, DELETE) with the admin cookie counts only from an origin in `CORS_ORIGINS`, as for learners. **Add the admin site's origin, `https://careerline-admin.netlify.app`, to the server's `CORS_ORIGINS`**, or every admin sign-in is refused.
+- A change (POST, PUT, PATCH, DELETE) with the admin cookie counts only from an origin in `CORS_ORIGINS`, as for learners. **Add the admin site's origin, `https://admin-careerline.netlify.app`, to the server's `CORS_ORIGINS`**, or every admin sign-in is refused.
 - Sign-in allows 5 failures per email and 10 per IP address in 15 minutes, then answers 429. There is no admin sign-up.
 - Checking who someone is sits behind `AdminAuthenticator` (`app/admin/auth.py`), so single sign-on can replace the password later without changing sessions, routes or the app.
 
