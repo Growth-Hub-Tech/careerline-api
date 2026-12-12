@@ -1,9 +1,8 @@
-"""The admin area's AI settings: providers, the platform's choices, per-task choices, prices,
-budgets, alerts, usage and balance. Only the admin routes call these.
+"""The admin area's AI settings: the platform's models, per-task choices, prices, budgets,
+alerts, usage and balance. Only the admin routes call these.
 
-Every change is written to the audit log with what it was before and after, never with a key.
-A provider's key is checked with one tiny real request whenever it is saved; only a verified
-provider can be made active, fallback or a task's provider.
+The provider's key lives only on the server (OPENAI_API_KEY): the admin area never sees or
+stores one. Every change is written to the audit log with what it was before and after.
 """
 
 import asyncio
@@ -14,13 +13,12 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai import config, guard, secrets, usage
-from app.ai.context import AIContext
-from app.ai.errors import AIConfigError, AIUnavailableError, ProviderError
+from app.ai import config, guard, usage
+from app.ai.errors import AIConfigError, AIUnavailableError
 from app.ai.tasks import TASKS
 from app.core.config import settings
 from app.core.exceptions import NotFoundError
-from app.models.ai import AIAlert, AIBudget, AIConfig, AIModelPrice, AIProvider, AITaskSetting
+from app.models.ai import AIAlert, AIBudget, AIConfig, AIModelPrice, AITaskSetting
 from app.platform import audit_log
 from app.schemas.admin_ai import (
     AIBalance,
@@ -30,15 +28,11 @@ from app.schemas.admin_ai import (
     AIConfigOut,
     AIConfigUpdate,
     AIPriceCreate,
-    AIProviderCreate,
-    AIProviderUpdate,
     AITaskOut,
     AITaskUpdate,
     InternalBudgetView,
     ProviderReportedBalance,
 )
-
-CHECK_TASK = "credential_check"
 
 
 class Actor:
@@ -67,153 +61,6 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-# ---------- providers ----------
-
-
-def _provider_facts(row: AIProvider) -> dict[str, Any]:
-    return {
-        "name": row.name,
-        "kind": row.kind,
-        "base_url": row.base_url,
-        "key_last4": row.key_last4,
-        "capabilities": row.capabilities,
-        "status": row.status,
-    }
-
-
-async def list_providers(db: AsyncSession) -> list[AIProvider]:
-    return list((await db.scalars(select(AIProvider).order_by(AIProvider.id))).all())
-
-
-async def _provider(db: AsyncSession, provider_id: int, *, lock: bool = False) -> AIProvider:
-    query = select(AIProvider).where(AIProvider.id == provider_id)
-    row = await db.scalar(query.with_for_update() if lock else query)
-    if row is None:
-        raise NotFoundError("No such AI provider")
-    return row
-
-
-async def _default_model(db: AsyncSession) -> str:
-    row = await db.get(AIConfig, 1)
-    return (row.default_model if row else None) or config.DEFAULT_MODEL
-
-
-async def _check_key(db: AsyncSession, row: AIProvider, model: str | None) -> None:
-    """Tries the key with one tiny request and records the outcome on the provider."""
-    model = model or await _default_model(db)
-    adapter = config.adapter_for(row)
-    started = _now()
-    error_kind: str | None = None
-    if adapter is None:
-        error_kind, message = (
-            "key_unreadable",
-            "The saved key cannot be decrypted with AI_SECRETS_KEY",
-        )
-    else:
-        try:
-            await asyncio.to_thread(adapter.validate_credentials, model)
-            message = ""
-        except ProviderError as error:
-            error_kind, message = error.kind, str(error)
-    row.status = "failed" if error_kind else "verified"
-    row.verified_at = None if error_kind else _now()
-    row.last_error = f"{message} (model {model})"[:300] if error_kind else None
-    row.updated_at = _now()
-    await usage.record(
-        db,
-        ctx=AIContext(feature="admin_provider_check"),
-        task_key=CHECK_TASK,
-        status="failed" if error_kind else "ok",
-        provider_id=row.id,
-        provider=row.name,
-        model=model,
-        error_code=error_kind,
-        latency_ms=int((_now() - started).total_seconds() * 1000),
-    )
-    await db.flush()
-
-
-async def create_provider(db: AsyncSession, actor: Actor, data: AIProviderCreate) -> AIProvider:
-    if await db.scalar(select(AIProvider.id).where(AIProvider.name == data.name)):
-        raise AIConfigError("A provider with this name exists")
-    row = AIProvider(
-        name=data.name,
-        kind=data.kind,
-        base_url=str(data.base_url).rstrip("/") if data.base_url else None,
-        api_key_encrypted=secrets.encrypt(data.api_key),
-        key_last4=secrets.last4(data.api_key),
-        capabilities=data.capabilities.model_dump(),
-        status="unverified",
-    )
-    db.add(row)
-    await db.flush()
-    await _check_key(db, row, data.verify_model)
-    await _audit(
-        db, actor, "ai.provider.created", "ai_provider", row.id, {"after": _provider_facts(row)}
-    )
-    return row
-
-
-async def update_provider(
-    db: AsyncSession, actor: Actor, provider_id: int, data: AIProviderUpdate
-) -> AIProvider:
-    row = await _provider(db, provider_id, lock=True)
-    before = _provider_facts(row)
-    if data.name is not None and data.name != row.name:
-        if await db.scalar(select(AIProvider.id).where(AIProvider.name == data.name)):
-            raise AIConfigError("A provider with this name exists")
-        row.name = data.name
-    if data.base_url is not None:
-        if row.kind != "compatible" or data.base_url.scheme != "https":
-            raise AIConfigError("Only a compatible provider has a base_url, and it must be https")
-        row.base_url = str(data.base_url).rstrip("/")
-    if data.capabilities is not None and row.kind == "compatible":
-        row.capabilities = data.capabilities.model_dump()
-    recheck = data.api_key is not None or data.base_url is not None
-    if data.api_key is not None:
-        row.api_key_encrypted = secrets.encrypt(data.api_key)
-        row.key_last4 = secrets.last4(data.api_key)
-    row.updated_at = _now()
-    await db.flush()
-    if recheck:
-        await _check_key(db, row, data.verify_model)
-    await _audit(
-        db,
-        actor,
-        "ai.provider.changed",
-        "ai_provider",
-        row.id,
-        {"before": before, "after": _provider_facts(row), "key_changed": data.api_key is not None},
-    )
-    return row
-
-
-async def verify_provider(
-    db: AsyncSession, actor: Actor, provider_id: int, model: str | None
-) -> AIProvider:
-    row = await _provider(db, provider_id, lock=True)
-    await _check_key(db, row, model)
-    await _audit(
-        db,
-        actor,
-        "ai.provider.verified",
-        "ai_provider",
-        row.id,
-        {"status": row.status, "error": row.last_error},
-    )
-    return row
-
-
-async def _require_verified(db: AsyncSession, provider_id: int | None, role: str) -> None:
-    if provider_id is None:
-        return
-    row = await db.get(AIProvider, provider_id)
-    if row is None:
-        raise NotFoundError("No such AI provider")
-    if row.status != "verified":
-        raise AIConfigError(f"Check the provider's key before making it the {role} provider")
-
-
 # ---------- platform settings ----------
 
 
@@ -221,10 +68,8 @@ def _config_facts(row: AIConfig | None) -> dict[str, Any]:
     if row is None:
         return {}
     return {
-        "active_provider_id": row.active_provider_id,
         "default_model": row.default_model,
         "embedding_model": row.embedding_model,
-        "fallback_provider_id": row.fallback_provider_id,
         "fallback_model": row.fallback_model,
     }
 
@@ -233,18 +78,9 @@ def config_out(row: AIConfig | None) -> AIConfigOut:
     return AIConfigOut(
         **(
             _config_facts(row)
-            or dict.fromkeys(
-                (
-                    "active_provider_id",
-                    "default_model",
-                    "embedding_model",
-                    "fallback_provider_id",
-                    "fallback_model",
-                ),
-            )
+            or dict.fromkeys(("default_model", "embedding_model", "fallback_model"))
         ),
         environment_key_set=bool(settings.OPENAI_API_KEY),
-        secrets_key_set=secrets.can_encrypt(),
         updated_at=row.updated_at if row else None,
     )
 
@@ -254,8 +90,6 @@ async def get_config(db: AsyncSession) -> AIConfigOut:
 
 
 async def update_config(db: AsyncSession, actor: Actor, data: AIConfigUpdate) -> AIConfigOut:
-    await _require_verified(db, data.active_provider_id, "active")
-    await _require_verified(db, data.fallback_provider_id, "fallback")
     row = await db.scalar(select(AIConfig).where(AIConfig.id == 1).with_for_update())
     before = _config_facts(row)
     if row is None:
@@ -295,7 +129,6 @@ async def list_tasks(db: AsyncSession) -> list[AITaskOut]:
             AITaskOut(
                 task_key=key,
                 prompt_version=TASKS[key].version,
-                provider_id=row.provider_id if row else None,
                 model=row.model if row else None,
                 temperature=row.temperature if row else None,
                 max_output_tokens=row.max_output_tokens if row else None,
@@ -312,13 +145,11 @@ async def update_task(
 ) -> AITaskOut:
     if task_key not in TASKS:
         raise NotFoundError("No such AI task")
-    await _require_verified(db, data.provider_id, "task's")
     row = await db.scalar(
         select(AITaskSetting).where(AITaskSetting.task_key == task_key).with_for_update()
     )
     before = (
         {
-            "provider_id": row.provider_id,
             "model": row.model,
             "temperature": str(row.temperature),
             "max_output_tokens": row.max_output_tokens,
@@ -358,8 +189,6 @@ async def list_prices(db: AsyncSession) -> list[AIModelPrice]:
 
 async def add_price(db: AsyncSession, actor: Actor, data: AIPriceCreate) -> AIModelPrice:
     """A new price from now on; earlier usage keeps the cost it was recorded with."""
-    if data.provider_id is not None:
-        await _provider(db, data.provider_id)
     row = AIModelPrice(**data.model_dump())
     db.add(row)
     await db.flush()
@@ -467,12 +296,13 @@ async def balance(db: AsyncSession) -> AIBalance:
         available=False,
         available_usd=None,
         source=None,
-        reason="No AI provider is set up",
+        reason="OPENAI_API_KEY is not set on this server",
     )
     try:
-        route = await config.resolve(db, "candidate_summary")
-        provider_name = route.primary.provider_name
-        figure = await asyncio.to_thread(route.primary.provider.balance)
+        # the provider itself, whichever tasks are switched on
+        target = await config.resolve_embeddings(db)
+        provider_name = target.provider_name
+        figure = await asyncio.to_thread(target.provider.balance)
         if figure is None:
             reported.reason = (
                 "This provider does not report its remaining credit through its API. Check the "
@@ -485,6 +315,8 @@ async def balance(db: AsyncSession) -> AIBalance:
                 source=figure.source,
                 reason=None,
             )
+    except AIUnavailableError:
+        pass  # no key on this server: the reason above says so
     except Exception as error:  # a balance is informational: say why there is none
         reported.reason = f"The provider's balance could not be read ({type(error).__name__})"
     now = _now()

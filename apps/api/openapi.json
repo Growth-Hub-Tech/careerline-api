@@ -357,18 +357,6 @@
       },
       "AIConfigOut": {
         "properties": {
-          "active_provider_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "None: the server's OPENAI_API_KEY is used, when set",
-            "title": "Active Provider Id"
-          },
           "default_model": {
             "anyOf": [
               {
@@ -392,7 +380,7 @@
             "title": "Embedding Model"
           },
           "environment_key_set": {
-            "description": "Whether OPENAI_API_KEY is set on the server",
+            "description": "Whether OPENAI_API_KEY is set on the server; AI answers only when it is",
             "title": "Environment Key Set",
             "type": "boolean"
           },
@@ -405,23 +393,8 @@
                 "type": "null"
               }
             ],
+            "description": "Tried when the default model fails",
             "title": "Fallback Model"
-          },
-          "fallback_provider_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fallback Provider Id"
-          },
-          "secrets_key_set": {
-            "description": "Whether AI_SECRETS_KEY is set, so provider keys can be saved",
-            "title": "Secrets Key Set",
-            "type": "boolean"
           },
           "updated_at": {
             "anyOf": [
@@ -437,13 +410,10 @@
           }
         },
         "required": [
-          "active_provider_id",
           "default_model",
           "embedding_model",
-          "fallback_provider_id",
           "fallback_model",
           "environment_key_set",
-          "secrets_key_set",
           "updated_at"
         ],
         "title": "AIConfigOut",
@@ -451,17 +421,6 @@
       },
       "AIConfigUpdate": {
         "properties": {
-          "active_provider_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Active Provider Id"
-          },
           "default_model": {
             "anyOf": [
               {
@@ -497,17 +456,6 @@
               }
             ],
             "title": "Fallback Model"
-          },
-          "fallback_provider_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fallback Provider Id"
           }
         },
         "title": "AIConfigUpdate",
@@ -566,17 +514,6 @@
               }
             ],
             "title": "Output Per Mtok"
-          },
-          "provider_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider Id"
           }
         },
         "required": [
@@ -612,282 +549,16 @@
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Output Per Mtok",
             "type": "string"
-          },
-          "provider_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "None: OpenAI's list price, for every OpenAI provider",
-            "title": "Provider Id"
           }
         },
         "required": [
           "id",
-          "provider_id",
           "model",
           "input_per_mtok",
           "output_per_mtok",
           "effective_from"
         ],
         "title": "AIPriceOut",
-        "type": "object"
-      },
-      "AIProviderCreate": {
-        "properties": {
-          "api_key": {
-            "maxLength": 500,
-            "minLength": 8,
-            "title": "Api Key",
-            "type": "string"
-          },
-          "base_url": {
-            "anyOf": [
-              {
-                "format": "uri",
-                "maxLength": 2083,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Required for compatible; https only",
-            "title": "Base Url"
-          },
-          "capabilities": {
-            "$ref": "#/components/schemas/ProviderCapabilities",
-            "default": {
-              "embeddings": false,
-              "json_schema": false,
-              "streaming": false
-            }
-          },
-          "kind": {
-            "enum": [
-              "openai",
-              "compatible"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 80,
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]*$",
-            "title": "Name",
-            "type": "string"
-          },
-          "verify_model": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,99}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The model the key is checked with (default: the platform's default model)",
-            "title": "Verify Model"
-          }
-        },
-        "required": [
-          "name",
-          "kind",
-          "api_key"
-        ],
-        "title": "AIProviderCreate",
-        "type": "object"
-      },
-      "AIProviderOut": {
-        "properties": {
-          "base_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Base Url"
-          },
-          "capabilities": {
-            "$ref": "#/components/schemas/ProviderCapabilities"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "key_last4": {
-            "description": "The key's last 4 characters; the key itself is never shown",
-            "title": "Key Last4",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "openai",
-              "compatible"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "last_error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Error"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "status": {
-            "description": "Only a verified provider answers AI requests",
-            "enum": [
-              "unverified",
-              "verified",
-              "failed"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          },
-          "verified_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Verified At"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "kind",
-          "base_url",
-          "key_last4",
-          "capabilities",
-          "status",
-          "verified_at",
-          "last_error",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "AIProviderOut",
-        "type": "object"
-      },
-      "AIProviderUpdate": {
-        "properties": {
-          "api_key": {
-            "anyOf": [
-              {
-                "maxLength": 500,
-                "minLength": 8,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "A new key; the provider is checked again with it",
-            "title": "Api Key"
-          },
-          "base_url": {
-            "anyOf": [
-              {
-                "format": "uri",
-                "maxLength": 2083,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Base Url"
-          },
-          "capabilities": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ProviderCapabilities"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "name": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]*$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "verify_model": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,99}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Verify Model"
-          }
-        },
-        "title": "AIProviderUpdate",
-        "type": "object"
-      },
-      "AIProviderVerify": {
-        "properties": {
-          "model": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,99}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model"
-          }
-        },
-        "title": "AIProviderVerify",
         "type": "object"
       },
       "AIReport": {
@@ -992,17 +663,6 @@
             "title": "Prompt Version",
             "type": "string"
           },
-          "provider_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider Id"
-          },
           "task_key": {
             "title": "Task Key",
             "type": "string"
@@ -1023,7 +683,6 @@
         "required": [
           "task_key",
           "prompt_version",
-          "provider_id",
           "model",
           "temperature",
           "max_output_tokens",
@@ -1065,17 +724,6 @@
               }
             ],
             "title": "Model"
-          },
-          "provider_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider Id"
           },
           "temperature": {
             "anyOf": [
@@ -1929,39 +1577,6 @@
           }
         },
         "title": "ApiResponse[AIPriceOut]",
-        "type": "object"
-      },
-      "ApiResponse_AIProviderOut_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AIProviderOut"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "success": {
-            "const": true,
-            "default": true,
-            "title": "Success",
-            "type": "boolean"
-          }
-        },
-        "title": "ApiResponse[AIProviderOut]",
         "type": "object"
       },
       "ApiResponse_AITaskOut_": {
@@ -4343,43 +3958,6 @@
           }
         },
         "title": "ApiResponse[list[AIPriceOut]]",
-        "type": "object"
-      },
-      "ApiResponse_list_AIProviderOut__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/AIProviderOut"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "success": {
-            "const": true,
-            "default": true,
-            "title": "Success",
-            "type": "boolean"
-          }
-        },
-        "title": "ApiResponse[list[AIProviderOut]]",
         "type": "object"
       },
       "ApiResponse_list_AITaskOut__": {
@@ -11048,28 +10626,6 @@
         "title": "ProgrammeSummary",
         "type": "object"
       },
-      "ProviderCapabilities": {
-        "properties": {
-          "embeddings": {
-            "default": false,
-            "title": "Embeddings",
-            "type": "boolean"
-          },
-          "json_schema": {
-            "default": false,
-            "description": "Can constrain answers to a JSON schema",
-            "title": "Json Schema",
-            "type": "boolean"
-          },
-          "streaming": {
-            "default": false,
-            "title": "Streaming",
-            "type": "boolean"
-          }
-        },
-        "title": "ProviderCapabilities",
-        "type": "object"
-      },
       "ProviderReportedBalance": {
         "properties": {
           "available": {
@@ -13891,7 +13447,6 @@
         ]
       },
       "put": {
-        "description": "Only a verified provider can be active or fallback.",
         "operationId": "update_config_api_v1_admin_ai_config_put",
         "requestBody": {
           "content": {
@@ -13933,26 +13488,6 @@
               }
             },
             "description": "Not allowed: e.g. this belongs to another person"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict: e.g. this attempt was already submitted"
           },
           "422": {
             "content": {
@@ -14077,294 +13612,6 @@
           }
         },
         "summary": "Add Price",
-        "tags": [
-          "Admin"
-        ]
-      }
-    },
-    "/api/v1/admin/ai/providers": {
-      "get": {
-        "operationId": "list_providers_api_v1_admin_ai_providers_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_list_AIProviderOut__"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not logged in: missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not allowed: e.g. this belongs to another person"
-          }
-        },
-        "summary": "List Providers",
-        "tags": [
-          "Admin"
-        ]
-      },
-      "post": {
-        "description": "Saves the provider with its key encrypted, then checks the key with one tiny request: status says whether it worked.",
-        "operationId": "create_provider_api_v1_admin_ai_providers_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AIProviderCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_AIProviderOut_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not logged in: missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not allowed: e.g. this belongs to another person"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict: e.g. this attempt was already submitted"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Validation error: the request body or parameters are invalid (see details)"
-          }
-        },
-        "summary": "Create Provider",
-        "tags": [
-          "Admin"
-        ]
-      }
-    },
-    "/api/v1/admin/ai/providers/{provider_id}": {
-      "patch": {
-        "description": "A new key or address is checked again at once.",
-        "operationId": "update_provider_api_v1_admin_ai_providers__provider_id__patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "provider_id",
-            "required": true,
-            "schema": {
-              "minimum": 1,
-              "title": "Provider Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AIProviderUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_AIProviderOut_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not logged in: missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not allowed: e.g. this belongs to another person"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict: e.g. this attempt was already submitted"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Validation error: the request body or parameters are invalid (see details)"
-          }
-        },
-        "summary": "Update Provider",
-        "tags": [
-          "Admin"
-        ]
-      }
-    },
-    "/api/v1/admin/ai/providers/{provider_id}/verify": {
-      "post": {
-        "operationId": "verify_provider_api_v1_admin_ai_providers__provider_id__verify_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "provider_id",
-            "required": true,
-            "schema": {
-              "minimum": 1,
-              "title": "Provider Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AIProviderVerify"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_AIProviderOut_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not logged in: missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not allowed: e.g. this belongs to another person"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Validation error: the request body or parameters are invalid (see details)"
-          }
-        },
-        "summary": "Verify Provider",
         "tags": [
           "Admin"
         ]

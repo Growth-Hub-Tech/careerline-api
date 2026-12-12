@@ -46,13 +46,8 @@ class Settings(BaseSettings):
     # server with no worker service sets RUN_JOBS_IN_WEB=true to run the jobs inside the API
     RUN_JOBS_IN_WEB: bool = False
 
-    # OpenAI (optional): the provider used until an admin sets one up in the admin area.
-    # Without any provider, plain recommendations and explanations are used
+    # OpenAI (optional): without a key, plain recommendations and explanations are used
     OPENAI_API_KEY: str = ""
-    # Encrypts the provider keys an admin enters (app/ai/secrets.py): a Fernet key, made with
-    # `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
-    # Comma-separated to rotate: the first encrypts, every one can decrypt.
-    AI_SECRETS_KEY: str = ""
 
     # Payments: Paystack. The secret key comes only from the environment (sk_test_... on the
     # test server); without it checkout and the webhook answer 503 and nothing is charged.

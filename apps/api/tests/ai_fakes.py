@@ -44,7 +44,6 @@ class FakeProvider:
         self.capabilities = Capabilities(json_schema=True, streaming=True, embeddings=True)
         self.calls: list[ChatRequest] = []
         self.balance_figure: ProviderBalance | None = None
-        self.validate_error: Exception | None = None
 
     def chat(self, request: ChatRequest) -> ChatResponse:
         self.calls.append(request)
@@ -63,10 +62,6 @@ class FakeProvider:
             vectors=[fake_vector(t) for t in texts],
             input_tokens=sum(len(t) for t in texts),
         )
-
-    def validate_credentials(self, model: str) -> None:
-        if self.validate_error is not None:
-            raise self.validate_error
 
     def balance(self) -> ProviderBalance | None:
         return self.balance_figure

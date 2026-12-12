@@ -1,5 +1,5 @@
-"""Phase 7, no database: the OpenAI adapter's requests and error mapping, key encryption and
-rotation, token and cost maths, and each task's checks on what a model may answer."""
+"""Phase 7, no database: the OpenAI adapter's requests and error mapping, token and cost maths,
+and each task's checks on what a model may answer."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -8,14 +8,12 @@ from types import SimpleNamespace
 import httpx
 import openai as sdk
 import pytest
-from cryptography.fernet import Fernet
 
-from app.ai import cost, guard, secrets, tokens
-from app.ai.errors import AIConfigError, AIOutputRejectedError, ProviderError
+from app.ai import cost, guard, tokens
+from app.ai.errors import AIOutputRejectedError, ProviderError
 from app.ai.providers.base import Capabilities, ChatRequest
 from app.ai.providers.openai import OpenAIProvider
 from app.ai.tasks import TASKS, candidate_summary, learning_path, question_generation
-from app.core.config import settings
 from app.models.ai import AIBudget, AIModelPrice
 
 
@@ -33,9 +31,9 @@ class _Completions:
 
 
 def _adapter(completions, capabilities=None) -> OpenAIProvider:
-    provider = OpenAIProvider(
-        "test", "sk-test", capabilities=capabilities or Capabilities(True, True, True)
-    )
+    provider = OpenAIProvider("test", "sk-test")
+    if capabilities is not None:
+        provider.capabilities = capabilities
     client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
     provider._client = SimpleNamespace(with_options=lambda **_: client)
     return provider
@@ -97,21 +95,6 @@ def test_sdk_errors_become_provider_errors(error, kind, retryable):
 
 def test_openai_reports_no_balance():
     assert _adapter(_Completions()).balance() is None
-
-
-def test_keys_are_encrypted_and_survive_a_rotation(monkeypatch):
-    old, new = Fernet.generate_key().decode(), Fernet.generate_key().decode()
-    monkeypatch.setattr(settings, "AI_SECRETS_KEY", old)
-    token = secrets.encrypt("sk-abc-123456")
-    assert "sk-abc" not in token and secrets.decrypt(token) == "sk-abc-123456"
-    monkeypatch.setattr(settings, "AI_SECRETS_KEY", f"{new},{old}")
-    assert secrets.decrypt(token) == "sk-abc-123456"
-    monkeypatch.setattr(settings, "AI_SECRETS_KEY", new)
-    assert secrets.decrypt(token) is None
-    monkeypatch.setattr(settings, "AI_SECRETS_KEY", "")
-    with pytest.raises(AIConfigError):
-        secrets.encrypt("sk-x")
-    assert secrets.last4(" sk-abc-123456 ") == "3456"
 
 
 def test_token_estimates_err_high_and_cost_is_tokens_times_price():

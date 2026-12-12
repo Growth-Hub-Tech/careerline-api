@@ -1,108 +1,34 @@
-"""The admin area's AI settings (/admin/ai/*). A provider's API key is accepted, never returned:
-only its last 4 characters are shown."""
+"""The admin area's AI settings (/admin/ai/*). The provider's key is never here: it lives only
+in the server's environment (OPENAI_API_KEY)."""
 
 from datetime import datetime
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, HttpUrl, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 MODEL_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,99}$"
 
 
-class ProviderCapabilities(BaseModel):
-    json_schema: bool = Field(False, description="Can constrain answers to a JSON schema")
-    streaming: bool = False
-    embeddings: bool = False
-
-
-class AIProviderOut(BaseModel):
-    id: int
-    name: str
-    kind: Literal["openai", "compatible"]
-    base_url: str | None
-    key_last4: str = Field(description="The key's last 4 characters; the key itself is never shown")
-    capabilities: ProviderCapabilities
-    status: Literal["unverified", "verified", "failed"] = Field(
-        description="Only a verified provider answers AI requests"
-    )
-    verified_at: datetime | None
-    last_error: str | None
-    created_at: datetime
-    updated_at: datetime
-
-
-class AIProviderCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=80, pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._-]*$")
-    kind: Literal["openai", "compatible"]
-    base_url: HttpUrl | None = Field(None, description="Required for compatible; https only")
-    api_key: str = Field(min_length=8, max_length=500, repr=False)
-    capabilities: ProviderCapabilities = ProviderCapabilities()
-    verify_model: str | None = Field(
-        None,
-        pattern=MODEL_PATTERN,
-        description="The model the key is checked with (default: the platform's default model)",
-    )
-
-    @model_validator(mode="after")
-    def _url(self):
-        if self.kind == "compatible":
-            if self.base_url is None:
-                raise ValueError("a compatible provider needs base_url")
-            if self.base_url.scheme != "https":
-                raise ValueError("base_url must be https")
-        elif self.base_url is not None:
-            raise ValueError("an openai provider uses OpenAI's own address: leave base_url empty")
-        return self
-
-
-class AIProviderUpdate(BaseModel):
-    name: str | None = Field(
-        None, min_length=1, max_length=80, pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._-]*$"
-    )
-    base_url: HttpUrl | None = None
-    api_key: str | None = Field(
-        None,
-        min_length=8,
-        max_length=500,
-        repr=False,
-        description="A new key; the provider is checked again with it",
-    )
-    capabilities: ProviderCapabilities | None = None
-    verify_model: str | None = Field(None, pattern=MODEL_PATTERN)
-
-
-class AIProviderVerify(BaseModel):
-    model: str | None = Field(None, pattern=MODEL_PATTERN)
-
-
 class AIConfigOut(BaseModel):
-    active_provider_id: int | None = Field(
-        description="None: the server's OPENAI_API_KEY is used, when set"
-    )
     default_model: str | None
     embedding_model: str | None
-    fallback_provider_id: int | None
-    fallback_model: str | None
-    environment_key_set: bool = Field(description="Whether OPENAI_API_KEY is set on the server")
-    secrets_key_set: bool = Field(
-        description="Whether AI_SECRETS_KEY is set, so provider keys can be saved"
+    fallback_model: str | None = Field(description="Tried when the default model fails")
+    environment_key_set: bool = Field(
+        description="Whether OPENAI_API_KEY is set on the server; AI answers only when it is"
     )
     updated_at: datetime | None
 
 
 class AIConfigUpdate(BaseModel):
-    active_provider_id: int | None = None
     default_model: str | None = Field(None, pattern=MODEL_PATTERN)
     embedding_model: str | None = Field(None, pattern=MODEL_PATTERN)
-    fallback_provider_id: int | None = None
     fallback_model: str | None = Field(None, pattern=MODEL_PATTERN)
 
 
 class AITaskOut(BaseModel):
     task_key: str
     prompt_version: str
-    provider_id: int | None
     model: str | None
     temperature: Decimal | None
     max_output_tokens: int | None
@@ -112,7 +38,6 @@ class AITaskOut(BaseModel):
 
 
 class AITaskUpdate(BaseModel):
-    provider_id: int | None = None
     model: str | None = Field(None, pattern=MODEL_PATTERN)
     temperature: Decimal | None = Field(None, ge=0, le=2, decimal_places=2)
     max_output_tokens: int | None = Field(None, ge=16, le=32000)
@@ -121,9 +46,6 @@ class AITaskUpdate(BaseModel):
 
 class AIPriceOut(BaseModel):
     id: int
-    provider_id: int | None = Field(
-        description="None: OpenAI's list price, for every OpenAI provider"
-    )
     model: str
     input_per_mtok: Decimal = Field(description="US dollars per million input tokens")
     output_per_mtok: Decimal
@@ -131,7 +53,6 @@ class AIPriceOut(BaseModel):
 
 
 class AIPriceCreate(BaseModel):
-    provider_id: int | None = None
     model: str = Field(pattern=MODEL_PATTERN)
     input_per_mtok: Decimal = Field(ge=0, le=100000, decimal_places=6)
     output_per_mtok: Decimal = Field(ge=0, le=100000, decimal_places=6)

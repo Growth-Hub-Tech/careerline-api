@@ -25,7 +25,7 @@ class AIOutputRejectedError(AppError):
 
 
 class AIConfigError(AppError):
-    """An admin's AI setting cannot be used (e.g. no AI_SECRETS_KEY to encrypt a key)."""
+    """An admin's AI setting cannot be used (e.g. a budget without a limit)."""
 
     status_code = 409
     code = "ai_config_invalid"

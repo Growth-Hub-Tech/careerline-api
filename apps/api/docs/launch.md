@@ -11,7 +11,7 @@ Everything the API needs before real people and real money use it. `render.yaml`
 
 ## 2. Settings (production)
 
-`APP_ENV=production` makes the API refuse to start, listing every reason, while `SECRET_KEY`, `FRONTEND_URL`, `CORS_ORIGINS` or `SESSION_COOKIE_SAMESITE` is unsafe, or `AI_SECRETS_KEY` is not a valid Fernet key. Without `PAYSTACK_SECRET_KEY`, `SENTRY_DSN`, `OPENAI_API_KEY` or `AI_SECRETS_KEY`, or with a Paystack test key, it starts and logs a `setting_missing` error for each. Check a configuration first with `APP_ENV=production python -m app.core.launch_checks`.
+`APP_ENV=production` makes the API refuse to start, listing every reason, while `SECRET_KEY`, `FRONTEND_URL`, `CORS_ORIGINS` or `SESSION_COOKIE_SAMESITE` is unsafe. Without `PAYSTACK_SECRET_KEY`, `SENTRY_DSN` or `OPENAI_API_KEY`, or with a Paystack test key, it starts and logs a `setting_missing` error for each. Check a configuration first with `APP_ENV=production python -m app.core.launch_checks`.
 
 - [ ] `SECRET_KEY`: random, at least 32 characters (Render: `generateValue`), shared by the web service and the worker. Changing it signs everyone out.
 - [ ] `DATABASE_URL`: the production database.
@@ -21,8 +21,7 @@ Everything the API needs before real people and real money use it. `render.yaml`
 - [ ] `PAYSTACK_SECRET_KEY`: the **live** secret key (`sk_live_…`).
 - [ ] `LOG_JSON=true`.
 - [ ] `SENTRY_DSN`: the Sentry project's DSN, on the web service and the worker, so 500s and failed or dead background jobs reach the team. In Sentry, turn on server-side data scrubbing (some error URLs hold short-lived download or invitation tokens).
-- [ ] `OPENAI_API_KEY`: optional (without it, and without a provider set up in the admin area, the plain advice and explanations are used).
-- [ ] `AI_SECRETS_KEY`: a Fernet key that encrypts the AI provider keys an admin enters (`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`). Keep it with the other secrets: without it, saved provider keys cannot be read. To rotate, put the new key first (`new,old`) and re-save the providers.
+- [ ] `OPENAI_API_KEY`: optional (without it the plain advice and explanations are used).
 - [ ] Seed files: production never loads them on start. Run `python -m app.db.seed` on the first deploy and whenever the seed files change. Demo data is refused in production.
 - [ ] Every variable is in `.env.example`. Invitation days, grace periods, renewal attempts, checkout limits, data-export and deletion days, the re-test cooldown and the shortlist size are fixed in the code, not settings.
 

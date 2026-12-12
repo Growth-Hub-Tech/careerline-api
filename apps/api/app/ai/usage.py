@@ -37,7 +37,6 @@ async def record(
     task_key: str,
     status: str,
     prompt_version: str | None = None,
-    provider_id: int | None = None,
     provider: str | None = None,
     model: str | None = None,
     input_tokens: int = 0,
@@ -50,7 +49,6 @@ async def record(
 ) -> AIUsage:
     row = AIUsage(
         request_id=ctx.request_id,
-        provider_id=provider_id,
         provider=provider,
         model=model,
         task_key=task_key,

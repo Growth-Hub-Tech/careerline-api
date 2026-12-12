@@ -1,6 +1,8 @@
-"""AI tables: providers, configuration, prices, budgets, alerts and usage. Only app/ai/ writes them.
+"""AI tables: configuration, prices, budgets, alerts and usage. Only app/ai/ writes them.
 
-Provider API keys are stored encrypted (app/ai/secrets.py) and never leave the API.
+The provider's key lives only in the server's environment (OPENAI_API_KEY), never in a table.
+ai_providers and the provider_id columns are no longer used; they stay because migrations only
+add (a rollback to the previous release still finds them).
 """
 
 from datetime import datetime
@@ -35,7 +37,7 @@ USAGE_STATUSES = ("ok", "failed", "rejected", "refused_budget", "timeout", "unav
 
 
 class AIProvider(Base):
-    """One LLM provider account: OpenAI itself or an OpenAI-compatible service."""
+    """No longer used (keys live only in the server's environment); kept for the previous release."""
 
     __tablename__ = "ai_providers"
     __table_args__ = (

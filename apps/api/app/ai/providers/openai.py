@@ -1,5 +1,5 @@
-"""The OpenAI adapter, and the only module that imports the OpenAI SDK. The same adapter serves
-OpenAI-compatible providers (another base_url): see compatible.py.
+"""The OpenAI adapter, and the only module that imports the OpenAI SDK. Its key is the server's
+OPENAI_API_KEY.
 
 The SDK's own retries are off (max_retries=0): app/ai/gateway retries, within one deadline.
 """
@@ -47,17 +47,11 @@ def _normalise(error: Exception) -> ProviderError:
 class OpenAIProvider:
     kind = "openai"
 
-    def __init__(
-        self,
-        name: str,
-        api_key: str,
-        *,
-        base_url: str | None = None,
-        capabilities: Capabilities = OPENAI_CAPABILITIES,
-    ):
+    capabilities = OPENAI_CAPABILITIES
+
+    def __init__(self, name: str, api_key: str):
         self.name = name
-        self.capabilities = capabilities
-        self._client = sdk.OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
+        self._client = sdk.OpenAI(api_key=api_key, max_retries=0)
 
     def _response_format(self, request: ChatRequest) -> dict[str, Any] | None:
         if not request.json:
@@ -133,19 +127,6 @@ class OpenAIProvider:
         return EmbedResponse(
             vectors=[list(item.embedding) for item in response.data],
             input_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
-        )
-
-    def validate_credentials(self, model: str) -> None:
-        # One tiny real request: proves the key works and the model is available to it
-        self.chat(
-            ChatRequest(
-                model=model,
-                system="Answer with JSON only.",
-                prompt='Answer {"ok": true}',
-                max_tokens=10,
-                temperature=None,
-                timeout=20.0,
-            )
         )
 
     def balance(self) -> ProviderBalance | None:

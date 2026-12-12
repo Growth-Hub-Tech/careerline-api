@@ -1,5 +1,6 @@
-"""The admin area's AI settings (/admin/ai/*). Keys go in, never out: responses show only a
-key's last 4 characters. Every change is recorded in the audit log."""
+"""The admin area's AI settings (/admin/ai/*): models, tasks, prices, budgets, usage and
+balance. The provider's key is never here: it lives only in the server's environment
+(OPENAI_API_KEY). Every change is recorded in the audit log."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -23,10 +24,6 @@ from app.schemas.admin_ai import (
     AIConfigUpdate,
     AIPriceCreate,
     AIPriceOut,
-    AIProviderCreate,
-    AIProviderOut,
-    AIProviderUpdate,
-    AIProviderVerify,
     AITaskOut,
     AITaskUpdate,
     AIUsageReport,
@@ -43,64 +40,6 @@ def _actor(current: CurrentAdmin, request: Request) -> ai_admin.Actor:
     return ai_admin.Actor(current.admin.id, client_ip(request))
 
 
-def _provider(row) -> AIProviderOut:
-    return AIProviderOut.model_validate(row, from_attributes=True)
-
-
-@router.get("/providers", response_model=list[AIProviderOut], responses=errors(401, 403))
-async def list_providers(db: AsyncSession = DB):
-    return [_provider(row) for row in await ai_admin.list_providers(db)]
-
-
-@router.post(
-    "/providers",
-    status_code=201,
-    response_model=AIProviderOut,
-    responses=errors(401, 403, 409, 422),
-    description="Saves the provider with its key encrypted, then checks the key with one tiny "
-    "request: status says whether it worked.",
-)
-async def create_provider(
-    data: AIProviderCreate, request: Request, current: CurrentAdmin = ADMIN, db: AsyncSession = DB
-):
-    return _provider(await ai_admin.create_provider(db, _actor(current, request), data))
-
-
-@router.patch(
-    "/providers/{provider_id}",
-    response_model=AIProviderOut,
-    responses=errors(401, 403, 404, 409, 422),
-    description="A new key or address is checked again at once.",
-)
-async def update_provider(
-    data: AIProviderUpdate,
-    request: Request,
-    provider_id: int = Path(ge=1),
-    current: CurrentAdmin = ADMIN,
-    db: AsyncSession = DB,
-):
-    return _provider(
-        await ai_admin.update_provider(db, _actor(current, request), provider_id, data)
-    )
-
-
-@router.post(
-    "/providers/{provider_id}/verify",
-    response_model=AIProviderOut,
-    responses=errors(401, 403, 404, 422),
-)
-async def verify_provider(
-    data: AIProviderVerify,
-    request: Request,
-    provider_id: int = Path(ge=1),
-    current: CurrentAdmin = ADMIN,
-    db: AsyncSession = DB,
-):
-    return _provider(
-        await ai_admin.verify_provider(db, _actor(current, request), provider_id, data.model)
-    )
-
-
 @router.get("/config", response_model=AIConfigOut, responses=errors(401, 403))
 async def get_config(db: AsyncSession = DB):
     return await ai_admin.get_config(db)
@@ -109,8 +48,7 @@ async def get_config(db: AsyncSession = DB):
 @router.put(
     "/config",
     response_model=AIConfigOut,
-    responses=errors(401, 403, 404, 409, 422),
-    description="Only a verified provider can be active or fallback.",
+    responses=errors(401, 403, 422),
 )
 async def update_config(
     data: AIConfigUpdate, request: Request, current: CurrentAdmin = ADMIN, db: AsyncSession = DB

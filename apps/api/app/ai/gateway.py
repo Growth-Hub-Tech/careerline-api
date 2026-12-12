@@ -3,10 +3,10 @@ a provider, a key or a model.
 
 For every call the gateway:
 1. checks the input against the task's input schema;
-2. picks the provider and model from the admin's settings (app/ai/config.py);
+2. picks the model from the admin's settings (app/ai/config.py; the key is OPENAI_API_KEY);
 3. checks the spending limits (app/ai/guard.py), so a call over a hard limit is never made;
 4. calls the provider in a thread, retrying failures that may pass (timeouts, rate limits,
-   provider errors) with backoff, then the fallback provider/model, all within one deadline;
+   provider errors) with backoff, then the fallback model, all within one deadline;
 5. checks the answer against the task's output schema and its own check; an answer that fails
    is never returned;
 6. records one ai_usage row whatever happened, with tokens, estimated cost and latency, and
@@ -45,7 +45,7 @@ logger = get_logger(__name__)
 # One call, retries and fallback included, ends within this. Under the job runner's handler
 # timeout (240 s, app/jobs/runner.py), so a job is never killed mid-call.
 TASK_DEADLINE_SECONDS = 200.0
-# Tries per provider/model before moving to the fallback
+# Tries per model before moving to the fallback
 TRIES_PER_TARGET = 3
 BACKOFF_SECONDS = (1.0, 3.0)
 EMBED_TIMEOUT_SECONDS = 30.0
@@ -88,7 +88,7 @@ async def _record(*, charged: bool, ctx: AIContext, task_key: str, **fields: Any
 
 
 async def is_available(task_key: str) -> bool:
-    """Whether a provider is set up for the task and the task is on (budgets aside)."""
+    """Whether OPENAI_API_KEY is set and the task is on (budgets aside)."""
     try:
         async with AsyncSessionLocal() as db:
             await config.resolve(db, task_key)
@@ -120,14 +120,7 @@ async def _prepare(
             raise
         est_tokens = tokens.estimate(*est_text) + max_tokens
         primary = route.primary
-        est_cost = await cost.estimate(
-            db,
-            primary.provider_id,
-            primary.provider.kind,
-            primary.model,
-            est_tokens - max_tokens,
-            max_tokens,
-        )
+        est_cost = await cost.estimate(db, primary.model, est_tokens - max_tokens, max_tokens)
         try:
             await guard.check(db, ctx, task_key, est_tokens, est_cost)
         except AIBudgetExceededError:
@@ -137,7 +130,6 @@ async def _prepare(
                 task_key=task_key,
                 status="refused_budget",
                 prompt_version=prompt_version,
-                provider_id=primary.provider_id,
                 provider=primary.provider_name,
                 model=primary.model,
                 error_code="budget",
@@ -148,9 +140,7 @@ async def _prepare(
 
 async def _cost(target: config.Target, input_tokens: int, output_tokens: int) -> Decimal | None:
     async with AsyncSessionLocal() as db:
-        return await cost.estimate(
-            db, target.provider_id, target.provider.kind, target.model, input_tokens, output_tokens
-        )
+        return await cost.estimate(db, target.model, input_tokens, output_tokens)
 
 
 async def _call_with_retries(
@@ -234,7 +224,6 @@ async def run_task(
             ctx=ctx,
             task_key=task_key,
             status="timeout" if error.kind == "timeout" else "failed",
-            provider_id=route.primary.provider_id,
             provider=route.primary.provider_name,
             model=route.primary.model,
             error_code=error.kind,
@@ -244,7 +233,6 @@ async def run_task(
         raise AIUnavailableError(NO_ANSWER) from error
 
     who = {
-        "provider_id": target.provider_id,
         "provider": target.provider_name,
         "model": target.model,
         "input_tokens": response.input_tokens,
@@ -350,7 +338,6 @@ async def stream_task(
             status=status,
             error_code=error_code,
             prompt_version=task.version,
-            provider_id=target.provider_id,
             provider=target.provider_name,
             model=target.model,
             input_tokens=input_tokens,
@@ -387,9 +374,7 @@ async def embed_with_model(
             )
             raise
         est_tokens = tokens.estimate(*texts)
-        est_cost = await cost.estimate(
-            db, target.provider_id, target.provider.kind, target.model, est_tokens, 0
-        )
+        est_cost = await cost.estimate(db, target.model, est_tokens, 0)
         try:
             await guard.check(db, ctx, EMBEDDING_TASK, est_tokens, est_cost)
         except AIBudgetExceededError:
@@ -398,14 +383,12 @@ async def embed_with_model(
                 ctx=ctx,
                 task_key=EMBEDDING_TASK,
                 status="refused_budget",
-                provider_id=target.provider_id,
                 provider=target.provider_name,
                 model=target.model,
                 error_code="budget",
             )
             raise
     who = {
-        "provider_id": target.provider_id,
         "provider": target.provider_name,
         "model": target.model,
     }

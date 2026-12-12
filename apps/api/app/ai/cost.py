@@ -6,7 +6,7 @@ provider's bill. A model with no price on record costs None (shown as "unpriced"
 
 from decimal import Decimal
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.ai import AIModelPrice
@@ -14,20 +14,13 @@ from app.models.ai import AIModelPrice
 MILLION = Decimal(1_000_000)
 
 
-async def price_for(
-    db: AsyncSession, provider_id: int | None, provider_kind: str, model: str
-) -> AIModelPrice | None:
-    """The provider's own price for the model, else (for OpenAI) OpenAI's list price."""
-    conditions = [AIModelPrice.provider_id == provider_id] if provider_id is not None else []
-    if provider_kind == "openai":
-        conditions.append(AIModelPrice.provider_id.is_(None))
-    if not conditions:
-        return None
+async def price_for(db: AsyncSession, model: str) -> AIModelPrice | None:
+    """OpenAI's price for the model on record now."""
     return await db.scalar(
         select(AIModelPrice)
-        .where(AIModelPrice.model == model, or_(*conditions))
+        .where(AIModelPrice.model == model, AIModelPrice.provider_id.is_(None))
         .where(AIModelPrice.effective_from <= func.now())
-        .order_by(AIModelPrice.provider_id.is_(None), AIModelPrice.effective_from.desc())
+        .order_by(AIModelPrice.effective_from.desc())
         .limit(1)
     )
 
@@ -43,12 +36,7 @@ def calculate(price: AIModelPrice | None, input_tokens: int, output_tokens: int)
 
 
 async def estimate(
-    db: AsyncSession,
-    provider_id: int | None,
-    provider_kind: str,
-    model: str,
-    input_tokens: int,
-    output_tokens: int,
+    db: AsyncSession, model: str, input_tokens: int, output_tokens: int
 ) -> Decimal | None:
-    price = await price_for(db, provider_id, provider_kind, model)
+    price = await price_for(db, model)
     return calculate(price, input_tokens, output_tokens)

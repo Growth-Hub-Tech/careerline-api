@@ -52,7 +52,7 @@ async def test_a_call_returns_the_checked_answer_and_records_tokens_and_cost(db,
 
     assert result.output.explanation == "Lists keep their order."
     assert (result.provider, result.model, result.prompt_version) == (
-        "openai-env",
+        "openai",
         "gpt-4o-mini",
         "v1",
     )
