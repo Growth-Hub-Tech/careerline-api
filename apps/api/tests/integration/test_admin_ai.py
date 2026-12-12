@@ -16,7 +16,7 @@ from tests.ai_fakes import install_fake_ai
 from tests.integration.test_admin import ADMIN, browser, ready_admin, seeded  # noqa: F401
 
 AI = f"{ADMIN}/ai"
-KEY = "sk-live-very-secret-1234"
+KEY = "sk-live-very-secret-1234"  # gitleaks:allow (a fake key for the test)
 GOOD = json.dumps({"explanation": "Because."})
 
 

@@ -58,7 +58,7 @@ const provider = (overrides: Record<string, unknown> = {}) =>
     name: 'Main OpenAI',
     kind: 'openai',
     baseUrl: '',
-    apiKey: 'sk-test-1234567',
+    apiKey: 'sk-test-1234567', // gitleaks:allow (a fake key for the test)
     jsonSchema: true,
     streaming: true,
     embeddings: true,
