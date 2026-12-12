@@ -34,35 +34,12 @@ export type AdminPasswordChangeValues = z.infer<typeof adminPasswordChangeSchema
 // AI settings (/admin/ai/*). The API checks the same rules (app/schemas/admin_ai.py) and has
 // the final say; these give the admin the message before the request.
 const MODEL = /^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,99}$/;
-const PROVIDER_NAME = /^[A-Za-z0-9][A-Za-z0-9 ._-]*$/;
 
 export const aiModelSchema = z
   .string()
   .trim()
   .max(100, 'Use 100 characters or fewer')
   .refine((value) => value === '' || MODEL.test(value), 'Use a model name like gpt-4o-mini');
-
-export const aiProviderSchema = z
-  .object({
-    name: z
-      .string()
-      .trim()
-      .min(1, 'Name the provider')
-      .max(80, 'Use 80 characters or fewer')
-      .regex(PROVIDER_NAME, 'Use letters, digits, spaces, dots, dashes or underscores'),
-    kind: z.enum(['openai', 'compatible']),
-    baseUrl: z.string().trim(),
-    apiKey: z.string().trim().min(8, 'Paste the provider’s API key').max(500),
-    jsonSchema: z.boolean(),
-    streaming: z.boolean(),
-    embeddings: z.boolean(),
-  })
-  .refine(
-    (values) => values.kind === 'openai' || /^https:\/\/[^\s/]+\.[^\s]+$/.test(values.baseUrl),
-    { path: ['baseUrl'], message: 'Enter the provider’s https address' },
-  );
-
-export type AiProviderValues = z.infer<typeof aiProviderSchema>;
 
 export const aiBudgetSchema = z
   .object({

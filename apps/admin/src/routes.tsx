@@ -1,7 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { AdminLayout } from './components/AdminLayout';
 import { CHANGE_PASSWORD_PATH, RequireAdmin } from './components/RequireAdmin';
-import { AiProviders } from './pages/AiProviders';
 import { AiSettings } from './pages/AiSettings';
 import { AiUsage } from './pages/AiUsage';
 import { AuditLog } from './pages/AuditLog';
@@ -25,7 +24,6 @@ export const routes: RouteObject[] = [
           { index: true, element: <Navigate to="/feature-flags" replace /> },
           { path: '/feature-flags', element: <FeatureFlags /> },
           { path: '/audit-log', element: <AuditLog /> },
-          { path: '/ai/providers', element: <AiProviders /> },
           { path: '/ai/settings', element: <AiSettings /> },
           { path: '/ai/usage', element: <AiUsage /> },
           { path: '/question-bank', element: <QuestionBank /> },

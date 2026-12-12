@@ -7,7 +7,6 @@ import {
   type AIConfig,
   type AIConfigUpdate,
   type AIPrice,
-  type AIProvider,
   type AITask,
   type AITaskUpdate,
 } from '@careerline/shared';
@@ -18,7 +17,6 @@ import { Button } from '@careerline/ui/Button';
 import { Checkbox } from '@careerline/ui/Checkbox';
 import { QueryState } from '@careerline/ui/PageState';
 import { Section } from '@careerline/ui/Section';
-import { Select } from '@careerline/ui/Select';
 import { Table, type TableColumn } from '@careerline/ui/Table';
 import { TextField } from '@careerline/ui/TextField';
 import { adminKeys, adminQueries, apiPost, apiPut } from '../lib/api';
@@ -32,27 +30,10 @@ const refresh = () =>
 
 const orNull = (text: string) => text.trim() || null;
 
-const providerOptions = (providers: readonly AIProvider[], none: string) => [
-  { value: '', label: none },
-  ...providers.map((p) => ({
-    value: String(p.id),
-    label: p.status === 'verified' ? p.name : `${p.name} (key not working)`,
-    disabled: p.status !== 'verified',
-  })),
-];
-
-const ConfigForm = ({
-  config,
-  providers,
-}: {
-  config: AIConfig;
-  providers: readonly AIProvider[];
-}) => {
+const ConfigForm = ({ config }: { config: AIConfig }) => {
   const [values, setValues] = useState({
-    active: config.active_provider_id ? String(config.active_provider_id) : '',
     defaultModel: config.default_model ?? '',
     embeddingModel: config.embedding_model ?? '',
-    fallback: config.fallback_provider_id ? String(config.fallback_provider_id) : '',
     fallbackModel: config.fallback_model ?? '',
   });
   const [problem, setProblem] = useState<string>();
@@ -71,33 +52,27 @@ const ConfigForm = ({
     }
     setProblem(undefined);
     save.mutate({
-      active_provider_id: values.active ? Number(values.active) : null,
       default_model: orNull(values.defaultModel),
       embedding_model: orNull(values.embeddingModel),
-      fallback_provider_id: values.fallback ? Number(values.fallback) : null,
       fallback_model: orNull(values.fallbackModel),
     });
   };
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      {!config.secrets_key_set && (
+      {config.environment_key_set ? (
+        <Alert variant="info">
+          AI uses OpenAI with the key set on the server (OPENAI_API_KEY). The key is never shown
+          here.
+        </Alert>
+      ) : (
         <Alert variant="warning">
-          AI_SECRETS_KEY isn’t set on the server, so provider keys can’t be saved.
+          OPENAI_API_KEY isn’t set on the server, so AI is off. Set it in the server’s environment.
         </Alert>
       )}
       {problem && <Alert variant="error">{problem}</Alert>}
       {save.isError && <Alert variant="error">{describeError(save.error)}</Alert>}
       {save.isSuccess && <Alert variant="success">Saved. New AI requests use these now.</Alert>}
-      <Select
-        label="Active provider"
-        value={values.active}
-        options={providerOptions(
-          providers,
-          config.environment_key_set ? 'The server’s OPENAI_API_KEY' : 'None (AI is off)',
-        )}
-        onChange={(event) => setValues({ ...values, active: event.target.value })}
-      />
       <TextField
         label="Default model"
         value={values.defaultModel}
@@ -111,17 +86,10 @@ const ConfigForm = ({
         placeholder="text-embedding-3-small"
         onChange={(event) => setValues({ ...values, embeddingModel: event.target.value })}
       />
-      <Select
-        label="Fallback provider"
-        value={values.fallback}
-        options={providerOptions(providers, 'None')}
-        hint="Tried when the active provider keeps failing"
-        onChange={(event) => setValues({ ...values, fallback: event.target.value })}
-      />
       <TextField
         label="Fallback model"
         value={values.fallbackModel}
-        hint="On the fallback provider, or on the active one when there is no fallback provider"
+        hint="Tried when the default model keeps failing"
         onChange={(event) => setValues({ ...values, fallbackModel: event.target.value })}
       />
       <Button type="submit" fullWidth={false} className="self-start" isLoading={save.isPending}>
@@ -131,17 +99,8 @@ const ConfigForm = ({
   );
 };
 
-const TaskForm = ({
-  task,
-  providers,
-  onDone,
-}: {
-  task: AITask;
-  providers: readonly AIProvider[];
-  onDone: () => void;
-}) => {
+const TaskForm = ({ task, onDone }: { task: AITask; onDone: () => void }) => {
   const [values, setValues] = useState({
-    provider: task.provider_id ? String(task.provider_id) : '',
     model: task.model ?? '',
     temperature: task.temperature ?? '',
     maxTokens: task.max_output_tokens ? String(task.max_output_tokens) : '',
@@ -171,7 +130,6 @@ const TaskForm = ({
     }
     setProblem(undefined);
     save.mutate({
-      provider_id: values.provider ? Number(values.provider) : null,
       model: orNull(values.model),
       temperature: temperature || null,
       max_output_tokens: values.maxTokens ? Number(values.maxTokens) : null,
@@ -183,12 +141,6 @@ const TaskForm = ({
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {problem && <Alert variant="error">{problem}</Alert>}
       {save.isError && <Alert variant="error">{describeError(save.error)}</Alert>}
-      <Select
-        label="Provider"
-        value={values.provider}
-        options={providerOptions(providers, 'The active provider')}
-        onChange={(event) => setValues({ ...values, provider: event.target.value })}
-      />
       <TextField
         label="Model"
         value={values.model}
@@ -281,11 +233,9 @@ const PriceForm = () => {
 
 export const AiSettings = () => {
   const config = useQuery(adminQueries.aiConfig());
-  const providers = useQuery(adminQueries.aiProviders());
   const tasks = useQuery(adminQueries.aiTasks());
   const prices = useQuery(adminQueries.aiPrices());
   const [editing, setEditing] = useState<AITask>();
-  const providerList = providers.data ?? [];
 
   const taskColumns: readonly TableColumn<AITask>[] = [
     {
@@ -331,14 +281,6 @@ export const AiSettings = () => {
 
   const priceColumns: readonly TableColumn<AIPrice>[] = [
     { key: 'model', header: 'Model', render: (p) => <code>{p.model}</code> },
-    {
-      key: 'who',
-      header: 'For',
-      render: (p) =>
-        p.provider_id
-          ? (providerList.find((x) => x.id === p.provider_id)?.name ?? `Provider ${p.provider_id}`)
-          : 'Every OpenAI provider',
-    },
     { key: 'input', header: 'Input $/M', align: 'right', render: (p) => p.input_per_mtok },
     { key: 'output', header: 'Output $/M', align: 'right', render: (p) => p.output_per_mtok },
     { key: 'from', header: 'From', render: (p) => formatDate(p.effective_from) },
@@ -349,18 +291,18 @@ export const AiSettings = () => {
       <header className="flex flex-col gap-2">
         <h1 className="font-heading text-[28px] font-bold text-fg">AI settings</h1>
         <p className="max-w-[70ch] text-[15px] text-fg-muted">
-          Which provider and model answer each AI task. Changes apply to the next request and are in
-          the audit log. The prices are CareerLine’s own records, used to estimate costs.
+          Which OpenAI model answers each AI task. Changes apply to the next request and are in the
+          audit log. The prices are CareerLine’s own records, used to estimate costs.
         </p>
       </header>
       <Section title="Platform">
         <QueryState query={config} loadingTitle="Loading the settings">
-          {(data) => <ConfigForm config={data} providers={providerList} />}
+          {(data) => <ConfigForm config={data} />}
         </QueryState>
       </Section>
       {editing && (
         <Section title={`Change ${editing.task_key}`}>
-          <TaskForm task={editing} providers={providerList} onDone={() => setEditing(undefined)} />
+          <TaskForm task={editing} onDone={() => setEditing(undefined)} />
         </Section>
       )}
       <Section title="Tasks">

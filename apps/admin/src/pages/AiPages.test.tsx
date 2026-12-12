@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
@@ -12,18 +12,12 @@ const ADMIN = {
   last_login_at: null,
   must_change_password: false,
 };
-const PROVIDER = {
-  id: 3,
-  name: 'Main',
-  kind: 'openai',
-  base_url: null,
-  key_last4: 'wxyz',
-  capabilities: { json_schema: true, streaming: true, embeddings: true },
-  status: 'verified',
-  verified_at: '2026-12-12T09:00:00Z',
-  last_error: null,
-  created_at: '2026-12-12T09:00:00Z',
-  updated_at: '2026-12-12T09:00:00Z',
+const CONFIG = {
+  default_model: null,
+  embedding_model: null,
+  fallback_model: null,
+  environment_key_set: true,
+  updated_at: null,
 };
 
 const open = (path: string) =>
@@ -39,52 +33,39 @@ afterEach(() => {
 });
 
 describe('the AI pages', () => {
-  it('adds a provider, sending the key once and showing only its last four characters', async () => {
-    let providers: unknown[] = [];
+  it('says the key is on the server and saves only the models', async () => {
     const calls = fakeApi({
       'GET /admin/me': () => ({ data: ADMIN }),
-      'GET /admin/ai/providers': () => ({ data: providers }),
-      'POST /admin/ai/providers': () => {
-        providers = [PROVIDER];
-        return { status: 201, data: PROVIDER };
-      },
+      'GET /admin/ai/config': () => ({ data: CONFIG }),
+      'PUT /admin/ai/config': () => ({ data: { ...CONFIG, default_model: 'gpt-4.1-mini' } }),
+      'GET /admin/ai/tasks': () => ({ data: [] }),
+      'GET /admin/ai/prices': () => ({ data: [] }),
     });
-    open('/ai/providers');
+    open('/ai/settings');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'New provider' }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Main');
-    await userEvent.type(screen.getByLabelText('API key'), 'sk-test-abcdefwxyz');
-    await userEvent.click(screen.getByRole('button', { name: 'Save and check the key' }));
+    expect(await screen.findByText(/key set on the server \(OPENAI_API_KEY\)/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/provider/i)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Default model'), 'gpt-4.1-mini');
+    await userEvent.click(screen.getByRole('button', { name: 'Save settings' }));
 
-    const table = await screen.findByRole('table', { name: 'AI providers' });
-    expect(await within(table).findByText('••••wxyz')).toBeInTheDocument();
-    expect(within(table).getByText('Key works')).toBeInTheDocument();
-    expect(screen.queryByText(/sk-test-abcdefwxyz/)).not.toBeInTheDocument();
-    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
-      name: 'Main',
-      kind: 'openai',
-      api_key: 'sk-test-abcdefwxyz',
-      base_url: null,
-      capabilities: { json_schema: false, streaming: false, embeddings: false },
+    expect(await screen.findByText(/Saved\./)).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'PUT')?.body).toEqual({
+      default_model: 'gpt-4.1-mini',
+      embedding_model: null,
+      fallback_model: null,
     });
   });
 
-  it('refuses a compatible provider without an https address before calling the API', async () => {
-    const calls = fakeApi({
+  it('warns when the server has no OpenAI key', async () => {
+    fakeApi({
       'GET /admin/me': () => ({ data: ADMIN }),
-      'GET /admin/ai/providers': () => ({ data: [] }),
+      'GET /admin/ai/config': () => ({ data: { ...CONFIG, environment_key_set: false } }),
+      'GET /admin/ai/tasks': () => ({ data: [] }),
+      'GET /admin/ai/prices': () => ({ data: [] }),
     });
-    open('/ai/providers');
+    open('/ai/settings');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'New provider' }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Local');
-    await userEvent.selectOptions(screen.getByLabelText('Kind'), 'compatible');
-    await userEvent.type(screen.getByLabelText('Address'), 'http://llm.example.com/v1');
-    await userEvent.type(screen.getByLabelText('API key'), 'a-long-enough-key');
-    await userEvent.click(screen.getByRole('button', { name: 'Save and check the key' }));
-
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(calls.some((call) => call.method === 'POST')).toBe(false);
+    expect(await screen.findByText(/OPENAI_API_KEY isn’t set on the server/)).toBeInTheDocument();
   });
 
   it('keeps the provider’s own credit apart from CareerLine’s estimate', async () => {

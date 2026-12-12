@@ -4,7 +4,6 @@ import { Outlet } from 'react-router-dom';
 import {
   LuChartColumn,
   LuFlag,
-  LuKeyRound,
   LuLibrary,
   LuLogOut,
   LuMoon,
@@ -30,7 +29,6 @@ const NAVIGATION: readonly SideNavGroup[] = [
   {
     label: 'AI',
     items: [
-      { to: '/ai/providers', label: 'Providers', icon: <LuKeyRound size={18} /> },
       { to: '/ai/settings', label: 'Settings', icon: <LuSlidersHorizontal size={18} /> },
       { to: '/ai/usage', label: 'Usage and budgets', icon: <LuChartColumn size={18} /> },
     ],

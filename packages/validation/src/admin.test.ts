@@ -3,7 +3,6 @@ import {
   adminSignInSchema,
   aiBudgetSchema,
   aiModelSchema,
-  aiProviderSchema,
   bankEditSchema,
   bankFillSchema,
 } from './admin';
@@ -50,31 +49,6 @@ describe('adminPasswordChangeSchema', () => {
     const result = change(overrides);
     expect(result.success).toBe(false);
     expect(result.error?.issues.map((issue) => issue.path[0])).toContain(field);
-  });
-});
-
-const provider = (overrides: Record<string, unknown> = {}) =>
-  aiProviderSchema.safeParse({
-    name: 'Main OpenAI',
-    kind: 'openai',
-    baseUrl: '',
-    apiKey: 'sk-test-1234567', // gitleaks:allow (a fake key for the test)
-    jsonSchema: true,
-    streaming: true,
-    embeddings: true,
-    ...overrides,
-  });
-
-describe('aiProviderSchema', () => {
-  it('needs a name and a key; a compatible provider needs an https address', () => {
-    expect(provider().success).toBe(true);
-    expect(provider({ apiKey: 'short' }).success).toBe(false);
-    expect(provider({ name: '!bad' }).success).toBe(false);
-    expect(provider({ kind: 'compatible' }).success).toBe(false);
-    expect(provider({ kind: 'compatible', baseUrl: 'http://llm.example.com' }).success).toBe(false);
-    expect(provider({ kind: 'compatible', baseUrl: 'https://llm.example.com/v1' }).success).toBe(
-      true,
-    );
   });
 });
 

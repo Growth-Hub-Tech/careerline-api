@@ -143,10 +143,7 @@ export interface paths {
     };
     /** Get Config */
     get: operations['get_config_api_v1_admin_ai_config_get'];
-    /**
-     * Update Config
-     * @description Only a verified provider can be active or fallback.
-     */
+    /** Update Config */
     put: operations['update_config_api_v1_admin_ai_config_put'];
     post?: never;
     delete?: never;
@@ -170,64 +167,6 @@ export interface paths {
      * @description A model's price from now on. Earlier usage keeps the cost it was recorded with.
      */
     post: operations['add_price_api_v1_admin_ai_prices_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/ai/providers': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Providers */
-    get: operations['list_providers_api_v1_admin_ai_providers_get'];
-    put?: never;
-    /**
-     * Create Provider
-     * @description Saves the provider with its key encrypted, then checks the key with one tiny request: status says whether it worked.
-     */
-    post: operations['create_provider_api_v1_admin_ai_providers_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/ai/providers/{provider_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Update Provider
-     * @description A new key or address is checked again at once.
-     */
-    patch: operations['update_provider_api_v1_admin_ai_providers__provider_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/admin/ai/providers/{provider_id}/verify': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Verify Provider */
-    post: operations['verify_provider_api_v1_admin_ai_providers__provider_id__verify_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2792,44 +2731,31 @@ export interface components {
     };
     /** AIConfigOut */
     AIConfigOut: {
-      /**
-       * Active Provider Id
-       * @description None: the server's OPENAI_API_KEY is used, when set
-       */
-      active_provider_id: number | null;
       /** Default Model */
       default_model: string | null;
       /** Embedding Model */
       embedding_model: string | null;
       /**
        * Environment Key Set
-       * @description Whether OPENAI_API_KEY is set on the server
+       * @description Whether OPENAI_API_KEY is set on the server; AI answers only when it is
        */
       environment_key_set: boolean;
-      /** Fallback Model */
-      fallback_model: string | null;
-      /** Fallback Provider Id */
-      fallback_provider_id: number | null;
       /**
-       * Secrets Key Set
-       * @description Whether AI_SECRETS_KEY is set, so provider keys can be saved
+       * Fallback Model
+       * @description Tried when the default model fails
        */
-      secrets_key_set: boolean;
+      fallback_model: string | null;
       /** Updated At */
       updated_at: string | null;
     };
     /** AIConfigUpdate */
     AIConfigUpdate: {
-      /** Active Provider Id */
-      active_provider_id?: number | null;
       /** Default Model */
       default_model?: string | null;
       /** Embedding Model */
       embedding_model?: string | null;
       /** Fallback Model */
       fallback_model?: string | null;
-      /** Fallback Provider Id */
-      fallback_provider_id?: number | null;
     };
     /** AIInsight */
     AIInsight: {
@@ -2849,8 +2775,6 @@ export interface components {
       model: string;
       /** Output Per Mtok */
       output_per_mtok: number | string;
-      /** Provider Id */
-      provider_id?: number | null;
     };
     /** AIPriceOut */
     AIPriceOut: {
@@ -2870,101 +2794,6 @@ export interface components {
       model: string;
       /** Output Per Mtok */
       output_per_mtok: string;
-      /**
-       * Provider Id
-       * @description None: OpenAI's list price, for every OpenAI provider
-       */
-      provider_id: number | null;
-    };
-    /** AIProviderCreate */
-    AIProviderCreate: {
-      /** Api Key */
-      api_key: string;
-      /**
-       * Base Url
-       * @description Required for compatible; https only
-       */
-      base_url?: string | null;
-      /**
-       * @default {
-       *       "embeddings": false,
-       *       "json_schema": false,
-       *       "streaming": false
-       *     }
-       */
-      capabilities: components['schemas']['ProviderCapabilities'];
-      /**
-       * Kind
-       * @enum {string}
-       */
-      kind: 'openai' | 'compatible';
-      /** Name */
-      name: string;
-      /**
-       * Verify Model
-       * @description The model the key is checked with (default: the platform's default model)
-       */
-      verify_model?: string | null;
-    };
-    /** AIProviderOut */
-    AIProviderOut: {
-      /** Base Url */
-      base_url: string | null;
-      capabilities: components['schemas']['ProviderCapabilities'];
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /** Id */
-      id: number;
-      /**
-       * Key Last4
-       * @description The key's last 4 characters; the key itself is never shown
-       */
-      key_last4: string;
-      /**
-       * Kind
-       * @enum {string}
-       */
-      kind: 'openai' | 'compatible';
-      /** Last Error */
-      last_error: string | null;
-      /** Name */
-      name: string;
-      /**
-       * Status
-       * @description Only a verified provider answers AI requests
-       * @enum {string}
-       */
-      status: 'unverified' | 'verified' | 'failed';
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string;
-      /** Verified At */
-      verified_at: string | null;
-    };
-    /** AIProviderUpdate */
-    AIProviderUpdate: {
-      /**
-       * Api Key
-       * @description A new key; the provider is checked again with it
-       */
-      api_key?: string | null;
-      /** Base Url */
-      base_url?: string | null;
-      capabilities?: components['schemas']['ProviderCapabilities'] | null;
-      /** Name */
-      name?: string | null;
-      /** Verify Model */
-      verify_model?: string | null;
-    };
-    /** AIProviderVerify */
-    AIProviderVerify: {
-      /** Model */
-      model?: string | null;
     };
     /**
      * AIReport
@@ -3008,8 +2837,6 @@ export interface components {
       model: string | null;
       /** Prompt Version */
       prompt_version: string;
-      /** Provider Id */
-      provider_id: number | null;
       /** Task Key */
       task_key: string;
       /** Temperature */
@@ -3026,8 +2853,6 @@ export interface components {
       max_output_tokens?: number | null;
       /** Model */
       model?: string | null;
-      /** Provider Id */
-      provider_id?: number | null;
       /** Temperature */
       temperature?: number | string | null;
     };
@@ -3376,18 +3201,6 @@ export interface components {
     /** ApiResponse[AIPriceOut] */
     ApiResponse_AIPriceOut_: {
       data?: components['schemas']['AIPriceOut'] | null;
-      /** Message */
-      message?: string | null;
-      /**
-       * Success
-       * @default true
-       * @constant
-       */
-      success: true;
-    };
-    /** ApiResponse[AIProviderOut] */
-    ApiResponse_AIProviderOut_: {
-      data?: components['schemas']['AIProviderOut'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -4256,19 +4069,6 @@ export interface components {
     ApiResponse_list_AIPriceOut__: {
       /** Data */
       data?: components['schemas']['AIPriceOut'][] | null;
-      /** Message */
-      message?: string | null;
-      /**
-       * Success
-       * @default true
-       * @constant
-       */
-      success: true;
-    };
-    /** ApiResponse[list[AIProviderOut]] */
-    ApiResponse_list_AIProviderOut__: {
-      /** Data */
-      data?: components['schemas']['AIProviderOut'][] | null;
       /** Message */
       message?: string | null;
       /**
@@ -6686,25 +6486,6 @@ export interface components {
        */
       provider_type: 'incubate' | 'partner';
     };
-    /** ProviderCapabilities */
-    ProviderCapabilities: {
-      /**
-       * Embeddings
-       * @default false
-       */
-      embeddings: boolean;
-      /**
-       * Json Schema
-       * @description Can constrain answers to a JSON schema
-       * @default false
-       */
-      json_schema: boolean;
-      /**
-       * Streaming
-       * @default false
-       */
-      streaming: boolean;
-    };
     /** ProviderReportedBalance */
     ProviderReportedBalance: {
       /** Available */
@@ -8112,24 +7893,6 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Conflict: e.g. this attempt was already submitted */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
       /** @description Validation error: the request body or parameters are invalid (see details) */
       422: {
         headers: {
@@ -8199,237 +7962,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiResponse_AIPriceOut_'];
-        };
-      };
-      /** @description Not logged in: missing, invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Not allowed: e.g. this belongs to another person */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Validation error: the request body or parameters are invalid (see details) */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
-  list_providers_api_v1_admin_ai_providers_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponse_list_AIProviderOut__'];
-        };
-      };
-      /** @description Not logged in: missing, invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Not allowed: e.g. this belongs to another person */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
-  create_provider_api_v1_admin_ai_providers_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AIProviderCreate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponse_AIProviderOut_'];
-        };
-      };
-      /** @description Not logged in: missing, invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Not allowed: e.g. this belongs to another person */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Conflict: e.g. this attempt was already submitted */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Validation error: the request body or parameters are invalid (see details) */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
-  update_provider_api_v1_admin_ai_providers__provider_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        provider_id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AIProviderUpdate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponse_AIProviderOut_'];
-        };
-      };
-      /** @description Not logged in: missing, invalid or expired token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Not allowed: e.g. this belongs to another person */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Conflict: e.g. this attempt was already submitted */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-      /** @description Validation error: the request body or parameters are invalid (see details) */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponse'];
-        };
-      };
-    };
-  };
-  verify_provider_api_v1_admin_ai_providers__provider_id__verify_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        provider_id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AIProviderVerify'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponse_AIProviderOut_'];
         };
       };
       /** @description Not logged in: missing, invalid or expired token */

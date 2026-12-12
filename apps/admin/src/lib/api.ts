@@ -10,7 +10,6 @@ import {
   type AIBudget,
   type AIConfig,
   type AIPrice,
-  type AIProvider,
   type AITask,
   type AIUsageReport,
   type AuditEntryPage,
@@ -28,7 +27,7 @@ export const adminKeys = {
   me: ['admin', 'me'] as const,
   featureFlags: ['admin', 'feature-flags'] as const,
   auditLog: (filters: AuditLogFilters) => ['admin', 'audit-log', filters] as const,
-  // Every AI answer: one change can move several (a provider's status, the tasks' effective model)
+  // Every AI answer: one change can move several (a model setting moves the tasks' effective model)
   ai: ['admin', 'ai'] as const,
   // Every question bank answer: an edit or approval changes lists, counts and the detail
   bank: ['admin', 'question-bank'] as const,
@@ -86,12 +85,6 @@ export const adminQueries = {
       queryKey: adminKeys.featureFlags,
       queryFn: ({ signal }) =>
         apiGet<AdminFeatureFlag[]>(API_ROUTES.admin.featureFlags, { signal }),
-    }),
-
-  aiProviders: () =>
-    queryOptions({
-      queryKey: [...adminKeys.ai, 'providers'],
-      queryFn: ({ signal }) => apiGet<AIProvider[]>(API_ROUTES.admin.ai.providers, { signal }),
     }),
 
   aiConfig: () =>

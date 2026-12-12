@@ -23,9 +23,6 @@ export const API_ROUTES = {
     featureFlag: (key: string) => `/admin/feature-flags/${segment(key)}`,
     auditLog: '/admin/audit-log',
     ai: {
-      providers: '/admin/ai/providers',
-      provider: (providerId: number) => `/admin/ai/providers/${providerId}`,
-      verifyProvider: (providerId: number) => `/admin/ai/providers/${providerId}/verify`,
       config: '/admin/ai/config',
       tasks: '/admin/ai/tasks',
       task: (taskKey: string) => `/admin/ai/tasks/${segment(taskKey)}`,
