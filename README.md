@@ -2,18 +2,18 @@
 
 CareerLine AI: skill tests, proficiency levels, results and learning paths for individuals and organisations. This repository holds every part of it.
 
-| Path                         | What                                             | Stack                                                  | Deployed to                                              |
-| ---------------------------- | ------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------- |
-| `apps/api`                   | The API and background worker                    | Python 3.13, FastAPI, SQLAlchemy, Alembic, Postgres 16 | DigitalOcean Droplet (Docker Compose), from `main`       |
-| `apps/web`                   | The website: sign-in, dashboards, tests, results | React 19, Vite, Tailwind 4, TanStack Query             | Netlify site `app-careerline.netlify.app`, from `main`   |
-| `apps/landing`               | The landing pages, prerendered to static HTML    | React 19, Vite, Tailwind 4 (no router, no API calls)   | Netlify site `career-line.netlify.app`, from `main`      |
-| `apps/admin`                 | The admin area for CareerLine staff              | React 19, Vite, Tailwind 4, TanStack Query (dark mode) | Netlify site `admin-careerline.netlify.app`, from `main` |
-| `packages/ui`                | Design tokens, light/dark theme, components      | React, Tailwind 4 (TypeScript source, no build step)   |                                                          |
-| `packages/shared`            | API client, routes, API types, format helpers    | TypeScript (source, no build step)                     |                                                          |
-| `packages/validation`        | Zod form schemas (the API stays the authority)   | TypeScript, Zod 4 (source, no build step)              |                                                          |
-| `packages/config/eslint`     | Shared ESLint rules                              |                                                        |                                                          |
-| `packages/config/prettier`   | Shared Prettier settings                         |                                                        |                                                          |
-| `packages/config/typescript` | Shared TypeScript settings                       |                                                        |                                                          |
+| Path                         | What                                             | Stack                                                  | Deployed to                                                     |
+| ---------------------------- | ------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------------------- |
+| `apps/api`                   | The API and background worker                    | Python 3.13, FastAPI, SQLAlchemy, Alembic, Postgres 16 | DigitalOcean Droplet (Docker Compose), from `main`              |
+| `apps/web`                   | The website: sign-in, dashboards, tests, results | React 19, Vite, Tailwind 4, TanStack Query             | Netlify site `app-careerline.netlify.app`, from `main`          |
+| `apps/landing`               | The landing pages, prerendered to static HTML    | React 19, Vite, Tailwind 4 (no router, no API calls)   | Served on the app's address; built by `career-line.netlify.app` |
+| `apps/admin`                 | The admin area for CareerLine staff              | React 19, Vite, Tailwind 4, TanStack Query (dark mode) | Netlify site `admin-careerline.netlify.app`, from `main`        |
+| `packages/ui`                | Design tokens, light/dark theme, components      | React, Tailwind 4 (TypeScript source, no build step)   |                                                                 |
+| `packages/shared`            | API client, routes, API types, format helpers    | TypeScript (source, no build step)                     |                                                                 |
+| `packages/validation`        | Zod form schemas (the API stays the authority)   | TypeScript, Zod 4 (source, no build step)              |                                                                 |
+| `packages/config/eslint`     | Shared ESLint rules                              |                                                        |                                                                 |
+| `packages/config/prettier`   | Shared Prettier settings                         |                                                        |                                                                 |
+| `packages/config/typescript` | Shared TypeScript settings                       |                                                        |                                                                 |
 
 Turborepo runs the tasks and pnpm manages the JavaScript packages. The API stays pure Python: `apps/api/package.json` only lets `turbo` and `make` run its Python tools. Its Docker image contains no Node code.
 
@@ -85,14 +85,14 @@ Use pnpm directly with filters: `pnpm --filter @careerline/web test:watch`, or `
   - Package directory: `apps/web`
   - Production branch: `main`
 
-  It proxies `/api` to the server, so the sign-in cookie stays on the app's address, and redirects the landing pages (`/`, `/how-it-works`, the audience pages, `/help`, `/privacy`, `/terms`, `/contact`) to the landing site. An API-only commit doesn't rebuild the site (`turbo-ignore`). To roll back, publish the previous deploy in Netlify.
+  It proxies `/api` to the server, so the sign-in cookie stays on the app's address, and serves the landing pages (`/`, `/how-it-works`, the audience pages, `/help`, `/privacy`, `/terms`, `/contact`) from the landing site on the same address, so the landing pages send a signed-in visitor to their dashboard. An API-only commit doesn't rebuild the site (`turbo-ignore`). To roll back, publish the previous deploy in Netlify.
 
 - **Landing pages:** Netlify builds `apps/landing` (`apps/landing/netlify.toml`) into the site `career-line.netlify.app`. Site settings:
   - Base directory: the repo root
   - Package directory: `apps/landing`
   - Production branch: `main`
 
-  Every path it has no page for (sign-in, sign-up, pricing, invitation and referral links) redirects to the app. Deploy the landing site before a website deploy that redirects a new path to it. To roll back, publish the previous deploy in Netlify.
+  Its pages are built into `/_landing/pages/`, which the app serves. Every other path (the pages' public addresses, sign-in, sign-up, pricing, invitation and referral links) redirects to the same path on the app's address. Deploy the landing site before a website deploy that serves a new page from it. To roll back, publish the previous deploy in Netlify.
 
 - **Admin:** Netlify builds `apps/admin` (`apps/admin/netlify.toml`) into the site `admin-careerline.netlify.app`. Site settings:
   - Base directory: the repo root
