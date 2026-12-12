@@ -575,7 +575,7 @@ export interface paths {
     get?: never;
     /**
      * Save Answer
-     * @description Saves (or with selected [] clears) one answer. 409: already submitted, or more than one option for a question that takes one.
+     * @description Saves (or, with selected [] or an empty response, clears) one answer: option indexes for a choice question, a response for a written one. 409: already submitted; 409 invalid_answer: the answer does not fit the question (more than one option for a question that takes one, a written answer to a choice question, too long).
      */
     put: operations['save_answer_api_v1_assessment_attempts__attempt_id__answers_put'];
     post?: never;
@@ -596,7 +596,7 @@ export interface paths {
     put?: never;
     /**
      * Submit Attempt
-     * @description Submits and scores it (submitting twice is fine).
+     * @description Submits and scores it (submitting twice is fine: the second gets the first result). With written answers, evaluation_status is pending_evaluation and the score follows once they are graded.
      */
     post: operations['submit_attempt_api_v1_assessment_attempts__attempt_id__submit_post'];
     delete?: never;
@@ -653,7 +653,7 @@ export interface paths {
     put?: never;
     /**
      * Start Test Attempt
-     * @description Starts the adaptive test of a skill and returns its first question, or resumes the test already in progress for that skill (resumed: true, the same question). The person's level (last result in the skill, else years of experience, else JUNIOR) sets the first question's level, total_questions and expires_at: BEGINNER 12 questions at 60s each, JUNIOR 14 at 53s, MID 16 at 47s, ADVANCED 18 at 40s. Harder after a right answer and easier after a wrong one. declared_level: the level the person claims (BEGINNER, JUNIOR, MID or ADVANCED); it is kept and shown next to the assessed level, never used to pick questions or score (an unknown value is ignored). 409 skill_not_ready: the skill cannot be tested yet. A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 payment_required without enough credits (see GET /tests/{test_id}/access).
+     * @description Starts the adaptive test of a skill and returns its first question, or resumes the test already in progress for that skill (resumed: true, the same question). The person's level (last result in the skill, else declared_level, else years of experience, else JUNIOR) sets the first question's level, total_questions and expires_at: BEGINNER 12 questions at 60s each, JUNIOR 14 at 53s, MID 16 at 47s, ADVANCED 18 at 40s. Harder after a right answer and easier after a wrong one. declared_level: the level the person claims (BEGINNER, JUNIOR, MID or ADVANCED); it is kept and shown next to the assessed level, and starts a first test in the skill at that level, but never scores: the level awarded comes from the answers alone (an unknown value is ignored). 409 skill_not_ready: the skill cannot be tested yet. A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 payment_required without enough credits (see GET /tests/{test_id}/access).
      */
     post: operations['start_test_attempt_api_v1_attempts_start_post'];
     delete?: never;
@@ -1448,6 +1448,26 @@ export interface paths {
      * @description Starts writing the draft's questions with AI (replacing its questions). Poll the version until generation_status is idle (generation_error then says if some are missing) or failed. 409 version_locked: only a draft changes; clone the version into a new draft to edit it.
      */
     post: operations['generate_questions_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__generate_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preview Version
+     * @description The version as a candidate will see it: the questions and how to answer them, never the answer key, rubric or explanation.
+     */
+    get: operations['preview_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__preview_get'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3216,6 +3236,24 @@ export interface components {
        */
       new_password: string;
     };
+    /**
+     * AnswerEvaluation
+     * @description How a written answer was graded. The AI judged each rubric criterion; the points come
+     *     from the rubric. Evidence for review, not a final verdict.
+     */
+    AnswerEvaluation: {
+      /** Criteria */
+      criteria?: components['schemas']['CriterionJudgement'][];
+      /** Feedback */
+      feedback?: string | null;
+      /** Method */
+      method?: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'graded' | 'pending' | 'failed';
+    };
     /** AnswerItem */
     AnswerItem: {
       /** Question Id */
@@ -3235,10 +3273,17 @@ export interface components {
       /** Question Id */
       question_id: number;
       /**
+       * Response
+       * @description Written formats: {text} (short_text, long_text, scenario), {fields} (structured) or {code} (code); an empty one clears it
+       */
+      response?: {
+        [key: string]: unknown;
+      } | null;
+      /**
        * Selected
        * @description option indexes; [] clears it
        */
-      selected: number[];
+      selected?: number[];
     };
     /** AnsweredQuestion */
     AnsweredQuestion: {
@@ -3249,16 +3294,44 @@ export interface components {
        * @enum {string}
        */
       difficulty: 'easy' | 'medium' | 'hard';
+      /** @description Written formats: how the answer was graded */
+      evaluation?: components['schemas']['AnswerEvaluation'] | null;
+      /**
+       * Format
+       * @default single_choice
+       * @enum {string}
+       */
+      format:
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code';
       /** Is Correct */
       is_correct: boolean;
       /** Options */
       options: string[];
+      /**
+       * Points Share
+       * @description Share of the question's points earned, 0-1 (None while pending)
+       */
+      points_share?: number | null;
       /** Position */
       position: number;
       /** Prompt */
       prompt: string;
       /** Question Id */
       question_id: number;
+      /**
+       * Response
+       * @description Written formats: the answer
+       */
+      response?: {
+        [key: string]: unknown;
+      } | null;
       /** Selected */
       selected: number[];
       /** Skill Id */
@@ -3448,6 +3521,18 @@ export interface components {
     /** ApiResponse[AssessmentDetail] */
     ApiResponse_AssessmentDetail_: {
       data?: components['schemas']['AssessmentDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AssessmentPreview] */
+    ApiResponse_AssessmentPreview_: {
+      data?: components['schemas']['AssessmentPreview'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -4319,6 +4404,11 @@ export interface components {
       /** Ended By */
       ended_by: ('finished' | 'time_up') | null;
       /**
+       * Evaluation Status
+       * @description pending_evaluation: written answers are still being graded; the score follows
+       */
+      evaluation_status?: ('scored' | 'pending_evaluation' | 'failed') | null;
+      /**
        * Expires At
        * Format: date-time
        */
@@ -4329,8 +4419,22 @@ export interface components {
       passed?: boolean | null;
       /** Questions */
       questions: components['schemas']['AttemptQuestion'][];
+      /**
+       * Responses
+       * @description question_id -> a written answer ({text}, {fields} or {code})
+       */
+      responses?: {
+        [key: string]: {
+          [key: string]: unknown;
+        };
+      };
       /** Score */
       score?: number | null;
+      /**
+       * Server Now
+       * @description The server's clock, to correct the countdown
+       */
+      server_now?: string | null;
       /**
        * Started At
        * Format: date-time
@@ -4418,6 +4522,22 @@ export interface components {
       full_name: string;
     };
     /**
+     * AssessmentPreview
+     * @description A version as a candidate will see it: never the answer key or rubric.
+     */
+    AssessmentPreview: {
+      /** Assessment Name */
+      assessment_name: string;
+      /** Questions */
+      questions: components['schemas']['AttemptQuestion'][];
+      /** Time Limit Minutes */
+      time_limit_minutes: number;
+      /** Version Id */
+      version_id: number;
+      /** Version No */
+      version_no: number;
+    };
+    /**
      * AssessmentSettings
      * @description What a version asks. Every field is fixed once the version is approved.
      */
@@ -4457,7 +4577,16 @@ export interface components {
        */
       question_count: number;
       /** Question Formats */
-      question_formats?: ('single_choice' | 'multiple_choice' | 'true_false')[];
+      question_formats?: (
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code'
+      )[];
       /** Skill Ids */
       skill_ids: number[];
       /**
@@ -4514,10 +4643,38 @@ export interface components {
      */
     AttemptQuestion: {
       /**
+       * Choose
+       * @description Choice formats: how many options to pick
+       */
+      choose?: ('one' | 'one_or_more') | null;
+      /**
+       * Fields
+       * @description structured: the fields to fill in
+       */
+      fields?: components['schemas']['StructuredFieldIn'][] | null;
+      /**
        * Format
        * @enum {string}
        */
-      format: 'single_choice' | 'multiple_choice' | 'true_false';
+      format:
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code';
+      /**
+       * Language
+       * @description code: the language to write in
+       */
+      language?: string | null;
+      /**
+       * Max Length
+       * @description Written formats: most characters
+       */
+      max_length?: number | null;
       /** Options */
       options: string[];
       /** Position */
@@ -4622,6 +4779,11 @@ export interface components {
        * @default false
        */
       resumed: boolean;
+      /**
+       * Server Now
+       * @description The server's clock, to correct the countdown
+       */
+      server_now?: string | null;
       /** Skill Id */
       skill_id: number;
       /**
@@ -5204,6 +5366,11 @@ export interface components {
       duration_seconds: number | null;
       /** Email */
       email: string;
+      /**
+       * Evaluation Status
+       * @description pending_evaluation: written answers are still being graded (no score yet); failed: one could not be graded, so there is no score
+       */
+      evaluation_status?: ('scored' | 'pending_evaluation' | 'failed') | null;
       /** Full Name */
       full_name: string;
       /** Invitation Id */
@@ -5246,6 +5413,11 @@ export interface components {
       duration_seconds: number | null;
       /** Email */
       email: string;
+      /**
+       * Evaluation Status
+       * @description pending_evaluation: written answers are still being graded (no score yet); failed: one could not be graded, so there is no score
+       */
+      evaluation_status?: ('scored' | 'pending_evaluation' | 'failed') | null;
       expected_level: components['schemas']['LevelName'];
       /** Full Name */
       full_name: string;
@@ -5492,6 +5664,17 @@ export interface components {
       credits_balance: number;
       /** Transactions */
       transactions: components['schemas']['CreditTransaction'][];
+    };
+    /** CriterionJudgement */
+    CriterionJudgement: {
+      /** Evidence */
+      evidence?: string | null;
+      /** Id */
+      id: string;
+      /** Met */
+      met: boolean;
+      /** Points */
+      points: number;
     };
     /**
      * DataExport
@@ -6536,13 +6719,24 @@ export interface components {
       /** Source */
       source: string | null;
     };
-    /** QuestionIn */
+    /**
+     * QuestionIn
+     * @description A question of a version. Choice formats use options and correct; short_text uses
+     *     accepted; long_text, scenario, structured and code use a rubric (graded by AI against it,
+     *     criterion by criterion; code is read, never run), structured also fields, code a
+     *     language.
+     */
     QuestionIn: {
+      /**
+       * Accepted
+       * @description short_text: every accepted answer
+       */
+      accepted?: string[];
       /**
        * Correct
        * @description indexes into options
        */
-      correct: number[];
+      correct?: number[];
       /**
        * Difficulty
        * @enum {string}
@@ -6550,15 +6744,29 @@ export interface components {
       difficulty: 'easy' | 'medium' | 'hard';
       /** Explanation */
       explanation?: string | null;
+      /** Fields */
+      fields?: components['schemas']['StructuredFieldIn'][];
       /**
        * Format
        * @enum {string}
        */
-      format: 'single_choice' | 'multiple_choice' | 'true_false';
+      format:
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code';
+      /** Language */
+      language?: string | null;
       /** Options */
-      options: string[];
+      options?: string[];
       /** Prompt */
       prompt: string;
+      /** Rubric */
+      rubric?: components['schemas']['RubricCriterionIn'][];
       /** Skill Id */
       skill_id: number;
     };
@@ -6568,8 +6776,13 @@ export interface components {
      */
     QuestionOut: {
       /**
+       * Accepted
+       * @description short_text: every accepted answer
+       */
+      accepted?: string[];
+      /**
        * Correct
-       * @description indexes into options
+       * @description indexes into options; [] for a written question
        */
       correct: number[];
       /**
@@ -6579,12 +6792,27 @@ export interface components {
       difficulty: 'easy' | 'medium' | 'hard';
       /** Explanation */
       explanation?: string | null;
+      /** Fields */
+      fields?: components['schemas']['StructuredFieldIn'][];
       /**
        * Format
        * @enum {string}
        */
-      format: 'single_choice' | 'multiple_choice' | 'true_false';
-      /** Options */
+      format:
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code';
+      /** Language */
+      language?: string | null;
+      /**
+       * Options
+       * @description [] for a written question
+       */
       options: string[];
       /** Position */
       position: number;
@@ -6592,6 +6820,8 @@ export interface components {
       prompt: string;
       /** Question Id */
       question_id: number;
+      /** Rubric */
+      rubric?: components['schemas']['RubricCriterionIn'][];
       /** Skill Id */
       skill_id: number;
       /**
@@ -6936,6 +7166,15 @@ export interface components {
       /** Points */
       points: number;
     };
+    /** RubricCriterionIn */
+    RubricCriterionIn: {
+      /** Description */
+      description: string;
+      /** Id */
+      id: string;
+      /** Points */
+      points: number;
+    };
     /** ServedOption */
     ServedOption: {
       /** Option Id */
@@ -7044,7 +7283,7 @@ export interface components {
     StartAttemptRequest: {
       /**
        * Declared Level
-       * @description The level the person claims (BEGINNER, JUNIOR, MID or ADVANCED). Kept to compare with the assessed level; the test still finds the level itself.
+       * @description The level the person claims (BEGINNER, JUNIOR, MID or ADVANCED). Kept to compare with the assessed level, and where a first test in the skill starts; the test still finds the level itself.
        */
       declared_level?: string | null;
       /** Skill Id */
@@ -7052,6 +7291,13 @@ export interface components {
     };
     /** StructuredField */
     StructuredField: {
+      /** Label */
+      label: string;
+      /** Name */
+      name: string;
+    };
+    /** StructuredFieldIn */
+    StructuredFieldIn: {
       /** Label */
       label: string;
       /** Name */
@@ -9232,7 +9478,10 @@ export interface operations {
   save_answer_api_v1_assessment_attempts__attempt_id__answers_put: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422. */
+        'Idempotency-Key'?: string | null;
+      };
       path: {
         attempt_id: number;
       };
@@ -9294,7 +9543,10 @@ export interface operations {
   submit_attempt_api_v1_assessment_attempts__attempt_id__submit_post: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422. */
+        'Idempotency-Key'?: string | null;
+      };
       path: {
         attempt_id: number;
       };
@@ -9605,7 +9857,10 @@ export interface operations {
   answer_current_question_api_v1_attempts__attempt_id__answer_post: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422. */
+        'Idempotency-Key'?: string | null;
+      };
       path: {
         attempt_id: number;
       };
@@ -12121,6 +12376,66 @@ export interface operations {
       };
       /** @description Too many requests: slow down and retry after the Retry-After seconds */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  preview_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__preview_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AssessmentPreview_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
         headers: {
           [name: string]: unknown;
         };

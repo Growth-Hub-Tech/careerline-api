@@ -150,6 +150,8 @@ export const API_ROUTES = {
       `/organisations/${oid}/assessments/${aid}/versions/${vid}/approve`,
     publish: (oid: number, aid: number, vid: number) =>
       `/organisations/${oid}/assessments/${aid}/versions/${vid}/publish`,
+    preview: (oid: number, aid: number, vid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/preview`,
     questions: (oid: number, aid: number, vid: number) =>
       `/organisations/${oid}/assessments/${aid}/versions/${vid}/questions`,
     question: (oid: number, aid: number, vid: number, qid: number) =>

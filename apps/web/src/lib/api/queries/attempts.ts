@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { waitForReport } from '../../tests/report';
 import { apiGet, apiPatch, apiPost } from '..';
-import { fetchAll } from '@careerline/shared';
+import { fetchAll, idempotencyHeaders, retryLostReply } from '@careerline/shared';
 import { queryKeys } from '../queryKeys';
 import { API_ROUTES } from '@careerline/shared';
 import type {
@@ -87,8 +87,15 @@ export const useStartAttempt = () => {
 export const useAnswer = (attemptId: number) => {
   const client = useQueryClient();
   return useMutation({
+    // One key per question and option: a retry after a lost reply gets the first answer back
+    // instead of 409 not_current_question
     mutationFn: (answer: AnswerRequest) =>
-      apiPost<AttemptState>(API_ROUTES.attempts.answer(attemptId), answer),
+      apiPost<AttemptState>(API_ROUTES.attempts.answer(attemptId), answer, {
+        headers: idempotencyHeaders(
+          `answer-${attemptId}-${answer.question_id}-${answer.selected_option_id}`,
+        ),
+      }),
+    retry: retryLostReply,
     onSuccess: (attempt) => {
       client.setQueryData(queryKeys.attempts.attempt(attemptId), attempt);
       if (attempt.status === 'in_progress') return undefined;

@@ -32,6 +32,7 @@ import {
 } from '../../lib/assessments';
 import { useOrganisationCan } from '../../lib/permissions';
 import { AssessmentForm } from './AssessmentForm';
+import { PreviewDialog } from './PreviewDialog';
 import { QuestionDialog } from './QuestionDialog';
 
 interface VersionPanelProps {
@@ -79,6 +80,34 @@ const Facts = ({ version }: { readonly version: AssessmentVersion }) => {
   );
 };
 
+// How a written question is marked: its accepted answers, or its rubric (the organisation only)
+const WrittenKey = ({ question }: { readonly question: AssessmentQuestion }) => {
+  const accepted = question.accepted ?? [];
+  const rubric = question.rubric ?? [];
+  const fields = question.fields ?? [];
+  if (accepted.length === 0 && rubric.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2 rounded-md bg-slate-50 px-3 py-2 text-[14px] text-slate-800">
+      {accepted.length > 0 && <p>Accepted answers: {accepted.join(' · ')}</p>}
+      {fields.length > 0 && <p>Fields: {fields.map((field) => field.label).join(' · ')}</p>}
+      {question.language && <p>Language: {question.language}</p>}
+      {rubric.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <p>Rubric (marked by AI, criterion by criterion):</p>
+          <ul className="flex list-disc flex-col gap-1 pl-5">
+            {rubric.map((criterion) => (
+              <li key={criterion.id}>
+                {criterion.description} · {criterion.points}{' '}
+                {criterion.points === 1 ? 'point' : 'points'}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+};
+
 interface QuestionCardProps {
   readonly version: AssessmentVersion;
   readonly question: AssessmentQuestion;
@@ -103,6 +132,7 @@ const QuestionCard = ({ version, question, editable, onEdit }: QuestionCardProps
         <span>· {question.source === 'ai' ? 'Written by AI' : 'Written by your team'}</span>
       </div>
       <p className="text-[16px] whitespace-pre-line text-slate-950">{question.prompt}</p>
+      <WrittenKey question={question} />
       <ul className="flex flex-col gap-2">
         {question.options.map((option, index) => {
           const right = question.correct.includes(index);
@@ -172,6 +202,7 @@ export const VersionPanel = ({ assessment, versionId, onVersionCreated }: Versio
   const update = useUpdateAssessment(assessment.assessment_id);
   const [editingSettings, setEditingSettings] = useState(false);
   const [editing, setEditing] = useState<AssessmentQuestion | 'new'>();
+  const [previewing, setPreviewing] = useState(false);
   const actionError = generate.error ?? approve.error ?? publish.error ?? clone.error;
 
   return (
@@ -213,57 +244,64 @@ export const VersionPanel = ({ assessment, versionId, onVersionCreated }: Versio
             )}
             {actionError && <Alert variant="error">{describeError(actionError)}</Alert>}
 
-            {canManage && (
-              <div className="flex flex-wrap gap-3">
-                {editable && (
-                  <>
+            <div className="flex flex-wrap gap-3">
+              {version.question_count > 0 && (
+                <Button variant="secondary" onClick={() => setPreviewing(true)}>
+                  Preview as a candidate
+                </Button>
+              )}
+              {canManage && (
+                <>
+                  {editable && (
+                    <>
+                      <Button
+                        isLoading={generate.isPending}
+                        onClick={() => generate.mutate(version.version_id)}
+                      >
+                        {version.question_count > 0
+                          ? 'Write the questions again with AI'
+                          : 'Write the questions with AI'}
+                      </Button>
+                      <Button variant="secondary" onClick={() => setEditing('new')}>
+                        Add a question
+                      </Button>
+                      <Button variant="secondary" onClick={() => setEditingSettings(true)}>
+                        Edit settings
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        disabled={version.question_count === 0}
+                        isLoading={approve.isPending}
+                        onClick={() => approve.mutate(version.version_id)}
+                      >
+                        Approve questions
+                      </Button>
+                    </>
+                  )}
+                  {version.status === 'approved' && (
                     <Button
-                      isLoading={generate.isPending}
-                      onClick={() => generate.mutate(version.version_id)}
+                      isLoading={publish.isPending}
+                      onClick={() => publish.mutate(version.version_id)}
                     >
-                      {version.question_count > 0
-                        ? 'Write the questions again with AI'
-                        : 'Write the questions with AI'}
+                      Publish and allow invitations
                     </Button>
-                    <Button variant="secondary" onClick={() => setEditing('new')}>
-                      Add a question
-                    </Button>
-                    <Button variant="secondary" onClick={() => setEditingSettings(true)}>
-                      Edit settings
-                    </Button>
+                  )}
+                  {version.status !== 'draft' && (
                     <Button
                       variant="secondary"
-                      disabled={version.question_count === 0}
-                      isLoading={approve.isPending}
-                      onClick={() => approve.mutate(version.version_id)}
+                      isLoading={clone.isPending}
+                      onClick={() =>
+                        clone.mutate(version.version_id, {
+                          onSuccess: (draft) => onVersionCreated(draft.version_id),
+                        })
+                      }
                     >
-                      Approve questions
+                      Edit as a new version
                     </Button>
-                  </>
-                )}
-                {version.status === 'approved' && (
-                  <Button
-                    isLoading={publish.isPending}
-                    onClick={() => publish.mutate(version.version_id)}
-                  >
-                    Publish and allow invitations
-                  </Button>
-                )}
-                {version.status !== 'draft' && (
-                  <Button
-                    variant="secondary"
-                    isLoading={clone.isPending}
-                    onClick={() =>
-                      clone.mutate(version.version_id, {
-                        onSuccess: (draft) => onVersionCreated(draft.version_id),
-                      })
-                    }
-                  >
-                    Edit as a new version
-                  </Button>
-                )}
-              </div>
-            )}
+                  )}
+                </>
+              )}
+            </div>
 
             {editingSettings ? (
               <AssessmentForm
@@ -306,6 +344,13 @@ export const VersionPanel = ({ assessment, versionId, onVersionCreated }: Versio
               </ol>
             )}
 
+            {previewing && (
+              <PreviewDialog
+                assessmentId={version.assessment_id}
+                versionId={version.version_id}
+                onClose={() => setPreviewing(false)}
+              />
+            )}
             {editing && (
               <QuestionDialog
                 version={version}

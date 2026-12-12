@@ -4,6 +4,7 @@ import { queryKeys } from '../../../lib/api/queryKeys';
 import { API_ROUTES } from '@careerline/shared';
 import type {
   AssessmentInvitationCreate,
+  AssessmentPreview,
   AssessmentQuestionInput,
   AssessmentSettings,
   AssessmentVersion,
@@ -56,6 +57,15 @@ export const assessmentQueries = {
         }),
       refetchInterval: (query) =>
         query.state.data?.generation_status === 'generating' ? GENERATION_POLL_MS : false,
+    }),
+
+  preview: (assessmentId: number, versionId: number) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.assessmentPreview(assessmentId, versionId),
+      queryFn: async ({ signal }) =>
+        apiGet<AssessmentPreview>(R.preview(await organisationId(), assessmentId, versionId), {
+          signal,
+        }),
     }),
 
   invitations: (assessmentId: number) =>

@@ -162,6 +162,9 @@ export type CandidateResultPage = Schemas['Page_CandidateResult_'];
 export type CandidateResultDetail = Schemas['CandidateResultDetail'];
 export type AssessmentAttemptState = Schemas['AssessmentAttemptState'];
 export type AssessmentAnswerSave = Schemas['AnswerSave'];
+export type AssessmentAttemptQuestion = Schemas['AttemptQuestion'];
+export type AssessmentPreview = Schemas['AssessmentPreview'];
+export type AnswerEvaluation = Schemas['AnswerEvaluation'];
 export type ConsentRequirement = Schemas['ConsentRequirement'];
 export type InvitationAccept = Schemas['InvitationAccept'];
 

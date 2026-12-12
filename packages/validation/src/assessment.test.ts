@@ -1,4 +1,9 @@
-import { assessmentFormSchema, assessmentQuestionSchema, parseInvitees } from './assessment';
+import {
+  assessmentFormSchema,
+  assessmentQuestionSchema,
+  fieldName,
+  parseInvitees,
+} from './assessment';
 
 const form = {
   name: 'Analyst screen',
@@ -58,6 +63,34 @@ describe('a question', () => {
     expect(assessmentQuestionSchema.safeParse({ ...question, options: ['4', '4'] }).success).toBe(
       false,
     );
+  });
+
+  it('takes accepted answers for a short answer, without options', () => {
+    const short = { ...question, format: 'short_text' as const, options: [], correct: [] };
+    expect(assessmentQuestionSchema.safeParse(short).success).toBe(false);
+    expect(assessmentQuestionSchema.safeParse({ ...short, accepted: '4\nfour' }).success).toBe(
+      true,
+    );
+  });
+
+  it('needs a rubric of 2 criteria for a written answer, and fields for a structured one', () => {
+    const rubric = [
+      { description: 'Explains the idea', points: 2 },
+      { description: 'Gives an example', points: 1 },
+    ];
+    const written = { ...question, format: 'long_text' as const, options: [], correct: [] };
+    expect(assessmentQuestionSchema.safeParse(written).success).toBe(false);
+    expect(assessmentQuestionSchema.safeParse({ ...written, rubric }).success).toBe(true);
+    const structured = { ...written, format: 'structured' as const, rubric };
+    expect(assessmentQuestionSchema.safeParse(structured).success).toBe(false);
+    expect(
+      assessmentQuestionSchema.safeParse({ ...structured, fields: 'Root cause\nFix' }).success,
+    ).toBe(true);
+  });
+
+  it('turns a field label into a field name', () => {
+    expect(fieldName('Root cause', 0)).toBe('root_cause');
+    expect(fieldName('2nd step', 1)).toBe('field_2_2nd_step');
   });
 });
 
