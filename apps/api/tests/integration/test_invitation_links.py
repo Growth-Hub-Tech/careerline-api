@@ -8,7 +8,7 @@ from sqlalchemy import text
 
 from app.api import API_PREFIX
 from app.assessments import adaptive_engine
-from tests.integration.conftest import assert_error_envelope
+from tests.integration.conftest import answer, assert_error_envelope, option_for
 from tests.integration.test_recruiter import invite, recruiter  # noqa: F401
 
 API = API_PREFIX
@@ -87,6 +87,54 @@ async def test_accepting_starts_the_test_for_free(client, recruiter, learner, sk
         f"{API}/recruiter/candidates/{sent['candidate_id']}", headers=recruiter["headers"]
     )
     assert candidate.json()["data"]["status"] == "in_progress"
+
+
+async def test_an_organisation_member_can_still_take_a_test_they_were_invited_to(
+    client,
+    recruiter,  # noqa: F811
+    learner,
+    skill,
+    database,
+    db,
+):
+    """Starting a test yourself is for individual accounts, but invitations reach anyone."""
+    org_id = db.execute(
+        text("INSERT INTO organisations (name) VALUES ('Ada Ltd') RETURNING id")
+    ).scalar_one()
+    db.execute(
+        text(
+            "INSERT INTO organisation_members (organisation_id, learner_id, role) "
+            "VALUES (:o, :l, 'viewer')"
+        ),
+        {"o": org_id, "l": learner["learner_id"]},
+    )
+    db.commit()
+    started = await client.post(
+        f"{API}/attempts/start", headers=learner["headers"], json={"skill_id": skill["skill_id"]}
+    )
+    assert_error_envelope(started, 403, "individual_account_required")
+
+    sent = await _sent(client, recruiter, skill, database)
+    accepted = await client.post(
+        f"{API}/invitations/token/{sent['token']}/accept", headers=learner["headers"]
+    )
+    assert accepted.status_code == 200, accepted.text
+    attempt_id = accepted.json()["data"]["attempt_id"]
+    state = (
+        await client.get(f"{API}/attempts/{attempt_id}/question", headers=learner["headers"])
+    ).json()["data"]
+    while state["status"] == "in_progress":
+        question_id = state["question"]["question_id"]
+        response = await answer(
+            client,
+            learner["headers"],
+            attempt_id,
+            question_id,
+            option_for(skill, question_id, True),
+        )
+        assert response.status_code == 200, response.text
+        state = response.json()["data"]
+    assert state["status"] == "completed"
 
 
 async def test_only_the_invited_account_can_accept(
