@@ -138,7 +138,6 @@ def test_every_task_has_a_version_and_schemas_without_a_score():
 
 def test_generated_questions_that_fail_the_checks_are_dropped():
     data = question_generation.Input(
-        skill_id=3,
         skill_name="SQL",
         level="mid",
         assessment_type="technical",
@@ -149,8 +148,8 @@ def test_generated_questions_that_fail_the_checks_are_dropped():
             {
                 "format": "single_choice",
                 "difficulty": "easy",
-                "prompt": "Pick",
-                "options": ["a", "b"],
+                "prompt": "Pick one",
+                "options": ["a", "b", "c"],
                 "correct": [0],
                 "explanation": "x",
             },
@@ -158,7 +157,7 @@ def test_generated_questions_that_fail_the_checks_are_dropped():
                 "format": "single_choice",
                 "difficulty": "easy",
                 "prompt": "Two right",
-                "options": ["a", "b"],
+                "options": ["a", "b", "c"],
                 "correct": [0, 1],
                 "explanation": "x",
             },
@@ -166,8 +165,8 @@ def test_generated_questions_that_fail_the_checks_are_dropped():
         ]
     }
     out = question_generation.parse(raw, data)
-    assert [q.prompt for q in out.questions] == ["Pick"] and out.dropped == 2
-    assert out.questions[0].skill_id == 3
+    assert [q.prompt for q in out.questions] == ["Pick one"] and out.dropped == 2
+    assert out.questions[0].difficulty == "JUNIOR"  # the builder's "easy", as a bank level
     with pytest.raises(ValueError):
         question_generation.parse({"items": []}, data)
 

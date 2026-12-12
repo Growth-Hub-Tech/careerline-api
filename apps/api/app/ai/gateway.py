@@ -362,9 +362,17 @@ async def stream_task(
 
 async def embed(texts: list[str], ctx: AIContext | None = None) -> list[list[float]]:
     """One vector per text, from the embedding model in the admin's settings."""
+    return (await embed_with_model(texts, ctx))[1]
+
+
+async def embed_with_model(
+    texts: list[str], ctx: AIContext | None = None
+) -> tuple[str, list[list[float]]]:
+    """(the embedding model used, one vector per text): keep the model with stored vectors,
+    so vectors of different models are never compared."""
     ctx = ctx or AIContext()
     if not texts:
-        return []
+        return "", []
     started = time.monotonic()
     async with AsyncSessionLocal() as db:
         try:
@@ -437,4 +445,4 @@ async def embed(texts: list[str], ctx: AIContext | None = None) -> list[list[flo
         latency_ms=int((time.monotonic() - started) * 1000),
         **who,
     )
-    return response.vectors
+    return target.model, response.vectors

@@ -133,6 +133,10 @@ class AssessmentQuestion(Base):
     correct: Mapped[list[int]] = mapped_column(JSONB, nullable=False)
     explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
     source: Mapped[str] = mapped_column(String(10), nullable=False, server_default="manual")
+    # the question bank version this question was copied from (null: written in the builder)
+    question_version_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("question_versions.id", ondelete="SET NULL"), nullable=True
+    )
 
 
 class AssessmentAttempt(Base):

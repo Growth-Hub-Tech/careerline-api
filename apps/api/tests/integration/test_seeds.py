@@ -5,11 +5,13 @@ import os
 import subprocess
 import sys
 
+import pytest
 from sqlalchemy import text
 
 from app.api import API_PREFIX
 from app.core.config import settings
 from app.db.seed import TABLES, load, read_seed_rows
+from app.question_bank import versions
 
 API = API_PREFIX
 
@@ -52,6 +54,41 @@ def test_a_question_changed_in_the_database_is_put_back(database):
         ).scalar_one()
     assert result["questions"].updated == 1
     assert restored == original
+
+
+def test_every_seed_question_has_a_version_and_only_changes_add_one(database):
+    with database.begin() as conn:
+        first = load(conn)
+    with database.begin() as conn:
+        second = load(conn)
+        assert _count(conn, "question_versions") == 4000
+    assert first["question_versions"].inserted == 4000
+    assert second["question_versions"].inserted == 0
+    with database.begin() as conn:
+        conn.execute(text("UPDATE questions SET question_text = 'changed' WHERE question_id = 1"))
+        assert versions.sync_seed_versions(conn) == 1
+        load(conn)  # the file wins again: its content becomes version 3
+        rows = conn.execute(
+            text(
+                "SELECT version_no, content->>'prompt' FROM question_versions "
+                "WHERE question_id = 1 ORDER BY version_no"
+            )
+        ).all()
+    assert [n for n, _ in rows] == [1, 2, 3] and rows[1][1] == "changed"
+    assert rows[0][1] == rows[2][1] != "changed"
+
+
+def test_a_seed_file_never_overwrites_a_question_the_bank_wrote(database):
+    with database.begin() as conn:
+        load(conn, ("proficiency_level", "level_threshold", "skills", "subskills"))
+        conn.execute(
+            text(
+                "INSERT INTO questions (question_id, subskill_id, question_text, "
+                "difficulty_level, weight, source) VALUES (2, 1, 'AI wrote this', 'MID', 1, 'ai')"
+            )
+        )
+    with database.begin() as conn, pytest.raises(RuntimeError, match="belong to questions"):
+        load(conn)
 
 
 def test_rows_created_after_loading_get_new_ids(database):

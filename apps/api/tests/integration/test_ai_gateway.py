@@ -17,7 +17,7 @@ from app.ai.errors import (
     ProviderError,
 )
 from app.core.config import settings
-from tests.ai_fakes import install_fake_ai
+from tests.ai_fakes import fake_vector, install_fake_ai
 
 EXPLAIN = {
     "skill_name": "Python",
@@ -274,7 +274,7 @@ async def test_the_seeded_platform_budget_stops_runaway_spending(db, monkeypatch
 async def test_embeddings_go_through_the_gateway_too(db, monkeypatch):
     install_fake_ai(monkeypatch, lambda request: GOOD)
     vectors = await gateway.embed(["a", "bb"], AIContext(feature="dedupe"))
-    assert vectors == [[1.0, 1.0, 0.0], [2.0, 1.0, 0.0]]
+    assert vectors == [fake_vector("a"), fake_vector("bb")]
     [row] = usage_rows(db)
     assert (row.task_key, row.model, row.status, row.input_tokens) == (
         "embedding",

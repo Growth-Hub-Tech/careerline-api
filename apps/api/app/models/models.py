@@ -1,8 +1,9 @@
 import enum
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String, Text, text
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -36,6 +37,7 @@ class QuestionStatus(str, enum.Enum):
     ACTIVE = "ACTIVE"  # served in tests
     NEEDS_REVIEW = "NEEDS_REVIEW"  # has a blocking issue; not served
     RETIRED = "RETIRED"  # rejected by the experts; not served
+    DRAFT = "DRAFT"  # written (by the generator or an admin) and waiting for approval
 
 
 class QuestionType(str, enum.Enum):
@@ -152,6 +154,30 @@ class Question(Base):
         ARRAY(String(40)), nullable=False, default=list, server_default=text("'{}'")
     )
     created_at: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
+    # The question bank (app/question_bank/): the format registry decides what the other
+    # columns hold. Choice formats keep their options in `options`; the answer key and rubric
+    # are never sent to a candidate. organisation_id set = private to that organisation.
+    format: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="single_choice", server_default="single_choice"
+    )
+    competency_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("competencies.id", ondelete="SET NULL"), nullable=True
+    )
+    learning_objective: Mapped[str | None] = mapped_column(Text, nullable=True)
+    response_schema: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    answer_key: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    rubric: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="seed", server_default="seed"
+    )
+    organisation_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("organisations.id"), nullable=True
+    )
+    generation_meta: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    current_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default="1"
+    )
 
     # Relationship: one question belongs to one subskill
     subskill: Mapped["Subskill"] = relationship("Subskill", back_populates="questions")
@@ -349,3 +375,7 @@ class AttemptQuestion(Base):
     )
     is_correct: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # the exact version served (null for rows from before the question bank kept versions)
+    question_version_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("question_versions.id"), nullable=True
+    )

@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai import gateway
 from app.ai.context import AIContext
 from app.ai.errors import AIBudgetExceededError, AIUnavailableError
-from app.assessments.attempt_repo import get_options_for_question
+from app.assessments.attempt_repo import attempt_key
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.logging import get_logger
 from app.jobs.queue import enqueue
@@ -41,6 +41,7 @@ from app.models.models import (
     Subskill,
     TestAttempt,
 )
+from app.question_bank import option_ids
 from app.schemas.attempts import AttemptReview, ReviewItem, ReviewOption
 
 logger = get_logger(__name__)
@@ -91,6 +92,7 @@ class _Question:
     subskill_name: str
     options: list[Option]  # in the order they were shown
     digest: str
+    public_ids: dict[int, int]  # option_id -> the opaque id the person saw
 
     @property
     def correct(self) -> Option | None:
@@ -115,13 +117,16 @@ async def _questions(db: AsyncSession, attempt_id: int) -> list[_Question]:
     questions = []
     for row, question, subskill_name in rows:
         options = by_question.get(question.question_id, {})
-        # The same order as when the question was served
-        shown = await get_options_for_question(db, question.question_id, attempt_id)
-        ordered = [options[o["option_id"]] for o in shown if o["option_id"] in options]
+        # The same order and the same opaque ids as when the question was served
+        shown = await option_ids.served_options(db, attempt_key(attempt_id), question.question_id)
+        ordered = [options[o.option_id] for o in shown if o.option_id in options]
+        public = {o.option_id: o.public_id for o in shown}
         digest = question_digest(
             question.question_text, [(o.option_text, bool(o.is_correct)) for o in ordered]
         )
-        questions.append(_Question(row.position, row, question, subskill_name, ordered, digest))
+        questions.append(
+            _Question(row.position, row, question, subskill_name, ordered, digest, public)
+        )
     return questions
 
 
@@ -210,15 +215,15 @@ async def attempt_review(db: AsyncSession, attempt_id: int, learner_id: int) -> 
                 level=q.row.level,
                 options=[
                     ReviewOption(
-                        option_id=o.option_id,
+                        option_id=q.public_ids[o.option_id],
                         option_text=o.option_text,
                         is_correct=bool(o.is_correct),
                         chosen=chosen is not None and o.option_id == chosen.option_id,
                     )
                     for o in q.options
                 ],
-                selected_option_id=chosen.option_id if chosen else None,
-                correct_option_id=correct.option_id if correct else None,
+                selected_option_id=q.public_ids[chosen.option_id] if chosen else None,
+                correct_option_id=q.public_ids[correct.option_id] if correct else None,
                 is_correct=is_correct,
                 explanation=explanation
                 or standard_explanation(

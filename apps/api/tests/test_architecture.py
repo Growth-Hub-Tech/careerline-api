@@ -91,12 +91,17 @@ RULES = (
         owner="app/question_bank/",
         allowed=frozenset(
             {
-                "app/assessments/attempt_repo.py",
                 "app/assessments/test_taking_service.py",
                 "app/services/explanations.py",
                 "app/services/privacy.py",
             }
         ),
+    ),
+    Rule(
+        "the question bank tables (competencies, versions, statistics, embeddings)",
+        _module("app.models.question_bank"),
+        owner="app/question_bank/",
+        allowed=frozenset(),
     ),
     Rule(
         "the attempt tables",

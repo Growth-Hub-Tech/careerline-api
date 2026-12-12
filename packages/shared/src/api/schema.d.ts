@@ -419,6 +419,132 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/question-bank/formats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Formats */
+    get: operations['list_formats_api_v1_admin_question_bank_formats_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/questions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Questions */
+    get: operations['list_questions_api_v1_admin_question_bank_questions_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/questions/{question_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Question */
+    get: operations['get_question_api_v1_admin_question_bank_questions__question_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Question
+     * @description Saves the changes as a new version; attempts keep the version they served.
+     */
+    patch: operations['update_question_api_v1_admin_question_bank_questions__question_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/questions/{question_id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve Question */
+    post: operations['approve_question_api_v1_admin_question_bank_questions__question_id__approve_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/questions/{question_id}/retire': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retire Question */
+    post: operations['retire_question_api_v1_admin_question_bank_questions__question_id__retire_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/skills': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Skills */
+    get: operations['list_skills_api_v1_admin_question_bank_skills_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/skills/{skill_id}/fill': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Fill Skill
+     * @description Queues AI-written questions for the skill. They arrive as DRAFT: approve each before it is served.
+     */
+    post: operations['fill_skill_api_v1_admin_question_bank_skills__skill_id__fill_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/assessment-attempts/{attempt_id}': {
     parameters: {
       query?: never;
@@ -3379,6 +3505,30 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[BankFillQueued] */
+    ApiResponse_BankFillQueued_: {
+      data?: components['schemas']['BankFillQueued'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[BankQuestionDetail] */
+    ApiResponse_BankQuestionDetail_: {
+      data?: components['schemas']['BankQuestionDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[BeginnerPath] */
     ApiResponse_BeginnerPath_: {
       data?: components['schemas']['BeginnerPath'] | null;
@@ -3634,6 +3784,18 @@ export interface components {
     /** ApiResponse[Page[AuditSummary]] */
     ApiResponse_Page_AuditSummary__: {
       data?: components['schemas']['Page_AuditSummary_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Page[BankQuestionRow]] */
+    ApiResponse_Page_BankQuestionRow__: {
+      data?: components['schemas']['Page_BankQuestionRow_'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -4048,6 +4210,32 @@ export interface components {
     ApiResponse_list_AdminFeatureFlag__: {
       /** Data */
       data?: components['schemas']['AdminFeatureFlag'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[BankFormatOut]] */
+    ApiResponse_list_BankFormatOut__: {
+      /** Data */
+      data?: components['schemas']['BankFormatOut'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[BankSkillRow]] */
+    ApiResponse_list_BankSkillRow__: {
+      /** Data */
+      data?: components['schemas']['BankSkillRow'][] | null;
       /** Message */
       message?: string | null;
       /**
@@ -4578,6 +4766,250 @@ export interface components {
        * @enum {string}
        */
       status: 'draft' | 'in_progress' | 'completed';
+    };
+    /** BankFillQueued */
+    BankFillQueued: {
+      /** Count */
+      count: number;
+      /** Job Id */
+      job_id: number;
+      /** Skill Id */
+      skill_id: number;
+      /**
+       * Status
+       * @default queued
+       * @constant
+       */
+      status: 'queued';
+    };
+    /** BankFillRequest */
+    BankFillRequest: {
+      /** Count */
+      count: number;
+      /** Formats */
+      formats: string[];
+      /** Instructions */
+      instructions?: string | null;
+      /** Levels */
+      levels: components['schemas']['LevelName'][];
+    };
+    /** BankFormatOut */
+    BankFormatOut: {
+      /** Enabled */
+      enabled: boolean;
+      /** Key */
+      key: string;
+      /** Label */
+      label: string;
+      /**
+       * Objective
+       * @description Scored without AI at submit
+       */
+      objective: boolean;
+      /**
+       * Strategy
+       * @description How answers are scored
+       */
+      strategy: string;
+    };
+    /** BankOptionOut */
+    BankOptionOut: {
+      /** Is Correct */
+      is_correct: boolean;
+      /** Option Id */
+      option_id: number;
+      /** Text */
+      text: string;
+    };
+    /** BankQuestionDetail */
+    BankQuestionDetail: {
+      /** Answer Key */
+      answer_key: {
+        [key: string]: unknown;
+      } | null;
+      /** Current Version */
+      current_version: number;
+      difficulty: components['schemas']['LevelName'];
+      /** Explanation */
+      explanation: string | null;
+      /** Format */
+      format: string;
+      /** Generation Meta */
+      generation_meta: {
+        [key: string]: unknown;
+      } | null;
+      /** Learning Objective */
+      learning_objective: string | null;
+      /** Options */
+      options: components['schemas']['BankOptionOut'][];
+      /**
+       * Organisation Id
+       * @description Set: private to that organisation
+       */
+      organisation_id: number | null;
+      /** Prompt */
+      prompt: string;
+      /** Quality Issues */
+      quality_issues: string[];
+      /** Question Id */
+      question_id: number;
+      /** Response Schema */
+      response_schema: {
+        [key: string]: unknown;
+      } | null;
+      /** Rubric */
+      rubric: {
+        [key: string]: unknown;
+      } | null;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /** Source */
+      source: string;
+      /** @description Of the current version */
+      stats: components['schemas']['BankStatsOut'] | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'ACTIVE' | 'NEEDS_REVIEW' | 'RETIRED' | 'DRAFT';
+      /** Subskill Id */
+      subskill_id: number;
+      /** Subskill Name */
+      subskill_name: string;
+      /** Versions */
+      versions: components['schemas']['BankVersionOut'][];
+    };
+    /** BankQuestionRow */
+    BankQuestionRow: {
+      /** Current Version */
+      current_version: number;
+      difficulty: components['schemas']['LevelName'];
+      /** Format */
+      format: string;
+      /**
+       * Organisation Id
+       * @description Set: private to that organisation
+       */
+      organisation_id: number | null;
+      /** Prompt */
+      prompt: string;
+      /** Quality Issues */
+      quality_issues: string[];
+      /** Question Id */
+      question_id: number;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /** Source */
+      source: string;
+      /** @description Of the current version */
+      stats: components['schemas']['BankStatsOut'] | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'ACTIVE' | 'NEEDS_REVIEW' | 'RETIRED' | 'DRAFT';
+      /** Subskill Id */
+      subskill_id: number;
+      /** Subskill Name */
+      subskill_name: string;
+    };
+    /**
+     * BankQuestionUpdate
+     * @description Changes to a question; each saved change adds a version. Choice questions keep their
+     *     number of options (old answers point at them): write a new question to change it.
+     */
+    BankQuestionUpdate: {
+      /** Accepted */
+      accepted?: string[] | null;
+      /** Correct */
+      correct?: number[] | null;
+      difficulty?: components['schemas']['LevelName'] | null;
+      /** Explanation */
+      explanation?: string | null;
+      /** Fields */
+      fields?: components['schemas']['StructuredField'][] | null;
+      /** Language */
+      language?: string | null;
+      /** Learning Objective */
+      learning_objective?: string | null;
+      /** Options */
+      options?: string[] | null;
+      /** Partial Credit */
+      partial_credit?: boolean | null;
+      /** Prompt */
+      prompt?: string | null;
+      /** Rubric */
+      rubric?: components['schemas']['RubricCriterion'][] | null;
+    };
+    /** BankSkillRow */
+    BankSkillRow: {
+      /**
+       * By Format
+       * @description Active questions per format
+       */
+      by_format: {
+        [key: string]: number;
+      };
+      /** By Status */
+      by_status: {
+        [key: string]: number;
+      };
+      /**
+       * Short Levels
+       * @description Active questions each short level needs
+       */
+      short_levels: {
+        [key: string]: number;
+      };
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /**
+       * Testable
+       * @description Enough active questions at every level for the test
+       */
+      testable: boolean;
+    };
+    /** BankStatsOut */
+    BankStatsOut: {
+      /** Answered */
+      answered: number;
+      /** Avg Seconds */
+      avg_seconds: number | null;
+      /** Calibrated At */
+      calibrated_at: string | null;
+      /**
+       * Calibrated Difficulty
+       * @description What the answers suggest (from 30 answers on); the author's label stays
+       */
+      calibrated_difficulty: string | null;
+      /** Correct */
+      correct: number;
+      /** Exposures */
+      exposures: number;
+      /** P Value */
+      p_value: number | null;
+      /** Point Biserial */
+      point_biserial: number | null;
+    };
+    /** BankVersionOut */
+    BankVersionOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Created By */
+      created_by: string | null;
+      /** Digest */
+      digest: string;
+      /** Version No */
+      version_no: number;
     };
     /**
      * BeginnerPath
@@ -5722,6 +6154,17 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** Page[BankQuestionRow] */
+    Page_BankQuestionRow_: {
+      /** Items */
+      items: components['schemas']['BankQuestionRow'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
     /** Page[CandidateResult] */
     Page_CandidateResult_: {
       /** Items */
@@ -6484,6 +6927,15 @@ export interface components {
       /** Members */
       members: components['schemas']['TeamMemberCreate'][];
     };
+    /** RubricCriterion */
+    RubricCriterion: {
+      /** Description */
+      description: string;
+      /** Id */
+      id: string;
+      /** Points */
+      points: number;
+    };
     /** ServedOption */
     ServedOption: {
       /** Option Id */
@@ -6597,6 +7049,13 @@ export interface components {
       declared_level?: string | null;
       /** Skill Id */
       skill_id: number;
+    };
+    /** StructuredField */
+    StructuredField: {
+      /** Label */
+      label: string;
+      /** Name */
+      name: string;
     };
     /** SubmitRequest */
     SubmitRequest: {
@@ -8246,6 +8705,472 @@ export interface operations {
       };
       /** @description Too many requests: slow down and retry after the Retry-After seconds */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_formats_api_v1_admin_question_bank_formats_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_BankFormatOut__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_questions_api_v1_admin_question_bank_questions_get: {
+    parameters: {
+      query?: {
+        skill_id?: number | null;
+        format?: string | null;
+        status?: ('ACTIVE' | 'NEEDS_REVIEW' | 'RETIRED' | 'DRAFT') | null;
+        source?: string | null;
+        /** @description Words in the prompt */
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_BankQuestionRow__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_question_api_v1_admin_question_bank_questions__question_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankQuestionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_question_api_v1_admin_question_bank_questions__question_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BankQuestionUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankQuestionDetail_'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  approve_question_api_v1_admin_question_bank_questions__question_id__approve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankQuestionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  retire_question_api_v1_admin_question_bank_questions__question_id__retire_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankQuestionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_skills_api_v1_admin_question_bank_skills_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_BankSkillRow__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  fill_skill_api_v1_admin_question_bank_skills__skill_id__fill_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        skill_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BankFillRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankFillQueued_'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
         headers: {
           [name: string]: unknown;
         };

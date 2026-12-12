@@ -27,7 +27,11 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assessments import adaptive_engine as engine
-from app.assessments.attempt_repo import get_level_id_by_name, get_options_for_question
+from app.assessments.attempt_repo import (
+    attempt_key,
+    get_level_id_by_name,
+    get_options_for_question,
+)
 from app.assessments.scoring_repo import (
     assign_learner_level,
 )
@@ -45,17 +49,15 @@ from app.models.models import (
     AttemptQuestion,
     AttemptStatus,
     LevelName,
-    Option,
     ProficiencyLevel,
     Question,
-    QuestionStatus,
     Skill,
     Subskill,
     TestAttempt,
 )
 from app.models.profiles import PersonProfile
 from app.organisations.invitation_completion import complete_invitations
-from app.question_bank import question_quality
+from app.question_bank import option_ids, question_quality, question_repo, versions
 from app.question_bank.question_picking import pick_next
 from app.question_bank.question_repo import readiness
 from app.schemas.attempts import (
@@ -146,13 +148,7 @@ def _answers(served: list[Served]) -> list[engine.Answer]:
 
 
 async def _pool(db: AsyncSession, skill_id: int) -> list[PoolQuestion]:
-    rows = await db.execute(
-        select(Question.question_id, Question.subskill_id, Question.difficulty_level)
-        .join(Subskill, Subskill.subskill_id == Question.subskill_id)
-        .where(Subskill.skill_id == skill_id, Question.status == QuestionStatus.ACTIVE)
-        .order_by(Question.question_id)
-    )
-    return [PoolQuestion(qid, sid, level.value) for qid, sid, level in rows.all()]
+    return [PoolQuestion(*row) for row in await question_repo.adaptive_pool(db, skill_id)]
 
 
 async def _seen(
@@ -188,6 +184,7 @@ async def _serve_next(
         position=len(served) + 1,
         level=LevelName(question.level),
         served_at=_now(),
+        question_version_id=await versions.latest_id(db, question.question_id),
     )
     db.add(row)
     await db.flush()
@@ -550,11 +547,11 @@ async def answer_question(
         raise NotCurrentQuestion(
             f"Question {question_id} is not the question to answer now in attempt {attempt_id}"
         )
-    option = await db.get(Option, option_id)
-    if option is None or option.question_id != question_id:
+    option = await option_ids.resolve(db, attempt_key(attempt_id), question_id, option_id)
+    if option is None:
         raise BadRequestError(f"Option {option_id} does not belong to question {question_id}")
 
-    current.row.selected_option_id = option_id
+    current.row.selected_option_id = option.option_id
     current.row.is_correct = bool(option.is_correct)
     current.row.answered_at = _now()
 

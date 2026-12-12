@@ -85,13 +85,15 @@ async def test_a_finished_test_shows_every_answer_with_a_standard_explanation(
     assert [item["position"] for item in items] == list(range(1, DEFAULT_PLAN.questions + 1))
     for item in items:
         info = skill["questions"][item["question_id"]]
-        assert item["correct_option_id"] == info["correct"]
+        # the review shows the same opaque ids the test served, never the raw option ids
+        correct = [o for o in item["options"] if o["is_correct"]]
+        assert [o["option_text"] for o in correct] == ["option 0"]
+        assert item["correct_option_id"] == correct[0]["option_id"] != info["correct"]
         assert item["subskill_name"] in {"Lists", "Functions"}
         assert item["level"] == info["level"]
         chosen = [o["option_id"] for o in item["options"] if o["chosen"]]
         assert chosen == [item["selected_option_id"]]
-        assert [o["option_id"] for o in item["options"] if o["is_correct"]] == [info["correct"]]
-        assert item["is_correct"] is (item["selected_option_id"] == info["correct"])
+        assert item["is_correct"] is (item["selected_option_id"] == item["correct_option_id"])
         assert item["explanation_source"] == "standard"
         assert "option 0" in item["explanation"]  # names the right answer
         if not item["is_correct"]:

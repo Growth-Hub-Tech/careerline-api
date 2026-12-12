@@ -11,7 +11,7 @@ from sqlalchemy import text
 from app.api import API_PREFIX
 from app.jobs.runner import JobRunner
 from app.organisations import consents
-from tests.ai_fakes import install_fake_ai
+from tests.ai_fakes import by_task, install_fake_ai
 from tests.integration.conftest import assert_error_envelope
 from tests.integration.test_organisation_users import add_learner, headers_for
 from tests.integration.test_recruiter import _org
@@ -33,6 +33,11 @@ def _skills(db) -> list[int]:
         ).scalar_one()
         for name in ("SQL", "Python")
     ]
+    for skill_id in ids:  # the bank files a question under one of its skill's subskills
+        db.execute(
+            text("INSERT INTO subskills (skill_id, subskill_name) VALUES (:s, 'Basics')"),
+            {"s": skill_id},
+        )
     db.commit()
     return ids
 
@@ -220,7 +225,7 @@ async def test_generating_with_ai_writes_the_draft(client, db, monkeypatch):
         ]
         return json.dumps({"questions": questions})
 
-    install_fake_ai(monkeypatch, fake)
+    install_fake_ai(monkeypatch, by_task(question_generation=fake))
     base = f"{_base(org)}/{aid}/versions/{vid}"
     started = await client.post(f"{base}/generate", headers=org["headers"])
     assert started.status_code == 202, started.text
@@ -240,6 +245,16 @@ async def test_generating_with_ai_writes_the_draft(client, db, monkeypatch):
     # 3 questions over 2 skills: 2 and 1; formats take turns
     assert [len(plan) for _, plan in calls] == [2, 1]
     assert calls[0][1][0][0] == "single_choice" and calls[0][1][1][0] == "multiple_choice"
+    # the questions went into the bank, private to this organisation, and the version points at
+    # the exact bank version it copied
+    bank = db.execute(
+        text("SELECT organisation_id, source, status FROM questions ORDER BY question_id")
+    ).all()
+    assert [tuple(b) for b in bank] == [(org["id"], "organisation", "ACTIVE")] * 3
+    linked = db.execute(
+        text("SELECT count(*) FROM assessment_questions WHERE question_version_id IS NOT NULL")
+    ).scalar()
+    assert linked == 3
 
 
 async def test_invite_accept_with_consents_take_and_see_results(client, db):

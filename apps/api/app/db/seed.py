@@ -41,6 +41,7 @@ from app.models.programmes import Programme, ProgrammeRole, ProgrammeSkill
 from app.models.roles import JobRole, JobRoleSkill, JobTitle
 from app.models.subscriptions import SubscriptionPlan
 from app.question_bank import question_quality as quality
+from app.question_bank import versions
 
 SEEDS_DIR = Path(__file__).resolve().parents[2] / "seeds"
 BATCH = 1000
@@ -245,6 +246,8 @@ def load(conn: Connection, tables: tuple[str, ...] = tuple(TABLES)) -> dict[str,
     for name, table in TABLES.items():
         if name not in tables:
             continue
+        if name == "questions":
+            _refuse_ids_taken_by_the_bank(conn, rows["questions"])
         result[name] = _upsert(conn, table, rows[name]) if rows[name] else Counts()
         _move_id_counter_past_max(conn, table)
         if name == "job_role_skills":
@@ -259,7 +262,31 @@ def load(conn: Connection, tables: tuple[str, ...] = tuple(TABLES)) -> dict[str,
                     table.c.skill_id.not_in([r["skill_id"] for r in rows["test_prices"]])
                 )
             )
+    if "questions" in tables or "options" in tables:
+        # a changed seed question gets a new version; attempts keep the one they served
+        added = versions.sync_seed_versions(conn)
+        result["question_versions"] = Counts(in_files=added, inserted=added)
     return result
+
+
+def _refuse_ids_taken_by_the_bank(conn: Connection, rows: list[dict[str, Any]]) -> None:
+    """The bank also writes questions (AI, admin, organisations): a seed file must never
+    overwrite one of those by reusing its id."""
+    ids = [r["question_id"] for r in rows]
+    taken = (
+        conn.execute(
+            select(Question.question_id)
+            .where(Question.question_id.in_(ids), Question.source != "seed")
+            .limit(5)
+        )
+        .scalars()
+        .all()
+    )
+    if taken:
+        raise RuntimeError(
+            f"seed question ids {list(taken)} belong to questions the bank wrote; give the seed "
+            "questions new ids"
+        )
 
 
 def _drop_role_skills_not_in_files(conn: Connection, rows: list[dict[str, Any]]) -> None:

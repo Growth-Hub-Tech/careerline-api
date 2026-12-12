@@ -14,16 +14,18 @@ generation_status "generating" until it is done, then "idle" (or "failed", with 
 Generating replaces the draft's questions.
 """
 
+import random
 import time
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai import gateway
 from app.ai.context import AIContext
 from app.ai.errors import AIBudgetExceededError, AIUnavailableError
+from app.ai.tasks.question_generation import DIFFICULTY_LEVEL
 from app.core.exceptions import ConflictError, NotFoundError
 from app.core.logging import get_logger
 from app.jobs.queue import enqueue
@@ -35,6 +37,7 @@ from app.models.assessments import (
     AssessmentVersion,
 )
 from app.models.models import Skill
+from app.question_bank import generator, selector
 from app.schemas.org_assessments import (
     AssessmentCreate,
     AssessmentSettings,
@@ -503,38 +506,80 @@ def question_plan(settings: AssessmentSettings) -> list[tuple[int, str, str]]:
     return plan
 
 
+@dataclass(frozen=True)
+class _Written:
+    question: QuestionIn
+    question_version_id: int | None
+    source: str  # ai | manual (a hand-written bank question)
+
+
+def _from_bank(skill_id: int, picked: selector.Picked) -> _Written:
+    return _Written(
+        QuestionIn(
+            skill_id=skill_id,
+            format=picked.format,
+            difficulty=picked.difficulty,
+            prompt=picked.prompt,
+            options=picked.options,
+            correct=picked.correct,
+            explanation=picked.explanation,
+        ),
+        picked.question_version_id,
+        "ai" if picked.source in ("ai", "organisation") else "manual",
+    )
+
+
 async def _generate(
+    db: AsyncSession,
     skill_id: int,
-    skill_name: str,
     settings: AssessmentSettings,
     wanted: list[tuple[str, str]],
     instructions: str | None,
     ctx: AIContext,
     *,
+    avoid: tuple[str, ...] = (),
     deadline: float | None = None,
-) -> list[QuestionIn]:
-    """Checked AI questions for one skill (fewer than asked when some fail the checks)."""
-    result = await gateway.run_task(
-        "question_generation",
-        {
-            "skill_id": skill_id,
-            "skill_name": skill_name,
-            "level": settings.expected_level.value,
-            "assessment_type": settings.assessment_type,
-            "plan": [{"format": fmt, "difficulty": d} for fmt, d in wanted],
-            "instructions": instructions,
-        },
+) -> list[_Written]:
+    """New AI questions for one skill, written into the bank (private to the organisation)
+    by app/question_bank/generator, then turned into version questions. Fewer than asked when
+    some fail the checks."""
+    assert ctx.organisation_id is not None
+    made = await generator.generate(
+        db,
+        generator.Request(
+            skill_id=skill_id,
+            cells=[(fmt, DIFFICULTY_LEVEL[d]) for fmt, d in wanted],
+            level=settings.expected_level.value,
+            created_by=f"organisation:{ctx.organisation_id}",
+            organisation_id=ctx.organisation_id,
+            assessment_type=settings.assessment_type,
+            instructions=instructions,
+            avoid=avoid,
+        ),
         ctx,
         deadline=deadline,
     )
-    if result.output.dropped:
-        logger.info(
-            "ai_questions_dropped",
-            skill_id=skill_id,
-            asked=len(wanted),
-            kept=len(result.output.questions),
-        )
-    return list(result.output.questions)
+    allowed = set(settings.question_formats)
+    written = []
+    for item, version_id in zip(made.items, made.version_ids, strict=True):
+        if item.format not in allowed:
+            continue
+        try:
+            question = QuestionIn(
+                skill_id=skill_id,
+                format=item.format,
+                difficulty=selector.LEVEL_DIFFICULTY[item.difficulty],
+                prompt=item.prompt,
+                options=item.options,
+                correct=item.correct,
+                explanation=item.explanation,
+            )
+        except ValueError:
+            continue
+        written.append(_Written(question, version_id, "ai"))
+    if len(written) < len(wanted):
+        logger.info("ai_questions_dropped", skill_id=skill_id, asked=len(wanted), kept=len(written))
+    return written
 
 
 async def start_generation(
@@ -559,7 +604,6 @@ async def generate_version_questions(session: AsyncSession, payload: dict[str, A
     if version is None or version.status != "draft" or version.generation_status != "generating":
         return
     settings = settings_of(version)
-    names = await skill_name_map(session, set(settings.skill_ids))
     plan = question_plan(settings)
     organisation_id = await session.scalar(
         select(Assessment.organisation_id).where(Assessment.id == version.assessment_id)
@@ -570,19 +614,30 @@ async def generate_version_questions(session: AsyncSession, payload: dict[str, A
         assessment_id=version.assessment_id,
     )
     deadline = time.monotonic() + GENERATION_AI_SECONDS
-    written: list[QuestionIn] = []
+    rng = random.Random()
+    written: list[_Written] = []
     try:
         for skill_id in settings.skill_ids:
             wanted = [(fmt, d) for s, fmt, d in plan if s == skill_id]
-            written += await _generate(
-                skill_id,
-                names.get(skill_id, ""),
-                settings,
-                wanted,
-                settings.instructions,
-                ctx,
-                deadline=deadline,
+            # the bank first; the generator writes only the cells its pool cannot fill
+            picked, missing = await selector.assemble(
+                session,
+                skill_id=skill_id,
+                wanted=wanted,
+                organisation_id=organisation_id,
+                rng=rng,
             )
+            written += [_from_bank(skill_id, p) for p in picked]
+            if missing:
+                written += await _generate(
+                    session,
+                    skill_id,
+                    settings,
+                    missing,
+                    settings.instructions,
+                    ctx,
+                    deadline=deadline,
+                )
     except (AIUnavailableError, AIBudgetExceededError) as error:
         version.generation_status, version.generation_error = "failed", str(error)[:300]
         logger.warning("assessment_generation_failed", version_id=version.id)
@@ -594,10 +649,14 @@ async def generate_version_questions(session: AsyncSession, payload: dict[str, A
     await session.execute(
         delete(AssessmentQuestion).where(AssessmentQuestion.version_id == version.id)
     )
-    for position, q in enumerate(written, start=1):
+    for position, w in enumerate(written, start=1):
         session.add(
             AssessmentQuestion(
-                version_id=version.id, position=position, source="ai", **q.model_dump()
+                version_id=version.id,
+                position=position,
+                source=w.source,
+                question_version_id=w.question_version_id,
+                **w.question.model_dump(),
             )
         )
     version.generation_status = "idle"
@@ -617,27 +676,28 @@ async def regenerate_question(
     version = await _editable(db, organisation_id, assessment_id, version_id)
     row = await _own_question(db, version.id, question_id)
     settings = settings_of(version)
-    names = await skill_name_map(db, {row.skill_id})
-    others = "\n".join(f"- {q.prompt}" for q in await _questions(db, version.id))
+    others = tuple(q.prompt for q in await _questions(db, version.id))
     ctx = AIContext(
         feature="question_regeneration",
         organisation_id=organisation_id,
         assessment_id=assessment_id,
     )
     written = await _generate(
+        db,
         row.skill_id,
-        names.get(row.skill_id, ""),
         settings,
         [(row.format, row.difficulty)],
-        (settings.instructions or "") + f"\nDo not repeat any of these questions:\n{others}",
+        settings.instructions,
         ctx,
+        avoid=others,
     )
     if not written:
         raise AIUnavailableError("The AI did not write a usable question. Try again.")
     new = written[0]
-    for key, value in new.model_dump().items():
+    for key, value in new.question.model_dump().items():
         setattr(row, key, value)
     row.source = "ai"
+    row.question_version_id = new.question_version_id
     await db.flush()
     return row
 

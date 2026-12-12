@@ -36,6 +36,15 @@ export const API_ROUTES = {
       usage: '/admin/ai/usage',
       balance: '/admin/ai/balance',
     },
+    questionBank: {
+      formats: '/admin/question-bank/formats',
+      skills: '/admin/question-bank/skills',
+      questions: '/admin/question-bank/questions',
+      question: (questionId: number) => `/admin/question-bank/questions/${questionId}`,
+      approve: (questionId: number) => `/admin/question-bank/questions/${questionId}/approve`,
+      retire: (questionId: number) => `/admin/question-bank/questions/${questionId}/retire`,
+      fill: (skillId: number) => `/admin/question-bank/skills/${skillId}/fill`,
+    },
   },
   referrals: '/referrals',
   beginner: {
