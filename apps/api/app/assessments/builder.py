@@ -14,14 +14,16 @@ generation_status "generating" until it is done, then "idle" (or "failed", with 
 Generating replaces the draft's questions.
 """
 
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai import tasks as ai_tasks
-from app.ai.gateway import AIUnavailableError
+from app.ai import gateway
+from app.ai.context import AIContext
+from app.ai.errors import AIBudgetExceededError, AIUnavailableError
 from app.core.exceptions import ConflictError, NotFoundError
 from app.core.logging import get_logger
 from app.jobs.queue import enqueue
@@ -49,6 +51,8 @@ logger = get_logger(__name__)
 GENERATION_JOB = "assessment_generation"
 # A generation still "generating" after this long has died with its job: it may start again
 GENERATION_STALE_AFTER = timedelta(minutes=15)
+# All of one generation's AI calls end within this, under the job runner's handler timeout
+GENERATION_AI_SECONDS = 220.0
 
 
 class VersionLockedError(ConflictError):
@@ -499,6 +503,40 @@ def question_plan(settings: AssessmentSettings) -> list[tuple[int, str, str]]:
     return plan
 
 
+async def _generate(
+    skill_id: int,
+    skill_name: str,
+    settings: AssessmentSettings,
+    wanted: list[tuple[str, str]],
+    instructions: str | None,
+    ctx: AIContext,
+    *,
+    deadline: float | None = None,
+) -> list[QuestionIn]:
+    """Checked AI questions for one skill (fewer than asked when some fail the checks)."""
+    result = await gateway.run_task(
+        "question_generation",
+        {
+            "skill_id": skill_id,
+            "skill_name": skill_name,
+            "level": settings.expected_level.value,
+            "assessment_type": settings.assessment_type,
+            "plan": [{"format": fmt, "difficulty": d} for fmt, d in wanted],
+            "instructions": instructions,
+        },
+        ctx,
+        deadline=deadline,
+    )
+    if result.output.dropped:
+        logger.info(
+            "ai_questions_dropped",
+            skill_id=skill_id,
+            asked=len(wanted),
+            kept=len(result.output.questions),
+        )
+    return list(result.output.questions)
+
+
 async def start_generation(
     db: AsyncSession, organisation_id: int, assessment_id: int, version_id: int
 ) -> AssessmentVersion:
@@ -523,19 +561,29 @@ async def generate_version_questions(session: AsyncSession, payload: dict[str, A
     settings = settings_of(version)
     names = await skill_name_map(session, set(settings.skill_ids))
     plan = question_plan(settings)
+    organisation_id = await session.scalar(
+        select(Assessment.organisation_id).where(Assessment.id == version.assessment_id)
+    )
+    ctx = AIContext(
+        feature="assessment_generation",
+        organisation_id=organisation_id,
+        assessment_id=version.assessment_id,
+    )
+    deadline = time.monotonic() + GENERATION_AI_SECONDS
     written: list[QuestionIn] = []
     try:
         for skill_id in settings.skill_ids:
             wanted = [(fmt, d) for s, fmt, d in plan if s == skill_id]
-            written += await ai_tasks.generate_questions(
-                skill_id=skill_id,
-                skill_name=names.get(skill_id, ""),
-                level=settings.expected_level.value,
-                assessment_type=settings.assessment_type,
-                plan=wanted,
-                instructions=settings.instructions,
+            written += await _generate(
+                skill_id,
+                names.get(skill_id, ""),
+                settings,
+                wanted,
+                settings.instructions,
+                ctx,
+                deadline=deadline,
             )
-    except AIUnavailableError as error:
+    except (AIUnavailableError, AIBudgetExceededError) as error:
         version.generation_status, version.generation_error = "failed", str(error)[:300]
         logger.warning("assessment_generation_failed", version_id=version.id)
         return
@@ -571,14 +619,18 @@ async def regenerate_question(
     settings = settings_of(version)
     names = await skill_name_map(db, {row.skill_id})
     others = "\n".join(f"- {q.prompt}" for q in await _questions(db, version.id))
-    written = await ai_tasks.generate_questions(
-        skill_id=row.skill_id,
-        skill_name=names.get(row.skill_id, ""),
-        level=settings.expected_level.value,
-        assessment_type=settings.assessment_type,
-        plan=[(row.format, row.difficulty)],
-        instructions=(settings.instructions or "")
-        + f"\nDo not repeat any of these questions:\n{others}",
+    ctx = AIContext(
+        feature="question_regeneration",
+        organisation_id=organisation_id,
+        assessment_id=assessment_id,
+    )
+    written = await _generate(
+        row.skill_id,
+        names.get(row.skill_id, ""),
+        settings,
+        [(row.format, row.difficulty)],
+        (settings.instructions or "") + f"\nDo not repeat any of these questions:\n{others}",
+        ctx,
     )
     if not written:
         raise AIUnavailableError("The AI did not write a usable question. Try again.")

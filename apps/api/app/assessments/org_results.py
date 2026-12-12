@@ -13,7 +13,8 @@ from typing import Any, Literal
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai import tasks as ai_tasks
+from app.ai import gateway
+from app.ai.context import AIContext
 from app.assessments.builder import settings_of, skill_name_map
 from app.assessments.fixed_form import is_right, submit_overdue
 from app.core.exceptions import ConflictError, NotFoundError
@@ -227,19 +228,36 @@ def _evidence(detail: CandidateResultDetail) -> dict[str, str]:
 
 
 async def make_ai_report(
-    db: AsyncSession, assessment_id: int, assessment_name: str, attempt_id: int
+    db: AsyncSession,
+    assessment_id: int,
+    assessment_name: str,
+    attempt_id: int,
+    *,
+    organisation_id: int,
 ) -> CandidateResultDetail:
     detail = await result_detail(db, assessment_id, assessment_name, attempt_id)
     if detail.status != "submitted":
         raise ConflictError("The candidate has not finished this assessment yet")
-    checked = await ai_tasks.candidate_summary(
-        assessment_name=assessment_name,
-        passing_score=detail.passing_score,
-        evidence=_evidence(detail),
-    )
-    report = AIReport(**checked, generated_at=datetime.now(UTC), model=ai_tasks.MODEL)
     attempt = await db.get(AssessmentAttempt, attempt_id)
     assert attempt is not None
+    result = await gateway.run_task(
+        "candidate_summary",
+        {
+            "assessment_name": assessment_name,
+            "passing_score": detail.passing_score,
+            "evidence": _evidence(detail),
+        },
+        AIContext(
+            feature="candidate_summary",
+            organisation_id=organisation_id,
+            assessment_id=assessment_id,
+            attempt_id=attempt_id,
+            learner_id=attempt.learner_id,
+        ),
+    )
+    report = AIReport(
+        **result.output.model_dump(), generated_at=datetime.now(UTC), model=result.model
+    )
     attempt.ai_report = report.model_dump(mode="json")
     await db.flush()
     detail.ai_report = report

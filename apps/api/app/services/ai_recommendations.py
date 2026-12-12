@@ -1,19 +1,19 @@
 """The AI advice for an attempt's weak subskills, as a background job.
 
 submit saves plain advice at once and queues "ai_recommendations" for the attempt; this job
-asks OpenAI once per weak subskill (in a thread, so it never blocks the event loop) and
-replaces the advice. Running it twice only asks the AI again and rewrites the same rows, so a
-retry is safe.
+runs the learning_path AI task once per weak subskill and replaces the advice. Running it twice
+only asks the AI again and rewrites the same rows, so a retry is safe. When the AI fails for a
+subskill, its plain advice stays.
 """
 
-import asyncio
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.providers import openai as openai_client
-from app.core.config import settings
+from app.ai import gateway
+from app.ai.context import AIContext
+from app.ai.errors import AIBudgetExceededError, AIUnavailableError
 from app.core.logging import get_logger
 from app.jobs.queue import enqueue
 from app.jobs.registry import job
@@ -26,10 +26,19 @@ from app.repositories.recommendation_repo import (
 logger = get_logger(__name__)
 
 JOB_KIND = "ai_recommendations"
+TASK = "learning_path"
 
 
-def ai_enabled() -> bool:
-    return bool(settings.OPENAI_API_KEY)
+def fallback_recommendation(subskill_name: str, score: float) -> str:
+    """Plain advice, used until (or instead of) the AI advice."""
+    return (
+        f"Dedicate focused time to {subskill_name}. "
+        f"Significant improvement needed (score: {score}%)"
+    )
+
+
+async def ai_enabled() -> bool:
+    return await gateway.is_available(TASK)
 
 
 async def queue_ai_recommendations(db: AsyncSession, attempt_id: int) -> int:
@@ -57,10 +66,31 @@ async def add_ai_advice(session: AsyncSession, payload: dict[str, Any]) -> None:
         return
     skill_name = await get_skill_name_for_attempt(session, attempt_id)
     level_name = await get_level_name_for_attempt(session, attempt_id)
+    saved = 0
     for recommendation, subskill_name in rows:
         score = float(recommendation.percentage_score)
-        advice = await asyncio.to_thread(
-            openai_client.get_ai_benchmark, skill_name, subskill_name, level_name, score
+        ctx = AIContext(
+            feature="learning_recommendations",
+            learner_id=recommendation.learner_id,
+            attempt_id=attempt_id,
         )
-        recommendation.recommendation_text = advice
-    logger.info("ai_recommendations_saved", attempt_id=attempt_id, count=len(rows))
+        try:
+            result = await gateway.run_task(
+                TASK,
+                {
+                    "skill_name": skill_name or "",
+                    "subskill_name": subskill_name,
+                    "level_name": level_name or "",
+                    "score": score,
+                },
+                ctx,
+            )
+        except (AIUnavailableError, AIBudgetExceededError) as error:
+            logger.warning("ai_advice_kept_plain", attempt_id=attempt_id, error=error.code)
+            continue  # the plain advice stays
+        concepts = "\n".join(f"{i}. {c}" for i, c in enumerate(result.output.concepts, start=1))
+        recommendation.recommendation_text = (
+            f"Score: {score}% — Key concepts to master in {subskill_name}:\n{concepts}"
+        )
+        saved += 1
+    logger.info("ai_recommendations_saved", attempt_id=attempt_id, count=saved)

@@ -6,16 +6,17 @@ background job and kept for everyone; without an OpenAI key (or when the AI fail
 explanation is a plain standard one. Nothing is shown while the test is still running.
 """
 
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import text
 
-import app.ai.providers.openai as openai_client
+from app.ai.errors import ProviderError
 from app.api import API_PREFIX
 from app.assessments.adaptive_engine import DEFAULT_PLAN
-from app.core.config import settings
 from app.jobs.runner import JobRunner
+from tests.ai_fakes import install_fake_ai
 from tests.integration.conftest import (
     answer,
     assert_error_envelope,
@@ -42,12 +43,13 @@ def fake_ai(monkeypatch):
     """A fake AI: records each question it is asked about. Never the real OpenAI."""
     calls: list[str] = []
 
-    def explain(skill_name, subskill_name, question_text, options, correct_option):
+    def explain(request):
+        question_text = request.prompt.split(":\n", 1)[1].split("\n\nOptions:")[0]
+        correct = request.prompt.split("The correct answer is: ", 1)[1].split("\n")[0]
         calls.append(question_text)
-        return f"Because {correct_option} is right for: {question_text}"
+        return json.dumps({"explanation": f"Because {correct} is right for: {question_text}"})
 
-    monkeypatch.setattr(openai_client, "explain_answer", explain)
-    monkeypatch.setattr(settings, "OPENAI_API_KEY", "sk-test-not-a-real-key")
+    install_fake_ai(monkeypatch, explain)
     return calls
 
 
@@ -189,8 +191,10 @@ async def test_the_job_adds_ai_explanations_that_are_kept_for_everyone(
 async def test_when_the_ai_fails_the_standard_explanation_stays(
     client, learner, skill, monkeypatch
 ):
-    monkeypatch.setattr(settings, "OPENAI_API_KEY", "sk-test-not-a-real-key")
-    monkeypatch.setattr(openai_client, "explain_answer", lambda *args: None)
+    def down(request):
+        raise ProviderError("server", "down")
+
+    install_fake_ai(monkeypatch, down)
     final = await take_test(client, learner["headers"], skill)
     await _run_jobs()
 

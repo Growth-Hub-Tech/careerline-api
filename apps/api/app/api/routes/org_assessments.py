@@ -166,7 +166,7 @@ async def clone_version(
     "/{assessment_id}/versions/{version_id}/generate",
     status_code=202,
     response_model=VersionDetail,
-    responses=errors(401, 403, 404, 409),
+    responses=errors(401, 403, 404, 409, 429),
     description="Starts writing the draft's questions with AI (replacing its questions). Poll "
     "the version until generation_status is idle (generation_error then says if some are "
     "missing) or failed. " + LOCKED,
@@ -237,7 +237,7 @@ async def delete_question(
 @router.post(
     "/{assessment_id}/versions/{version_id}/questions/{question_id}/regenerate",
     response_model=VersionDetail,
-    responses=errors(401, 403, 404, 409, 503),
+    responses=errors(401, 402, 403, 404, 409, 429, 503),
     description="Replaces one question with a new AI question of the same skill, format and "
     "difficulty. 503 ai_unavailable: try again. " + LOCKED,
 )
@@ -418,7 +418,7 @@ async def get_result(
 @router.post(
     "/{assessment_id}/results/{attempt_id}/ai-report",
     response_model=CandidateResultDetail,
-    responses=errors(401, 403, 404, 409, 502, 503),
+    responses=errors(401, 402, 403, 404, 409, 429, 502, 503),
     description="Writes (again) the AI interpretation of a finished result. It cites the "
     "result's evidence and never recommends a hiring decision; 502 ai_output_rejected: the AI's "
     "answer broke those rules and was not kept.",
