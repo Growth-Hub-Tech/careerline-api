@@ -5,6 +5,7 @@ import {
   LuChartColumn,
   LuFlag,
   LuKeyRound,
+  LuLibrary,
   LuLogOut,
   LuMoon,
   LuScrollText,
@@ -33,6 +34,10 @@ const NAVIGATION: readonly SideNavGroup[] = [
       { to: '/ai/settings', label: 'Settings', icon: <LuSlidersHorizontal size={18} /> },
       { to: '/ai/usage', label: 'Usage and budgets', icon: <LuChartColumn size={18} /> },
     ],
+  },
+  {
+    label: 'Assessments',
+    items: [{ to: '/question-bank', label: 'Question bank', icon: <LuLibrary size={18} /> }],
   },
 ];
 

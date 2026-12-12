@@ -14,6 +14,10 @@ import {
   type AITask,
   type AIUsageReport,
   type AuditEntryPage,
+  type BankFormat,
+  type BankQuestion,
+  type BankQuestionPage,
+  type BankSkill,
 } from '@careerline/shared';
 import { queryClient } from './queryClient';
 
@@ -26,7 +30,19 @@ export const adminKeys = {
   auditLog: (filters: AuditLogFilters) => ['admin', 'audit-log', filters] as const,
   // Every AI answer: one change can move several (a provider's status, the tasks' effective model)
   ai: ['admin', 'ai'] as const,
+  // Every question bank answer: an edit or approval changes lists, counts and the detail
+  bank: ['admin', 'question-bank'] as const,
 };
+
+export interface BankFilters {
+  readonly offset: number;
+  readonly skillId?: number;
+  readonly format?: string;
+  readonly status?: string;
+  readonly search?: string;
+}
+
+export const BANK_PAGE_SIZE = 50;
 
 export type AIUsageGroup =
   'provider' | 'model' | 'organisation' | 'learner' | 'assessment' | 'task' | 'feature' | 'day';
@@ -125,6 +141,45 @@ export const adminQueries = {
             since: new Date(Date.now() - days * 86_400_000).toISOString(),
           },
         }),
+    }),
+
+  bankFormats: () =>
+    queryOptions({
+      queryKey: [...adminKeys.bank, 'formats'],
+      queryFn: ({ signal }) =>
+        apiGet<BankFormat[]>(API_ROUTES.admin.questionBank.formats, { signal }),
+      staleTime: Infinity,
+    }),
+
+  bankSkills: () =>
+    queryOptions({
+      queryKey: [...adminKeys.bank, 'skills'],
+      queryFn: ({ signal }) =>
+        apiGet<BankSkill[]>(API_ROUTES.admin.questionBank.skills, { signal }),
+    }),
+
+  bankQuestions: (filters: BankFilters) =>
+    queryOptions({
+      queryKey: [...adminKeys.bank, 'questions', filters],
+      queryFn: ({ signal }) =>
+        apiGet<BankQuestionPage>(API_ROUTES.admin.questionBank.questions, {
+          signal,
+          query: {
+            limit: BANK_PAGE_SIZE,
+            offset: filters.offset,
+            skill_id: filters.skillId,
+            format: filters.format,
+            status: filters.status,
+            q: filters.search,
+          },
+        }),
+    }),
+
+  bankQuestion: (questionId: number) =>
+    queryOptions({
+      queryKey: [...adminKeys.bank, 'question', questionId],
+      queryFn: ({ signal }) =>
+        apiGet<BankQuestion>(API_ROUTES.admin.questionBank.question(questionId), { signal }),
     }),
 
   auditLog: (filters: AuditLogFilters) =>

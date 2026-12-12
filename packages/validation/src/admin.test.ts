@@ -4,6 +4,8 @@ import {
   aiBudgetSchema,
   aiModelSchema,
   aiProviderSchema,
+  bankEditSchema,
+  bankFillSchema,
 } from './admin';
 
 const change = (overrides: Record<string, string> = {}) =>
@@ -106,5 +108,44 @@ describe('aiBudgetSchema', () => {
     expect(budget({ scope: 'organisation', scopeRef: '12' }).success).toBe(true);
     expect(budget({ scope: 'user', scopeRef: 'abc' }).success).toBe(false);
     expect(budget({ alertPercents: '50; 80' }).success).toBe(false);
+  });
+});
+
+describe('bankFillSchema', () => {
+  const fill = (overrides: Record<string, unknown> = {}) =>
+    bankFillSchema.safeParse({
+      count: '10',
+      formats: ['single_choice'],
+      levels: ['MID'],
+      instructions: '',
+      ...overrides,
+    });
+
+  it('takes 1 to 40 questions in at least one format and level', () => {
+    expect(fill().data?.count).toBe(10);
+    expect(fill({ count: '41' }).success).toBe(false);
+    expect(fill({ count: '2.5' }).success).toBe(false);
+    expect(fill({ formats: [] }).success).toBe(false);
+    expect(fill({ levels: ['EXPERT'] }).success).toBe(false);
+  });
+});
+
+describe('bankEditSchema', () => {
+  const edit = (overrides: Record<string, unknown> = {}) =>
+    bankEditSchema.safeParse({
+      prompt: 'Which join keeps every left row?',
+      explanation: '',
+      options: ['LEFT', 'INNER', 'CROSS'],
+      correct: [0],
+      accepted: [],
+      ...overrides,
+    });
+
+  it('needs a question and, with options, a right answer', () => {
+    expect(edit().success).toBe(true);
+    expect(edit({ prompt: 'Hm?' }).success).toBe(false);
+    expect(edit({ correct: [] }).error?.issues[0]?.message).toBe('Mark the right answer');
+    expect(edit({ options: ['LEFT', ' '] }).success).toBe(false);
+    expect(edit({ options: [], correct: [] }).success).toBe(true);
   });
 });

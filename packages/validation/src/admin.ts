@@ -101,3 +101,38 @@ export const aiBudgetSchema = z
   });
 
 export type AiBudgetValues = z.infer<typeof aiBudgetSchema>;
+
+// The question bank (mirrors the API's BankFillRequest and BankQuestionUpdate)
+export const BANK_LEVELS = ['BEGINNER', 'JUNIOR', 'MID', 'ADVANCED'] as const;
+
+export const bankFillSchema = z.object({
+  count: z.coerce
+    .number({ error: 'Enter how many questions to write' })
+    .int('Enter a whole number')
+    .min(1, 'Write at least 1 question')
+    .max(40, 'Write at most 40 questions at a time'),
+  formats: z.array(z.string()).min(1, 'Choose at least one format'),
+  levels: z.array(z.enum(BANK_LEVELS)).min(1, 'Choose at least one level'),
+  instructions: z.string().trim().max(1000, 'Keep the instructions under 1000 characters'),
+});
+
+export type BankFillValues = z.infer<typeof bankFillSchema>;
+
+export const bankEditSchema = z
+  .object({
+    prompt: z
+      .string()
+      .trim()
+      .min(5, 'Write the question (5 characters or more)')
+      .max(4000, 'Keep the question under 4000 characters'),
+    explanation: z.string().trim().max(2000, 'Keep the explanation under 2000 characters'),
+    options: z.array(z.string().trim().min(1, 'Every option needs text').max(500)),
+    correct: z.array(z.number().int().min(0)),
+    accepted: z.array(z.string().trim().max(200)),
+  })
+  .refine((values) => values.options.length === 0 || values.correct.length > 0, {
+    path: ['correct'],
+    message: 'Mark the right answer',
+  });
+
+export type BankEditValues = z.infer<typeof bankEditSchema>;
