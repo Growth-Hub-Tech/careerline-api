@@ -18,12 +18,15 @@ const ACCOUNT_TYPES: readonly { value: AccountType; title: string; description: 
 
 // The email, account type and any referral code are kept for the next step (Complete
 // profile), which creates the account. An invitation link sends ?email=: the invited email is
-// fixed (only that account can accept) and the account is an individual one.
+// fixed (only that account can accept) and the account is an individual one. Get started sends
+// ?account=organisation to open on the organisation option.
 export const SignUp = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const referralCode = params.get('ref')?.trim() || undefined;
   const invitedEmail = params.get('email')?.trim() || undefined;
+  const accountType: AccountType =
+    !invitedEmail && params.get('account') === 'organisation' ? 'organisation' : 'individual';
 
   const {
     register,
@@ -31,7 +34,7 @@ export const SignUp = () => {
     formState: { errors, isSubmitting },
   } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { email: invitedEmail ?? '', accountType: 'individual' },
+    defaultValues: { email: invitedEmail ?? '', accountType },
   });
 
   const submit = handleSubmit((values) => {

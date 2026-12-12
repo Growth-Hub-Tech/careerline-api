@@ -1,11 +1,15 @@
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AuthHeader, ROLES } from '../Auth';
-import { useUserStore } from '../../lib/user';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { AUTH_PATHS, AuthHeader, ORGANISATION_ROLES, ROLES } from '../Auth';
+import { isIndividualType, useCurrentUser, useSignOutAndOpen, useUserStore } from '../../lib/user';
 import { Button } from '@careerline/ui/Button';
 
+// An individual account chooses how it will use CareerLine. Recruiting and team audits need an
+// organisation account, which is created at sign-up, so those two only explain how to get one.
 export const GetStarted = () => {
   const navigate = useNavigate();
+  const user = useCurrentUser();
+  const signOutAndOpen = useSignOutAndOpen();
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -15,6 +19,11 @@ export const GetStarted = () => {
     useUserStore.getState().chooseUserType(role.key);
     navigate(role.nextPath);
   };
+
+  // An organisation member's role already decides their type
+  if (!isIndividualType(user.userType)) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-white">
@@ -61,6 +70,50 @@ export const GetStarted = () => {
           <Button type="submit" fullWidth={false} className="mt-8">
             Continue
           </Button>
+
+          <section aria-labelledby="for-organisations" className="mt-12">
+            <h2
+              id="for-organisations"
+              className="font-heading text-[18px] font-semibold text-slate-950"
+            >
+              For organisations
+            </h2>
+            <ul className="mt-4 flex flex-col gap-3">
+              {ORGANISATION_ROLES.map(({ key, title, description, icon: Icon, iconClass }) => (
+                <li
+                  key={key}
+                  className="flex items-center gap-4 rounded-xl border border-dashed border-slate-200 p-4 sm:gap-5"
+                >
+                  <span
+                    className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${iconClass}`}
+                  >
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold text-slate-900">{title}</span>
+                    <span className="mt-0.5 block text-[13px] leading-[1.4] text-slate-600">
+                      {description}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-[14px] leading-normal text-slate-600">
+              These need an organisation account. You are signed in as {user.email}, an individual
+              account. Sign out, then create an organisation account; you become its owner.
+            </p>
+            <Button
+              type="button"
+              variant="transparent"
+              border="solid"
+              fullWidth={false}
+              className="mt-4"
+              isLoading={signOutAndOpen.isPending || signOutAndOpen.isSuccess}
+              onClick={() => signOutAndOpen.mutate(`${AUTH_PATHS.signUp}?account=organisation`)}
+            >
+              Sign out and create an organisation account
+            </Button>
+          </section>
         </form>
       </main>
     </div>

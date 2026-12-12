@@ -1,24 +1,17 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { describeAuthError } from '@careerline/shared';
 import { applyFieldErrors } from '../../lib/forms/applyFieldErrors';
-import { userNeedsType, useSignIn, useUserStore } from '../../lib/user';
+import { useSignIn, useUserStore } from '../../lib/user';
 import { signInSchema, type SignInValues } from '@careerline/validation';
 import { Alert } from '@careerline/ui/Alert';
 import { AUTH_PATHS, AuthTitle, DashedLink, SplitAuthLayout, TextField } from '../Auth';
 import { Button } from '@careerline/ui/Button';
 
 export const SignIn = () => {
-  const navigate = useNavigate();
-  const location = useLocation() as {
-    state: {
-      from?: { pathname: string; search?: string; hash?: string };
-      passwordReset?: boolean;
-    } | null;
-  };
-  const from = location.state?.from;
+  const location = useLocation() as { state: { passwordReset?: boolean } | null };
   const signIn = useSignIn();
   const [formError, setFormError] = useState<string>();
   const [hadExpired] = useState(() => useUserStore.getState().expired);
@@ -37,15 +30,9 @@ export const SignIn = () => {
     setFormError(undefined);
 
     try {
+      // Once signed in, RedirectSignedIn sends them on (Get started, the page they came from, or
+      // the dashboard)
       await signIn.mutateAsync(values);
-      const { user } = useUserStore.getState();
-      const next =
-        user && userNeedsType(user)
-          ? AUTH_PATHS.getStarted
-          : from
-            ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
-            : '/dashboard';
-      navigate(next, { replace: true });
     } catch (error) {
       if (!applyFieldErrors(error, ['email', 'password'], setError)) {
         setFormError(describeAuthError(error));

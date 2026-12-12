@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { USER_STORAGE_KEY, type Account } from '@careerline/shared';
 import { needsUserType, userTypeFor } from './role';
-import { isUserType, type User, type UserType } from './types';
+import { isIndividualType, isUserType, type User, type UserType } from './types';
 
 export { USER_STORAGE_KEY };
 
@@ -98,9 +98,10 @@ export const useUserStore = create<UserState>()(
         if (next.name !== user.name || next.userType !== user.userType) set({ user: next });
       },
 
+      // Only an individual type can be chosen; an organisation member's role decides theirs
       chooseUserType: (userType) => {
         const { user, roles } = get();
-        if (!user) return;
+        if (!user || !isIndividualType(userType)) return;
         set({ user: { ...user, userType }, roles: { ...roles, [keyOf(user.email)]: userType } });
       },
 

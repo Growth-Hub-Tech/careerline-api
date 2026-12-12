@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ApiError } from '@careerline/shared';
 import { rememberPendingEmail, useRegister, useUserStore } from '../../lib/user';
+import { RedirectSignedIn } from '../../routes/guards/RedirectSignedIn';
 import { CompleteProfile } from './CompleteProfile';
 
 const mutateAsync = vi.fn();
@@ -16,7 +17,9 @@ const setup = () =>
   render(
     <MemoryRouter initialEntries={['/complete-profile']}>
       <Routes>
-        <Route path="/complete-profile" element={<CompleteProfile />} />
+        <Route element={<RedirectSignedIn />}>
+          <Route path="/complete-profile" element={<CompleteProfile />} />
+        </Route>
         <Route path="/dashboard" element={<p>Dashboard</p>} />
       </Routes>
     </MemoryRouter>,

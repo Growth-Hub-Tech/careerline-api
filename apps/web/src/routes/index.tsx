@@ -5,6 +5,7 @@ import { AppLayout } from './AppLayout/AppLayout.tsx';
 import { TestFrame } from './TestFrame/TestFrame.tsx';
 import { guard } from './guards/guard.tsx';
 import { RequireAccess } from './guards/RequireAccess.tsx';
+import { RedirectSignedIn } from './guards/RedirectSignedIn.tsx';
 import { SessionRoot } from './SessionRoot.tsx';
 import { accessFor } from './access';
 import {
@@ -35,24 +36,34 @@ import {
 import { NotFound } from '../components/NotFound/NotFound.tsx';
 import { NoAccess } from '../components/NoAccess';
 import { authRoutes } from '../authRoutes';
+import { AUTH_PATHS } from '../components/Auth/roles';
+import { GetStarted } from '../components/GetStarted';
 import { organisationRoutes } from '../features/organisation';
 import { assessmentAttemptRoutes, verifyRoutes } from '../features/assessments';
 
+// The four areas (routes/access.ts says who may open each page; the API enforces the same itself):
+// public pages, signed-out pages, and signed-in pages for any account, individual accounts or
+// organisation members. The landing pages are a site of their own (apps/landing).
 export const getRoutes = (): RouteObject[] => [
   {
     element: <SessionRoot />,
     children: [
+      // Public
       {
         element: <MainLayout />,
         children: [{ path: '/pricing', element: <Pricing /> }],
       },
-      ...authRoutes,
+      // Signed out only
+      { element: <RedirectSignedIn />, children: authRoutes },
+      // Signed in
       {
         element: <RequireAccess />,
         children: [
+          { path: AUTH_PATHS.getStarted, element: <GetStarted /> },
           {
             element: <AppLayout />,
             children: [
+              // Any account
               { path: '/dashboard', element: <Dashboard /> },
               { path: '/credits', element: <Credits /> },
               { path: '/billing', element: <Billing /> },
@@ -60,14 +71,16 @@ export const getRoutes = (): RouteObject[] => [
               { path: '/support', element: <Support /> },
               { path: '/payments/callback', element: <PaymentCheck /> },
               { path: '/settings/privacy', element: <PrivacyCentre /> },
+              { path: '/tasks', element: <Tasks /> },
+              { path: '/attempts/:attemptId/review', element: <AttemptReview /> },
+              // Individual accounts
               guard(accessFor('/tests'), [{ path: '/tests', element: <SkillTests /> }]),
               guard(accessFor('/reports'), [
                 { path: '/reports', element: <Reports /> },
                 { path: '/reports/:reportId', element: <Report /> },
               ]),
+              // Organisation members
               ...organisationRoutes,
-              { path: '/tasks', element: <Tasks /> },
-              { path: '/attempts/:attemptId/review', element: <AttemptReview /> },
             ],
           },
           {
@@ -76,9 +89,7 @@ export const getRoutes = (): RouteObject[] => [
               guard(accessFor('/tests/:testId'), [
                 { path: '/tests/:testId', element: <TestStart /> },
               ]),
-              guard(accessFor('/tests/:testId/attempt'), [
-                { path: '/tests/:testId/attempt', element: <TestAttempt /> },
-              ]),
+              { path: '/tests/:testId/attempt', element: <TestAttempt /> },
               ...assessmentAttemptRoutes,
             ],
           },
@@ -91,6 +102,7 @@ export const getRoutes = (): RouteObject[] => [
           ]),
         ],
       },
+      // Public
       {
         element: <NoFooterLayout />,
         children: [
