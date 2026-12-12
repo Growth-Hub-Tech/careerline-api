@@ -2,10 +2,13 @@
 
 - One question at a time, never with its answer; the next one is chosen after each answer.
 - Starting a skill that already has a test in progress resumes it (same question).
-- The person's level before the test (the level reached last time in that skill, else the one
-  from their profile's years of experience, else JUNIOR) sets the first question's level, the
-  number of questions and the time (adaptive_engine.LEVEL_PLANS).
-- A test runs out at expires_at. With at least
+- The person's level before the test (the level reached last time in that skill, else the level
+  they say they have, else the one from their profile's years of experience, else JUNIOR) sets
+  the first question's level, the number of questions and the time
+  (adaptive_engine.LEVEL_PLANS). It only decides where the test starts: the level awarded comes
+  from the answers alone, so claiming a higher level cannot raise it.
+- The server's clock decides (app/assessments/engine/clock.py, with its short grace). A test
+  runs out at expires_at; one nobody has open is ended by the sweeper. With at least
   ADAPTIVE_MIN_ANSWERS_FOR_RESULT answers it is scored on what was answered (ended_by
   "time_up"), otherwise it ends EXPIRED with no result.
 - The score shown is the share of all the test's questions answered right (unanswered ones
@@ -13,7 +16,9 @@
 - When a test ends, the result (on test_attempt, with the per-level and per-subskill stats and
   the level for /recommendations/levels) and a skill-history entry are written in the same
   database transaction as the last answer: either all of it is saved or none of it.
-- There is no pass or fail and no self-declared level.
+- There is no pass or fail. The claimed level is kept (declared_level_id) to compare with the
+  result.
+- An answer sent again with the same Idempotency-Key gets the first answer back.
 - A test with a price (test_prices) takes its credits when it starts (only a new test,
   never a resumed one; 402 without enough credits). A test that ends before any answer
   (cancelled, or out of time) gives them back.
@@ -21,13 +26,18 @@
 
 import random
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assessments import adaptive_engine as engine
-from app.assessments.attempt_repo import get_level_id_by_name, get_options_for_question
+from app.assessments.attempt_repo import (
+    attempt_key,
+    get_level_id_by_name,
+    get_options_for_question,
+)
+from app.assessments.engine import ENGINE_VERSION, clock, idempotency
 from app.assessments.scoring_repo import (
     assign_learner_level,
 )
@@ -45,17 +55,15 @@ from app.models.models import (
     AttemptQuestion,
     AttemptStatus,
     LevelName,
-    Option,
     ProficiencyLevel,
     Question,
-    QuestionStatus,
     Skill,
     Subskill,
     TestAttempt,
 )
 from app.models.profiles import PersonProfile
 from app.organisations.invitation_completion import complete_invitations
-from app.question_bank import question_quality
+from app.question_bank import option_ids, question_quality, question_repo, versions
 from app.question_bank.question_picking import pick_next
 from app.question_bank.question_repo import readiness
 from app.schemas.attempts import (
@@ -70,6 +78,8 @@ from app.services import payments
 from app.services.explanations import queue_explanations
 
 logger = get_logger(__name__)
+
+KIND = "test"  # attempt_requests.attempt_kind
 
 # A test whose time ran out is still scored when at least this many questions were answered
 ADAPTIVE_MIN_ANSWERS_FOR_RESULT = 8
@@ -112,7 +122,7 @@ class Served:
 
 
 def _now() -> datetime:
-    return datetime.now(UTC)
+    return clock.now()
 
 
 def _config(attempt: TestAttempt, start_level: str | None = None) -> engine.EngineConfig:
@@ -146,13 +156,7 @@ def _answers(served: list[Served]) -> list[engine.Answer]:
 
 
 async def _pool(db: AsyncSession, skill_id: int) -> list[PoolQuestion]:
-    rows = await db.execute(
-        select(Question.question_id, Question.subskill_id, Question.difficulty_level)
-        .join(Subskill, Subskill.subskill_id == Question.subskill_id)
-        .where(Subskill.skill_id == skill_id, Question.status == QuestionStatus.ACTIVE)
-        .order_by(Question.question_id)
-    )
-    return [PoolQuestion(qid, sid, level.value) for qid, sid, level in rows.all()]
+    return [PoolQuestion(*row) for row in await question_repo.adaptive_pool(db, skill_id)]
 
 
 async def _seen(
@@ -188,6 +192,7 @@ async def _serve_next(
         position=len(served) + 1,
         level=LevelName(question.level),
         served_at=_now(),
+        question_version_id=await versions.latest_id(db, question.question_id),
     )
     db.add(row)
     await db.flush()
@@ -292,8 +297,13 @@ async def _finish(
         attempt.question_count = len(answers)
     scored = engine.score_attempt(answers, _config(attempt))
     level_id = await get_level_id_by_name(db, scored.level)
+    ended = clock.ended_at(attempt.expires_at)
     attempt.attempt_status = AttemptStatus.COMPLETED
     attempt.end_time = _now().replace(tzinfo=None)  # type: ignore[assignment]
+    attempt.submitted_at = ended
+    attempt.duration_seconds = clock.duration_seconds(attempt.start_time, ended)  # type: ignore[arg-type]
+    attempt.engine_version = attempt.engine_version or ENGINE_VERSION
+    attempt.evaluation_status = "scored"
     attempt.overall_percentage = scored.percent_right
     attempt.assigned_level_id = level_id
     attempt.ability = scored.ability
@@ -326,7 +336,7 @@ async def _finish(
 
 
 def _is_expired(attempt: TestAttempt) -> bool:
-    return attempt.expires_at is not None and _now() >= attempt.expires_at
+    return clock.is_over(attempt.expires_at)
 
 
 async def _expire(db: AsyncSession, attempt: TestAttempt, served: list[Served]) -> None:
@@ -390,6 +400,7 @@ async def _state(
         question=question,
         result=result,
         recommendations=recommendations,
+        server_now=clock.now(),
     )
 
 
@@ -417,11 +428,23 @@ def level_from_years(years: int | None) -> str | None:
     return "ADVANCED"
 
 
-async def _starting_level(db: AsyncSession, learner_id: int, skill_id: int) -> str:
-    """The level reached last time in the skill, else from the profile's years, else JUNIOR."""
+def _level_name(level: str | None) -> str | None:
+    """A level named in any case, as its LevelName value (None for no name or an unknown one)."""
+    name = (level or "").strip().upper()
+    return name if name in {lvl.value for lvl in LevelName} else None
+
+
+async def _starting_level(
+    db: AsyncSession, learner_id: int, skill_id: int, claimed_level: str | None = None
+) -> str:
+    """The level reached last time in the skill, else the claimed level, else from the
+    profile's years, else JUNIOR."""
     latest = await _latest_level(db, learner_id, skill_id)
     if latest:
         return latest
+    claimed = _level_name(claimed_level)
+    if claimed in engine.LEVEL_PLANS:
+        return claimed
     years = await db.scalar(
         select(PersonProfile.years_experience).where(PersonProfile.learner_id == learner_id)
     )
@@ -430,8 +453,8 @@ async def _starting_level(db: AsyncSession, learner_id: int, skill_id: int) -> s
 
 async def _level_id(db: AsyncSession, level: str | None) -> int | None:
     """The id of a level named in any case (None for no name or an unknown one)."""
-    name = (level or "").strip().upper()
-    if name not in {lvl.value for lvl in LevelName}:
+    name = _level_name(level)
+    if name is None:
         return None
     return await db.scalar(
         select(ProficiencyLevel.level_id).where(ProficiencyLevel.level_name == LevelName(name))
@@ -448,7 +471,7 @@ async def start_or_resume(
 ) -> AttemptState:
     """charge: take the test's price in credits when a new test starts (the API does; the demo
     data loader does not). claimed_level: the level the person says they have; kept to compare
-    with the result, never used to pick questions or score."""
+    with the result, and where a first test in the skill starts (never used to score)."""
     if await db.get(Skill, skill_id) is None:
         raise NotFoundError(f"Skill {skill_id} not found")
     # One start at a time per person and skill (two taps on "Start" give one test)
@@ -484,16 +507,19 @@ async def start_or_resume(
             },
         )
 
-    start_level = await _starting_level(db, learner_id, skill_id)
+    start_level = await _starting_level(db, learner_id, skill_id, claimed_level)
     plan = engine.LEVEL_PLANS[start_level]
+    started = _now()
     attempt = TestAttempt(
         learner_id=learner_id,
         skill_id=skill_id,
         test_format="adaptive",
         question_count=plan.questions,
-        expires_at=_now() + timedelta(seconds=plan.seconds),
+        start_time=started.replace(tzinfo=None),
+        expires_at=started + timedelta(seconds=plan.seconds),
         attempt_status=AttemptStatus.IN_PROGRESS,
         declared_level_id=await _level_id(db, claimed_level),
+        engine_version=ENGINE_VERSION,
     )
     db.add(attempt)
     await db.flush()
@@ -532,9 +558,21 @@ async def current_state(db: AsyncSession, attempt_id: int, learner_id: int) -> A
 
 
 async def answer_question(
-    db: AsyncSession, attempt_id: int, learner_id: int, question_id: int, option_id: int
+    db: AsyncSession,
+    attempt_id: int,
+    learner_id: int,
+    question_id: int,
+    option_id: int,
+    key: str | None = None,
 ) -> AttemptState:
+    key = idempotency.check_key(key)
     attempt = await _owned_attempt(db, attempt_id, learner_id)
+    body = {"question_id": question_id, "option_id": option_id}
+    kept = await idempotency.replay(db, KIND, attempt_id, key, "answer", body)
+    if kept is not None:
+        state = AttemptState.model_validate(kept)
+        state.server_now = clock.now()
+        return state
     served = await _served(db, attempt_id)
     if attempt.attempt_status == AttemptStatus.IN_PROGRESS and _is_expired(attempt):
         await _expire(db, attempt, served)
@@ -550,11 +588,11 @@ async def answer_question(
         raise NotCurrentQuestion(
             f"Question {question_id} is not the question to answer now in attempt {attempt_id}"
         )
-    option = await db.get(Option, option_id)
-    if option is None or option.question_id != question_id:
+    option = await option_ids.resolve(db, attempt_key(attempt_id), question_id, option_id)
+    if option is None:
         raise BadRequestError(f"Option {option_id} does not belong to question {question_id}")
 
-    current.row.selected_option_id = option_id
+    current.row.selected_option_id = option.option_id
     current.row.is_correct = bool(option.is_correct)
     current.row.answered_at = _now()
 
@@ -567,7 +605,9 @@ async def answer_question(
         recommendations = await _finish(db, attempt, served, "finished")
     elif await _serve_next(db, attempt, served, engine.next_level(answers, config)) is None:
         recommendations = await _finish(db, attempt, served, "finished")  # the pool ran out
-    return await _state(db, attempt, served, recommendations=recommendations)
+    state = await _state(db, attempt, served, recommendations=recommendations)
+    await idempotency.remember(db, KIND, attempt_id, key, "answer", body, state)
+    return state
 
 
 async def attempt_result(db: AsyncSession, attempt: TestAttempt) -> AttemptResult | None:

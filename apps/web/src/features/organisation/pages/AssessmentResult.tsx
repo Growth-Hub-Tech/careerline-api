@@ -14,6 +14,69 @@ import { ASSESSMENTS_MANAGE, DIFFICULTIES } from '../lib/assessments';
 import { useOrganisationCan } from '../lib/permissions';
 
 type Insights = NonNullable<CandidateResultDetail['ai_report']>['strengths'];
+type Answered = CandidateResultDetail['questions'][number];
+
+const UNSCORED: Record<string, string> = {
+  pending_evaluation:
+    'Written answers are being marked by AI against your rubric. The score follows.',
+  failed:
+    'A written answer could not be marked, so this result has no score. Read the answers below.',
+};
+
+// What the candidate wrote, as plain text (a structured answer field by field)
+const writtenText = (response: Answered['response']) => {
+  if (!response) return '';
+  if (typeof response.text === 'string') return response.text;
+  if (typeof response.code === 'string') return response.code;
+  const fields = response.fields as Record<string, string> | undefined;
+  return Object.entries(fields ?? {})
+    .map(([name, value]) => `${name}: ${value}`)
+    .join('\n');
+};
+
+const WrittenAnswer = ({ question }: { readonly question: Answered }) => {
+  const evaluation = question.evaluation;
+  const text = writtenText(question.response);
+  return (
+    <div className="flex flex-col gap-2 pl-6 text-[14px]">
+      <p
+        className={`rounded-md bg-slate-50 px-3 py-2 whitespace-pre-wrap text-slate-800 ${
+          question.format === 'code' ? 'font-mono' : ''
+        }`}
+      >
+        {text || 'No answer'}
+      </p>
+      {evaluation?.status === 'pending' && <p className="text-slate-600">Being marked…</p>}
+      {evaluation?.status === 'failed' && (
+        <p className="text-red-700">The AI could not mark this answer.</p>
+      )}
+      {evaluation?.status === 'graded' && (
+        <div className="flex flex-col gap-1">
+          <p className="text-slate-600">
+            Marked by AI against your rubric (evidence for review, not a verdict):{' '}
+            {Math.round((question.points_share ?? 0) * 100)}% of the points
+          </p>
+          <ul className="flex flex-col gap-1">
+            {(evaluation.criteria ?? []).map((criterion) => (
+              <li key={criterion.id} className="flex items-start gap-2 text-slate-800">
+                {criterion.met ? (
+                  <LuCheck aria-label="Met" className="mt-1 shrink-0 text-green-700" />
+                ) : (
+                  <LuX aria-label="Not met" className="mt-1 shrink-0 text-red-700" />
+                )}
+                <span>
+                  {criterion.points} {criterion.points === 1 ? 'point' : 'points'}
+                  {criterion.evidence ? ` · ${criterion.evidence}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {evaluation.feedback && <p className="text-slate-600">{evaluation.feedback}</p>}
+        </div>
+      )}
+    </div>
+  );
+};
 
 interface ResultProps {
   readonly result: CandidateResultDetail;
@@ -33,7 +96,7 @@ const AiReport = ({ result, assessmentId }: ResultProps) => {
           recommends hiring or rejecting anyone.
         </p>
         {make.error && <Alert variant="error">{describeError(make.error)}</Alert>}
-        {canManage && result.status === 'submitted' && (
+        {canManage && result.status === 'submitted' && result.score !== null && (
           <Button className="w-fit" isLoading={make.isPending} onClick={() => make.mutate()}>
             Write the AI summary
           </Button>
@@ -85,9 +148,11 @@ const Result = ({ result, assessmentId }: ResultProps) => (
           'Outcome',
           result.status === 'in_progress'
             ? 'In progress'
-            : result.passed
-              ? `Passed (pass mark ${result.passing_score}%)`
-              : `Below the ${result.passing_score}% pass mark`,
+            : result.score === null
+              ? 'Not scored yet'
+              : result.passed
+                ? `Passed (pass mark ${result.passing_score}%)`
+                : `Below the ${result.passing_score}% pass mark`,
         ],
         ['Level tested', LEVEL_LABELS[result.expected_level]],
       ].map(([label, value]) => (
@@ -97,6 +162,12 @@ const Result = ({ result, assessmentId }: ResultProps) => (
         </div>
       ))}
     </div>
+
+    {result.evaluation_status && UNSCORED[result.evaluation_status] && (
+      <Alert variant={result.evaluation_status === 'failed' ? 'error' : 'info'}>
+        {UNSCORED[result.evaluation_status]}
+      </Alert>
+    )}
 
     <Section title="By skill">
       <ul className="flex flex-col gap-2 text-[15px]">
@@ -139,22 +210,29 @@ const Result = ({ result, assessmentId }: ResultProps) => (
         {result.questions.map((question) => (
           <li key={question.question_id} className="flex flex-col gap-2">
             <p className="flex items-start gap-2 text-[15px] font-medium text-slate-950">
-              {question.is_correct ? (
+              {question.evaluation?.status === 'pending' ||
+              question.evaluation?.status === 'failed' ? (
+                <span className="w-4 shrink-0" />
+              ) : question.is_correct ? (
                 <LuCheck aria-label="Right" className="mt-1 shrink-0 text-green-700" />
               ) : (
                 <LuX aria-label="Wrong" className="mt-1 shrink-0 text-red-700" />
               )}
               {question.position}. {question.prompt}
             </p>
-            <ul className="flex flex-col gap-1 pl-6 text-[14px]">
-              {question.options.map((option, index) => (
-                <li key={`${index}-${option}`} className="text-slate-800">
-                  {option}
-                  {question.correct.includes(index) && ' · right answer'}
-                  {question.selected.includes(index) && ' · chosen'}
-                </li>
-              ))}
-            </ul>
+            {question.options.length > 0 ? (
+              <ul className="flex flex-col gap-1 pl-6 text-[14px]">
+                {question.options.map((option, index) => (
+                  <li key={`${index}-${option}`} className="text-slate-800">
+                    {option}
+                    {question.correct.includes(index) && ' · right answer'}
+                    {question.selected.includes(index) && ' · chosen'}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <WrittenAnswer question={question} />
+            )}
           </li>
         ))}
       </ol>

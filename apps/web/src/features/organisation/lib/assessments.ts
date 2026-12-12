@@ -17,6 +17,11 @@ export const QUESTION_FORMATS: Record<AssessmentQuestionFormat, string> = {
   single_choice: 'Single choice',
   multiple_choice: 'Multiple choice',
   true_false: 'True or false',
+  short_text: 'Short answer',
+  long_text: 'Written answer',
+  scenario: 'Scenario',
+  structured: 'Structured answer',
+  code: 'Code',
 };
 
 export const DIFFICULTIES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' } as const;

@@ -51,8 +51,20 @@ RULES = (
         "the OpenAI SDK",
         _module("openai"),
         owner="app/ai/providers/",
-        allowed=frozenset({"scripts/rebalance_distractors.py"}),
+        allowed=frozenset(),
         text=("api.openai.com",),
+    ),
+    Rule(
+        "the AI providers (every call goes through app/ai/gateway)",
+        _module("app.ai.providers"),
+        owner="app/ai/",
+        allowed=frozenset(),
+    ),
+    Rule(
+        "the AI tables (providers, settings, prices, budgets, usage)",
+        _module("app.models.ai"),
+        owner="app/ai/",
+        allowed=frozenset(),
     ),
     Rule(
         "the Paystack client",
@@ -79,12 +91,17 @@ RULES = (
         owner="app/question_bank/",
         allowed=frozenset(
             {
-                "app/assessments/attempt_repo.py",
                 "app/assessments/test_taking_service.py",
                 "app/services/explanations.py",
                 "app/services/privacy.py",
             }
         ),
+    ),
+    Rule(
+        "the question bank tables (competencies, versions, statistics, embeddings)",
+        _module("app.models.question_bank"),
+        owner="app/question_bank/",
+        allowed=frozenset(),
     ),
     Rule(
         "the attempt tables",
@@ -189,6 +206,8 @@ def test_the_rules_see_both_kinds_of_import():
     assert _module("openai")(("openai", "OpenAI"))
     assert _module("openai")(("openai.types", None))
     assert not _module("openai")(("app.ai.providers", "openai"))
+    assert _module("app.ai.providers")(("app.ai.providers", "openai"))
+    assert _module("app.ai.providers")(("app.ai.providers.openai", "OpenAIProvider"))
     assert _module("app.integrations.paystack")(("app.integrations", "paystack"))
     assert _names("app.models.models", "Question")(("app.models.models", "Question"))
     assert not _names("app.models.models", "Question")(("app.models.models", "Skill"))

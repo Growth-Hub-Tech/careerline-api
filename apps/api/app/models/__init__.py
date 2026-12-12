@@ -2,6 +2,7 @@
 from app.models import (  # noqa: F401
     accounts,
     admin,
+    ai,
     assessments,
     audits,
     beginner,
@@ -15,6 +16,7 @@ from app.models import (  # noqa: F401
     privacy,
     profiles,
     programmes,
+    question_bank,
     rate_limits,
     recruiting,
     referrals,

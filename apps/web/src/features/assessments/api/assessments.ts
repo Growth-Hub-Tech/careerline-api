@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiPatch, apiPost, apiPut } from '../../../lib/api';
 import { queryKeys } from '../../../lib/api/queryKeys';
-import { API_ROUTES } from '@careerline/shared';
+import { API_ROUTES, idempotencyHeaders, newRequestKey, retryLostReply } from '@careerline/shared';
 import type {
   AssessmentAnswerSave,
   AssessmentAttemptState,
@@ -9,6 +9,8 @@ import type {
   ResultSharingUpdate,
   VerifiedResult,
 } from '@careerline/shared';
+
+const EVALUATION_POLL_MS = 10_000;
 
 export const assessmentAttemptQueries = {
   attempt: (attemptId: number) =>
@@ -18,25 +20,49 @@ export const assessmentAttemptQueries = {
         apiGet<AssessmentAttemptState>(API_ROUTES.assessmentAttempts.detail(attemptId), {
           signal,
         }),
+      // written answers are marked after the submit: the score follows
+      refetchInterval: (query) =>
+        query.state.data?.evaluation_status === 'pending_evaluation' ? EVALUATION_POLL_MS : false,
     }),
 };
 
+// Each save and submit carries a fresh Idempotency-Key, kept when a lost reply is retried, so the
+// retry is not applied twice
+interface Keyed<T> {
+  readonly key: string;
+  readonly body: T;
+}
+
 export const useSaveAnswer = (attemptId: number) => {
   const client = useQueryClient();
-  return useMutation({
-    mutationFn: (answer: AssessmentAnswerSave) =>
-      apiPut<AssessmentAttemptState>(API_ROUTES.assessmentAttempts.answers(attemptId), answer),
+  const mutation = useMutation({
+    mutationFn: ({ key, body }: Keyed<AssessmentAnswerSave>) =>
+      apiPut<AssessmentAttemptState>(API_ROUTES.assessmentAttempts.answers(attemptId), body, {
+        headers: idempotencyHeaders(key),
+      }),
+    retry: retryLostReply,
     onSuccess: (state) => client.setQueryData(queryKeys.assessmentAttempt(attemptId), state),
   });
+  return {
+    ...mutation,
+    save: (body: AssessmentAnswerSave) => mutation.mutate({ key: newRequestKey(), body }),
+  };
 };
 
 export const useSubmitAssessment = (attemptId: number) => {
   const client = useQueryClient();
-  return useMutation({
-    mutationFn: () =>
-      apiPost<AssessmentAttemptState>(API_ROUTES.assessmentAttempts.submit(attemptId)),
+  const mutation = useMutation({
+    mutationFn: (key: string) =>
+      apiPost<AssessmentAttemptState>(API_ROUTES.assessmentAttempts.submit(attemptId), undefined, {
+        headers: idempotencyHeaders(key),
+      }),
+    retry: retryLostReply,
     onSuccess: (state) => client.setQueryData(queryKeys.assessmentAttempt(attemptId), state),
   });
+  return {
+    ...mutation,
+    submit: (onSettled: () => void) => mutation.mutate(newRequestKey(), { onSettled }),
+  };
 };
 
 export const sharingQueries = {

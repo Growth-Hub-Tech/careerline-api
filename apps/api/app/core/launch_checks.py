@@ -2,7 +2,8 @@
 
 In production (APP_ENV=production) the API refuses to start while one of these is unsafe, and
 says which: a guessable signing key, a website or CORS origin that is not https, or a cross-site
-sign-in cookie. A missing key of an outside service (Paystack, Sentry, OpenAI) or a Paystack test
+sign-in cookie, a malformed AI_SECRETS_KEY. A missing key of an outside service (Paystack, Sentry,
+OpenAI, AI_SECRETS_KEY) or a Paystack test
 key only turns that feature off or into test mode: the API starts and logs an error naming the
 setting. Elsewhere nothing is checked.
 
@@ -22,6 +23,17 @@ def _https(url: str) -> bool:
     return parts.scheme == "https" and bool(parts.hostname) and parts.hostname != "localhost"
 
 
+def _fernet_keys_valid(value: str) -> bool:
+    from cryptography.fernet import Fernet
+
+    try:
+        for key in value.split(","):
+            Fernet(key.strip())
+    except ValueError:
+        return False
+    return True
+
+
 def production_problems(settings: Settings) -> list[str]:
     if not settings.is_production:
         return []
@@ -36,6 +48,10 @@ def production_problems(settings: Settings) -> list[str]:
     origins = settings.CORS_ORIGINS
     if not origins or any(origin == "*" or not _https(origin) for origin in origins):
         problems.append("CORS_ORIGINS must list the website's https origins (no * or localhost)")
+    if settings.AI_SECRETS_KEY and not _fernet_keys_valid(settings.AI_SECRETS_KEY):
+        problems.append(
+            "AI_SECRETS_KEY must be one or more Fernet keys, comma-separated (see .env.example)"
+        )
     if settings.SESSION_COOKIE_SAMESITE == "none":
         problems.append(
             "SESSION_COOKIE_SAMESITE must be lax or strict (put the website and the API on one "
@@ -61,7 +77,10 @@ def setting_warnings(settings: Settings) -> list[str]:
     if not settings.OPENAI_API_KEY:
         warnings.append(
             "OPENAI_API_KEY is not set: plain recommendations and explanations are shown"
+            " unless an admin sets up a provider"
         )
+    if not settings.AI_SECRETS_KEY:
+        warnings.append("AI_SECRETS_KEY is not set: admins cannot save AI provider keys")
     return warnings
 
 

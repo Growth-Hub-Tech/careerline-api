@@ -4,7 +4,9 @@ The person always comes from the session, never from the request. Every route al
 app/core/permissions.authorize (a global dependency) before it runs.
 """
 
-from fastapi import Depends, Request
+from typing import Annotated
+
+from fastapi import Depends, Header, Request
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +29,17 @@ __all__ = [
     "require_same_learner",
     "optional_current_admin",
     "get_current_admin",
+    "IdempotencyKey",
+]
+
+IdempotencyKey = Annotated[
+    str | None,
+    Header(
+        alias="Idempotency-Key",
+        description="Optional. A fresh key (8-100 letters, digits or - _ : .) for each new "
+        "request, and the same key when retrying one: a retry gets the first answer back and is "
+        "not applied twice. The same key with a different request is a 422.",
+    ),
 ]
 
 # OAuth2PasswordBearer tells FastAPI (and /docs) where to look for the token. auto_error=False:

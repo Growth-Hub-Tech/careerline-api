@@ -22,6 +22,29 @@ export const API_ROUTES = {
     featureFlags: '/admin/feature-flags',
     featureFlag: (key: string) => `/admin/feature-flags/${segment(key)}`,
     auditLog: '/admin/audit-log',
+    ai: {
+      providers: '/admin/ai/providers',
+      provider: (providerId: number) => `/admin/ai/providers/${providerId}`,
+      verifyProvider: (providerId: number) => `/admin/ai/providers/${providerId}/verify`,
+      config: '/admin/ai/config',
+      tasks: '/admin/ai/tasks',
+      task: (taskKey: string) => `/admin/ai/tasks/${segment(taskKey)}`,
+      prices: '/admin/ai/prices',
+      budgets: '/admin/ai/budgets',
+      budget: (budgetId: number) => `/admin/ai/budgets/${budgetId}`,
+      alerts: '/admin/ai/alerts',
+      usage: '/admin/ai/usage',
+      balance: '/admin/ai/balance',
+    },
+    questionBank: {
+      formats: '/admin/question-bank/formats',
+      skills: '/admin/question-bank/skills',
+      questions: '/admin/question-bank/questions',
+      question: (questionId: number) => `/admin/question-bank/questions/${questionId}`,
+      approve: (questionId: number) => `/admin/question-bank/questions/${questionId}/approve`,
+      retire: (questionId: number) => `/admin/question-bank/questions/${questionId}/retire`,
+      fill: (skillId: number) => `/admin/question-bank/skills/${skillId}/fill`,
+    },
   },
   referrals: '/referrals',
   beginner: {
@@ -127,6 +150,8 @@ export const API_ROUTES = {
       `/organisations/${oid}/assessments/${aid}/versions/${vid}/approve`,
     publish: (oid: number, aid: number, vid: number) =>
       `/organisations/${oid}/assessments/${aid}/versions/${vid}/publish`,
+    preview: (oid: number, aid: number, vid: number) =>
+      `/organisations/${oid}/assessments/${aid}/versions/${vid}/preview`,
     questions: (oid: number, aid: number, vid: number) =>
       `/organisations/${oid}/assessments/${aid}/versions/${vid}/questions`,
     question: (oid: number, aid: number, vid: number, qid: number) =>

@@ -169,6 +169,7 @@ What the settings mean:
 | `PAYSTACK_SECRET_KEY` | Without it, buying credits answers **503 Service Unavailable**. |
 | `POSTGRES_PASSWORD` | Never change it after the first start: the database keeps the first one. |
 | `OPENAI_API_KEY`, `SENTRY_DSN` | Optional on staging. Without one, production starts and logs a `setting_missing` error. |
+| `AI_SECRETS_KEY` | Encrypts the AI provider keys admins enter (Fernet; comma-separated to rotate, new key first). Without it, provider keys cannot be saved. |
 
 Nothing starts yet: there is no image until the pipeline builds one (Part 2).
 

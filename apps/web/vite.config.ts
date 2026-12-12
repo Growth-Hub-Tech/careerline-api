@@ -59,12 +59,12 @@ const securityHeaders = (connectTo: readonly string[], noindex: boolean): Plugin
 const landingPaths = () =>
   [
     ...readFileSync(resolve(import.meta.dirname, 'netlify.toml'), 'utf8').matchAll(
-      /from = "([^"*]+)"\s+to = "https:\/\/career-line\.netlify\.app/g,
+      /from = "([^"*]+)"\s+to = "https:\/\/career-line\.netlify\.app\/_landing\/pages/g,
     ),
   ].map((match) => match[1]);
 
 // In development the landing pages come from the landing dev server (apps/landing, port 5174),
-// as if on one site (in production they are their own site). Its files live under /_landing/.
+// on this site's address as in production. Its files live under /_landing/.
 const landingDevProxy = (target = process.env.LANDING_DEV_URL ?? 'http://localhost:5174') => {
   const exact = landingPaths().map((path) => path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return {

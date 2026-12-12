@@ -1,4 +1,5 @@
-"""Daily housekeeping: delete what is no longer needed after 30 days.
+"""Daily housekeeping: delete what is no longer needed after 30 days, and queue the question
+bank's statistics (app/question_bank/stats.py).
 
 Finished background jobs (succeeded or dead) and expired sign-in sessions. Each run schedules
 the next day's in the same transaction as its deletes. Every process that runs jobs schedules
@@ -18,6 +19,7 @@ from app.jobs.queue import enqueue
 from app.jobs.registry import PermanentJobError, job
 from app.models.accounts import AuthSession
 from app.models.jobs import BackgroundJob
+from app.question_bank import stats as question_stats
 
 logger = get_logger(__name__)
 
@@ -71,6 +73,8 @@ async def cleanup(session: AsyncSession, payload: dict[str, Any]) -> None:
     # The next day after this one (or after today, when this run is late: no catch-up runs)
     following = max(day, _today()) + timedelta(days=1)
     await schedule_cleanup(session, following, run_after=datetime.combine(following, RUN_AT))
+    # the question bank's daily statistics ride on the same chain
+    await enqueue(session, question_stats.JOB_KIND, {}, dedupe_key=f"question_stats:{day}")
     logger.info(
         "cleanup_done",
         jobs=jobs.rowcount,  # type: ignore[attr-defined]

@@ -26,6 +26,8 @@ export const queryKeys = {
     assessment: (assessmentId: number) => ['organisation', 'assessments', assessmentId] as const,
     assessmentVersion: (assessmentId: number, versionId: number) =>
       ['organisation', 'assessments', assessmentId, 'versions', versionId] as const,
+    assessmentPreview: (assessmentId: number, versionId: number) =>
+      ['organisation', 'assessments', assessmentId, 'versions', versionId, 'preview'] as const,
     assessmentInvitations: (assessmentId: number) =>
       ['organisation', 'assessments', assessmentId, 'invitations'] as const,
     assessmentResults: (assessmentId: number, versionId: number | null) =>

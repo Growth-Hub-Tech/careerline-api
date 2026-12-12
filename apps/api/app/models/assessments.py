@@ -33,7 +33,16 @@ from sqlalchemy.sql import func
 from app.db.base import Base
 
 VERSION_STATUSES = ("draft", "approved", "published", "retired")
-QUESTION_FORMATS = ("single_choice", "multiple_choice", "true_false")
+QUESTION_FORMATS = (
+    "single_choice",
+    "multiple_choice",
+    "true_false",
+    "short_text",
+    "long_text",
+    "scenario",
+    "structured",
+    "code",
+)
 DIFFICULTIES = ("easy", "medium", "hard")
 
 
@@ -110,7 +119,8 @@ class AssessmentQuestion(Base):
     __tablename__ = "assessment_questions"
     __table_args__ = (
         CheckConstraint(
-            "format IN ('single_choice', 'multiple_choice', 'true_false')",
+            "format IN ('single_choice', 'multiple_choice', 'true_false', 'short_text', "
+            "'long_text', 'scenario', 'structured', 'code')",
             name="ck_assessment_questions_format",
         ),
         CheckConstraint(
@@ -133,6 +143,15 @@ class AssessmentQuestion(Base):
     correct: Mapped[list[int]] = mapped_column(JSONB, nullable=False)
     explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
     source: Mapped[str] = mapped_column(String(10), nullable=False, server_default="manual")
+    # written formats (app/question_bank/formats): accepted answers, rubric, fields or language;
+    # never sent to a candidate
+    answer_key: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    rubric: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    response_schema: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    # the question bank version this question was copied from (null: written in the builder)
+    question_version_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("question_versions.id", ondelete="SET NULL"), nullable=True
+    )
 
 
 class AssessmentAttempt(Base):
@@ -173,6 +192,68 @@ class AssessmentAttempt(Base):
     difficulty_scores: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     # the AI interpretation, once asked for (always labelled AI-generated)
     ai_report: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    # the shared engine: time taken (server clock), the submit's idempotency key, the engine
+    # version, and scored | pending_evaluation (written answers still with the AI) | failed
+    duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    submission_key: Mapped[str | None] = mapped_column(String(100), nullable=True, unique=True)
+    engine_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    evaluation_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
+
+
+class AssessmentAttemptAnswer(Base):
+    """One answer of an organisation attempt, in any format (written alongside the attempt's
+    `answers` JSON, which keeps the choice indexes for the previous release). AI-graded answers
+    get their score and the criteria judgements here."""
+
+    __tablename__ = "assessment_attempt_answers"
+    __table_args__ = (
+        UniqueConstraint(
+            "attempt_id", "assessment_question_id", name="uq_attempt_answers_question"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    attempt_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("assessment_attempts.id", ondelete="CASCADE"), nullable=False
+    )
+    assessment_question_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("assessment_questions.id", ondelete="CASCADE"), nullable=False
+    )
+    question_version_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("question_versions.id", ondelete="SET NULL"), nullable=True
+    )
+    response: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    saved_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    score: Mapped[float | None] = mapped_column(Numeric(5, 4), nullable=True)
+    evaluation: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    evaluated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AttemptRequest(Base):
+    """Idempotency: the answer given to a request sent with an Idempotency-Key, so a retry of the
+    same request gets the same answer instead of being applied twice."""
+
+    __tablename__ = "attempt_requests"
+    __table_args__ = (
+        UniqueConstraint(
+            "attempt_kind", "attempt_id", "idempotency_key", name="uq_attempt_requests_key"
+        ),
+        CheckConstraint("attempt_kind IN ('test', 'org')", name="ck_attempt_requests_kind"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    attempt_kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    attempt_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(100), nullable=False)
+    operation: Mapped[str] = mapped_column(String(20), nullable=False)
+    request_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    response: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
 
 
 class SharedResult(Base):

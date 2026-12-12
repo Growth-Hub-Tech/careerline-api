@@ -82,7 +82,8 @@ def _enveloped(endpoint):
 ERRORS = {
     400: "Bad request: invalid input (the message says what is wrong)",
     401: "Not logged in: missing, invalid or expired token",
-    402: "Payment required: not enough credits or no active subscription",
+    402: "Payment required: not enough credits or no active subscription, or an AI spending "
+    "limit is reached (ai_budget_exceeded)",
     403: "Not allowed: e.g. this belongs to another person",
     404: "Not found",
     409: "Conflict: e.g. this attempt was already submitted",

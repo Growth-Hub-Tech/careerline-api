@@ -1,10 +1,28 @@
-"""The question bank's stock: how many ACTIVE questions each skill has per level."""
+"""The question bank's stock: how many ACTIVE questions each skill has per level, and the
+adaptive test's pool (platform-wide single-choice questions only)."""
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.models import Question, QuestionStatus, Subskill
 from app.question_bank import question_quality
+
+
+async def adaptive_pool(db: AsyncSession, skill_id: int) -> list[tuple[int, int, str]]:
+    """(question_id, subskill_id, level) of every question the adaptive test may serve for a
+    skill: active, platform-wide (not an organisation's own) and single choice."""
+    rows = await db.execute(
+        select(Question.question_id, Question.subskill_id, Question.difficulty_level)
+        .join(Subskill, Subskill.subskill_id == Question.subskill_id)
+        .where(
+            Subskill.skill_id == skill_id,
+            Question.status == QuestionStatus.ACTIVE,
+            Question.format == "single_choice",
+            Question.organisation_id.is_(None),
+        )
+        .order_by(Question.question_id)
+    )
+    return [(qid, sid, level.value) for qid, sid, level in rows.all()]
 
 
 async def active_counts(
@@ -16,7 +34,11 @@ async def active_counts(
     query = (
         select(Subskill.skill_id, Question.difficulty_level, func.count())
         .join(Subskill, Question.subskill_id == Subskill.subskill_id)
-        .where(Question.status == QuestionStatus.ACTIVE)
+        .where(
+            Question.status == QuestionStatus.ACTIVE,
+            Question.format == "single_choice",
+            Question.organisation_id.is_(None),
+        )
         .group_by(Subskill.skill_id, Question.difficulty_level)
     )
     if skill_ids is not None:

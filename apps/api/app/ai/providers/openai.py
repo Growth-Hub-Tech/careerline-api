@@ -1,128 +1,153 @@
-from openai import OpenAI
+"""The OpenAI adapter, and the only module that imports the OpenAI SDK. The same adapter serves
+OpenAI-compatible providers (another base_url): see compatible.py.
 
-from app.core.config import settings
-from app.core.logging import get_logger
+The SDK's own retries are off (max_retries=0): app/ai/gateway retries, within one deadline.
+"""
 
-logger = get_logger(__name__)
+from collections.abc import Iterator
+from typing import Any
 
-# A call that takes longer is given up (then retried twice). The SDK's own default is 10
-# minutes, longer than a background job's lease (app/jobs/runner.py)
-OPENAI_TIMEOUT_SECONDS = 30.0
-# The model that explains test answers (asked once per question, then kept)
-OPENAI_EXPLANATION_MODEL = "gpt-4o-mini"
+import openai as sdk
 
-# The OpenAI client is created on first use, and only when OPENAI_API_KEY is set.
-# (Before, it was created at import time, so the whole API crashed on startup without a key.)
-_client = None
+from app.ai.errors import ProviderError
+from app.ai.providers.base import (
+    Capabilities,
+    ChatRequest,
+    ChatResponse,
+    EmbedResponse,
+    ProviderBalance,
+    StreamChunk,
+)
+
+OPENAI_CAPABILITIES = Capabilities(json_schema=True, streaming=True, embeddings=True)
 
 
-def get_client():
-    global _client
-    if not settings.OPENAI_API_KEY:
-        return None
-    if _client is None:
-        # Every outbound call has a timeout, so a slow OpenAI never hangs a request forever
-        _client = OpenAI(
-            api_key=settings.OPENAI_API_KEY,
-            timeout=OPENAI_TIMEOUT_SECONDS,
-            max_retries=2,
+def _normalise(error: Exception) -> ProviderError:
+    if isinstance(error, sdk.APITimeoutError):
+        return ProviderError("timeout", "The provider took too long")
+    if isinstance(error, sdk.APIConnectionError):
+        return ProviderError("connection", "Could not reach the provider")
+    if isinstance(error, sdk.RateLimitError):
+        return ProviderError("rate_limited", "The provider is limiting requests")
+    if isinstance(error, sdk.AuthenticationError | sdk.PermissionDeniedError):
+        return ProviderError("auth", "The provider refused the API key")
+    if isinstance(error, sdk.NotFoundError):
+        return ProviderError("not_found", "The provider does not have this model")
+    if isinstance(error, sdk.InternalServerError):
+        return ProviderError("server", "The provider had an error")
+    if isinstance(error, sdk.APIStatusError):
+        if error.status_code >= 500:
+            return ProviderError("server", "The provider had an error")
+        return ProviderError(
+            "bad_request", f"The provider refused the request ({error.status_code})"
         )
-    return _client
+    return ProviderError("server", type(error).__name__)
 
 
-# Plain recommendation used when OpenAI is not set up or the call fails
-def fallback_recommendation(subskill_name, score):
-    return f"Dedicate focused time to {subskill_name}. Significant improvement needed (score: {score}%)"
+class OpenAIProvider:
+    kind = "openai"
 
+    def __init__(
+        self,
+        name: str,
+        api_key: str,
+        *,
+        base_url: str | None = None,
+        capabilities: Capabilities = OPENAI_CAPABILITIES,
+    ):
+        self.name = name
+        self.capabilities = capabilities
+        self._client = sdk.OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
 
-# The main function to get OpenAI's benchmark for a weak subskill
-def get_ai_benchmark(skill_name, subskill_name, level_name, score):
-
-    # The prompt to be sent to OpenAI
-    prompt = f"""
-    A learner scored {score}% on {subskill_name} in a {skill_name} assessment.
-    Their current level is {level_name}.
-
-    List the 5 most important {subskill_name} concepts a {level_name} level
-    {skill_name} professional must master to improve.
-
-    Format your response as a simple numbered list. Be concise and specific.
-    Do not include any introduction or conclusion, just the numbered list.
-    """
-
-    # No key yet: skip OpenAI and use the plain recommendation
-    client = get_client()
-    if client is None:
-        return fallback_recommendation(subskill_name, score)
-
-    try:
-        # Call the OpenAI API
-        response = client.chat.completions.create(
-            model="gpt-4o",
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are a technical education expert. You give concise, specific learning recommendations for tech professionals.",
+    def _response_format(self, request: ChatRequest) -> dict[str, Any] | None:
+        if not request.json:
+            return None
+        if request.schema is not None and self.capabilities.json_schema:
+            # strict=False: the schema guides the model; the gateway still checks the answer
+            return {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": request.schema_name,
+                    "schema": request.schema,
+                    "strict": False,
                 },
-                {"role": "user", "content": prompt},
+            }
+        return {"type": "json_object"}
+
+    def _kwargs(self, request: ChatRequest) -> dict[str, Any]:
+        kwargs: dict[str, Any] = {
+            "model": request.model,
+            "messages": [
+                {"role": "system", "content": request.system},
+                {"role": "user", "content": request.prompt},
             ],
-            max_tokens=300,
-            temperature=0.7,
+            "max_tokens": request.max_tokens,
+        }
+        if request.temperature is not None:
+            kwargs["temperature"] = request.temperature
+        response_format = self._response_format(request)
+        if response_format is not None:
+            kwargs["response_format"] = response_format
+        return kwargs
+
+    def chat(self, request: ChatRequest) -> ChatResponse:
+        try:
+            response = self._client.with_options(timeout=request.timeout).chat.completions.create(
+                **self._kwargs(request)
+            )
+        except sdk.OpenAIError as error:
+            raise _normalise(error) from error
+        usage = getattr(response, "usage", None)
+        return ChatResponse(
+            text=(response.choices[0].message.content or "") if response.choices else "",
+            input_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
+            output_tokens=int(getattr(usage, "completion_tokens", 0) or 0),
         )
 
-        # Extract the text response from OpenAI
-        ai_response = (response.choices[0].message.content or "").strip()
+    def stream(self, request: ChatRequest) -> Iterator[StreamChunk]:
+        try:
+            events = self._client.with_options(timeout=request.timeout).chat.completions.create(
+                **self._kwargs(request), stream=True, stream_options={"include_usage": True}
+            )
+            for event in events:
+                usage = getattr(event, "usage", None)
+                text = ""
+                if event.choices:
+                    text = event.choices[0].delta.content or ""
+                yield StreamChunk(
+                    text=text,
+                    input_tokens=getattr(usage, "prompt_tokens", None) if usage else None,
+                    output_tokens=getattr(usage, "completion_tokens", None) if usage else None,
+                )
+        except sdk.OpenAIError as error:
+            raise _normalise(error) from error
 
-        # Build the final recommendation combining score context and OpenAI advice
-        recommendation = (
-            f"Score: {score}% — Key concepts to master in {subskill_name}:\n{ai_response}"
+    def embed(self, model: str, texts: list[str], timeout: float) -> EmbedResponse:
+        try:
+            response = self._client.with_options(timeout=timeout).embeddings.create(
+                model=model, input=texts
+            )
+        except sdk.OpenAIError as error:
+            raise _normalise(error) from error
+        usage = getattr(response, "usage", None)
+        return EmbedResponse(
+            vectors=[list(item.embedding) for item in response.data],
+            input_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
         )
 
-        return recommendation
-
-    except Exception as e:
-        # If OpenAI API fails, fall back to generic message
-        logger.warning("openai_call_failed", subskill=subskill_name, error=type(e).__name__)
-        return fallback_recommendation(subskill_name, score)
-
-
-# why the right answer of a test question is right, asked once per question after a
-# test (app/services/explanations.py keeps it). None when there is no key or the call fails;
-# the caller then shows the standard explanation.
-def explain_answer(
-    skill_name: str,
-    subskill_name: str,
-    question_text: str,
-    options: list[str],
-    correct_option: str,
-) -> str | None:
-    client = get_client()
-    if client is None:
-        return None
-
-    listed = "\n".join(f"- {option}" for option in options)
-    prompt = (
-        f"A {skill_name} test question on {subskill_name}:\n{question_text}\n\n"
-        f"Options:\n{listed}\n\nThe correct answer is: {correct_option}\n\n"
-        "In at most 3 short sentences, explain why this answer is correct and why the "
-        "other options are not. Plain words for a learner, no introduction, no markdown."
-    )
-    try:
-        response = client.chat.completions.create(
-            model=OPENAI_EXPLANATION_MODEL,
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are a patient technical tutor. You explain test answers "
-                    "briefly and accurately.",
-                },
-                {"role": "user", "content": prompt},
-            ],
-            max_tokens=220,
-            temperature=0.3,
+    def validate_credentials(self, model: str) -> None:
+        # One tiny real request: proves the key works and the model is available to it
+        self.chat(
+            ChatRequest(
+                model=model,
+                system="Answer with JSON only.",
+                prompt='Answer {"ok": true}',
+                max_tokens=10,
+                temperature=None,
+                timeout=20.0,
+            )
         )
-        explanation = (response.choices[0].message.content or "").strip()
-        return explanation or None
-    except Exception as e:
-        logger.warning("openai_explanation_failed", error=type(e).__name__)
+
+    def balance(self) -> ProviderBalance | None:
+        # OpenAI's API does not expose an account's remaining credit to an API key
         return None

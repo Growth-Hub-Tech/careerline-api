@@ -7,6 +7,9 @@ rule before the route runs:
 - public: anyone
 - signed_in: any signed-in account (401 otherwise)
 - self: signed in, and the {learner_id} in the path is the caller's own (403 otherwise)
+- individual: signed in with an individual account, i.e. no organisation membership (403
+  individual_account_required otherwise): the routes that start or steer a learner's own journey
+- individual_self: individual, and the {learner_id} in the path is the caller's own
 - an organisation permission: signed in, member of an organisation whose role grants the
   permission, and when the path names an organisation, it is the caller's (403 otherwise)
 - admin_session: a signed-in CareerLine admin (the admin cookie; a learner's session never counts)
@@ -44,9 +47,14 @@ class OrganisationSuspendedError(ForbiddenError):
     code = "organisation_suspended"
 
 
+class IndividualAccountRequiredError(ForbiddenError):
+    code = "individual_account_required"
+
+
 @dataclass(frozen=True)
 class Policy:
-    kind: str  # public | signed_in | self | organisation | admin_session | admin
+    # public | signed_in | self | individual | individual_self | organisation | admin_session | admin
+    kind: str
 
     def allows_role(self, role: str | None) -> bool:
         return self.kind != "organisation"
@@ -69,6 +77,8 @@ class OrgPermission(Policy):
 PUBLIC = Policy("public")
 SIGNED_IN = Policy("signed_in")
 SELF = Policy("self")
+INDIVIDUAL = Policy("individual")
+INDIVIDUAL_SELF = Policy("individual_self")
 ADMIN_SESSION = Policy("admin_session")
 ADMIN = Policy("admin")
 
@@ -99,7 +109,7 @@ POLICIES: dict[str, Policy] = {
     "GET /learners/{learner_id}": SELF,
     "GET /learners/behavioural-questions/{skill_id}": PUBLIC,
     "POST /learners/behavioural-answers": SIGNED_IN,
-    "POST /attempts/start": SIGNED_IN,
+    "POST /attempts/start": INDIVIDUAL,
     "POST /attempts/submit": SIGNED_IN,
     "GET /attempts/me": SIGNED_IN,
     "GET /attempts/learner/{learner_id}": SELF,
@@ -108,10 +118,10 @@ POLICIES: dict[str, Policy] = {
     "POST /attempts/{attempt_id}/answer": SIGNED_IN,  # same
     "GET /attempts/{attempt_id}/review": SIGNED_IN,  # same; only once the test is over
     "PATCH /attempts/{attempt_id}/cancel": SIGNED_IN,  # same
-    "GET /recommendations/levels/me": SIGNED_IN,
-    "GET /recommendations/levels/{learner_id}": SELF,
-    "GET /recommendations/pathway/me/{skill_id}": SIGNED_IN,
-    "GET /recommendations/pathway/{learner_id}/{skill_id}": SELF,
+    "GET /recommendations/levels/me": INDIVIDUAL,
+    "GET /recommendations/levels/{learner_id}": INDIVIDUAL_SELF,
+    "GET /recommendations/pathway/me/{skill_id}": INDIVIDUAL,
+    "GET /recommendations/pathway/{learner_id}/{skill_id}": INDIVIDUAL_SELF,
     # Catalogue (public)
     "GET /skills/": PUBLIC,
     "GET /skills/{skill_id}/subskills": PUBLIC,
@@ -137,13 +147,37 @@ POLICIES: dict[str, Policy] = {
     "GET /admin/feature-flags": ADMIN,
     "PUT /admin/feature-flags/{key}": ADMIN,
     "GET /admin/audit-log": ADMIN,
+    "GET /admin/ai/providers": ADMIN,
+    "POST /admin/ai/providers": ADMIN,
+    "PATCH /admin/ai/providers/{provider_id}": ADMIN,
+    "POST /admin/ai/providers/{provider_id}/verify": ADMIN,
+    "GET /admin/ai/config": ADMIN,
+    "PUT /admin/ai/config": ADMIN,
+    "GET /admin/ai/tasks": ADMIN,
+    "PUT /admin/ai/tasks/{task_key}": ADMIN,
+    "GET /admin/ai/prices": ADMIN,
+    "POST /admin/ai/prices": ADMIN,
+    "GET /admin/ai/budgets": ADMIN,
+    "POST /admin/ai/budgets": ADMIN,
+    "PATCH /admin/ai/budgets/{budget_id}": ADMIN,
+    "GET /admin/ai/alerts": ADMIN,
+    "GET /admin/ai/usage": ADMIN,
+    "GET /admin/ai/balance": ADMIN,
+    "GET /admin/question-bank/formats": ADMIN,
+    "GET /admin/question-bank/skills": ADMIN,
+    "GET /admin/question-bank/questions": ADMIN,
+    "GET /admin/question-bank/questions/{question_id}": ADMIN,
+    "PATCH /admin/question-bank/questions/{question_id}": ADMIN,
+    "POST /admin/question-bank/questions/{question_id}/approve": ADMIN,
+    "POST /admin/question-bank/questions/{question_id}/retire": ADMIN,
+    "POST /admin/question-bank/skills/{skill_id}/fill": ADMIN,
     # Results and their PDF report: the routes check the result is yours
     "GET /results": SIGNED_IN,
     "GET /results/{result_id}": SIGNED_IN,
     "GET /results/{result_id}/report": SIGNED_IN,
     "POST /results/{result_id}/report": SIGNED_IN,
-    "GET /results/{result_id}/sharing": SIGNED_IN,
-    "PATCH /results/{result_id}/sharing": SIGNED_IN,
+    "GET /results/{result_id}/sharing": INDIVIDUAL,
+    "PATCH /results/{result_id}/sharing": INDIVIDUAL,
     "GET /results/{result_id}/image.png": SIGNED_IN,
     # Verifying a shared result: only results their owner made public answer
     "GET /public/results/{result_number}": PUBLIC,
@@ -154,14 +188,14 @@ POLICIES: dict[str, Policy] = {
     # A report's download link: the signed token in the path is the proof
     "GET /reports/{token}": PUBLIC,
     # A learner's own things (they answer for the caller)
-    "GET /tests/{test_id}/access": SIGNED_IN,
+    "GET /tests/{test_id}/access": INDIVIDUAL,
     "GET /profile": SIGNED_IN,
     "PATCH /profile": SIGNED_IN,
     "GET /profile/skills": SIGNED_IN,
     "GET /profile/skills/history": SIGNED_IN,
-    "POST /beginner-path/intake": SIGNED_IN,
-    "GET /beginner-path/recommendations": SIGNED_IN,
-    "POST /programmes/{programme_id}/clicks": SIGNED_IN,
+    "POST /beginner-path/intake": INDIVIDUAL,
+    "GET /beginner-path/recommendations": INDIVIDUAL,
+    "POST /programmes/{programme_id}/clicks": INDIVIDUAL,
     "GET /privacy/consents": SIGNED_IN,
     "PUT /privacy/consents": SIGNED_IN,
     "POST /privacy/data-exports": SIGNED_IN,
@@ -224,6 +258,9 @@ POLICIES: dict[str, Policy] = {
         P.ASSESSMENTS_MANAGE
     ),
     "GET /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}": org(
+        P.ASSESSMENTS_READ
+    ),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/preview": org(
         P.ASSESSMENTS_READ
     ),
     "PUT /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/settings": org(
@@ -310,9 +347,13 @@ async def authorize(
         raise credentials_error()
     if policy.kind == "signed_in":
         return
-    if policy.kind == "self":
+    if policy.kind in ("individual", "individual_self") and membership is not None:
+        raise IndividualAccountRequiredError("This is for individual accounts")
+    if policy.kind in ("self", "individual_self"):
         if str(request.path_params.get("learner_id")) != str(current.learner.learner_id):
             raise ForbiddenError("You can only access your own data")
+        return
+    if policy.kind == "individual":
         return
     assert isinstance(policy, OrgPermission)
     if membership is None:

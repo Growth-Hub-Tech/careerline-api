@@ -2,6 +2,7 @@
 lists them all); without an outside service's key it starts and logs an error naming it."""
 
 import pytest
+from cryptography.fernet import Fernet
 from structlog.testing import capture_logs
 
 from app.core.config import Settings
@@ -16,6 +17,8 @@ GOOD = {
     "PAYSTACK_SECRET_KEY": "sk_live_" + "x" * 40,
     "SENTRY_DSN": "https://public@o1.ingest.sentry.io/1",
     "OPENAI_API_KEY": "sk-test-not-a-real-key",
+    # made for each run, so no key-looking value is committed
+    "AI_SECRETS_KEY": Fernet.generate_key().decode(),
 }
 
 
@@ -38,6 +41,7 @@ def test_good_production_settings_have_no_problems():
         ({"CORS_ORIGINS": "*"}, "CORS_ORIGINS"),
         ({"CORS_ORIGINS": "http://localhost:5173"}, "CORS_ORIGINS"),
         ({"SESSION_COOKIE_SAMESITE": "none"}, "SESSION_COOKIE_SAMESITE"),
+        ({"AI_SECRETS_KEY": "not-a-fernet-key"}, "AI_SECRETS_KEY"),
     ],
 )
 def test_each_unsafe_production_setting_is_named(changes, word):
@@ -57,6 +61,7 @@ def test_every_problem_is_listed_at_once():
         ({"PAYSTACK_SECRET_KEY": "sk_test_abc"}, "PAYSTACK_SECRET_KEY is not a live key"),
         ({"SENTRY_DSN": ""}, "SENTRY_DSN is not set"),
         ({"OPENAI_API_KEY": ""}, "OPENAI_API_KEY is not set"),
+        ({"AI_SECRETS_KEY": ""}, "AI_SECRETS_KEY is not set"),
     ],
 )
 def test_a_missing_service_key_is_a_warning_and_does_not_stop_the_api(changes, word):

@@ -3,13 +3,15 @@ AI), approve and publish it, invite people (one or many, with or without an acco
 invitee's consents, taking it, results, comparison, CSV, the AI report, and that versions with
 attempts never change. Everything stays inside the caller's organisation."""
 
+import json
+import re
+
 from sqlalchemy import text
 
-from app.ai import tasks as ai_tasks
 from app.api import API_PREFIX
 from app.jobs.runner import JobRunner
 from app.organisations import consents
-from app.schemas.org_assessments import QuestionIn
+from tests.ai_fakes import by_task, install_fake_ai
 from tests.integration.conftest import assert_error_envelope
 from tests.integration.test_organisation_users import add_learner, headers_for
 from tests.integration.test_recruiter import _org
@@ -31,6 +33,11 @@ def _skills(db) -> list[int]:
         ).scalar_one()
         for name in ("SQL", "Python")
     ]
+    for skill_id in ids:  # the bank files a question under one of its skill's subskills
+        db.execute(
+            text("INSERT INTO subskills (skill_id, subskill_name) VALUES (:s, 'Basics')"),
+            {"s": skill_id},
+        )
     db.commit()
     return ids
 
@@ -207,14 +214,18 @@ async def test_generating_with_ai_writes_the_draft(client, db, monkeypatch):
     aid, vid = created["assessment_id"], created["latest_version"]["version_id"]
     calls = []
 
-    async def fake(*, skill_id, plan, **_):
-        calls.append((skill_id, plan))
-        return [
-            QuestionIn(**_question(skill_id, fmt, f"AI {skill_id} {i}") | {"difficulty": d})
+    def fake(request):
+        skill = re.search(r"questions on (.+?) for a", request.prompt).group(1)
+        plan = re.findall(r"\d+\. format (\w+) .*?, difficulty (\w+)", request.prompt)
+        calls.append((skill, plan))
+        questions = [
+            {k: v for k, v in _question(0, fmt, f"AI {skill} {i}").items() if k != "skill_id"}
+            | {"difficulty": d, "explanation": "Because."}
             for i, (fmt, d) in enumerate(plan)
         ]
+        return json.dumps({"questions": questions})
 
-    monkeypatch.setattr(ai_tasks, "generate_questions", fake)
+    install_fake_ai(monkeypatch, by_task(question_generation=fake))
     base = f"{_base(org)}/{aid}/versions/{vid}"
     started = await client.post(f"{base}/generate", headers=org["headers"])
     assert started.status_code == 202, started.text
@@ -234,6 +245,16 @@ async def test_generating_with_ai_writes_the_draft(client, db, monkeypatch):
     # 3 questions over 2 skills: 2 and 1; formats take turns
     assert [len(plan) for _, plan in calls] == [2, 1]
     assert calls[0][1][0][0] == "single_choice" and calls[0][1][1][0] == "multiple_choice"
+    # the questions went into the bank, private to this organisation, and the version points at
+    # the exact bank version it copied
+    bank = db.execute(
+        text("SELECT organisation_id, source, status FROM questions ORDER BY question_id")
+    ).all()
+    assert [tuple(b) for b in bank] == [(org["id"], "organisation", "ACTIVE")] * 3
+    linked = db.execute(
+        text("SELECT count(*) FROM assessment_questions WHERE question_version_id IS NOT NULL")
+    ).scalar()
+    assert linked == 3
 
 
 async def test_invite_accept_with_consents_take_and_see_results(client, db):
@@ -460,10 +481,7 @@ async def test_the_ai_report_cites_evidence_and_never_decides(client, db, monkey
         ]
     )
 
-    async def fake(task, system, prompt, **_):
-        return next(answers)
-
-    monkeypatch.setattr(ai_tasks, "run_json_task", fake)
+    install_fake_ai(monkeypatch, lambda request: json.dumps(next(answers)))
     assert_error_envelope(
         await client.post(report, headers=org["headers"]), 502, "ai_output_rejected"
     )
@@ -478,6 +496,21 @@ async def test_the_ai_report_cites_evidence_and_never_decides(client, db, monkey
         await client.get(f"{_base(org)}/{aid}/results/{attempt_id}", headers=org["headers"])
     ).json()["data"]["ai_report"]
     assert kept["strengths"][0]["evidence"] == f"skill:{skills[0]}"
+    assert kept["model"] == "gpt-4o-mini"
+    # every call is on record for the organisation, the refused ones too
+    usage = db.execute(
+        text(
+            "SELECT task_key, status, error_code, organisation_id, attempt_id FROM ai_usage ORDER BY id"
+        )
+    ).all()
+    assert [(u.status, u.error_code) for u in usage] == [
+        ("rejected", "output_rejected"),
+        ("rejected", "output_rejected"),
+        ("ok", None),
+    ]
+    assert {(u.task_key, u.organisation_id, u.attempt_id) for u in usage} == {
+        ("candidate_summary", org["id"], attempt_id)
+    }
 
 
 async def test_a_closed_assessment_cannot_be_started(client, db):

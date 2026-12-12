@@ -4,20 +4,20 @@ ends a test (since Day 10 the last answer; before, submit).
 Before, submit called OpenAI once per weak subskill, synchronously, inside the request (a
 blocking call in an async route, so the whole server waited). Now submit saves the plain advice
 at once and queues one job per attempt; the job asks the AI and replaces the advice.
-Tests never call OpenAI: get_ai_benchmark is replaced by a fake.
+Tests never call OpenAI: the AI provider is a fake (tests/ai_fakes.py).
 """
 
+import json
+import re
 import time
 
 import pytest
 from sqlalchemy import text
 
-import app.ai.providers.openai as openai_client
-import app.assessments.scoring_service as scoring_service
-import app.assessments.test_taking_service as test_taking_service
 from app.api import API_PREFIX
 from app.core.config import settings
 from app.jobs.runner import JobRunner
+from tests.ai_fakes import install_fake_ai
 from tests.integration.conftest import take_test
 
 API = API_PREFIX
@@ -31,18 +31,15 @@ def ai_jobs(db) -> int:
 
 @pytest.fixture
 def fake_ai(monkeypatch):
-    calls: list[tuple] = []
+    calls: list[str] = []
 
-    def slow_ai(skill_name, subskill_name, level_name, score):
-        calls.append((skill_name, subskill_name, level_name, score))
-        time.sleep(0.2)  # pretend OpenAI is slow
-        return f"AI advice for {subskill_name}"
+    def slow_ai(request):
+        subskill = re.search(r"% on (.+?) in a ", request.prompt).group(1)
+        calls.append(subskill)
+        time.sleep(0.2)  # pretend the AI is slow
+        return json.dumps({"concepts": [f"AI advice for {subskill}"]})
 
-    monkeypatch.setattr(openai_client, "get_ai_benchmark", slow_ai)
-    # raising=False: submit must not reach the AI through its old import either
-    monkeypatch.setattr(scoring_service, "get_ai_benchmark", slow_ai, raising=False)
-    monkeypatch.setattr(test_taking_service, "get_ai_benchmark", slow_ai, raising=False)
-    monkeypatch.setattr(settings, "OPENAI_API_KEY", "sk-test-not-a-real-key")
+    install_fake_ai(monkeypatch, slow_ai)
     return calls
 
 
@@ -83,14 +80,14 @@ async def test_the_end_of_a_test_gives_plain_advice_and_queues_one_ai_job(
 
 
 async def test_the_job_replaces_the_plain_advice_with_the_ai_advice(
-    client, learner, skill, fake_ai
+    client, learner, skill, fake_ai, db
 ):
     attempt, _ = await _fail_everything(client, learner, skill)
 
     runner = JobRunner(worker_id="test")
     while await runner.run_once():  # the AI job (and the sign-up emails)
         pass
-    assert sorted(call[1] for call in fake_ai) == ["Functions", "Lists"]
+    assert sorted(fake_ai) == ["Functions", "Lists"]
 
     response = await client.get(
         f"{API}/recommendations/pathway/{learner['learner_id']}/{skill['skill_id']}",
@@ -98,13 +95,22 @@ async def test_the_job_replaces_the_plain_advice_with_the_ai_advice(
     )
     assert response.status_code == 200, response.text
     pathway = response.json()["data"]["learning_pathway"]
-    assert sorted(step["recommendation"] for step in pathway) == [
-        "AI advice for Functions",
-        "AI advice for Lists",
+    advice = sorted(step["recommendation"] for step in pathway)
+    assert [a.splitlines()[-1] for a in advice] == [
+        "1. AI advice for Functions",
+        "1. AI advice for Lists",
     ]
+    assert advice[0].startswith("Score: ") and "Key concepts to master in Functions" in advice[0]
+    # each AI call is on record, with the attempt and the learner it was for
+    usage = db.execute(
+        text("SELECT task_key, status, attempt_id, learner_id FROM ai_usage ORDER BY id")
+    ).all()
+    assert [(u.task_key, u.status, u.attempt_id, u.learner_id) for u in usage] == [
+        ("learning_path", "ok", attempt["attempt_id"], learner["learner_id"])
+    ] * 2
 
 
-async def test_without_an_openai_key_no_ai_job_is_queued(client, learner, skill, db, monkeypatch):
+async def test_without_an_ai_provider_no_ai_job_is_queued(client, learner, skill, db, monkeypatch):
     monkeypatch.setattr(settings, "OPENAI_API_KEY", "")
     _, result = await _fail_everything(client, learner, skill)
     assert result["recommendations"]["ai_advice"] == "unavailable"

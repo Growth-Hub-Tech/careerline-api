@@ -25,6 +25,13 @@ describe('user type for an account', () => {
   it('is unknown for an account outside any organisation that chose nothing here', () => {
     expect(userTypeFor(null, undefined)).toBeUndefined();
   });
+
+  it.each(['recruiter', 'organization'] as const)(
+    'ignores a %s choice by an account outside any organisation',
+    (chosen) => {
+      expect(userTypeFor(null, chosen)).toBeUndefined();
+    },
+  );
 });
 
 describe('who still needs to pick a type', () => {
@@ -34,6 +41,10 @@ describe('who still needs to pick a type', () => {
 
   it('is not someone who chose here', () => {
     expect(needsUserType(user('beginner'), 'beginner')).toBe(false);
+  });
+
+  it('is someone outside any organisation whose choice was an organisation type', () => {
+    expect(needsUserType(user('beginner'), 'recruiter')).toBe(true);
   });
 
   it('is not an organisation member, even on a new device', () => {

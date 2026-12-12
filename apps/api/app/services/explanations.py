@@ -7,14 +7,13 @@
   and kept in question_explanations for everyone who gets that question. A kept explanation
   counts only while the question, its options and its right answer are unchanged
   (question_digest).
-- Without OPENAI_API_KEY, while the job is still working, or when the AI fails, the item shows
+- Without an AI provider, while the job is still working, or when the AI fails, the item shows
   the standard explanation (plain text built from the right answer and the choice).
 - The job is queued when a test ends, and again by the review when questions are missing an
   explanation (e.g. a question was reworded). Its dedupe key names the missing questions, so the
   same gap is asked about once.
 """
 
-import asyncio
 import hashlib
 import json
 from dataclasses import dataclass
@@ -24,9 +23,10 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.providers import openai as openai_client
-from app.assessments.attempt_repo import get_options_for_question
-from app.core.config import settings
+from app.ai import gateway
+from app.ai.context import AIContext
+from app.ai.errors import AIBudgetExceededError, AIUnavailableError
+from app.assessments.attempt_repo import attempt_key
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.logging import get_logger
 from app.jobs.queue import enqueue
@@ -41,11 +41,13 @@ from app.models.models import (
     Subskill,
     TestAttempt,
 )
+from app.question_bank import option_ids
 from app.schemas.attempts import AttemptReview, ReviewItem, ReviewOption
 
 logger = get_logger(__name__)
 
 JOB_KIND = "answer_explanations"
+TASK = "result_explanation"
 REVIEW_STATUS = {
     AttemptStatus.COMPLETED: "completed",
     AttemptStatus.EXPIRED: "expired",
@@ -59,8 +61,8 @@ class AttemptNotFinished(ConflictError):
     code = "attempt_not_finished"
 
 
-def ai_enabled() -> bool:
-    return bool(settings.OPENAI_API_KEY)
+async def ai_enabled() -> bool:
+    return await gateway.is_available(TASK)
 
 
 def standard_explanation(
@@ -90,6 +92,7 @@ class _Question:
     subskill_name: str
     options: list[Option]  # in the order they were shown
     digest: str
+    public_ids: dict[int, int]  # option_id -> the opaque id the person saw
 
     @property
     def correct(self) -> Option | None:
@@ -114,13 +117,16 @@ async def _questions(db: AsyncSession, attempt_id: int) -> list[_Question]:
     questions = []
     for row, question, subskill_name in rows:
         options = by_question.get(question.question_id, {})
-        # The same order as when the question was served
-        shown = await get_options_for_question(db, question.question_id, attempt_id)
-        ordered = [options[o["option_id"]] for o in shown if o["option_id"] in options]
+        # The same order and the same opaque ids as when the question was served
+        shown = await option_ids.served_options(db, attempt_key(attempt_id), question.question_id)
+        ordered = [options[o.option_id] for o in shown if o.option_id in options]
+        public = {o.option_id: o.public_id for o in shown}
         digest = question_digest(
             question.question_text, [(o.option_text, bool(o.is_correct)) for o in ordered]
         )
-        questions.append(_Question(row.position, row, question, subskill_name, ordered, digest))
+        questions.append(
+            _Question(row.position, row, question, subskill_name, ordered, digest, public)
+        )
     return questions
 
 
@@ -153,7 +159,7 @@ async def _ai_status(
     missing = [q for q in questions if q.question.question_id not in kept and q.correct]
     if not missing:
         return "ready" if questions else "unavailable"
-    if not ai_enabled():
+    if not await ai_enabled():
         return "unavailable"
     key = _dedupe_key(attempt_id, missing)
     status = await db.scalar(
@@ -167,7 +173,7 @@ async def _ai_status(
 
 async def queue_explanations(db: AsyncSession, attempt_id: int) -> None:
     """Called when a test ends (same transaction): ask for the missing explanations."""
-    if not ai_enabled():
+    if not await ai_enabled():
         return
     questions = await _questions(db, attempt_id)
     await _ai_status(db, attempt_id, questions, await _kept(db, questions))
@@ -209,15 +215,15 @@ async def attempt_review(db: AsyncSession, attempt_id: int, learner_id: int) -> 
                 level=q.row.level,
                 options=[
                     ReviewOption(
-                        option_id=o.option_id,
+                        option_id=q.public_ids[o.option_id],
                         option_text=o.option_text,
                         is_correct=bool(o.is_correct),
                         chosen=chosen is not None and o.option_id == chosen.option_id,
                     )
                     for o in q.options
                 ],
-                selected_option_id=chosen.option_id if chosen else None,
-                correct_option_id=correct.option_id if correct else None,
+                selected_option_id=q.public_ids[chosen.option_id] if chosen else None,
+                correct_option_id=q.public_ids[correct.option_id] if correct else None,
                 is_correct=is_correct,
                 explanation=explanation
                 or standard_explanation(
@@ -257,20 +263,30 @@ async def explain_answers(session: AsyncSession, payload: dict[str, Any]) -> Non
         correct = q.correct
         if q.question.question_id in kept or correct is None:
             continue
-        explanation = await asyncio.to_thread(
-            openai_client.explain_answer,
-            skill_name or "",
-            q.subskill_name,
-            q.question.question_text,
-            [o.option_text for o in q.options],
-            correct.option_text,
-        )
-        if not explanation:
+        try:
+            result = await gateway.run_task(
+                TASK,
+                {
+                    "skill_name": skill_name or "",
+                    "subskill_name": q.subskill_name,
+                    "question_text": q.question.question_text,
+                    "options": [o.option_text for o in q.options],
+                    "correct_option": correct.option_text,
+                },
+                AIContext(
+                    feature="answer_explanations",
+                    learner_id=attempt.learner_id,
+                    attempt_id=attempt_id,
+                ),
+            )
+        except (AIUnavailableError, AIBudgetExceededError) as error:
+            logger.warning("answer_explanation_kept_standard", error=error.code)
             continue  # the standard explanation stays
+        explanation = result.output.explanation
         values = {
             "explanation": explanation,
             "question_digest": q.digest,
-            "model": openai_client.OPENAI_EXPLANATION_MODEL,
+            "model": result.model[:60],
         }
         await session.execute(
             insert(QuestionExplanation)

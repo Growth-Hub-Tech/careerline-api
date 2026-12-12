@@ -13,7 +13,8 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.assessments import builder, org_results
+from app.assessments import builder, fixed_form, org_results
+from app.core import rate_limit
 from app.core.exceptions import ConflictError, ForbiddenError
 from app.core.logging import get_logger
 from app.models.recruiting import Candidate, Invitation
@@ -25,6 +26,7 @@ from app.schemas.invitations import Invitation as InvitationOut
 from app.schemas.org_assessments import (
     AssessmentCreate,
     AssessmentInvitationCreate,
+    AssessmentPreview,
     AssessmentSettings,
     AssessmentUpdate,
     BulkInvitationCreate,
@@ -41,6 +43,9 @@ from app.schemas.org_assessments import (
 logger = get_logger(__name__)
 
 FLAG = "organisation_assessments"
+# AI requests one organisation may start per hour, by kind (the AI spending limits in the admin
+# area apply as well)
+AI_LIMITS_PER_HOUR = {"generate": 20, "regenerate": 60, "ai_report": 60}
 
 
 class FeatureDisabledError(ForbiddenError):
@@ -55,6 +60,19 @@ async def _check(db: AsyncSession, actor: Membership) -> int:
     if not await flags.is_on(db, FLAG, actor.organisation_id):
         raise FeatureDisabledError("Assessments are not turned on for your organisation yet")
     return actor.organisation_id
+
+
+async def _ai_allowance(db: AsyncSession, organisation_id: int, kind: str) -> None:
+    result = await rate_limit.hit(
+        db,
+        rate_limit.bucket(f"org-ai-{kind}", str(organisation_id)),
+        limit=AI_LIMITS_PER_HOUR[kind],
+        window_seconds=3600,
+    )
+    if not result.allowed:
+        raise rate_limit.limited_error(
+            result, "Your organisation has made many AI requests this hour. Try again later."
+        )
 
 
 def _now() -> datetime:
@@ -169,6 +187,15 @@ async def get_version(
     return await builder.version_out(db, version)
 
 
+async def preview_version(
+    db: AsyncSession, actor: Membership, assessment_id: int, version_id: int
+) -> AssessmentPreview:
+    """The version as a candidate will see it: no answer key, rubric or explanation."""
+    organisation_id = await _check(db, actor)
+    version = await builder.own_version(db, organisation_id, assessment_id, version_id)
+    return await fixed_form.preview(db, version)
+
+
 async def update_settings(
     db: AsyncSession,
     actor: Membership,
@@ -197,6 +224,7 @@ async def generate(
     db: AsyncSession, actor: Membership, assessment_id: int, version_id: int
 ) -> VersionDetail:
     organisation_id = await _check(db, actor)
+    await _ai_allowance(db, organisation_id, "generate")
     version = await builder.start_generation(db, organisation_id, assessment_id, version_id)
     return await builder.version_out(db, version)
 
@@ -234,6 +262,7 @@ async def regenerate_question(
     db: AsyncSession, actor: Membership, assessment_id: int, version_id: int, question_id: int
 ) -> VersionDetail:
     organisation_id = await _check(db, actor)
+    await _ai_allowance(db, organisation_id, "regenerate")
     await builder.regenerate_question(db, organisation_id, assessment_id, version_id, question_id)
     return await get_version(db, actor, assessment_id, version_id)
 
@@ -491,7 +520,10 @@ async def ai_report(
 ) -> CandidateResultDetail:
     organisation_id = await _check(db, actor)
     assessment = await builder.own_assessment(db, organisation_id, assessment_id)
-    return await org_results.make_ai_report(db, assessment_id, assessment.name, attempt_id)
+    await _ai_allowance(db, organisation_id, "ai_report")
+    return await org_results.make_ai_report(
+        db, assessment_id, assessment.name, attempt_id, organisation_id=organisation_id
+    )
 
 
 async def results_csv(
