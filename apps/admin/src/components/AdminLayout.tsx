@@ -1,7 +1,16 @@
 import { useId, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Outlet } from 'react-router-dom';
-import { LuFlag, LuLogOut, LuMoon, LuScrollText, LuSun } from 'react-icons/lu';
+import {
+  LuChartColumn,
+  LuFlag,
+  LuKeyRound,
+  LuLogOut,
+  LuMoon,
+  LuScrollText,
+  LuSlidersHorizontal,
+  LuSun,
+} from 'react-icons/lu';
 import { API_ROUTES } from '@careerline/shared';
 import { SideNav, type SideNavGroup } from '@careerline/ui/SideNav';
 import { TopBar } from '@careerline/ui/TopBar';
@@ -15,6 +24,14 @@ const NAVIGATION: readonly SideNavGroup[] = [
     items: [
       { to: '/feature-flags', label: 'Feature flags', icon: <LuFlag size={18} /> },
       { to: '/audit-log', label: 'Audit log', icon: <LuScrollText size={18} /> },
+    ],
+  },
+  {
+    label: 'AI',
+    items: [
+      { to: '/ai/providers', label: 'Providers', icon: <LuKeyRound size={18} /> },
+      { to: '/ai/settings', label: 'Settings', icon: <LuSlidersHorizontal size={18} /> },
+      { to: '/ai/usage', label: 'Usage and budgets', icon: <LuChartColumn size={18} /> },
     ],
   },
 ];
