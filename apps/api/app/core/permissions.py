@@ -260,6 +260,9 @@ POLICIES: dict[str, Policy] = {
     "GET /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}": org(
         P.ASSESSMENTS_READ
     ),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/preview": org(
+        P.ASSESSMENTS_READ
+    ),
     "PUT /organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/settings": org(
         P.ASSESSMENTS_MANAGE
     ),

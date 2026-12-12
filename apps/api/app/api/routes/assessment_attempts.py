@@ -4,7 +4,7 @@ Only the candidate whose attempt it is: anyone else gets a 404. Access: app/core
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_learner, get_db
+from app.api.deps import IdempotencyKey, get_current_learner, get_db
 from app.assessments import fixed_form
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Learner
@@ -34,29 +34,41 @@ async def get_attempt(
     "/{attempt_id}/answers",
     response_model=AssessmentAttemptState,
     responses=errors(401, 404, 409, 422),
-    description="Saves (or with selected [] clears) one answer. 409: already submitted, or more "
-    "than one option for a question that takes one.",
+    description="Saves (or, with selected [] or an empty response, clears) one answer: option "
+    "indexes for a choice question, a response for a written one. 409: already submitted; 409 "
+    "invalid_answer: the answer does not fit the question (more than one option for a question "
+    "that takes one, a written answer to a choice question, too long).",
 )
 async def save_answer(
     attempt_id: int,
     data: AnswerSave,
+    idempotency_key: IdempotencyKey = None,
     db: AsyncSession = Depends(get_db, scope="function"),
     current_learner: Learner = Depends(get_current_learner),
 ):
     return await fixed_form.save_answer(
-        db, attempt_id, current_learner.learner_id, data.question_id, data.selected
+        db,
+        attempt_id,
+        current_learner.learner_id,
+        data.question_id,
+        data.selected,
+        data.response,
+        idempotency_key,
     )
 
 
 @router.post(
     "/{attempt_id}/submit",
     response_model=AssessmentAttemptState,
-    responses=errors(401, 404),
-    description="Submits and scores it (submitting twice is fine).",
+    responses=errors(401, 404, 422),
+    description="Submits and scores it (submitting twice is fine: the second gets the first "
+    "result). With written answers, evaluation_status is pending_evaluation and the score "
+    "follows once they are graded.",
 )
 async def submit_attempt(
     attempt_id: int,
+    idempotency_key: IdempotencyKey = None,
     db: AsyncSession = Depends(get_db, scope="function"),
     current_learner: Learner = Depends(get_current_learner),
 ):
-    return await fixed_form.submit(db, attempt_id, current_learner.learner_id)
+    return await fixed_form.submit(db, attempt_id, current_learner.learner_id, idempotency_key)

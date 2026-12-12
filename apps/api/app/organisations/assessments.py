@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.assessments import builder, org_results
+from app.assessments import builder, fixed_form, org_results
 from app.core import rate_limit
 from app.core.exceptions import ConflictError, ForbiddenError
 from app.core.logging import get_logger
@@ -26,6 +26,7 @@ from app.schemas.invitations import Invitation as InvitationOut
 from app.schemas.org_assessments import (
     AssessmentCreate,
     AssessmentInvitationCreate,
+    AssessmentPreview,
     AssessmentSettings,
     AssessmentUpdate,
     BulkInvitationCreate,
@@ -184,6 +185,15 @@ async def get_version(
     organisation_id = await _check(db, actor)
     version = await builder.own_version(db, organisation_id, assessment_id, version_id)
     return await builder.version_out(db, version)
+
+
+async def preview_version(
+    db: AsyncSession, actor: Membership, assessment_id: int, version_id: int
+) -> AssessmentPreview:
+    """The version as a candidate will see it: no answer key, rubric or explanation."""
+    organisation_id = await _check(db, actor)
+    version = await builder.own_version(db, organisation_id, assessment_id, version_id)
+    return await fixed_form.preview(db, version)
 
 
 async def update_settings(

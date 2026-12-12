@@ -1562,6 +1562,54 @@
         "title": "AdminPasswordChange",
         "type": "object"
       },
+      "AnswerEvaluation": {
+        "description": "How a written answer was graded. The AI judged each rubric criterion; the points come\nfrom the rubric. Evidence for review, not a final verdict.",
+        "properties": {
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionJudgement"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "status": {
+            "enum": [
+              "graded",
+              "pending",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "AnswerEvaluation",
+        "type": "object"
+      },
       "AnswerItem": {
         "properties": {
           "question_id": {
@@ -1604,6 +1652,19 @@
             "title": "Question Id",
             "type": "integer"
           },
+          "response": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written formats: {text} (short_text, long_text, scenario), {fields} (structured) or {code} (code); an empty one clears it",
+            "title": "Response"
+          },
           "selected": {
             "description": "option indexes; [] clears it",
             "items": {
@@ -1615,8 +1676,7 @@
           }
         },
         "required": [
-          "question_id",
-          "selected"
+          "question_id"
         ],
         "title": "AnswerSave",
         "type": "object"
@@ -1639,6 +1699,32 @@
             "title": "Difficulty",
             "type": "string"
           },
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerEvaluation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written formats: how the answer was graded"
+          },
+          "format": {
+            "default": "single_choice",
+            "enum": [
+              "single_choice",
+              "multiple_choice",
+              "true_false",
+              "short_text",
+              "long_text",
+              "scenario",
+              "structured",
+              "code"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
           "is_correct": {
             "title": "Is Correct",
             "type": "boolean"
@@ -1649,6 +1735,18 @@
             },
             "title": "Options",
             "type": "array"
+          },
+          "points_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the question's points earned, 0-1 (None while pending)",
+            "title": "Points Share"
           },
           "position": {
             "title": "Position",
@@ -1661,6 +1759,19 @@
           "question_id": {
             "title": "Question Id",
             "type": "integer"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written formats: the answer",
+            "title": "Response"
           },
           "selected": {
             "items": {
@@ -2207,6 +2318,39 @@
           }
         },
         "title": "ApiResponse[AssessmentDetail]",
+        "type": "object"
+      },
+      "ApiResponse_AssessmentPreview_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AssessmentPreview]",
         "type": "object"
       },
       "ApiResponse_AttemptReview_": {
@@ -4573,6 +4717,23 @@
             ],
             "title": "Ended By"
           },
+          "evaluation_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "scored",
+                  "pending_evaluation",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "pending_evaluation: written answers are still being graded; the score follows",
+            "title": "Evaluation Status"
+          },
           "expires_at": {
             "format": "date-time",
             "title": "Expires At",
@@ -4600,6 +4761,15 @@
             "title": "Questions",
             "type": "array"
           },
+          "responses": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "description": "question_id -> a written answer ({text}, {fields} or {code})",
+            "title": "Responses",
+            "type": "object"
+          },
           "score": {
             "anyOf": [
               {
@@ -4610,6 +4780,19 @@
               }
             ],
             "title": "Score"
+          },
+          "server_now": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The server's clock, to correct the countdown",
+            "title": "Server Now"
           },
           "started_at": {
             "format": "date-time",
@@ -4835,6 +5018,43 @@
         "title": "AssessmentInvite",
         "type": "object"
       },
+      "AssessmentPreview": {
+        "description": "A version as a candidate will see it: never the answer key or rubric.",
+        "properties": {
+          "assessment_name": {
+            "title": "Assessment Name",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "time_limit_minutes": {
+            "title": "Time Limit Minutes",
+            "type": "integer"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "integer"
+          },
+          "version_no": {
+            "title": "Version No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessment_name",
+          "version_id",
+          "version_no",
+          "time_limit_minutes",
+          "questions"
+        ],
+        "title": "AssessmentPreview",
+        "type": "object"
+      },
       "AssessmentSettings": {
         "description": "What a version asks. Every field is fixed once the version is approved.",
         "properties": {
@@ -4926,7 +5146,12 @@
               "enum": [
                 "single_choice",
                 "multiple_choice",
-                "true_false"
+                "true_false",
+                "short_text",
+                "long_text",
+                "scenario",
+                "structured",
+                "code"
               ],
               "type": "string"
             },
@@ -5062,14 +5287,74 @@
       "AttemptQuestion": {
         "description": "What the candidate sees: never the answer key.",
         "properties": {
+          "choose": {
+            "anyOf": [
+              {
+                "enum": [
+                  "one",
+                  "one_or_more"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Choice formats: how many options to pick",
+            "title": "Choose"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StructuredFieldIn"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "structured: the fields to fill in",
+            "title": "Fields"
+          },
           "format": {
             "enum": [
               "single_choice",
               "multiple_choice",
-              "true_false"
+              "true_false",
+              "short_text",
+              "long_text",
+              "scenario",
+              "structured",
+              "code"
             ],
             "title": "Format",
             "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "code: the language to write in",
+            "title": "Language"
+          },
+          "max_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written formats: most characters",
+            "title": "Max Length"
           },
           "options": {
             "items": {
@@ -5313,6 +5598,19 @@
             "default": false,
             "title": "Resumed",
             "type": "boolean"
+          },
+          "server_now": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The server's clock, to correct the countdown",
+            "title": "Server Now"
           },
           "skill_id": {
             "title": "Skill Id",
@@ -7023,6 +7321,23 @@
             "title": "Email",
             "type": "string"
           },
+          "evaluation_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "scored",
+                  "pending_evaluation",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "pending_evaluation: written answers are still being graded (no score yet); failed: one could not be graded, so there is no score",
+            "title": "Evaluation Status"
+          },
           "full_name": {
             "title": "Full Name",
             "type": "string"
@@ -7160,6 +7475,23 @@
           "email": {
             "title": "Email",
             "type": "string"
+          },
+          "evaluation_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "scored",
+                  "pending_evaluation",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "pending_evaluation: written answers are still being graded (no score yet); failed: one could not be graded, so there is no score",
+            "title": "Evaluation Status"
           },
           "expected_level": {
             "$ref": "#/components/schemas/LevelName"
@@ -7777,6 +8109,40 @@
           "transactions"
         ],
         "title": "Credits",
+        "type": "object"
+      },
+      "CriterionJudgement": {
+        "properties": {
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "met": {
+            "title": "Met",
+            "type": "boolean"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "points",
+          "met"
+        ],
+        "title": "CriterionJudgement",
         "type": "object"
       },
       "DataExport": {
@@ -10755,13 +11121,22 @@
         "type": "object"
       },
       "QuestionIn": {
+        "description": "A question of a version. Choice formats use options and correct; short_text uses\naccepted; long_text, scenario, structured and code use a rubric (graded by AI against it,\ncriterion by criterion; code is read, never run), structured also fields, code a\nlanguage.",
         "properties": {
+          "accepted": {
+            "description": "short_text: every accepted answer",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Accepted",
+            "type": "array"
+          },
           "correct": {
             "description": "indexes into options",
             "items": {
               "type": "integer"
             },
-            "minItems": 1,
             "title": "Correct",
             "type": "array"
           },
@@ -10786,21 +11161,45 @@
             ],
             "title": "Explanation"
           },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/StructuredFieldIn"
+            },
+            "maxItems": 20,
+            "title": "Fields",
+            "type": "array"
+          },
           "format": {
             "enum": [
               "single_choice",
               "multiple_choice",
-              "true_false"
+              "true_false",
+              "short_text",
+              "long_text",
+              "scenario",
+              "structured",
+              "code"
             ],
             "title": "Format",
             "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
           },
           "options": {
             "items": {
               "type": "string"
             },
             "maxItems": 6,
-            "minItems": 2,
             "title": "Options",
             "type": "array"
           },
@@ -10809,6 +11208,14 @@
             "minLength": 1,
             "title": "Prompt",
             "type": "string"
+          },
+          "rubric": {
+            "items": {
+              "$ref": "#/components/schemas/RubricCriterionIn"
+            },
+            "maxItems": 12,
+            "title": "Rubric",
+            "type": "array"
           },
           "skill_id": {
             "title": "Skill Id",
@@ -10819,9 +11226,7 @@
           "skill_id",
           "format",
           "difficulty",
-          "prompt",
-          "options",
-          "correct"
+          "prompt"
         ],
         "title": "QuestionIn",
         "type": "object"
@@ -10829,12 +11234,20 @@
       "QuestionOut": {
         "description": "A question with its answer key: only the organisation sees this.",
         "properties": {
+          "accepted": {
+            "description": "short_text: every accepted answer",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Accepted",
+            "type": "array"
+          },
           "correct": {
-            "description": "indexes into options",
+            "description": "indexes into options; [] for a written question",
             "items": {
               "type": "integer"
             },
-            "minItems": 1,
             "title": "Correct",
             "type": "array"
           },
@@ -10859,21 +11272,46 @@
             ],
             "title": "Explanation"
           },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/StructuredFieldIn"
+            },
+            "maxItems": 20,
+            "title": "Fields",
+            "type": "array"
+          },
           "format": {
             "enum": [
               "single_choice",
               "multiple_choice",
-              "true_false"
+              "true_false",
+              "short_text",
+              "long_text",
+              "scenario",
+              "structured",
+              "code"
             ],
             "title": "Format",
             "type": "string"
           },
+          "language": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
           "options": {
+            "description": "[] for a written question",
             "items": {
               "type": "string"
             },
             "maxItems": 6,
-            "minItems": 2,
             "title": "Options",
             "type": "array"
           },
@@ -10890,6 +11328,14 @@
           "question_id": {
             "title": "Question Id",
             "type": "integer"
+          },
+          "rubric": {
+            "items": {
+              "$ref": "#/components/schemas/RubricCriterionIn"
+            },
+            "maxItems": 12,
+            "title": "Rubric",
+            "type": "array"
           },
           "skill_id": {
             "title": "Skill Id",
@@ -11753,6 +12199,36 @@
         "title": "RubricCriterion",
         "type": "object"
       },
+      "RubricCriterionIn": {
+        "properties": {
+          "description": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "points": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Points",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "points"
+        ],
+        "title": "RubricCriterionIn",
+        "type": "object"
+      },
       "ServedOption": {
         "properties": {
           "option_id": {
@@ -12008,7 +12484,7 @@
                 "type": "null"
               }
             ],
-            "description": "The level the person claims (BEGINNER, JUNIOR, MID or ADVANCED). Kept to compare with the assessed level; the test still finds the level itself.",
+            "description": "The level the person claims (BEGINNER, JUNIOR, MID or ADVANCED). Kept to compare with the assessed level, and where a first test in the skill starts; the test still finds the level itself.",
             "title": "Declared Level"
           },
           "skill_id": {
@@ -12043,6 +12519,29 @@
           "label"
         ],
         "title": "StructuredField",
+        "type": "object"
+      },
+      "StructuredFieldIn": {
+        "properties": {
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label"
+        ],
+        "title": "StructuredFieldIn",
         "type": "object"
       },
       "SubmitRequest": {
@@ -15307,7 +15806,7 @@
     },
     "/api/v1/assessment-attempts/{attempt_id}/answers": {
       "put": {
-        "description": "Saves (or with selected [] clears) one answer. 409: already submitted, or more than one option for a question that takes one.",
+        "description": "Saves (or, with selected [] or an empty response, clears) one answer: option indexes for a choice question, a response for a written one. 409: already submitted; 409 invalid_answer: the answer does not fit the question (more than one option for a question that takes one, a written answer to a choice question, too long).",
         "operationId": "save_answer_api_v1_assessment_attempts__attempt_id__answers_put",
         "parameters": [
           {
@@ -15317,6 +15816,24 @@
             "schema": {
               "title": "Attempt Id",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422.",
+              "title": "Idempotency-Key"
             }
           }
         ],
@@ -15395,7 +15912,7 @@
     },
     "/api/v1/assessment-attempts/{attempt_id}/submit": {
       "post": {
-        "description": "Submits and scores it (submitting twice is fine).",
+        "description": "Submits and scores it (submitting twice is fine: the second gets the first result). With written answers, evaluation_status is pending_evaluation and the score follows once they are graded.",
         "operationId": "submit_attempt_api_v1_assessment_attempts__attempt_id__submit_post",
         "parameters": [
           {
@@ -15405,6 +15922,24 @@
             "schema": {
               "title": "Attempt Id",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422.",
+              "title": "Idempotency-Key"
             }
           }
         ],
@@ -15625,7 +16160,7 @@
     },
     "/api/v1/attempts/start": {
       "post": {
-        "description": "Starts the adaptive test of a skill and returns its first question, or resumes the test already in progress for that skill (resumed: true, the same question). The person's level (last result in the skill, else years of experience, else JUNIOR) sets the first question's level, total_questions and expires_at: BEGINNER 12 questions at 60s each, JUNIOR 14 at 53s, MID 16 at 47s, ADVANCED 18 at 40s. Harder after a right answer and easier after a wrong one. declared_level: the level the person claims (BEGINNER, JUNIOR, MID or ADVANCED); it is kept and shown next to the assessed level, never used to pick questions or score (an unknown value is ignored). 409 skill_not_ready: the skill cannot be tested yet. A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 payment_required without enough credits (see GET /tests/{test_id}/access).",
+        "description": "Starts the adaptive test of a skill and returns its first question, or resumes the test already in progress for that skill (resumed: true, the same question). The person's level (last result in the skill, else declared_level, else years of experience, else JUNIOR) sets the first question's level, total_questions and expires_at: BEGINNER 12 questions at 60s each, JUNIOR 14 at 53s, MID 16 at 47s, ADVANCED 18 at 40s. Harder after a right answer and easier after a wrong one. declared_level: the level the person claims (BEGINNER, JUNIOR, MID or ADVANCED); it is kept and shown next to the assessed level, and starts a first test in the skill at that level, but never scores: the level awarded comes from the answers alone (an unknown value is ignored). 409 skill_not_ready: the skill cannot be tested yet. A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 payment_required without enough credits (see GET /tests/{test_id}/access).",
         "operationId": "start_test_attempt_api_v1_attempts_start_post",
         "requestBody": {
           "content": {
@@ -15851,6 +16386,24 @@
             "schema": {
               "title": "Attempt Id",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422.",
+              "title": "Idempotency-Key"
             }
           }
         ],
@@ -19391,6 +19944,97 @@
           }
         },
         "summary": "Generate Questions",
+        "tags": [
+          "Organisation assessments"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/preview": {
+      "get": {
+        "description": "The version as a candidate will see it: the questions and how to answer them, never the answer key, rubric or explanation.",
+        "operationId": "preview_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "title": "Assessment Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "title": "Version Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AssessmentPreview_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Preview Version",
         "tags": [
           "Organisation assessments"
         ]

@@ -242,13 +242,7 @@ def _question_out(q: AssessmentQuestion) -> QuestionOut:
         question_id=q.id,
         position=q.position,
         source=q.source,
-        skill_id=q.skill_id,
-        format=q.format,
-        difficulty=q.difficulty,
-        prompt=q.prompt,
-        options=list(q.options),
-        correct=list(q.correct),
-        explanation=q.explanation,
+        **QuestionIn.columns_to_fields(q),
     )
 
 
@@ -403,6 +397,10 @@ async def clone_version(
                 correct=list(q.correct),
                 explanation=q.explanation,
                 source=q.source,
+                answer_key=q.answer_key,
+                rubric=q.rubric,
+                response_schema=q.response_schema,
+                question_version_id=q.question_version_id,
             )
         )
     await db.flush()
@@ -425,7 +423,7 @@ async def add_question(
         )
     )
     row = AssessmentQuestion(
-        version_id=version.id, position=(position or 0) + 1, source="manual", **data.model_dump()
+        version_id=version.id, position=(position or 0) + 1, source="manual", **data.to_columns()
     )
     db.add(row)
     await db.flush()
@@ -450,9 +448,10 @@ async def update_question(
     version = await _editable(db, organisation_id, assessment_id, version_id)
     _check_question_skill(settings_of(version), data.skill_id)
     row = await _own_question(db, version.id, question_id)
-    for key, value in data.model_dump().items():
+    for key, value in data.to_columns().items():
         setattr(row, key, value)
     row.source = "manual"
+    row.question_version_id = None  # no longer the bank's question
     await db.flush()
     return row
 
@@ -514,6 +513,7 @@ class _Written:
 
 
 def _from_bank(skill_id: int, picked: selector.Picked) -> _Written:
+    schema = picked.response_schema or {}
     return _Written(
         QuestionIn(
             skill_id=skill_id,
@@ -523,6 +523,10 @@ def _from_bank(skill_id: int, picked: selector.Picked) -> _Written:
             options=picked.options,
             correct=picked.correct,
             explanation=picked.explanation,
+            accepted=list((picked.answer_key or {}).get("accepted") or []),
+            rubric=list((picked.rubric or {}).get("criteria") or []),
+            fields=list(schema.get("fields") or []),
+            language=schema.get("language"),
         ),
         picked.question_version_id,
         "ai" if picked.source in ("ai", "organisation") else "manual",
@@ -573,6 +577,10 @@ async def _generate(
                 options=item.options,
                 correct=item.correct,
                 explanation=item.explanation,
+                accepted=item.accepted,
+                rubric=[c.model_dump() for c in item.rubric],
+                fields=[f.model_dump() for f in item.fields],
+                language=item.language,
             )
         except ValueError:
             continue
@@ -656,7 +664,7 @@ async def generate_version_questions(session: AsyncSession, payload: dict[str, A
                 position=position,
                 source=w.source,
                 question_version_id=w.question_version_id,
-                **w.question.model_dump(),
+                **w.question.to_columns(),
             )
         )
     version.generation_status = "idle"
@@ -694,7 +702,7 @@ async def regenerate_question(
     if not written:
         raise AIUnavailableError("The AI did not write a usable question. Try again.")
     new = written[0]
-    for key, value in new.question.model_dump().items():
+    for key, value in new.question.to_columns().items():
         setattr(row, key, value)
     row.source = "ai"
     row.question_version_id = new.question_version_id

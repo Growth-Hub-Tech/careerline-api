@@ -42,6 +42,9 @@ class Picked:
     correct: list[int]  # indexes into options
     explanation: str | None
     source: str
+    answer_key: dict | None = None
+    rubric: dict | None = None
+    response_schema: dict | None = None
 
 
 async def _pool(
@@ -129,6 +132,9 @@ async def load(
                 correct=[i for i, o in enumerate(shuffled) if o.is_correct],
                 explanation=question.explanation,
                 source=question.source,
+                answer_key=question.answer_key,
+                rubric=question.rubric,
+                response_schema=question.response_schema,
             )
         )
     return picked

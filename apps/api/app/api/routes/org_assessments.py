@@ -17,6 +17,7 @@ from app.schemas.invitations import Invitation, InvitationStatus
 from app.schemas.org_assessments import (
     AssessmentCreate,
     AssessmentInvitationCreate,
+    AssessmentPreview,
     AssessmentSettings,
     AssessmentUpdate,
     BulkInvitationCreate,
@@ -125,6 +126,23 @@ async def get_version(
     actor: Membership = ACTOR,
 ):
     return await service.get_version(db, actor, assessment_id, version_id)
+
+
+@router.get(
+    "/{assessment_id}/versions/{version_id}/preview",
+    response_model=AssessmentPreview,
+    responses=errors(401, 403, 404),
+    description="The version as a candidate will see it: the questions and how to answer them, "
+    "never the answer key, rubric or explanation.",
+)
+async def preview_version(
+    organisation_id: int,
+    assessment_id: int,
+    version_id: int,
+    db: AsyncSession = DB,
+    actor: Membership = ACTOR,
+):
+    return await service.preview_version(db, actor, assessment_id, version_id)
 
 
 @router.put(

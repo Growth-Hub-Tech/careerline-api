@@ -1,13 +1,23 @@
 """Organisation assessments: the builder, invitations to them, taking them and their results."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.schemas.common import LevelName
 
-QuestionFormat = Literal["single_choice", "multiple_choice", "true_false"]
+QuestionFormat = Literal[
+    "single_choice",
+    "multiple_choice",
+    "true_false",
+    "short_text",
+    "long_text",
+    "scenario",
+    "structured",
+    "code",
+]
+CHOICE_FORMATS = ("single_choice", "multiple_choice", "true_false")
 Difficulty = Literal["easy", "medium", "hard"]
 AssessmentType = Literal["screening", "skills_check", "certification", "practice"]
 VersionStatus = Literal["draft", "approved", "published", "retired"]
@@ -86,40 +96,122 @@ class SkillRef(BaseModel):
     skill_name: str
 
 
+class RubricCriterionIn(BaseModel):
+    id: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")
+    description: str = Field(min_length=5, max_length=500)
+    points: float = Field(gt=0, le=100)
+
+
+class StructuredFieldIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60, pattern=r"^[a-z][a-z0-9_]*$")
+    label: str = Field(min_length=1, max_length=120)
+
+
 class QuestionIn(BaseModel):
+    """A question of a version. Choice formats use options and correct; short_text uses
+    accepted; long_text, scenario, structured and code use a rubric (graded by AI against it,
+    criterion by criterion; code is read, never run), structured also fields, code a
+    language."""
+
     skill_id: int
     format: QuestionFormat
     difficulty: Difficulty
     prompt: str = Field(min_length=1, max_length=2000)
-    options: list[str] = Field(min_length=2, max_length=6)
-    correct: list[int] = Field(min_length=1, description="indexes into options")
+    options: list[str] = Field(default_factory=list, max_length=6)
+    correct: list[int] = Field(default_factory=list, description="indexes into options")
     explanation: str | None = Field(default=None, max_length=2000)
+    accepted: list[str] = Field(
+        default_factory=list, max_length=20, description="short_text: every accepted answer"
+    )
+    rubric: list[RubricCriterionIn] = Field(default_factory=list, max_length=12)
+    fields: list[StructuredFieldIn] = Field(default_factory=list, max_length=20)
+    language: str | None = Field(default=None, max_length=40)
 
     @model_validator(mode="after")
     def _valid(self):
-        options = [o.strip() for o in self.options]
-        if any(not o or len(o) > 500 for o in options):
-            raise ValueError("every option needs 1-500 characters")
-        if len({o.lower() for o in options}) != len(options):
-            raise ValueError("options must differ")
-        if len(set(self.correct)) != len(self.correct) or any(
-            i < 0 or i >= len(options) for i in self.correct
-        ):
-            raise ValueError("correct must name options by their index, once each")
-        if self.format == "true_false" and [o.lower() for o in options] != ["true", "false"]:
-            raise ValueError("a true_false question has the options True and False")
-        if self.format in ("single_choice", "true_false") and len(self.correct) != 1:
-            raise ValueError(f"a {self.format} question has exactly one correct option")
-        if self.format == "multiple_choice" and len(self.correct) == len(options):
-            raise ValueError("a multiple_choice question needs at least one wrong option")
-        self.options = options
         self.prompt = self.prompt.strip()
+        if self.format in CHOICE_FORMATS:
+            options = [o.strip() for o in self.options]
+            if len(options) < 2:
+                raise ValueError("a choice question needs at least 2 options")
+            if any(not o or len(o) > 500 for o in options):
+                raise ValueError("every option needs 1-500 characters")
+            if len({o.lower() for o in options}) != len(options):
+                raise ValueError("options must differ")
+            if not self.correct:
+                raise ValueError("mark the correct option")
+            if len(set(self.correct)) != len(self.correct) or any(
+                i < 0 or i >= len(options) for i in self.correct
+            ):
+                raise ValueError("correct must name options by their index, once each")
+            if self.format == "true_false" and [o.lower() for o in options] != ["true", "false"]:
+                raise ValueError("a true_false question has the options True and False")
+            if self.format in ("single_choice", "true_false") and len(self.correct) != 1:
+                raise ValueError(f"a {self.format} question has exactly one correct option")
+            if self.format == "multiple_choice" and len(self.correct) == len(options):
+                raise ValueError("a multiple_choice question needs at least one wrong option")
+            self.options = options
+            return self
+        if self.options or self.correct:
+            raise ValueError(f"a {self.format} question has no options")
+        if self.format == "short_text":
+            self.accepted = [a.strip() for a in self.accepted if a.strip()]
+            if not self.accepted or any(len(a) > 200 for a in self.accepted):
+                raise ValueError("a short_text question needs accepted answers of 1-200 characters")
+            return self
+        if len(self.rubric) < 2:
+            raise ValueError(f"a {self.format} question needs a rubric of 2 or more criteria")
+        if len({c.id for c in self.rubric}) != len(self.rubric):
+            raise ValueError("rubric criteria need different ids")
+        if self.format == "structured" and not self.fields:
+            raise ValueError("a structured question names the fields to fill in")
         return self
+
+    def to_columns(self) -> dict:
+        """The assessment_questions columns this question fills."""
+        return {
+            "skill_id": self.skill_id,
+            "format": self.format,
+            "difficulty": self.difficulty,
+            "prompt": self.prompt,
+            "options": self.options,
+            "correct": self.correct,
+            "explanation": self.explanation,
+            "answer_key": {"accepted": self.accepted} if self.format == "short_text" else None,
+            "rubric": {"criteria": [c.model_dump() for c in self.rubric]} if self.rubric else None,
+            "response_schema": (
+                {"fields": [f.model_dump() for f in self.fields]}
+                if self.format == "structured"
+                else {"language": self.language}
+                if self.format == "code"
+                else None
+            ),
+        }
+
+    @classmethod
+    def columns_to_fields(cls, row) -> dict:
+        """The reverse of to_columns, for a stored question."""
+        schema = row.response_schema or {}
+        return {
+            "skill_id": row.skill_id,
+            "format": row.format,
+            "difficulty": row.difficulty,
+            "prompt": row.prompt,
+            "options": list(row.options),
+            "correct": list(row.correct),
+            "explanation": row.explanation,
+            "accepted": list((row.answer_key or {}).get("accepted") or []),
+            "rubric": list((row.rubric or {}).get("criteria") or []),
+            "fields": list(schema.get("fields") or []),
+            "language": schema.get("language"),
+        }
 
 
 class QuestionOut(QuestionIn):
     """A question with its answer key: only the organisation sees this."""
 
+    options: list[str] = Field(max_length=6, description="[] for a written question")
+    correct: list[int] = Field(description="indexes into options; [] for a written question")
     question_id: int
     position: int
     source: Literal["ai", "manual"]
@@ -205,6 +297,14 @@ class AttemptQuestion(BaseModel):
     format: QuestionFormat
     prompt: str
     options: list[str]
+    choose: Literal["one", "one_or_more"] | None = Field(
+        default=None, description="Choice formats: how many options to pick"
+    )
+    fields: list[StructuredFieldIn] | None = Field(
+        default=None, description="structured: the fields to fill in"
+    )
+    language: str | None = Field(default=None, description="code: the language to write in")
+    max_length: int | None = Field(default=None, description="Written formats: most characters")
 
 
 class SkillScore(BaseModel):
@@ -226,13 +326,41 @@ class AssessmentAttemptState(BaseModel):
     ended_by: Literal["finished", "time_up"] | None
     questions: list[AttemptQuestion]
     answers: dict[str, list[int]] = Field(description="question_id -> chosen option indexes")
+    responses: dict[str, dict[str, Any]] = Field(
+        default_factory=dict,
+        description="question_id -> a written answer ({text}, {fields} or {code})",
+    )
     score: float | None = None
     passed: bool | None = None
+    evaluation_status: Literal["scored", "pending_evaluation", "failed"] | None = Field(
+        default=None,
+        description="pending_evaluation: written answers are still being graded; the score follows",
+    )
+    server_now: datetime | None = Field(
+        default=None, description="The server's clock, to correct the countdown"
+    )
 
 
 class AnswerSave(BaseModel):
     question_id: int
-    selected: list[int] = Field(max_length=6, description="option indexes; [] clears it")
+    selected: list[int] = Field(
+        default_factory=list, max_length=6, description="option indexes; [] clears it"
+    )
+    response: dict[str, Any] | None = Field(
+        default=None,
+        description="Written formats: {text} (short_text, long_text, scenario), {fields} "
+        "(structured) or {code} (code); an empty one clears it",
+    )
+
+
+class AssessmentPreview(BaseModel):
+    """A version as a candidate will see it: never the answer key or rubric."""
+
+    assessment_name: str
+    version_id: int
+    version_no: int
+    time_limit_minutes: int
+    questions: list[AttemptQuestion]
 
 
 # ---------- results (the organisation) ----------
@@ -258,6 +386,28 @@ class CandidateResult(BaseModel):
     score: float | None
     passed: bool | None
     skills: list[SkillScore]
+    evaluation_status: Literal["scored", "pending_evaluation", "failed"] | None = Field(
+        default=None,
+        description="pending_evaluation: written answers are still being graded (no score "
+        "yet); failed: one could not be graded, so there is no score",
+    )
+
+
+class CriterionJudgement(BaseModel):
+    id: str
+    points: float
+    met: bool
+    evidence: str | None = None
+
+
+class AnswerEvaluation(BaseModel):
+    """How a written answer was graded. The AI judged each rubric criterion; the points come
+    from the rubric. Evidence for review, not a final verdict."""
+
+    status: Literal["graded", "pending", "failed"]
+    method: str | None = None
+    feedback: str | None = None
+    criteria: list[CriterionJudgement] = Field(default_factory=list)
 
 
 class AnsweredQuestion(BaseModel):
@@ -270,6 +420,14 @@ class AnsweredQuestion(BaseModel):
     correct: list[int]
     selected: list[int]
     is_correct: bool
+    format: QuestionFormat = "single_choice"
+    response: dict[str, Any] | None = Field(default=None, description="Written formats: the answer")
+    points_share: float | None = Field(
+        default=None, description="Share of the question's points earned, 0-1 (None while pending)"
+    )
+    evaluation: AnswerEvaluation | None = Field(
+        default=None, description="Written formats: how the answer was graded"
+    )
 
 
 class AIInsight(BaseModel):

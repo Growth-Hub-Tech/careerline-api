@@ -108,9 +108,12 @@ def evaluate(item: Gradable, response: BaseModel) -> Evaluation:
     raise ValueError(f"{fmt.label} answers cannot be scored")
 
 
-async def evaluate_with_ai(item: Gradable, response: BaseModel, ctx: AIContext) -> Evaluation:
+async def evaluate_with_ai(
+    item: Gradable, response: BaseModel, ctx: AIContext, *, deadline: float | None = None
+) -> Evaluation:
     """evaluate(), then the AI for what is pending. Raises the gateway's errors (unavailable,
-    budget, rejected output) so the caller can keep the answer pending and try again later."""
+    budget, rejected output) so the caller can keep the answer pending and try again later.
+    deadline: a time.monotonic() moment the AI call must end by."""
     first = evaluate(item, response)
     if not first.pending:
         return first
@@ -124,6 +127,7 @@ async def evaluate_with_ai(item: Gradable, response: BaseModel, ctx: AIContext) 
                 "response": text,
             },
             ctx,
+            deadline=deadline,
         )
         return _score(
             1.0 if result.output.equivalent else 0.0,
@@ -142,6 +146,7 @@ async def evaluate_with_ai(item: Gradable, response: BaseModel, ctx: AIContext) 
             "response": text,
         },
         ctx,
+        deadline=deadline,
     )
     met = {j.id: j for j in result.output.criteria}
     total = sum(float(c["points"]) for c in criteria)

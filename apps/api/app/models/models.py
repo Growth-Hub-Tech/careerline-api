@@ -2,7 +2,18 @@ import enum
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String, Text, text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
@@ -203,6 +214,17 @@ class Option(Base):
 # Creating model for TestAttempt....(Model 8)
 class TestAttempt(Base):
     __tablename__ = "test_attempt"
+    __table_args__ = (
+        # one adaptive test in progress per person and skill (the start's advisory lock is the
+        # first guard; this is the last)
+        Index(
+            "uq_test_attempt_one_in_progress",
+            "learner_id",
+            "skill_id",
+            unique=True,
+            postgresql_where=text("attempt_status = 'IN_PROGRESS' AND test_format = 'adaptive'"),
+        ),
+    )
 
     attempt_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     learner_id: Mapped[int] = mapped_column(
@@ -234,6 +256,11 @@ class TestAttempt(Base):
     updated_at: Mapped[DateTime] = mapped_column(
         DateTime, server_default=func.now(), onupdate=func.now()
     )
+    # the shared engine (app/assessments/engine): server-timed end, time taken, engine version
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    engine_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    evaluation_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
 
 
 # Creating model for LearnerAnswer....(Model 9)

@@ -31,8 +31,8 @@ async def test_a_test_serves_one_question_at_a_time_without_the_answer(client, l
     response = await client.post(
         f"{API}/attempts/start",
         headers=learner["headers"],
-        # the self-declared level is retired: still accepted, and ignored
-        json={"skill_id": skill["skill_id"], "declared_level": "ADVANCED"},
+        # an unknown claimed level is ignored
+        json={"skill_id": skill["skill_id"], "declared_level": "GURU"},
     )
     assert response.status_code == 200, response.text
     state = response.json()["data"]
