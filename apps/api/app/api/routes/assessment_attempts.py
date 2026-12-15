@@ -5,9 +5,11 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import IdempotencyKey, get_current_learner, get_db
+from app.api.routes import integrity_routes
 from app.assessments import fixed_form
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Learner
+from app.schemas.integrity import IntegrityDecision, IntegrityEventBatch
 from app.schemas.org_assessments import AnswerSave, AssessmentAttemptState
 
 router = APIRouter(
@@ -72,3 +74,18 @@ async def submit_attempt(
     current_learner: Learner = Depends(get_current_learner),
 ):
     return await fixed_form.submit(db, attempt_id, current_learner.learner_id, idempotency_key)
+
+
+@router.post(
+    "/{attempt_id}/integrity-events",
+    response_model=IntegrityDecision,
+    responses=errors(401, 404, 409, 422, 429),
+    description=integrity_routes.EVENTS_DESCRIPTION,
+)
+async def record_integrity_events(
+    attempt_id: int,
+    data: IntegrityEventBatch,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    current_learner: Learner = Depends(get_current_learner),
+):
+    return await integrity_routes.record(db, "org", attempt_id, current_learner, data)

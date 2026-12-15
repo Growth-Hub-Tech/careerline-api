@@ -13,6 +13,7 @@ from app.core.responses import EnvelopeRoute, errors
 from app.organisations import assessments as service
 from app.organisations.access import Membership
 from app.schemas.common import Page
+from app.schemas.integrity import IntegrityReport, IntegrityReviewIn
 from app.schemas.invitations import Invitation, InvitationStatus
 from app.schemas.org_assessments import (
     AssessmentCreate,
@@ -449,3 +450,22 @@ async def make_ai_report(
     actor: Membership = ACTOR,
 ):
     return await service.ai_report(db, actor, assessment_id, attempt_id)
+
+
+@router.post(
+    "/{assessment_id}/results/{attempt_id}/integrity-review",
+    response_model=IntegrityReport,
+    responses=errors(401, 403, 404, 409, 422),
+    description="A person's decision on a finished attempt's monitoring events (evidence for "
+    "review, not proof): cleared, or upheld (flagged; disqualified when the version's policy "
+    "action is disqualify). It can be revised; the latest decision stands.",
+)
+async def review_integrity(
+    organisation_id: int,
+    assessment_id: int,
+    attempt_id: int,
+    data: IntegrityReviewIn,
+    db: AsyncSession = DB,
+    actor: Membership = ACTOR,
+):
+    return await service.integrity_review(db, actor, assessment_id, attempt_id, data)

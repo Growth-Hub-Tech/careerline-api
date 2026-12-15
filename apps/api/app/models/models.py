@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     Enum,
     ForeignKey,
@@ -19,6 +20,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from app.db.base import Base
+from app.models.integrity import INTEGRITY_STATUSES, IntegrityColumns
 
 # Enum types: the Python side of the Postgres enum types
 
@@ -212,9 +214,10 @@ class Option(Base):
 
 
 # Creating model for TestAttempt....(Model 8)
-class TestAttempt(Base):
+class TestAttempt(IntegrityColumns, Base):
     __tablename__ = "test_attempt"
     __table_args__ = (
+        CheckConstraint(INTEGRITY_STATUSES, name="ck_test_attempt_integrity_status"),
         # one adaptive test in progress per person and skill (the start's advisory lock is the
         # first guard; this is the last)
         Index(

@@ -32,6 +32,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assessments import adaptive_engine as engine
+from app.assessments import integrity
 from app.assessments.attempt_repo import (
     attempt_key,
     get_level_id_by_name,
@@ -401,6 +402,7 @@ async def _state(
         result=result,
         recommendations=recommendations,
         server_now=clock.now(),
+        monitoring=integrity.policy_of(attempt),
     )
 
 
@@ -468,10 +470,13 @@ async def start_or_resume(
     *,
     charge: bool = False,
     claimed_level: str | None = None,
+    monitoring_consent: str | None = None,
 ) -> AttemptState:
     """charge: take the test's price in credits when a new test starts (the API does; the demo
     data loader does not). claimed_level: the level the person says they have; kept to compare
-    with the result, and where a first test in the skill starts (never used to score)."""
+    with the result, and where a first test in the skill starts (never used to score).
+    monitoring_consent: the version of the monitoring notice the person agreed to (none: the
+    attempt is not monitored)."""
     if await db.get(Skill, skill_id) is None:
         raise NotFoundError(f"Skill {skill_id} not found")
     # One start at a time per person and skill (two taps on "Start" give one test)
@@ -494,6 +499,7 @@ async def start_or_resume(
     if in_progress is not None:
         served = await _served(db, in_progress.attempt_id)
         if not _is_expired(in_progress):
+            integrity.consent_individual(in_progress, monitoring_consent)
             return await _state(db, in_progress, served, resumed=True)
         await _expire(db, in_progress, served)
 
@@ -521,6 +527,7 @@ async def start_or_resume(
         declared_level_id=await _level_id(db, claimed_level),
         engine_version=ENGINE_VERSION,
     )
+    integrity.consent_individual(attempt, monitoring_consent)
     db.add(attempt)
     await db.flush()
     if charge:

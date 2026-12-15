@@ -3,6 +3,8 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import IdempotencyKey, get_current_learner, get_db, require_same_learner
+from app.api.routes import integrity_routes
+from app.assessments import integrity
 from app.assessments.test_taking_service import (
     answer_question,
     attempt_result,
@@ -20,6 +22,7 @@ from app.schemas.attempts import (
     StartAttemptRequest,
     SubmitRequest,
 )
+from app.schemas.integrity import IntegrityDecision, IntegrityEventBatch, MonitoringNotice
 from app.services.explanations import attempt_review
 
 # Create a router for attempt endpoints
@@ -67,7 +70,33 @@ async def start_test_attempt(
         data.skill_id,
         charge=True,
         claimed_level=data.declared_level,
+        monitoring_consent=data.monitoring_consent_version,
     )
+
+
+@router.get(
+    "/monitoring",
+    response_model=MonitoringNotice,
+    description="What a skill test records while it runs, to show before it starts. Send "
+    "consent_version back as monitoring_consent_version on POST /attempts/start.",
+)
+async def monitoring_notice():
+    return integrity.individual_notice()
+
+
+@router.post(
+    "/{attempt_id}/integrity-events",
+    response_model=IntegrityDecision,
+    responses=errors(401, 404, 409, 422, 429),
+    description=integrity_routes.EVENTS_DESCRIPTION,
+)
+async def record_integrity_events(
+    attempt_id: int,
+    data: IntegrityEventBatch,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    current_learner: Learner = Depends(get_current_learner),
+):
+    return await integrity_routes.record(db, "test", attempt_id, current_learner, data)
 
 
 # THE QUESTION TO ANSWER NOW (resume after a reload)

@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai import gateway
 from app.ai.context import AIContext
+from app.assessments import integrity
 from app.assessments.builder import settings_of, skill_name_map
 from app.assessments.fixed_form import Outcome, answer_outcomes, submit_overdue
 from app.core.exceptions import ConflictError, NotFoundError
@@ -25,6 +26,7 @@ from app.models.assessments import (
     AssessmentVersion,
 )
 from app.models.models import Learner
+from app.schemas.integrity import IntegrityReport, IntegrityReviewIn
 from app.schemas.org_assessments import (
     CHOICE_FORMATS,
     AIReport,
@@ -118,6 +120,7 @@ def _result(
         passed=attempt.passed if done else None,
         skills=_skills(attempt.skill_scores if done else None, names),
         evaluation_status=attempt.evaluation_status if done else None,
+        integrity_status=attempt.integrity_status,
     )
 
 
@@ -243,7 +246,19 @@ async def result_detail(
         if done
         else [],
         ai_report=AIReport.model_validate(attempt.ai_report) if attempt.ai_report else None,
+        integrity=await integrity.report(db, "org", attempt),
     )
+
+
+async def integrity_review(
+    db: AsyncSession, assessment_id: int, attempt_id: int, reviewer_id: int, data: IntegrityReviewIn
+) -> IntegrityReport:
+    attempt, _, _ = await _attempt(db, assessment_id, attempt_id)
+    locked = await db.scalar(
+        select(AssessmentAttempt).where(AssessmentAttempt.id == attempt.id).with_for_update()
+    )
+    assert locked is not None
+    return await integrity.review(db, locked, reviewer_id, data)
 
 
 def _evidence(detail: CandidateResultDetail) -> dict[str, str]:

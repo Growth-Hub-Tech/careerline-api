@@ -31,6 +31,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
 from app.db.base import Base
+from app.models.integrity import INTEGRITY_STATUSES, IntegrityColumns
 
 VERSION_STATUSES = ("draft", "approved", "published", "retired")
 QUESTION_FORMATS = (
@@ -154,12 +155,13 @@ class AssessmentQuestion(Base):
     )
 
 
-class AssessmentAttempt(Base):
+class AssessmentAttempt(IntegrityColumns, Base):
     __tablename__ = "assessment_attempts"
     __table_args__ = (
         CheckConstraint(
             "status IN ('in_progress', 'submitted')", name="ck_assessment_attempts_status"
         ),
+        CheckConstraint(INTEGRITY_STATUSES, name="ck_assessment_attempts_integrity_status"),
         Index("ix_assessment_attempts_version", "version_id", "status"),
         Index("ix_assessment_attempts_learner", "learner_id"),
     )

@@ -28,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.context import AIContext
 from app.ai.errors import AIBudgetExceededError, AIOutputRejectedError, AIUnavailableError
+from app.assessments import integrity
 from app.assessments.builder import settings_of
 from app.assessments.engine import ENGINE_VERSION, clock, idempotency
 from app.core.exceptions import ConflictError, NotFoundError
@@ -43,6 +44,7 @@ from app.models.assessments import (
 )
 from app.question_bank import formats, scoring
 from app.question_bank.formats import ChoiceResponse
+from app.schemas.integrity import AccommodationOverrides
 from app.schemas.org_assessments import (
     CHOICE_FORMATS,
     AssessmentAttemptState,
@@ -104,12 +106,20 @@ async def _answer_rows(db: AsyncSession, attempt_id: int) -> dict[int, Assessmen
 
 
 async def start_for_invitation(
-    db: AsyncSession, version_id: int, learner_id: int, invitation_id: int
+    db: AsyncSession,
+    version_id: int,
+    learner_id: int,
+    invitation_id: int,
+    *,
+    monitoring_consent: str | None = None,
+    overrides: AccommodationOverrides | None = None,
 ) -> AssessmentAttempt:
     """The invitation's attempt: started now, or the one already started (never a second).
 
     A version that was never published is refused. A retired one is not: publishing a newer
-    version retires the old, and invitations already sent keep their own version."""
+    version retires the old, and invitations already sent keep their own version.
+    monitoring_consent: the monitoring consent's version (the version's policy applies, with a
+    granted accommodation's overrides; extra minutes lengthen the time limit)."""
     existing = await db.scalar(
         select(AssessmentAttempt).where(AssessmentAttempt.invitation_id == invitation_id)
     )
@@ -128,7 +138,8 @@ async def start_for_invitation(
         )
     if settings.available_until and now >= settings.available_until:
         raise NotAvailableError("This assessment has closed")
-    expires = now + timedelta(minutes=settings.time_limit_minutes)
+    extra = overrides.extra_minutes if overrides else 0
+    expires = now + timedelta(minutes=settings.time_limit_minutes + extra)
     if settings.available_until and settings.available_until < expires:
         expires = settings.available_until
     row = AssessmentAttempt(
@@ -140,6 +151,9 @@ async def start_for_invitation(
         expires_at=expires,
         answers={},
         engine_version=ENGINE_VERSION,
+    )
+    integrity.consent_at_start(
+        row, integrity.effective_policy(settings.monitoring, overrides), monitoring_consent
     )
     db.add(row)
     await db.flush()
@@ -394,6 +408,7 @@ async def _state(db: AsyncSession, attempt: AssessmentAttempt) -> AssessmentAtte
         passed=attempt.passed if done else None,
         evaluation_status=attempt.evaluation_status if done else None,
         server_now=clock.now(),
+        monitoring=integrity.policy_of(attempt),
     )
 
 

@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
+from app.schemas.integrity import Accommodation, MonitoringPolicy
 from app.schemas.org_assessments import (
     ConsentRequirement,
     InvitedAssessment,
@@ -83,4 +84,12 @@ class InvitationPublic(BaseModel):
     consents_required: list[ConsentRequirement] = Field(
         default_factory=list,
         description="Send each one back (kind and version) when accepting",
+    )
+    monitoring: MonitoringPolicy | None = Field(
+        default=None,
+        description="An organisation assessment: what the attempt will record and require "
+        "(camera check, fullscreen), with a granted accommodation already applied",
+    )
+    accommodation: Accommodation | None = Field(
+        default=None, description="The candidate's accommodation request, if any"
     )

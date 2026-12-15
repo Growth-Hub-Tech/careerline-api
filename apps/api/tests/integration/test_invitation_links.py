@@ -44,9 +44,12 @@ async def test_the_link_shows_who_invited_them(client, recruiter, learner, skill
             "assessment",
             "assessment_attempt_id",
             "consents_required",
+            "monitoring",
+            "accommodation",
         )
     }
     assert added["email"] == "ada@example.com" and added["assessment"] is None
+    assert added["monitoring"] is None and added["accommodation"] is None
     assert added["organisation"]["name"] == "Acme Recruiting"
     assert [c["kind"] for c in added["consents_required"]] == ["on_behalf", "terms", "monitoring"]
     assert data == {

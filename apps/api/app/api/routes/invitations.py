@@ -9,9 +9,10 @@ from app.api.routes.organisation_users import acting_member
 from app.core.rate_limit import client_ip
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Learner
-from app.organisations import recruiting
+from app.organisations import accommodations, recruiting
 from app.organisations.access import Membership
 from app.schemas.common import Page
+from app.schemas.integrity import Accommodation, AccommodationDecision, AccommodationRequest
 from app.schemas.invitations import Invitation, InvitationCreate, InvitationPublic
 from app.schemas.org_assessments import InvitationAccept
 
@@ -147,3 +148,52 @@ async def accept_invitation(
         client_ip(request),
         request.headers.get("user-agent"),
     )
+
+
+# ACCOMMODATIONS: a candidate who cannot meet a monitoring requirement asks for an alternative
+@router.post(
+    "/token/{token}/accommodation",
+    response_model=Accommodation,
+    responses=errors(401, 403, 404, 409, 410, 422),
+    description="The invited candidate asks the organisation for an accommodation (for "
+    "example no camera, no fullscreen, more time) before starting. It can be changed while it "
+    "waits. 409: the assessment has started or ended, or the request was already decided.",
+)
+async def request_accommodation(
+    token: str,
+    data: AccommodationRequest,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    current_learner: Learner = Depends(get_current_learner),
+):
+    return await recruiting.accommodation_request(db, token, current_learner, data)
+
+
+@router.get(
+    "/{invitation_id}/accommodation",
+    response_model=Accommodation,
+    responses=errors(401, 403, 404),
+    description="The candidate's accommodation request. 404: none was made.",
+)
+async def get_accommodation(
+    invitation_id: int,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    actor: Membership = Depends(acting_member),
+):
+    return await accommodations.get(db, actor, invitation_id)
+
+
+@router.patch(
+    "/{invitation_id}/accommodation",
+    response_model=Accommodation,
+    responses=errors(401, 403, 404, 409, 422),
+    description="Grants (with granted_overrides: camera_waived, fullscreen_waived, "
+    "extra_minutes) or declines the request. Applies when the candidate starts; 409 once they "
+    "have started.",
+)
+async def decide_accommodation(
+    invitation_id: int,
+    data: AccommodationDecision,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    actor: Membership = Depends(acting_member),
+):
+    return await recruiting.accommodation_decision(db, actor, invitation_id, data)

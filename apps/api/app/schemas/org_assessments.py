@@ -6,6 +6,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.schemas.common import LevelName
+from app.schemas.integrity import IntegrityReport, IntegrityStatus, MonitoringPolicy
 
 QuestionFormat = Literal[
     "single_choice",
@@ -62,6 +63,12 @@ class AssessmentSettings(BaseModel):
     )
     available_from: datetime | None = None
     available_until: datetime | None = None
+    monitoring: MonitoringPolicy | None = Field(
+        default=None,
+        description="What an attempt records (none: the defaults: tab and window switches and "
+        "clipboard use, a warning from the first, flagged for review after 5). Evidence for "
+        "review, not proof; browser monitoring is not proctoring.",
+    )
 
     @model_validator(mode="after")
     def _clean(self):
@@ -339,6 +346,11 @@ class AssessmentAttemptState(BaseModel):
     server_now: datetime | None = Field(
         default=None, description="The server's clock, to correct the countdown"
     )
+    monitoring: MonitoringPolicy | None = Field(
+        default=None,
+        description="What this attempt records (null: not monitored). Report events with "
+        "POST .../integrity-events",
+    )
 
 
 class AnswerSave(BaseModel):
@@ -390,6 +402,11 @@ class CandidateResult(BaseModel):
         default=None,
         description="pending_evaluation: written answers are still being graded (no score "
         "yet); failed: one could not be graded, so there is no score",
+    )
+    integrity_status: IntegrityStatus = Field(
+        default="clear",
+        description="From the monitoring events (evidence for review, not proof): warned, "
+        "flagged for review, or disqualified by a reviewer",
     )
 
 
@@ -455,6 +472,7 @@ class CandidateResultDetail(CandidateResult):
     gaps: list[str] = Field(description="skills under 50%")
     questions: list[AnsweredQuestion]
     ai_report: AIReport | None
+    integrity: IntegrityReport | None = None
 
 
 # ---------- consents ----------

@@ -22,6 +22,7 @@ from app.organisations.access import Membership
 from app.organisations.recruiting import invitations_out
 from app.platform import flags
 from app.schemas.common import Page
+from app.schemas.integrity import IntegrityReport, IntegrityReviewIn
 from app.schemas.invitations import Invitation as InvitationOut
 from app.schemas.org_assessments import (
     AssessmentCreate,
@@ -524,6 +525,18 @@ async def ai_report(
     return await org_results.make_ai_report(
         db, assessment_id, assessment.name, attempt_id, organisation_id=organisation_id
     )
+
+
+async def integrity_review(
+    db: AsyncSession,
+    actor: Membership,
+    assessment_id: int,
+    attempt_id: int,
+    data: IntegrityReviewIn,
+) -> IntegrityReport:
+    organisation_id = await _check(db, actor)
+    await builder.own_assessment(db, organisation_id, assessment_id)
+    return await org_results.integrity_review(db, assessment_id, attempt_id, actor.learner_id, data)
 
 
 async def results_csv(

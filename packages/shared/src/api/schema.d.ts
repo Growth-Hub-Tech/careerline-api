@@ -524,6 +524,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/assessment-attempts/{attempt_id}/integrity-events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Integrity Events
+     * @description Monitoring events the browser saw (up to 20 at a time), in order. The server counts them against the attempt's policy and answers whether to show a warning, with the message. Evidence for review, not proof; a flag is for a person to review and nothing is disqualified automatically. Only while the attempt is in progress (409 attempt_not_in_progress) and only after monitoring was consented to (409 monitoring_not_consented); an event type the policy does not monitor is a 422 event_not_monitored. meta keeps only browser, browser_version, os, device_type, viewport and fullscreen_supported. At most 30 calls a minute per attempt.
+     */
+    post: operations['record_integrity_events_api_v1_assessment_attempts__attempt_id__integrity_events_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/assessment-attempts/{attempt_id}/submit': {
     parameters: {
       query?: never;
@@ -573,6 +593,26 @@ export interface paths {
     };
     /** Get My Attempts */
     get: operations['get_my_attempts_api_v1_attempts_me_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/attempts/monitoring': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Monitoring Notice
+     * @description What a skill test records while it runs, to show before it starts. Send consent_version back as monitoring_consent_version on POST /attempts/start.
+     */
+    get: operations['monitoring_notice_api_v1_attempts_monitoring_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -673,6 +713,26 @@ export interface paths {
     head?: never;
     /** Cancel Attempt */
     patch: operations['cancel_attempt_api_v1_attempts__attempt_id__cancel_patch'];
+    trace?: never;
+  };
+  '/api/v1/attempts/{attempt_id}/integrity-events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Integrity Events
+     * @description Monitoring events the browser saw (up to 20 at a time), in order. The server counts them against the attempt's policy and answers whether to show a warning, with the message. Evidence for review, not proof; a flag is for a person to review and nothing is disqualified automatically. Only while the attempt is in progress (409 attempt_not_in_progress) and only after monitoring was consented to (409 monitoring_not_consented); an event type the policy does not monitor is a 422 event_not_monitored. meta keeps only browser, browser_version, os, device_type, viewport and fullscreen_supported. At most 30 calls a minute per attempt.
+     */
+    post: operations['record_integrity_events_api_v1_attempts__attempt_id__integrity_events_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/api/v1/attempts/{attempt_id}/question': {
@@ -928,6 +988,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/invitations/token/{token}/accommodation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Request Accommodation
+     * @description The invited candidate asks the organisation for an accommodation (for example no camera, no fullscreen, more time) before starting. It can be changed while it waits. 409: the assessment has started or ended, or the request was already decided.
+     */
+    post: operations['request_accommodation_api_v1_invitations_token__token__accommodation_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/invitations/{invitation_id}': {
     parameters: {
       query?: never;
@@ -943,6 +1023,30 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/invitations/{invitation_id}/accommodation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Accommodation
+     * @description The candidate's accommodation request. 404: none was made.
+     */
+    get: operations['get_accommodation_api_v1_invitations__invitation_id__accommodation_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Decide Accommodation
+     * @description Grants (with granted_overrides: camera_waived, fullscreen_waived, extra_minutes) or declines the request. Applies when the candidate starts; 409 once they have started.
+     */
+    patch: operations['decide_accommodation_api_v1_invitations__invitation_id__accommodation_patch'];
     trace?: never;
   };
   '/api/v1/invitations/{invitation_id}/resend': {
@@ -1307,6 +1411,26 @@ export interface paths {
      * @description Writes (again) the AI interpretation of a finished result. It cites the result's evidence and never recommends a hiring decision; 502 ai_output_rejected: the AI's answer broke those rules and was not kept.
      */
     post: operations['make_ai_report_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__ai_report_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/integrity-review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Review Integrity
+     * @description A person's decision on a finished attempt's monitoring events (evidence for review, not proof): cleared, or upheld (flagged; disqualified when the version's policy action is disqualify). It can be revised; the latest decision stands.
+     */
+    post: operations['review_integrity_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__integrity_review_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2903,6 +3027,72 @@ export interface components {
        */
       unpriced: number;
     };
+    /** Accommodation */
+    Accommodation: {
+      /** Decided At */
+      decided_at: string | null;
+      granted_overrides: components['schemas']['AccommodationOverrides'];
+      /** Invitation Id */
+      invitation_id: number;
+      /** Note */
+      note: string | null;
+      /**
+       * Reason Category
+       * @enum {string}
+       */
+      reason_category: 'disability' | 'no_camera' | 'device_limitation' | 'other';
+      /**
+       * Requested At
+       * Format: date-time
+       */
+      requested_at: string;
+      /** Response Note */
+      response_note: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'requested' | 'granted' | 'declined';
+    };
+    /** AccommodationDecision */
+    AccommodationDecision: {
+      granted_overrides?: components['schemas']['AccommodationOverrides'];
+      /** Response Note */
+      response_note?: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'granted' | 'declined';
+    };
+    /** AccommodationOverrides */
+    AccommodationOverrides: {
+      /**
+       * Camera Waived
+       * @default false
+       */
+      camera_waived: boolean;
+      /**
+       * Extra Minutes
+       * @default 0
+       */
+      extra_minutes: number;
+      /**
+       * Fullscreen Waived
+       * @default false
+       */
+      fullscreen_waived: boolean;
+    };
+    /** AccommodationRequest */
+    AccommodationRequest: {
+      /** Note */
+      note?: string | null;
+      /**
+       * Reason Category
+       * @enum {string}
+       */
+      reason_category: 'disability' | 'no_camera' | 'device_limitation' | 'other';
+    };
     /** Account */
     Account: {
       /** Account Id */
@@ -3225,6 +3415,18 @@ export interface components {
     /** ApiResponse[AIUsageReport] */
     ApiResponse_AIUsageReport_: {
       data?: components['schemas']['AIUsageReport'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Accommodation] */
+    ApiResponse_Accommodation_: {
+      data?: components['schemas']['Accommodation'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -3571,6 +3773,30 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[IntegrityDecision] */
+    ApiResponse_IntegrityDecision_: {
+      data?: components['schemas']['IntegrityDecision'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[IntegrityReport] */
+    ApiResponse_IntegrityReport_: {
+      data?: components['schemas']['IntegrityReport'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[InvitationPublic] */
     ApiResponse_InvitationPublic_: {
       data?: components['schemas']['InvitationPublic'] | null;
@@ -3598,6 +3824,18 @@ export interface components {
     /** ApiResponse[JobTitleList] */
     ApiResponse_JobTitleList_: {
       data?: components['schemas']['JobTitleList'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[MonitoringNotice] */
+    ApiResponse_MonitoringNotice_: {
+      data?: components['schemas']['MonitoringNotice'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -4213,6 +4451,8 @@ export interface components {
        * Format: date-time
        */
       expires_at: string;
+      /** @description What this attempt records (null: not monitored). Report events with POST .../integrity-events */
+      monitoring?: components['schemas']['MonitoringPolicy'] | null;
       /** Organisation Name */
       organisation_name: string;
       /** Passed */
@@ -4365,6 +4605,8 @@ export interface components {
        * @description Invitations expire at this time at the latest
        */
       invitation_deadline?: string | null;
+      /** @description What an attempt records (none: the defaults: tab and window switches and clipboard use, a warning from the first, flagged for review after 5). Evidence for review, not proof; browser monitoring is not proctoring. */
+      monitoring?: components['schemas']['MonitoringPolicy'] | null;
       /**
        * Passing Score
        * @description % of questions right
@@ -4565,6 +4807,8 @@ export interface components {
       attempt_id: number;
       /** Expires At */
       expires_at: string | null;
+      /** @description What this attempt records (null: not monitored). Report events with POST .../integrity-events */
+      monitoring?: components['schemas']['MonitoringPolicy'] | null;
       question?: components['schemas']['ServedQuestion'] | null;
       /**
        * Recommendations
@@ -5173,6 +5417,13 @@ export interface components {
       evaluation_status?: ('scored' | 'pending_evaluation' | 'failed') | null;
       /** Full Name */
       full_name: string;
+      /**
+       * Integrity Status
+       * @description From the monitoring events (evidence for review, not proof): warned, flagged for review, or disqualified by a reviewer
+       * @default clear
+       * @enum {string}
+       */
+      integrity_status: 'clear' | 'warned' | 'flagged' | 'disqualified';
       /** Invitation Id */
       invitation_id: number | null;
       /** Passed */
@@ -5226,6 +5477,14 @@ export interface components {
        * @description skills under 50%
        */
       gaps: string[];
+      integrity?: components['schemas']['IntegrityReport'] | null;
+      /**
+       * Integrity Status
+       * @description From the monitoring events (evidence for review, not proof): warned, flagged for review, or disqualified by a reviewer
+       * @default clear
+       * @enum {string}
+       */
+      integrity_status: 'clear' | 'warned' | 'flagged' | 'disqualified';
       /** Invitation Id */
       invitation_id: number | null;
       /** Passed */
@@ -5658,6 +5917,147 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** IntegrityDecision */
+    IntegrityDecision: {
+      /**
+       * Integrity Status
+       * @enum {string}
+       */
+      integrity_status: 'clear' | 'warned' | 'flagged' | 'disqualified';
+      /** Message */
+      message: string | null;
+      /**
+       * Warning
+       * @description show message to the candidate
+       */
+      warning: boolean;
+      /** Warnings Count */
+      warnings_count: number;
+    };
+    /** IntegrityEventBatch */
+    IntegrityEventBatch: {
+      /** Events */
+      events: components['schemas']['IntegrityEventIn'][];
+      meta?: components['schemas']['IntegrityMeta'];
+    };
+    /** IntegrityEventIn */
+    IntegrityEventIn: {
+      /**
+       * Client Ts
+       * Format: date-time
+       */
+      client_ts: string;
+      /**
+       * Type
+       * @enum {string}
+       */
+      type:
+        | 'visibility_hidden'
+        | 'window_blur'
+        | 'fullscreen_exit'
+        | 'copy'
+        | 'paste'
+        | 'cut'
+        | 'camera_unavailable'
+        | 'camera_check_passed'
+        | 'interruption';
+    };
+    /** IntegrityEventOut */
+    IntegrityEventOut: {
+      /** Affected Status */
+      affected_status: boolean;
+      /**
+       * Client Ts
+       * Format: date-time
+       */
+      client_ts: string;
+      /** Count In Attempt */
+      count_in_attempt: number;
+      meta: components['schemas']['IntegrityMeta'];
+      /**
+       * Server Ts
+       * Format: date-time
+       */
+      server_ts: string;
+      /**
+       * Type
+       * @enum {string}
+       */
+      type:
+        | 'visibility_hidden'
+        | 'window_blur'
+        | 'fullscreen_exit'
+        | 'copy'
+        | 'paste'
+        | 'cut'
+        | 'camera_unavailable'
+        | 'camera_check_passed'
+        | 'interruption';
+      /** Warning Issued */
+      warning_issued: boolean;
+    };
+    /**
+     * IntegrityMeta
+     * @description The only browser details kept (anything else sent is dropped). No fingerprinting.
+     */
+    IntegrityMeta: {
+      /** Browser */
+      browser?: string | null;
+      /** Browser Version */
+      browser_version?: string | null;
+      /** Device Type */
+      device_type?: ('desktop' | 'mobile' | 'tablet') | null;
+      /** Fullscreen Supported */
+      fullscreen_supported?: boolean | null;
+      /** Os */
+      os?: string | null;
+      /** Viewport Height */
+      viewport_height?: number | null;
+      /** Viewport Width */
+      viewport_width?: number | null;
+    };
+    /**
+     * IntegrityReport
+     * @description Evidence for review, not proof of cheating.
+     */
+    IntegrityReport: {
+      /** Consent Version */
+      consent_version: string | null;
+      /** Consented At */
+      consented_at: string | null;
+      /** Events */
+      events: components['schemas']['IntegrityEventOut'][];
+      /**
+       * Integrity Status
+       * @enum {string}
+       */
+      integrity_status: 'clear' | 'warned' | 'flagged' | 'disqualified';
+      /**
+       * Notice
+       * @default Evidence for review, not proof
+       * @constant
+       */
+      notice: 'Evidence for review, not proof';
+      policy: components['schemas']['MonitoringPolicy'] | null;
+      /** Review Note */
+      review_note: string | null;
+      /** Review Outcome */
+      review_outcome: ('cleared' | 'upheld') | null;
+      /** Reviewed At */
+      reviewed_at: string | null;
+      /** Warnings Count */
+      warnings_count: number;
+    };
+    /** IntegrityReviewIn */
+    IntegrityReviewIn: {
+      /** Note */
+      note: string;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: 'cleared' | 'upheld';
+    };
     /** InternalBudgetView */
     InternalBudgetView: {
       /** Note */
@@ -5794,6 +6194,8 @@ export interface components {
      * @description What the invitee sees from the link, before and after logging in.
      */
     InvitationPublic: {
+      /** @description The candidate's accommodation request, if any */
+      accommodation?: components['schemas']['Accommodation'] | null;
       /** @description Set for an organisation assessment */
       assessment?: components['schemas']['InvitedAssessment'] | null;
       /**
@@ -5826,6 +6228,8 @@ export interface components {
       invited_by: string;
       /** Message */
       message: string | null;
+      /** @description An organisation assessment: what the attempt will record and require (camera check, fullscreen), with a granted accommodation already applied */
+      monitoring?: components['schemas']['MonitoringPolicy'] | null;
       organisation?: components['schemas']['InvitingOrganisation'] | null;
       /**
        * Status
@@ -5937,6 +6341,53 @@ export interface components {
        * @enum {string}
        */
       currency: 'NGN' | 'USD';
+    };
+    /**
+     * MonitoringNotice
+     * @description What an individual skill test records, shown before it starts.
+     */
+    MonitoringNotice: {
+      /** Consent Version */
+      consent_version: string;
+      policy: components['schemas']['MonitoringPolicy'];
+      /** Text */
+      text: string;
+    };
+    /**
+     * MonitoringPolicy
+     * @description What an attempt records. Fixed once the version is approved.
+     */
+    MonitoringPolicy: {
+      /**
+       * Camera Check
+       * @description required: the browser checks a camera is available before the start. Nothing is captured, recorded or sent.
+       * @default off
+       * @enum {string}
+       */
+      camera_check: 'off' | 'required';
+      /**
+       * Consent Required
+       * @default true
+       */
+      consent_required: boolean;
+      /**
+       * Fullscreen
+       * @description required: asked for where the browser supports it
+       * @default off
+       * @enum {string}
+       */
+      fullscreen: 'off' | 'required';
+      thresholds?: components['schemas']['Thresholds'];
+      /**
+       * Track Clipboard
+       * @default true
+       */
+      track_clipboard: boolean;
+      /**
+       * Track Visibility
+       * @default true
+       */
+      track_visibility: boolean;
     };
     /** OrgAssessmentDetail */
     OrgAssessmentDetail: {
@@ -7067,6 +7518,11 @@ export interface components {
        * @description The level the person claims (BEGINNER, JUNIOR, MID or ADVANCED). Kept to compare with the assessed level, and where a first test in the skill starts; the test still finds the level itself.
        */
       declared_level?: string | null;
+      /**
+       * Monitoring Consent Version
+       * @description The consent_version of GET /attempts/monitoring the person agreed to. Without it the attempt is not monitored (its integrity events are refused).
+       */
+      monitoring_consent_version?: string | null;
       /** Skill Id */
       skill_id: number;
     };
@@ -7249,6 +7705,28 @@ export interface components {
       full_name: string;
       /** Role Id */
       role_id: number;
+    };
+    /** Thresholds */
+    Thresholds: {
+      /**
+       * Action
+       * @description flag_for_review: flagged for a person to review. disqualify: also flagged; a reviewer who upholds the flag disqualifies the attempt. Nothing is disqualified automatically. none: events are only recorded.
+       * @default flag_for_review
+       * @enum {string}
+       */
+      action: 'none' | 'flag_for_review' | 'disqualify';
+      /**
+       * Flag After
+       * @description this many suspicious events take the action
+       * @default 5
+       */
+      flag_after: number;
+      /**
+       * Warn From
+       * @description the suspicious event that first warns
+       * @default 1
+       */
+      warn_from: number;
     };
     /** TokenResponse */
     TokenResponse: {
@@ -9072,6 +9550,77 @@ export interface operations {
       };
     };
   };
+  record_integrity_events_api_v1_assessment_attempts__attempt_id__integrity_events_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['IntegrityEventBatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_IntegrityDecision_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   submit_attempt_api_v1_assessment_attempts__attempt_id__submit_post: {
     parameters: {
       query?: never;
@@ -9213,6 +9762,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  monitoring_notice_api_v1_attempts_monitoring_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_MonitoringNotice_'];
         };
       };
     };
@@ -9536,6 +10105,77 @@ export interface operations {
       };
       /** @description Validation error: the request body or parameters are invalid (see details) */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  record_integrity_events_api_v1_attempts__attempt_id__integrity_events_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['IntegrityEventBatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_IntegrityDecision_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
         headers: {
           [name: string]: unknown;
         };
@@ -10269,6 +10909,86 @@ export interface operations {
       };
     };
   };
+  request_accommodation_api_v1_invitations_token__token__accommodation_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AccommodationRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Accommodation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Gone or expired: this old route is retired, or the link/offer has expired (see the message) */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_sent_invitation_api_v1_invitations__invitation_id__get: {
     parameters: {
       query?: never;
@@ -10309,6 +11029,135 @@ export interface operations {
       };
       /** @description Not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_accommodation_api_v1_invitations__invitation_id__accommodation_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Accommodation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  decide_accommodation_api_v1_invitations__invitation_id__accommodation_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AccommodationDecision'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Accommodation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -11632,6 +12481,79 @@ export interface operations {
       };
       /** @description Service unavailable: try again shortly */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  review_integrity_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__integrity_review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['IntegrityReviewIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_IntegrityReport_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
         headers: {
           [name: string]: unknown;
         };

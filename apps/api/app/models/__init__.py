@@ -8,6 +8,7 @@ from app.models import (  # noqa: F401
     beginner,
     explanations,
     history,
+    integrity,
     jobs,
     models,
     organisations,

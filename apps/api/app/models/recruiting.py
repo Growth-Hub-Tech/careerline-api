@@ -8,6 +8,7 @@
 """
 
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import (
     CheckConstraint,
@@ -20,6 +21,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -152,3 +154,35 @@ class InvitationConsent(Base):
     )
     ip_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     user_agent: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class AssessmentAccommodation(Base):
+    """A candidate who cannot meet a monitoring requirement asks the organisation for an
+    alternative. Granted overrides apply when the attempt starts (not to one already started)."""
+
+    __tablename__ = "assessment_accommodations"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('requested', 'granted', 'declined')", name="ck_accommodations_status"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    invitation_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("invitations.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
+    reason_category: Mapped[str] = mapped_column(String(30), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="requested")
+    # {"camera_waived", "fullscreen_waived", "extra_minutes"}
+    granted_overrides: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    response_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    requested_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    decided_by: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+    )

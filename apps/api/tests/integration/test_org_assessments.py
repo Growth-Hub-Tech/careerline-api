@@ -85,9 +85,9 @@ async def _create(client, org, skills, **extra) -> dict:
     return response.json()["data"]
 
 
-async def _published(client, org, skills) -> tuple[dict, int]:
+async def _published(client, org, skills, **extra) -> tuple[dict, int]:
     """An assessment with 2 hand-written questions (one per skill), approved and published."""
-    created = await _create(client, org, skills)
+    created = await _create(client, org, skills, **extra)
     aid, vid = created["assessment_id"], created["latest_version"]["version_id"]
     base = f"{_base(org)}/{aid}/versions/{vid}"
     for skill_id, fmt in zip(skills, ("single_choice", "multiple_choice"), strict=True):

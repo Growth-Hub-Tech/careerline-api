@@ -23,7 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.assessments import builder, fixed_form
+from app.assessments import builder, fixed_form, integrity
 from app.assessments.adaptive_engine import DEFAULT_PLAN
 from app.assessments.test_taking_service import start_or_resume
 from app.core.config import settings
@@ -42,8 +42,9 @@ from app.models.models import (
 from app.models.organisations import Organisation, OrganisationMember
 from app.models.recruiting import Candidate, Invitation
 from app.models.roles import JobRole, JobRoleSkill
-from app.organisations import consents
+from app.organisations import accommodations, consents
 from app.schemas.common import Page
+from app.schemas.integrity import Accommodation, AccommodationDecision, AccommodationRequest
 from app.schemas.invitations import Invitation as InvitationOut
 from app.schemas.invitations import InvitationCreate, InvitationPublic
 from app.schemas.org_assessments import ConsentGiven, InvitedAssessment, InvitingOrganisation
@@ -489,6 +490,21 @@ async def revoke_invitation(
     return out
 
 
+async def accommodation_request(
+    db: AsyncSession, token: str, learner: Learner, data: AccommodationRequest
+) -> Accommodation:
+    row = await _by_token(db, token, lock=True)
+    started = row.id in await fixed_form.attempt_ids_for_invitations(db, {row.id})
+    return await accommodations.request(db, row, learner, data, started=started)
+
+
+async def accommodation_decision(
+    db: AsyncSession, actor: OrganisationMember, invitation_id: int, data: AccommodationDecision
+) -> Accommodation:
+    started = invitation_id in await fixed_form.attempt_ids_for_invitations(db, {invitation_id})
+    return await accommodations.decide(db, actor, invitation_id, data, started=started)
+
+
 # ---------- the invitee ----------
 
 
@@ -533,9 +549,9 @@ async def _publics(db: AsyncSession, rows: list[Invitation]) -> list[InvitationP
     facts = await builder.version_facts(
         db, {r.assessment_version_id for r in rows if r.assessment_version_id is not None}
     )
-    attempts = await fixed_form.attempt_ids_for_invitations(
-        db, {r.id for r in rows if r.assessment_version_id is not None}
-    )
+    assessment_ids = {r.id for r in rows if r.assessment_version_id is not None}
+    attempts = await fixed_form.attempt_ids_for_invitations(db, assessment_ids)
+    asked = await accommodations.for_invitations(db, assessment_ids)
     out = []
     for row in rows:
         organisation = organisations.get(row.organisation_id)
@@ -572,6 +588,15 @@ async def _publics(db: AsyncSession, rows: list[Invitation]) -> list[InvitationP
                 assessment=assessment,
                 assessment_attempt_id=attempts.get(row.id),
                 consents_required=consents.requirements(name),
+                monitoring=integrity.effective_policy(
+                    builder.settings_of(facts[row.assessment_version_id][1]).monitoring,
+                    asked[row.id].granted_overrides
+                    if row.id in asked and asked[row.id].status == "granted"
+                    else None,
+                )
+                if row.assessment_version_id in facts
+                else None,
+                accommodation=asked.get(row.id),
             )
         )
     return out
@@ -656,7 +681,12 @@ async def _accept_assessment(
     await consents.record(db, row.id, learner_id, given, ip, user_agent)
     assert row.assessment_version_id is not None
     attempt = await fixed_form.start_for_invitation(
-        db, row.assessment_version_id, learner_id, row.id
+        db,
+        row.assessment_version_id,
+        learner_id,
+        row.id,
+        monitoring_consent=next((g.version for g in given if g.kind == "monitoring"), None),
+        overrides=await accommodations.granted_overrides(db, row.id),
     )
     if row.status != "accepted":
         row.status, row.accepted_at, row.accepted_by = "accepted", _now(), learner_id

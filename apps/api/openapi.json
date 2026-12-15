@@ -842,6 +842,173 @@
         "title": "AIUsageRow",
         "type": "object"
       },
+      "Accommodation": {
+        "properties": {
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "granted_overrides": {
+            "$ref": "#/components/schemas/AccommodationOverrides"
+          },
+          "invitation_id": {
+            "title": "Invitation Id",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_category": {
+            "enum": [
+              "disability",
+              "no_camera",
+              "device_limitation",
+              "other"
+            ],
+            "title": "Reason Category",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "response_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Note"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "granted",
+              "declined"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invitation_id",
+          "reason_category",
+          "note",
+          "status",
+          "granted_overrides",
+          "response_note",
+          "requested_at",
+          "decided_at"
+        ],
+        "title": "Accommodation",
+        "type": "object"
+      },
+      "AccommodationDecision": {
+        "properties": {
+          "granted_overrides": {
+            "$ref": "#/components/schemas/AccommodationOverrides"
+          },
+          "response_note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Note"
+          },
+          "status": {
+            "enum": [
+              "granted",
+              "declined"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "AccommodationDecision",
+        "type": "object"
+      },
+      "AccommodationOverrides": {
+        "properties": {
+          "camera_waived": {
+            "default": false,
+            "title": "Camera Waived",
+            "type": "boolean"
+          },
+          "extra_minutes": {
+            "default": 0,
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Extra Minutes",
+            "type": "integer"
+          },
+          "fullscreen_waived": {
+            "default": false,
+            "title": "Fullscreen Waived",
+            "type": "boolean"
+          }
+        },
+        "title": "AccommodationOverrides",
+        "type": "object"
+      },
+      "AccommodationRequest": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_category": {
+            "enum": [
+              "disability",
+              "no_camera",
+              "device_limitation",
+              "other"
+            ],
+            "title": "Reason Category",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason_category"
+        ],
+        "title": "AccommodationRequest",
+        "type": "object"
+      },
       "Account": {
         "properties": {
           "account_id": {
@@ -1643,6 +1810,39 @@
           }
         },
         "title": "ApiResponse[AIUsageReport]",
+        "type": "object"
+      },
+      "ApiResponse_Accommodation_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accommodation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[Accommodation]",
         "type": "object"
       },
       "ApiResponse_AccountDeletion_": {
@@ -2562,6 +2762,72 @@
         "title": "ApiResponse[IntakeQuestionnaire]",
         "type": "object"
       },
+      "ApiResponse_IntegrityDecision_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntegrityDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[IntegrityDecision]",
+        "type": "object"
+      },
+      "ApiResponse_IntegrityReport_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntegrityReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[IntegrityReport]",
+        "type": "object"
+      },
       "ApiResponse_InvitationPublic_": {
         "properties": {
           "data": {
@@ -2659,6 +2925,39 @@
           }
         },
         "title": "ApiResponse[JobTitleList]",
+        "type": "object"
+      },
+      "ApiResponse_MonitoringNotice_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonitoringNotice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[MonitoringNotice]",
         "type": "object"
       },
       "ApiResponse_OrgAssessmentDetail_": {
@@ -4317,6 +4616,17 @@
             "title": "Expires At",
             "type": "string"
           },
+          "monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonitoringPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What this attempt records (null: not monitored). Report events with POST .../integrity-events"
+          },
           "organisation_name": {
             "title": "Organisation Name",
             "type": "string"
@@ -4703,6 +5013,17 @@
             ],
             "description": "Invitations expire at this time at the latest",
             "title": "Invitation Deadline"
+          },
+          "monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonitoringPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What an attempt records (none: the defaults: tab and window switches and clipboard use, a warning from the first, flagged for review after 5). Evidence for review, not proof; browser monitoring is not proctoring."
           },
           "passing_score": {
             "default": 60,
@@ -5138,6 +5459,17 @@
               }
             ],
             "title": "Expires At"
+          },
+          "monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonitoringPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What this attempt records (null: not monitored). Report events with POST .../integrity-events"
           },
           "question": {
             "anyOf": [
@@ -6920,6 +7252,18 @@
             "title": "Full Name",
             "type": "string"
           },
+          "integrity_status": {
+            "default": "clear",
+            "description": "From the monitoring events (evidence for review, not proof): warned, flagged for review, or disqualified by a reviewer",
+            "enum": [
+              "clear",
+              "warned",
+              "flagged",
+              "disqualified"
+            ],
+            "title": "Integrity Status",
+            "type": "string"
+          },
           "invitation_id": {
             "anyOf": [
               {
@@ -7085,6 +7429,28 @@
             },
             "title": "Gaps",
             "type": "array"
+          },
+          "integrity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntegrityReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "integrity_status": {
+            "default": "clear",
+            "description": "From the monitoring events (evidence for review, not proof): warned, flagged for review, or disqualified by a reviewer",
+            "enum": [
+              "clear",
+              "warned",
+              "flagged",
+              "disqualified"
+            ],
+            "title": "Integrity Status",
+            "type": "string"
           },
           "invitation_id": {
             "anyOf": [
@@ -8185,6 +8551,390 @@
         "title": "IntakeSubmission",
         "type": "object"
       },
+      "IntegrityDecision": {
+        "properties": {
+          "integrity_status": {
+            "enum": [
+              "clear",
+              "warned",
+              "flagged",
+              "disqualified"
+            ],
+            "title": "Integrity Status",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "warning": {
+            "description": "show message to the candidate",
+            "title": "Warning",
+            "type": "boolean"
+          },
+          "warnings_count": {
+            "title": "Warnings Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "warning",
+          "warnings_count",
+          "integrity_status",
+          "message"
+        ],
+        "title": "IntegrityDecision",
+        "type": "object"
+      },
+      "IntegrityEventBatch": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/IntegrityEventIn"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/IntegrityMeta"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "IntegrityEventBatch",
+        "type": "object"
+      },
+      "IntegrityEventIn": {
+        "properties": {
+          "client_ts": {
+            "format": "date-time",
+            "title": "Client Ts",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "visibility_hidden",
+              "window_blur",
+              "fullscreen_exit",
+              "copy",
+              "paste",
+              "cut",
+              "camera_unavailable",
+              "camera_check_passed",
+              "interruption"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "client_ts"
+        ],
+        "title": "IntegrityEventIn",
+        "type": "object"
+      },
+      "IntegrityEventOut": {
+        "properties": {
+          "affected_status": {
+            "title": "Affected Status",
+            "type": "boolean"
+          },
+          "client_ts": {
+            "format": "date-time",
+            "title": "Client Ts",
+            "type": "string"
+          },
+          "count_in_attempt": {
+            "title": "Count In Attempt",
+            "type": "integer"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/IntegrityMeta"
+          },
+          "server_ts": {
+            "format": "date-time",
+            "title": "Server Ts",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "visibility_hidden",
+              "window_blur",
+              "fullscreen_exit",
+              "copy",
+              "paste",
+              "cut",
+              "camera_unavailable",
+              "camera_check_passed",
+              "interruption"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "warning_issued": {
+            "title": "Warning Issued",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "client_ts",
+          "server_ts",
+          "count_in_attempt",
+          "warning_issued",
+          "affected_status",
+          "meta"
+        ],
+        "title": "IntegrityEventOut",
+        "type": "object"
+      },
+      "IntegrityMeta": {
+        "description": "The only browser details kept (anything else sent is dropped). No fingerprinting.",
+        "properties": {
+          "browser": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Browser"
+          },
+          "browser_version": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Browser Version"
+          },
+          "device_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "desktop",
+                  "mobile",
+                  "tablet"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Type"
+          },
+          "fullscreen_supported": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fullscreen Supported"
+          },
+          "os": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Os"
+          },
+          "viewport_height": {
+            "anyOf": [
+              {
+                "maximum": 20000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewport Height"
+          },
+          "viewport_width": {
+            "anyOf": [
+              {
+                "maximum": 20000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewport Width"
+          }
+        },
+        "title": "IntegrityMeta",
+        "type": "object"
+      },
+      "IntegrityReport": {
+        "description": "Evidence for review, not proof of cheating.",
+        "properties": {
+          "consent_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Version"
+          },
+          "consented_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consented At"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/IntegrityEventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "integrity_status": {
+            "enum": [
+              "clear",
+              "warned",
+              "flagged",
+              "disqualified"
+            ],
+            "title": "Integrity Status",
+            "type": "string"
+          },
+          "notice": {
+            "const": "Evidence for review, not proof",
+            "default": "Evidence for review, not proof",
+            "title": "Notice",
+            "type": "string"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonitoringPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "review_outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "cleared",
+                  "upheld"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Outcome"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "warnings_count": {
+            "title": "Warnings Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "integrity_status",
+          "warnings_count",
+          "policy",
+          "consent_version",
+          "consented_at",
+          "reviewed_at",
+          "review_outcome",
+          "review_note",
+          "events"
+        ],
+        "title": "IntegrityReport",
+        "type": "object"
+      },
+      "IntegrityReviewIn": {
+        "properties": {
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "cleared",
+              "upheld"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "note"
+        ],
+        "title": "IntegrityReviewIn",
+        "type": "object"
+      },
       "InternalBudgetView": {
         "properties": {
           "note": {
@@ -8552,6 +9302,17 @@
       "InvitationPublic": {
         "description": "What the invitee sees from the link, before and after logging in.",
         "properties": {
+          "accommodation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accommodation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The candidate's accommodation request, if any"
+          },
           "assessment": {
             "anyOf": [
               {
@@ -8633,6 +9394,17 @@
               }
             ],
             "title": "Message"
+          },
+          "monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonitoringPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An organisation assessment: what the attempt will record and require (camera check, fullscreen), with a granted accommodation already applied"
           },
           "organisation": {
             "anyOf": [
@@ -9005,6 +9777,74 @@
           "amount"
         ],
         "title": "Money",
+        "type": "object"
+      },
+      "MonitoringNotice": {
+        "description": "What an individual skill test records, shown before it starts.",
+        "properties": {
+          "consent_version": {
+            "title": "Consent Version",
+            "type": "string"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/MonitoringPolicy"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy",
+          "consent_version",
+          "text"
+        ],
+        "title": "MonitoringNotice",
+        "type": "object"
+      },
+      "MonitoringPolicy": {
+        "description": "What an attempt records. Fixed once the version is approved.",
+        "properties": {
+          "camera_check": {
+            "default": "off",
+            "description": "required: the browser checks a camera is available before the start. Nothing is captured, recorded or sent.",
+            "enum": [
+              "off",
+              "required"
+            ],
+            "title": "Camera Check",
+            "type": "string"
+          },
+          "consent_required": {
+            "default": true,
+            "title": "Consent Required",
+            "type": "boolean"
+          },
+          "fullscreen": {
+            "default": "off",
+            "description": "required: asked for where the browser supports it",
+            "enum": [
+              "off",
+              "required"
+            ],
+            "title": "Fullscreen",
+            "type": "string"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/Thresholds"
+          },
+          "track_clipboard": {
+            "default": true,
+            "title": "Track Clipboard",
+            "type": "boolean"
+          },
+          "track_visibility": {
+            "default": true,
+            "title": "Track Visibility",
+            "type": "boolean"
+          }
+        },
+        "title": "MonitoringPolicy",
         "type": "object"
       },
       "OrgAssessmentDetail": {
@@ -12043,6 +12883,19 @@
             "description": "The level the person claims (BEGINNER, JUNIOR, MID or ADVANCED). Kept to compare with the assessed level, and where a first test in the skill starts; the test still finds the level itself.",
             "title": "Declared Level"
           },
+          "monitoring_consent_version": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The consent_version of GET /attempts/monitoring the person agreed to. Without it the attempt is not monitored (its integrity events are refused).",
+            "title": "Monitoring Consent Version"
+          },
           "skill_id": {
             "title": "Skill Id",
             "type": "integer"
@@ -12551,6 +13404,39 @@
           "role_id"
         ],
         "title": "TeamMemberCreate",
+        "type": "object"
+      },
+      "Thresholds": {
+        "properties": {
+          "action": {
+            "default": "flag_for_review",
+            "description": "flag_for_review: flagged for a person to review. disqualify: also flagged; a reviewer who upholds the flag disqualifies the attempt. Nothing is disqualified automatically. none: events are only recorded.",
+            "enum": [
+              "none",
+              "flag_for_review",
+              "disqualify"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "flag_after": {
+            "default": 5,
+            "description": "this many suspicious events take the action",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Flag After",
+            "type": "integer"
+          },
+          "warn_from": {
+            "default": 1,
+            "description": "the suspicious event that first warns",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Warn From",
+            "type": "integer"
+          }
+        },
+        "title": "Thresholds",
         "type": "object"
       },
       "TokenResponse": {
@@ -15157,6 +16043,104 @@
         ]
       }
     },
+    "/api/v1/assessment-attempts/{attempt_id}/integrity-events": {
+      "post": {
+        "description": "Monitoring events the browser saw (up to 20 at a time), in order. The server counts them against the attempt's policy and answers whether to show a warning, with the message. Evidence for review, not proof; a flag is for a person to review and nothing is disqualified automatically. Only while the attempt is in progress (409 attempt_not_in_progress) and only after monitoring was consented to (409 monitoring_not_consented); an event type the policy does not monitor is a 422 event_not_monitored. meta keeps only browser, browser_version, os, device_type, viewport and fullscreen_supported. At most 30 calls a minute per attempt.",
+        "operationId": "record_integrity_events_api_v1_assessment_attempts__attempt_id__integrity_events_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "title": "Attempt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrityEventBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IntegrityDecision_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests: slow down and retry after the Retry-After seconds"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Record Integrity Events",
+        "tags": [
+          "Organisation assessments"
+        ]
+      }
+    },
     "/api/v1/assessment-attempts/{attempt_id}/submit": {
       "post": {
         "description": "Submits and scores it (submitting twice is fine: the second gets the first result). With written answers, evaluation_status is pending_evaluation and the score follows once they are graded.",
@@ -15400,6 +16384,28 @@
           }
         ],
         "summary": "Get My Attempts",
+        "tags": [
+          "Attempts"
+        ]
+      }
+    },
+    "/api/v1/attempts/monitoring": {
+      "get": {
+        "description": "What a skill test records while it runs, to show before it starts. Send consent_version back as monitoring_consent_version on POST /attempts/start.",
+        "operationId": "monitoring_notice_api_v1_attempts_monitoring_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_MonitoringNotice_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Monitoring Notice",
         "tags": [
           "Attempts"
         ]
@@ -15839,6 +16845,104 @@
           }
         ],
         "summary": "Cancel Attempt",
+        "tags": [
+          "Attempts"
+        ]
+      }
+    },
+    "/api/v1/attempts/{attempt_id}/integrity-events": {
+      "post": {
+        "description": "Monitoring events the browser saw (up to 20 at a time), in order. The server counts them against the attempt's policy and answers whether to show a warning, with the message. Evidence for review, not proof; a flag is for a person to review and nothing is disqualified automatically. Only while the attempt is in progress (409 attempt_not_in_progress) and only after monitoring was consented to (409 monitoring_not_consented); an event type the policy does not monitor is a 422 event_not_monitored. meta keeps only browser, browser_version, os, device_type, viewport and fullscreen_supported. At most 30 calls a minute per attempt.",
+        "operationId": "record_integrity_events_api_v1_attempts__attempt_id__integrity_events_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "title": "Attempt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrityEventBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IntegrityDecision_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests: slow down and retry after the Retry-After seconds"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Record Integrity Events",
         "tags": [
           "Attempts"
         ]
@@ -16800,6 +17904,114 @@
         ]
       }
     },
+    "/api/v1/invitations/token/{token}/accommodation": {
+      "post": {
+        "description": "The invited candidate asks the organisation for an accommodation (for example no camera, no fullscreen, more time) before starting. It can be changed while it waits. 409: the assessment has started or ended, or the request was already decided.",
+        "operationId": "request_accommodation_api_v1_invitations_token__token__accommodation_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccommodationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Accommodation_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gone or expired: this old route is retired, or the link/offer has expired (see the message)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Request Accommodation",
+        "tags": [
+          "Invitations"
+        ]
+      }
+    },
     "/api/v1/invitations/{invitation_id}": {
       "get": {
         "operationId": "get_sent_invitation_api_v1_invitations__invitation_id__get",
@@ -16867,6 +18079,170 @@
           }
         },
         "summary": "Get Sent Invitation",
+        "tags": [
+          "Invitations"
+        ]
+      }
+    },
+    "/api/v1/invitations/{invitation_id}/accommodation": {
+      "get": {
+        "description": "The candidate's accommodation request. 404: none was made.",
+        "operationId": "get_accommodation_api_v1_invitations__invitation_id__accommodation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitation_id",
+            "required": true,
+            "schema": {
+              "title": "Invitation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Accommodation_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Get Accommodation",
+        "tags": [
+          "Invitations"
+        ]
+      },
+      "patch": {
+        "description": "Grants (with granted_overrides: camera_waived, fullscreen_waived, extra_minutes) or declines the request. Applies when the candidate starts; 409 once they have started.",
+        "operationId": "decide_accommodation_api_v1_invitations__invitation_id__accommodation_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitation_id",
+            "required": true,
+            "schema": {
+              "title": "Invitation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccommodationDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Accommodation_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Decide Accommodation",
         "tags": [
           "Invitations"
         ]
@@ -18787,6 +20163,117 @@
           }
         },
         "summary": "Make Ai Report",
+        "tags": [
+          "Organisation assessments"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/integrity-review": {
+      "post": {
+        "description": "A person's decision on a finished attempt's monitoring events (evidence for review, not proof): cleared, or upheld (flagged; disqualified when the version's policy action is disqualify). It can be revised; the latest decision stands.",
+        "operationId": "review_integrity_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__integrity_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "title": "Assessment Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "title": "Attempt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrityReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IntegrityReport_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Review Integrity",
         "tags": [
           "Organisation assessments"
         ]

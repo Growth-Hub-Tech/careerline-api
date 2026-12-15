@@ -118,6 +118,8 @@ POLICIES: dict[str, Policy] = {
     "POST /attempts/{attempt_id}/answer": SIGNED_IN,  # same
     "GET /attempts/{attempt_id}/review": SIGNED_IN,  # same; only once the test is over
     "PATCH /attempts/{attempt_id}/cancel": SIGNED_IN,  # same
+    "GET /attempts/monitoring": PUBLIC,
+    "POST /attempts/{attempt_id}/integrity-events": SIGNED_IN,  # the route checks it is yours
     "GET /recommendations/levels/me": INDIVIDUAL,
     "GET /recommendations/levels/{learner_id}": INDIVIDUAL_SELF,
     "GET /recommendations/pathway/me/{skill_id}": INDIVIDUAL,
@@ -181,6 +183,7 @@ POLICIES: dict[str, Policy] = {
     "GET /assessment-attempts/{attempt_id}": SIGNED_IN,
     "PUT /assessment-attempts/{attempt_id}/answers": SIGNED_IN,
     "POST /assessment-attempts/{attempt_id}/submit": SIGNED_IN,
+    "POST /assessment-attempts/{attempt_id}/integrity-events": SIGNED_IN,
     # A report's download link: the signed token in the path is the proof
     "GET /reports/{token}": PUBLIC,
     # A learner's own things (they answer for the caller)
@@ -219,6 +222,9 @@ POLICIES: dict[str, Policy] = {
     "GET /invitations/{invitation_id}": org(P.INVITATIONS_READ),
     "POST /invitations/{invitation_id}/revoke": org(P.INVITATIONS_MANAGE),
     "POST /invitations/{invitation_id}/resend": org(P.INVITATIONS_MANAGE),
+    "POST /invitations/token/{token}/accommodation": SIGNED_IN,  # the invitee only
+    "GET /invitations/{invitation_id}/accommodation": org(P.INVITATIONS_READ),
+    "PATCH /invitations/{invitation_id}/accommodation": org(P.INVITATIONS_MANAGE),
     # Recruiters
     "GET /recruiter/candidates": org(P.CANDIDATES_READ),
     "POST /recruiter/candidates": org(P.CANDIDATES_MANAGE),
@@ -305,6 +311,9 @@ POLICIES: dict[str, Policy] = {
         P.ASSESSMENTS_READ
     ),
     "POST /organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/ai-report": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/integrity-review": org(
         P.ASSESSMENTS_MANAGE
     ),
 }

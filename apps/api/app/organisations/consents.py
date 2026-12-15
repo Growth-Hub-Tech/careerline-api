@@ -17,7 +17,7 @@ from app.core.exceptions import AppError
 from app.models.recruiting import InvitationConsent
 from app.schemas.org_assessments import ConsentGiven, ConsentRequirement
 
-CONSENT_VERSION = "2026-12-10"
+CONSENT_VERSION = "2026-12-15"
 
 
 def requirements(organisation: str) -> list[ConsentRequirement]:
@@ -39,7 +39,15 @@ def requirements(organisation: str) -> list[ConsentRequirement]:
             version=CONSENT_VERSION,
             text="I understand that CareerLine records when I start and submit, each answer I "
             "save, my browser and a protected form of my IP address, and shares my answers, "
-            f"score and timings with {organisation}.",
+            f"score and timings with {organisation}. While I take it, CareerLine also records, "
+            "as the assessment's settings say: when I leave its tab or window, leave "
+            "fullscreen, or copy, cut or paste, with my browser's name and version, operating "
+            "system and screen size. If a camera check is required, my browser only checks "
+            "that a camera is available: nothing is captured, recorded or sent, and nothing is "
+            f"recorded from my microphone. These records are evidence for {organisation} to "
+            "review, not proof of anything. Browser monitoring cannot see other devices, "
+            "screenshots or other programs, so it is not proctoring. If I cannot meet a "
+            "requirement, I can ask for an accommodation before I start.",
         ),
     ]
 
