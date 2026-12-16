@@ -44,7 +44,12 @@ from app.models.recruiting import Candidate, Invitation
 from app.models.roles import JobRole, JobRoleSkill
 from app.organisations import accommodations, consents
 from app.schemas.common import Page
-from app.schemas.integrity import Accommodation, AccommodationDecision, AccommodationRequest
+from app.schemas.integrity import (
+    Accommodation,
+    AccommodationDecision,
+    AccommodationRequest,
+    AccommodationStatus,
+)
 from app.schemas.invitations import Invitation as InvitationOut
 from app.schemas.invitations import InvitationCreate, InvitationPublic
 from app.schemas.org_assessments import ConsentGiven, InvitedAssessment, InvitingOrganisation
@@ -336,6 +341,7 @@ def _invitation_out(
     skill_name: str,
     assessment_name: str | None = None,
     assessment_attempt_id: int | None = None,
+    accommodation_status: AccommodationStatus | None = None,
 ) -> InvitationOut:
     status = invitation_status(row)
     return InvitationOut(
@@ -362,6 +368,7 @@ def _invitation_out(
         assessment_attempt_id=assessment_attempt_id,
         opened_at=row.opened_at,
         resent_count=row.resent_count or 0,
+        accommodation_status=accommodation_status,
     )
 
 
@@ -370,15 +377,16 @@ async def invitations_out(db: AsyncSession, rows: list[Invitation]) -> list[Invi
     facts = await builder.version_facts(
         db, {r.assessment_version_id for r in rows if r.assessment_version_id is not None}
     )
-    attempts = await fixed_form.attempt_ids_for_invitations(
-        db, {r.id for r in rows if r.assessment_version_id is not None}
-    )
+    assessment_ids = {r.id for r in rows if r.assessment_version_id is not None}
+    attempts = await fixed_form.attempt_ids_for_invitations(db, assessment_ids)
+    asked = await accommodations.for_invitations(db, assessment_ids)
     return [
         _invitation_out(
             r,
             names.get(r.skill_id, ""),
             facts[r.assessment_version_id][0].name if r.assessment_version_id in facts else None,
             attempts.get(r.id),
+            asked[r.id].status if r.id in asked else None,
         )
         for r in rows
     ]

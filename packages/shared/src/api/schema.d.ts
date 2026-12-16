@@ -6083,6 +6083,11 @@ export interface components {
     Invitation: {
       /** Accepted At */
       accepted_at: string | null;
+      /**
+       * Accommodation Status
+       * @description The candidate's accommodation request, if any: read and decide it at /invitations/{id}/accommodation
+       */
+      accommodation_status?: ('requested' | 'granted' | 'declined') | null;
       /** Assessment Attempt Id */
       assessment_attempt_id?: number | null;
       /**

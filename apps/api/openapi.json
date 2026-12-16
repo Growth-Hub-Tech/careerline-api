@@ -9008,6 +9008,23 @@
             ],
             "title": "Accepted At"
           },
+          "accommodation_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "requested",
+                  "granted",
+                  "declined"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The candidate's accommodation request, if any: read and decide it at /invitations/{id}/accommodation",
+            "title": "Accommodation Status"
+          },
           "assessment_attempt_id": {
             "anyOf": [
               {

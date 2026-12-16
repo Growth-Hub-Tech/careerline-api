@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
-from app.schemas.integrity import Accommodation, MonitoringPolicy
+from app.schemas.integrity import Accommodation, AccommodationStatus, MonitoringPolicy
 from app.schemas.org_assessments import (
     ConsentRequirement,
     InvitedAssessment,
@@ -56,6 +56,11 @@ class Invitation(BaseModel):
     assessment_attempt_id: int | None = None
     opened_at: datetime | None = Field(default=None, description="When the link was first opened")
     resent_count: int = 0
+    accommodation_status: AccommodationStatus | None = Field(
+        default=None,
+        description="The candidate's accommodation request, if any: read and decide it at "
+        "/invitations/{id}/accommodation",
+    )
 
 
 class InvitationPublic(BaseModel):

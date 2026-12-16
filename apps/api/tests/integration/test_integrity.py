@@ -69,6 +69,9 @@ async def test_accommodation_then_warnings_flag_review_and_disqualification(clie
     )
     assert asked.status_code == 200, asked.text
     invitation_id = asked.json()["data"]["invitation_id"]
+    listed = (await client.get(f"{API}/invitations", headers=org["headers"])).json()["data"]
+    row = next(i for i in listed["items"] if i["invitation_id"] == invitation_id)
+    assert row["accommodation_status"] == "requested"
     stranger = _org(db, "Other", "omar")
     assert (
         await client.get(
