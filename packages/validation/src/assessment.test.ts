@@ -22,6 +22,13 @@ const form = {
   invitationDeadline: '',
   availableFrom: '',
   availableUntil: '',
+  cameraCheck: 'off',
+  fullscreen: 'required',
+  trackVisibility: true,
+  trackClipboard: true,
+  warnFrom: '1',
+  flagAfter: '5',
+  thresholdAction: 'flag_for_review',
 };
 
 describe('the assessment form', () => {
@@ -36,6 +43,11 @@ describe('the assessment form', () => {
 
   it('needs a skill', () => {
     expect(assessmentFormSchema.safeParse({ ...form, skillIds: [] }).success).toBe(false);
+  });
+
+  it('takes action only at or after the first warning', () => {
+    const result = assessmentFormSchema.safeParse({ ...form, warnFrom: '3', flagAfter: '2' });
+    expect(result.error?.issues[0]?.path).toEqual(['flagAfter']);
   });
 });
 

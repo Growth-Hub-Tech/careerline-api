@@ -69,6 +69,13 @@ export const formFromSettings = (
   invitationDeadline: toLocalInput(settings?.invitation_deadline),
   availableFrom: toLocalInput(settings?.available_from),
   availableUntil: toLocalInput(settings?.available_until),
+  cameraCheck: settings?.monitoring?.camera_check ?? 'off',
+  fullscreen: settings?.monitoring?.fullscreen ?? 'off',
+  trackVisibility: settings?.monitoring?.track_visibility ?? true,
+  trackClipboard: settings?.monitoring?.track_clipboard ?? true,
+  warnFrom: String(settings?.monitoring?.thresholds?.warn_from ?? 1),
+  flagAfter: String(settings?.monitoring?.thresholds?.flag_after ?? 5),
+  thresholdAction: settings?.monitoring?.thresholds?.action ?? 'flag_for_review',
 });
 
 export const settingsFromForm = (values: AssessmentFormData): AssessmentSettings => ({
@@ -84,4 +91,22 @@ export const settingsFromForm = (values: AssessmentFormData): AssessmentSettings
   invitation_deadline: toIso(values.invitationDeadline),
   available_from: toIso(values.availableFrom),
   available_until: toIso(values.availableUntil),
+  monitoring: {
+    consent_required: true,
+    camera_check: values.cameraCheck,
+    fullscreen: values.fullscreen,
+    track_visibility: values.trackVisibility,
+    track_clipboard: values.trackClipboard,
+    thresholds: {
+      warn_from: values.warnFrom,
+      flag_after: values.flagAfter,
+      action: values.thresholdAction,
+    },
+  },
 });
+
+export const THRESHOLD_ACTIONS: Record<AssessmentFormData['thresholdAction'], string> = {
+  none: 'Only record the events',
+  flag_for_review: 'Flag for a person to review',
+  disqualify: 'Flag; a reviewer who upholds it disqualifies',
+};

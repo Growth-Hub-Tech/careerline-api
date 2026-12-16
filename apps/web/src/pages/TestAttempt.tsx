@@ -9,7 +9,8 @@ import { PageLoader } from '@careerline/ui/Loader';
 import { SkillQuestion } from '../components/SkillQuestion';
 import { TestLayout } from '../components/TestLayout';
 import { queryKeys, type AttemptState } from '../lib/api';
-import { hasStatus } from '@careerline/shared';
+import { API_ROUTES, hasStatus } from '@careerline/shared';
+import { IntegrityMonitor } from '../features/assessments';
 import { describeError } from '@careerline/shared';
 import { attemptQueries, catalogQueries, useAnswer } from '../lib/api/queries';
 import { clearAttempt, readAttempt, type SavedAttempt } from '../lib/tests/attemptStore';
@@ -195,7 +196,17 @@ const Attempt = ({ saved }: { saved: SavedAttempt }) => {
     );
   }
 
-  return <Player key={attempt.question.question_id} attempt={attempt} onOutOfStep={reload} />;
+  return (
+    <>
+      {attempt.monitoring && (
+        <IntegrityMonitor
+          policy={attempt.monitoring}
+          eventsPath={API_ROUTES.attempts.integrityEvents(attempt.attempt_id)}
+        />
+      )}
+      <Player key={attempt.question.question_id} attempt={attempt} onOutOfStep={reload} />
+    </>
+  );
 };
 
 // The skill areas come from the test's details; the test runs without them if they fail to load

@@ -25,6 +25,7 @@ import {
 import { ASSESSMENTS_MANAGE } from '../../lib/assessments';
 import { INVITATION_STATUS } from '../../lib/invitations';
 import { useOrganisationCan } from '../../lib/permissions';
+import { AccommodationDialog } from './AccommodationDialog';
 
 const EXPIRY_OPTIONS = [3, 7, 14, 30].map((days) => ({
   value: String(days),
@@ -176,12 +177,33 @@ const InviteMany = ({ assessmentId }: { readonly assessmentId: number }) => {
   );
 };
 
-const InvitationActions = ({ invitation }: { readonly invitation: Invitation }) => {
+const InvitationActions = ({
+  invitation,
+  assessmentId,
+}: {
+  readonly invitation: Invitation;
+  readonly assessmentId: number;
+}) => {
   const resend = useResendInvitation();
   const revoke = useRevokeAssessmentInvitation();
+  const [accommodationOpen, setAccommodationOpen] = useState(false);
   const error = resend.error ?? revoke.error;
   return (
     <div className="flex flex-wrap items-center gap-1">
+      {invitation.accommodation_status && (
+        <>
+          <Button variant="transparent" onClick={() => setAccommodationOpen(true)}>
+            Accommodation
+          </Button>
+          <AccommodationDialog
+            assessmentId={assessmentId}
+            invitationId={invitation.invitation_id}
+            candidate={invitation.full_name}
+            open={accommodationOpen}
+            onClose={() => setAccommodationOpen(false)}
+          />
+        </>
+      )}
       {invitation.status === 'sent' && invitation.invite_url && (
         <CopyLink url={invitation.invite_url} />
       )}
@@ -208,7 +230,13 @@ const InvitationActions = ({ invitation }: { readonly invitation: Invitation }) 
   );
 };
 
-const columns = (canManage: boolean): TableColumn<Invitation>[] => [
+const ACCOMMODATION = {
+  requested: 'Accommodation asked for',
+  granted: 'Accommodation granted',
+  declined: 'Accommodation declined',
+} as const;
+
+const columns = (canManage: boolean, assessmentId: number): TableColumn<Invitation>[] => [
   {
     key: 'person',
     header: 'Candidate',
@@ -223,9 +251,16 @@ const columns = (canManage: boolean): TableColumn<Invitation>[] => [
     key: 'status',
     header: 'Status',
     render: (row) => (
-      <StatusLabel status={INVITATION_STATUS[row.status].tone}>
-        {INVITATION_STATUS[row.status].label}
-      </StatusLabel>
+      <span className="flex flex-col items-start gap-1">
+        <StatusLabel status={INVITATION_STATUS[row.status].tone}>
+          {INVITATION_STATUS[row.status].label}
+        </StatusLabel>
+        {row.accommodation_status && (
+          <span className="text-[13px] text-slate-600">
+            {ACCOMMODATION[row.accommodation_status]}
+          </span>
+        )}
+      </span>
     ),
   },
   {
@@ -240,7 +275,9 @@ const columns = (canManage: boolean): TableColumn<Invitation>[] => [
         {
           key: 'actions',
           header: 'Actions',
-          render: (row: Invitation) => <InvitationActions invitation={row} />,
+          render: (row: Invitation) => (
+            <InvitationActions invitation={row} assessmentId={assessmentId} />
+          ),
         },
       ]
     : []),
@@ -269,7 +306,7 @@ export const InvitationsPanel = ({ assessment }: { readonly assessment: OrgAsses
         {(page) => (
           <Table
             caption="Invitations"
-            columns={columns(canManage)}
+            columns={columns(canManage, assessment.assessment_id)}
             rows={page.items}
             getRowKey={(row) => String(row.invitation_id)}
             empty={<p className="p-4 text-[15px] text-slate-600">No one has been invited yet.</p>}

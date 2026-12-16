@@ -12,6 +12,8 @@ interface HttpOptions {
   // false marks a request that needs no session (signing in, the contact form), so its 401 is
   // not a session that ended
   readonly auth?: boolean;
+  // true: the request outlives the page (a last report sent while the tab closes)
+  readonly keepalive?: boolean;
 }
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -62,7 +64,7 @@ export const createHttpClient = ({
     body: unknown,
     options: HttpOptions = {},
   ): Promise<T> => {
-    const { query, headers: extra, signal, auth = true } = options;
+    const { query, headers: extra, signal, auth = true, keepalive } = options;
     const headers = new Headers({ Accept: 'application/json', ...extra });
 
     let payload: BodyInit | undefined;
@@ -100,6 +102,7 @@ export const createHttpClient = ({
           body: payload,
           credentials: 'include',
           signal: controller.signal,
+          ...(keepalive ? { keepalive } : {}),
         });
       } catch (error) {
         throw settle(error);

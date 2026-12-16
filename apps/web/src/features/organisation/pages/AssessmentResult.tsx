@@ -10,6 +10,7 @@ import { describeError, formatDate, formatPercent } from '@careerline/shared';
 import type { CandidateResultDetail } from '@careerline/shared';
 import { LEVEL_LABELS } from '../../../lib/tests/catalog';
 import { assessmentQueries, useMakeAiReport } from '../api/assessments';
+import { IntegrityPanel } from '../components/assessments/IntegrityPanel';
 import { ASSESSMENTS_MANAGE, DIFFICULTIES } from '../lib/assessments';
 import { useOrganisationCan } from '../lib/permissions';
 
@@ -200,6 +201,17 @@ const Result = ({ result, assessmentId }: ResultProps) => (
         ))}
       </ul>
     </Section>
+
+    {result.integrity && (
+      <Section title="Monitoring">
+        <IntegrityPanel
+          integrity={result.integrity}
+          assessmentId={assessmentId}
+          attemptId={result.attempt_id}
+          finished={result.status === 'submitted'}
+        />
+      </Section>
+    )}
 
     <Section title="AI summary">
       <AiReport result={result} assessmentId={assessmentId} />

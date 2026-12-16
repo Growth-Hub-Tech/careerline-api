@@ -3,8 +3,12 @@ import { apiGet, apiPatch, apiPost, apiPut } from '../../../lib/api';
 import { queryKeys } from '../../../lib/api/queryKeys';
 import { API_ROUTES, idempotencyHeaders, newRequestKey, retryLostReply } from '@careerline/shared';
 import type {
+  Accommodation,
+  AccommodationRequest,
   AssessmentAnswerSave,
   AssessmentAttemptState,
+  IntegrityDecision,
+  IntegrityEventBatch,
   ResultSharing,
   ResultSharingUpdate,
   VerifiedResult,
@@ -88,5 +92,21 @@ export const useUpdateSharing = (resultId: number) => {
     mutationFn: (change: ResultSharingUpdate) =>
       apiPatch<ResultSharing>(API_ROUTES.results.sharing(resultId), change),
     onSuccess: (sharing) => client.setQueryData(queryKeys.resultSharing(resultId), sharing),
+  });
+};
+
+// keepalive: the page is closing, so the request must outlive it
+export const sendIntegrityEvents = (
+  eventsPath: string,
+  batch: IntegrityEventBatch,
+  keepalive: boolean,
+) => apiPost<IntegrityDecision>(eventsPath, batch, { keepalive });
+
+export const useRequestAccommodation = (token: string) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (request: AccommodationRequest) =>
+      apiPost<Accommodation>(API_ROUTES.invitations.requestAccommodation(token), request),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.invitation(token) }),
   });
 };

@@ -3,6 +3,8 @@ import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../../../lib/api';
 import { queryKeys } from '../../../lib/api/queryKeys';
 import { API_ROUTES } from '@careerline/shared';
 import type {
+  Accommodation,
+  AccommodationDecision,
   AssessmentInvitationCreate,
   AssessmentPreview,
   AssessmentQuestionInput,
@@ -12,6 +14,8 @@ import type {
   BulkInvitationResult,
   CandidateResultDetail,
   CandidateResultPage,
+  IntegrityReport,
+  IntegrityReviewIn,
   Invitation,
   InvitationPage,
   OrgAssessmentCreate,
@@ -251,6 +255,50 @@ export const useMakeAiReport = (assessmentId: number, attemptId: number) => {
         queryKeys.organisation.assessmentResult(assessmentId, attemptId),
         detail,
       ),
+  });
+};
+
+export const useReviewIntegrity = (assessmentId: number, attemptId: number) => {
+  const queryClient = useQueryClient();
+  const key = queryKeys.organisation.assessmentResult(assessmentId, attemptId);
+  return useMutation({
+    mutationFn: async (review: IntegrityReviewIn) =>
+      apiPost<IntegrityReport>(
+        R.integrityReview(await organisationId(), assessmentId, attemptId),
+        review,
+      ),
+    onSuccess: (integrity) => {
+      queryClient.setQueryData<CandidateResultDetail>(key, (detail) =>
+        detail ? { ...detail, integrity, integrity_status: integrity.integrity_status } : detail,
+      );
+      // the results table shows the integrity status too
+      return queryClient.invalidateQueries({
+        queryKey: ['organisation', 'assessments', assessmentId, 'results'],
+      });
+    },
+  });
+};
+
+export const accommodationQueries = {
+  detail: (invitationId: number) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.accommodation(invitationId),
+      queryFn: ({ signal }) =>
+        apiGet<Accommodation>(API_ROUTES.invitations.accommodation(invitationId), { signal }),
+    }),
+};
+
+export const useDecideAccommodation = (assessmentId: number, invitationId: number) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (decision: AccommodationDecision) =>
+      apiPatch<Accommodation>(API_ROUTES.invitations.accommodation(invitationId), decision),
+    onSuccess: (accommodation) => {
+      queryClient.setQueryData(queryKeys.organisation.accommodation(invitationId), accommodation);
+      return queryClient.invalidateQueries({
+        queryKey: queryKeys.organisation.assessmentInvitations(assessmentId),
+      });
+    },
   });
 };
 

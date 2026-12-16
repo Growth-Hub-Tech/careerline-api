@@ -1,15 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Alert } from '@careerline/ui/Alert';
 import { Button, PRIMARY_ACTION } from '@careerline/ui/Button';
 import { Countdown } from '@careerline/ui/Countdown';
 import { ConfirmDialog } from '@careerline/ui/Dialog';
 import { QueryState } from '@careerline/ui/PageState';
 import { describeError } from '@careerline/shared';
-import type { AssessmentAttemptState } from '@careerline/shared';
+import { API_ROUTES } from '@careerline/shared';
+import type { AssessmentAttemptState, IntegrityEventType } from '@careerline/shared';
 import { assessmentAttemptQueries, useSaveAnswer, useSubmitAssessment } from '../api/assessments';
 import { CandidateQuestion } from '../components/CandidateQuestion';
+import { IntegrityMonitor } from '../integrity/IntegrityMonitor';
+
+interface StartState {
+  // checks passed on the start screen, recorded once the attempt exists
+  readonly integrityEvents?: readonly IntegrityEventType[];
+}
+
+// The start screen's events, read once: a reload must not record them again
+const useStartEvents = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [events] = useState((location.state as StartState | null)?.integrityEvents);
+  useEffect(() => {
+    if (events) void navigate(location.pathname, { replace: true, state: null });
+  }, [events, location.pathname, navigate]);
+  return events;
+};
 
 const Submitted = ({ state }: { state: AssessmentAttemptState }) => (
   <div className="flex flex-col gap-4">
@@ -43,6 +61,7 @@ const Questions = ({ state, refetch }: { state: AssessmentAttemptState; refetch:
   const save = useSaveAnswer(state.attempt_id);
   const submit = useSubmitAssessment(state.attempt_id);
   const [confirming, setConfirming] = useState(false);
+  const startEvents = useStartEvents();
   const responses = state.responses ?? {};
   const answered = Object.keys(state.answers).length + Object.keys(responses).length;
 
@@ -58,6 +77,14 @@ const Questions = ({ state, refetch }: { state: AssessmentAttemptState; refetch:
         </div>
         <Countdown expiresAt={state.expires_at} serverNow={state.server_now} onTimeUp={refetch} />
       </header>
+
+      {state.monitoring && (
+        <IntegrityMonitor
+          policy={state.monitoring}
+          eventsPath={API_ROUTES.assessmentAttempts.integrityEvents(state.attempt_id)}
+          initialEvents={startEvents}
+        />
+      )}
 
       {save.isError && <Alert variant="error">{describeError(save.error)}</Alert>}
 

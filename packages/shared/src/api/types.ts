@@ -165,6 +165,20 @@ export type AnswerEvaluation = Schemas['AnswerEvaluation'];
 export type ConsentRequirement = Schemas['ConsentRequirement'];
 export type InvitationAccept = Schemas['InvitationAccept'];
 
+// Integrity monitoring: evidence for review, never proof
+export type MonitoringPolicy = Schemas['MonitoringPolicy'];
+export type MonitoringNotice = Schemas['MonitoringNotice'];
+export type IntegrityEvent = Schemas['IntegrityEventIn'];
+export type IntegrityEventType = IntegrityEvent['type'];
+export type IntegrityEventBatch = Schemas['IntegrityEventBatch'];
+export type IntegrityMeta = Schemas['IntegrityMeta'];
+export type IntegrityDecision = Schemas['IntegrityDecision'];
+export type IntegrityReport = Schemas['IntegrityReport'];
+export type IntegrityReviewIn = Schemas['IntegrityReviewIn'];
+export type Accommodation = Schemas['Accommodation'];
+export type AccommodationRequest = Schemas['AccommodationRequest'];
+export type AccommodationDecision = Schemas['AccommodationDecision'];
+
 // Sharing and verifying a result
 export type ResultSharing = Schemas['ResultSharing'];
 export type ResultSharingUpdate = Schemas['ResultSharingUpdate'];

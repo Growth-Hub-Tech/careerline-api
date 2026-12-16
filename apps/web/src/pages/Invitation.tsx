@@ -11,6 +11,7 @@ import type { InvitationPublic } from '../lib/api';
 import { describeError } from '@careerline/shared';
 import { catalogQueries } from '../lib/api/queries';
 import { recruiterQueries, useAcceptInvitation } from '../features/organisation';
+import { MonitoringChecks, enterFullscreen } from '../features/assessments';
 import { formatLongDate } from '@careerline/shared';
 import { useUser } from '../lib/user';
 import { saveAttempt } from '../lib/tests/attemptStore';
@@ -223,6 +224,8 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
   const accept = useAcceptInvitation(token);
   const test = useSkills(invitation.test_id, !invitation.assessment);
   const [agreed, setAgreed] = useState<ReadonlySet<string>>(new Set());
+  const [cameraPassed, setCameraPassed] = useState(false);
+  const monitoring = invitation.monitoring;
   const rulesId = useId();
   const consents = invitation.consents_required ?? [];
   const wrongAccount =
@@ -233,7 +236,9 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
 
   const open = (accepted: InvitationPublic) => {
     if (accepted.assessment_attempt_id != null) {
-      navigate(`/assessment-attempts/${accepted.assessment_attempt_id}`);
+      navigate(`/assessment-attempts/${accepted.assessment_attempt_id}`, {
+        state: { integrityEvents: cameraPassed ? ['camera_check_passed'] : [] },
+      });
       return;
     }
     if (accepted.attempt_id === null) return;
@@ -257,11 +262,19 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
       return next;
     });
 
-  const start = () =>
+  // Asked for inside the click, as browsers require; refused or unsupported, it only logs
+  const fullscreen = () => {
+    if (monitoring?.fullscreen === 'required') void enterFullscreen();
+  };
+
+  const start = () => {
+    fullscreen();
     accept.mutate(
       consents.map(({ kind, version }) => ({ kind, version })),
       { onSuccess: open },
     );
+  };
+  const cameraMissing = monitoring?.camera_check === 'required' && !cameraPassed;
 
   return (
     <Page>
@@ -329,12 +342,25 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
           </p>
         </section>
 
+        {monitoring && !started && (
+          <MonitoringChecks
+            token={token}
+            policy={monitoring}
+            accommodation={invitation.accommodation}
+            cameraPassed={cameraPassed}
+            onCameraPassed={() => setCameraPassed(true)}
+          />
+        )}
+
         {accept.isError && <Alert variant="error">{describeError(accept.error)}</Alert>}
 
         {started && !accept.isSuccess ? (
           <Button
             variant="accent"
-            onClick={() => open(invitation)}
+            onClick={() => {
+              fullscreen();
+              open(invitation);
+            }}
             className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"
           >
             Continue the Test
@@ -354,7 +380,11 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
             ))}
             <Button
               variant="accent"
-              disabled={wrongAccount || consents.some((consent) => !agreed.has(consent.kind))}
+              disabled={
+                wrongAccount ||
+                cameraMissing ||
+                consents.some((consent) => !agreed.has(consent.kind))
+              }
               isLoading={accept.isPending || accept.isSuccess}
               onClick={start}
               className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"

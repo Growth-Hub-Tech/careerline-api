@@ -90,6 +90,8 @@ export const API_ROUTES = {
     answer: (attemptId: number) => `/attempts/${attemptId}/answer`,
     review: (attemptId: number) => `/attempts/${attemptId}/review`,
     cancel: (attemptId: number) => `/attempts/${attemptId}/cancel`,
+    monitoring: '/attempts/monitoring',
+    integrityEvents: (attemptId: number) => `/attempts/${attemptId}/integrity-events`,
   },
   results: {
     list: '/results',
@@ -111,6 +113,8 @@ export const API_ROUTES = {
     resend: (invitationId: number) => `/invitations/${invitationId}/resend`,
     byToken: (token: string) => `/invitations/token/${segment(token)}`,
     accept: (token: string) => `/invitations/token/${segment(token)}/accept`,
+    requestAccommodation: (token: string) => `/invitations/token/${segment(token)}/accommodation`,
+    accommodation: (invitationId: number) => `/invitations/${invitationId}/accommodation`,
   },
   organisations: {
     me: '/organisations/me',
@@ -166,11 +170,14 @@ export const API_ROUTES = {
       `/organisations/${oid}/assessments/${aid}/results/${attemptId}`,
     aiReport: (oid: number, aid: number, attemptId: number) =>
       `/organisations/${oid}/assessments/${aid}/results/${attemptId}/ai-report`,
+    integrityReview: (oid: number, aid: number, attemptId: number) =>
+      `/organisations/${oid}/assessments/${aid}/results/${attemptId}/integrity-review`,
   },
   assessmentAttempts: {
     detail: (attemptId: number) => `/assessment-attempts/${attemptId}`,
     answers: (attemptId: number) => `/assessment-attempts/${attemptId}/answers`,
     submit: (attemptId: number) => `/assessment-attempts/${attemptId}/submit`,
+    integrityEvents: (attemptId: number) => `/assessment-attempts/${attemptId}/integrity-events`,
   },
   roles: {
     list: '/roles',

@@ -61,6 +61,14 @@ export const assessmentFormSchema = z
     invitationDeadline: z.string(),
     availableFrom: z.string(),
     availableUntil: z.string(),
+    // monitoring: evidence for review, never proof (the API keeps consent always required)
+    cameraCheck: z.enum(['off', 'required']),
+    fullscreen: z.enum(['off', 'required']),
+    trackVisibility: z.boolean(),
+    trackClipboard: z.boolean(),
+    warnFrom: whole('the first warning', 1, 50),
+    flagAfter: whole('the events before action', 1, 100),
+    thresholdAction: z.enum(['none', 'flag_for_review', 'disqualify']),
   })
   .refine((v) => v.easy + v.medium + v.hard === 100, {
     path: ['hard'],
@@ -69,6 +77,10 @@ export const assessmentFormSchema = z
   .refine((v) => !v.availableFrom || !v.availableUntil || v.availableUntil > v.availableFrom, {
     path: ['availableUntil'],
     message: 'The end must be after the start',
+  })
+  .refine((v) => v.flagAfter >= v.warnFrom, {
+    path: ['flagAfter'],
+    message: 'Take action at or after the first warning',
   });
 
 export type AssessmentFormValues = z.input<typeof assessmentFormSchema>;

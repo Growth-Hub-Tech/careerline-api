@@ -1,8 +1,9 @@
 import { useId, useRef, useState } from 'react';
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Alert } from '@careerline/ui/Alert';
 import { Button } from '@careerline/ui/Button';
+import { Checkbox } from '@careerline/ui/Checkbox';
 import { Dialog } from '@careerline/ui/Dialog';
 import { PaymentNeeded } from '../components/PaymentNeeded';
 import { QueryState } from '@careerline/ui/PageState';
@@ -10,6 +11,7 @@ import { TestLayout } from '../components/TestLayout';
 import type { AssessmentAccess, AssessmentDetail } from '../lib/api';
 import { describeError } from '@careerline/shared';
 import {
+  attemptQueries,
   catalogQueries,
   combineResults,
   useCancelAttempt,
@@ -98,6 +100,9 @@ const StartTest = ({ test }: { test: AssessmentDetail }) => {
   const starting = useRef(false);
   const [saved, setSaved] = useState(() => readAttempt(test.test_id));
   const [claimedLevel, setClaimedLevel] = useState('');
+  // Optional for a skill test: without it the test is not monitored, and it never changes a result
+  const notice = useQuery(attemptQueries.monitoring());
+  const [monitored, setMonitored] = useState(false);
   const attemptPath = `/tests/${test.test_id}/attempt`;
 
   if (saved) {
@@ -117,7 +122,11 @@ const StartTest = ({ test }: { test: AssessmentDetail }) => {
     if (starting.current) return;
     starting.current = true;
     startAttempt.mutate(
-      { skillId: test.skill_id, claimedLevel },
+      {
+        skillId: test.skill_id,
+        claimedLevel,
+        monitoringConsent: monitored ? notice.data?.consent_version : undefined,
+      },
       {
         onSuccess: (attempt) => {
           saveAttempt({ testId: test.test_id, title: test.title, attemptId: attempt.attempt_id });
@@ -143,6 +152,16 @@ const StartTest = ({ test }: { test: AssessmentDetail }) => {
           onChange={(event) => setClaimedLevel(event.target.value)}
         />
       </div>
+      {notice.data && (
+        <div className="flex max-w-[70ch] flex-col gap-2 rounded-lg border border-slate-200 p-4">
+          <p className="text-[14px] text-slate-600">{notice.data.text}</p>
+          <Checkbox
+            label="I agree to this monitoring"
+            checked={monitored}
+            onChange={(event) => setMonitored(event.target.checked)}
+          />
+        </div>
+      )}
       <Button
         fullWidth={false}
         isLoading={startAttempt.isPending || startAttempt.isSuccess}

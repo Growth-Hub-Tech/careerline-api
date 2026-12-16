@@ -3,11 +3,13 @@ import { waitForReport } from '../../tests/report';
 import { apiGet, apiPatch, apiPost } from '..';
 import { fetchAll, idempotencyHeaders, retryLostReply } from '@careerline/shared';
 import { queryKeys } from '../queryKeys';
+import { STALE_TIME } from '../queryClient';
 import { API_ROUTES } from '@careerline/shared';
 import type {
   AnswerRequest,
   AttemptReview,
   AttemptState,
+  MonitoringNotice,
   ResultDetail,
   ResultPage,
   ResultReport,
@@ -16,6 +18,15 @@ import type {
 const PAGE_SIZE = 50;
 
 export const attemptQueries = {
+  // What a skill test records, shown before it starts
+  monitoring: () =>
+    queryOptions({
+      queryKey: queryKeys.attempts.monitoring,
+      queryFn: ({ signal }) =>
+        apiGet<MonitoringNotice>(API_ROUTES.attempts.monitoring, { signal, auth: false }),
+      staleTime: STALE_TIME.reference,
+    }),
+
   // The attempt as it stands: the question being asked, or how it ended
   attempt: (attemptId: number) =>
     queryOptions({
@@ -71,10 +82,20 @@ export const useStartAttempt = () => {
   const client = useQueryClient();
   return useMutation({
     // claimedLevel: the level the person says they have; kept beside the result, never scored
-    mutationFn: ({ skillId, claimedLevel }: { skillId: number; claimedLevel?: string }) =>
+    // monitoringConsent: the notice's consent_version the person agreed to (none: not monitored)
+    mutationFn: ({
+      skillId,
+      claimedLevel,
+      monitoringConsent,
+    }: {
+      skillId: number;
+      claimedLevel?: string;
+      monitoringConsent?: string;
+    }) =>
       apiPost<AttemptState>(API_ROUTES.attempts.start, {
         skill_id: skillId,
         ...(claimedLevel ? { declared_level: claimedLevel } : {}),
+        ...(monitoringConsent ? { monitoring_consent_version: monitoringConsent } : {}),
       }),
     onSuccess: (attempt) => {
       client.setQueryData(queryKeys.attempts.attempt(attempt.attempt_id), attempt);

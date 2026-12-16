@@ -34,6 +34,8 @@ export const queryKeys = {
       ['organisation', 'assessments', assessmentId, 'results', versionId] as const,
     assessmentResult: (assessmentId: number, attemptId: number) =>
       ['organisation', 'assessments', assessmentId, 'result', attemptId] as const,
+    accommodation: (invitationId: number) =>
+      ['organisation', 'invitations', invitationId, 'accommodation'] as const,
   },
 
   assessmentAttempt: (attemptId: number) => ['assessment-attempts', attemptId] as const,
@@ -71,6 +73,7 @@ export const queryKeys = {
   },
 
   attempts: {
+    monitoring: ['attempts', 'monitoring'] as const,
     attempt: (attemptId: number) => ['attempts', attemptId] as const,
     review: (attemptId: number) => ['attempts', attemptId, 'review'] as const,
   },

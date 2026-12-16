@@ -16,7 +16,7 @@ import {
 } from '@careerline/validation';
 import { catalogQueries } from '../../../../lib/api/queries';
 import { LEVEL_LABELS } from '../../../../lib/tests/catalog';
-import { ASSESSMENT_TYPES, QUESTION_FORMATS } from '../../lib/assessments';
+import { ASSESSMENT_TYPES, QUESTION_FORMATS, THRESHOLD_ACTIONS } from '../../lib/assessments';
 
 const options = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
@@ -233,6 +233,58 @@ export const AssessmentForm = ({
           error={errors.availableUntil?.message}
         />
       </div>
+
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-1 text-[14px] font-medium text-slate-950">Monitoring</legend>
+        <p className="text-[14px] text-slate-600">
+          Candidates see what is recorded and agree before they start. A browser cannot see other
+          devices, screenshots or other programs, so this is not proctoring: events are evidence for
+          a person to review, never proof. Nothing is recorded from the camera.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Select
+            label="Camera check before the start"
+            options={[
+              { value: 'off', label: 'Off' },
+              { value: 'required', label: 'Required (checks a camera works; nothing is captured)' },
+            ]}
+            {...register('cameraCheck')}
+          />
+          <Select
+            label="Fullscreen"
+            options={[
+              { value: 'off', label: 'Off' },
+              { value: 'required', label: 'Required where the browser supports it' },
+            ]}
+            {...register('fullscreen')}
+          />
+        </div>
+        <Checkbox
+          label="Record switching to another tab or window"
+          {...register('trackVisibility')}
+        />
+        <Checkbox label="Record copying, cutting and pasting" {...register('trackClipboard')} />
+        <div className="grid gap-4 sm:grid-cols-3">
+          <TextField
+            label="Warn from event"
+            type="number"
+            {...register('warnFrom')}
+            error={errors.warnFrom?.message}
+          />
+          <TextField
+            label="Take action after"
+            hint="events"
+            type="number"
+            {...register('flagAfter')}
+            error={errors.flagAfter?.message}
+          />
+          <Select
+            label="Action"
+            options={options(THRESHOLD_ACTIONS)}
+            {...register('thresholdAction')}
+          />
+        </div>
+      </fieldset>
 
       {error !== undefined && <Alert variant="error">{describeError(error)}</Alert>}
 
