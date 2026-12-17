@@ -86,3 +86,36 @@ async def test_the_result_image_is_a_png(client, learner, other_learner, skill):
         f"{API}/results/{result_id}/image.png", headers=other_learner["headers"]
     )
     assert other.status_code == 404
+
+
+async def test_a_number_is_issued_at_completion_and_withdrawing_revokes_it(
+    client, learner, skill, db
+):
+    result_id = await _finish(client, learner, skill, None)
+    number, scheme = db.execute(
+        text("SELECT result_number, signature_scheme FROM shared_results WHERE attempt_id = :a"),
+        {"a": result_id},
+    ).one()
+    assert scheme == "v1"
+    verify = f"{API}/public/results/{number}/verify"
+    assert (await client.get(verify)).json()["data"] == {
+        **(await client.get(verify)).json()["data"],
+        "status": "not_found",
+        "holder_name": None,
+    }
+
+    path = f"{API}/results/{result_id}/sharing"
+    await client.patch(path, headers=learner["headers"], json={"is_public": True})
+    valid = (await client.get(verify)).json()["data"]
+    assert valid["status"] == "valid" and valid["skills"] == ["Python"]
+    assert valid["integrity"]["signature_valid"] is True and valid["integrity"]["scheme"] == "v1"
+
+    withdrawn = await client.patch(path, headers=learner["headers"], json={"is_public": False})
+    assert withdrawn.json()["data"]["revoked_reason"] == "owner_withdrew"
+    revoked = (await client.get(verify)).json()["data"]
+    assert revoked["status"] == "revoked" and revoked["holder_name"] is None
+    assert_error_envelope(
+        await client.patch(path, headers=learner["headers"], json={"is_public": True}),
+        409,
+        "result_revoked",
+    )

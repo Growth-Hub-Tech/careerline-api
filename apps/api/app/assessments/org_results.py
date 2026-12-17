@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai import gateway
 from app.ai.context import AIContext
 from app.assessments import integrity
-from app.assessments.adaptive_engine import EngineConfig, score_to_level
+from app.assessments.adaptive_engine import assessed_level
 from app.assessments.builder import settings_of, skill_name_map
 from app.assessments.fixed_form import Outcome, answer_outcomes, submit_overdue
 from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
@@ -485,11 +485,6 @@ async def attempt_counts(db: AsyncSession, assessment_ids: list[int]) -> dict[in
         .group_by(AssessmentVersion.assessment_id)
     )
     return {aid: (started, done) for aid, started, done in rows.all()}
-
-
-def assessed_level(score: float | None) -> str | None:
-    """The level a score reaches on the platform's score bands (the skill tests' bands)."""
-    return None if score is None else score_to_level(round(score), EngineConfig())
 
 
 def _duration(attempt: AssessmentAttempt) -> int | None:

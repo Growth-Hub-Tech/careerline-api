@@ -28,7 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.context import AIContext
 from app.ai.errors import AIBudgetExceededError, AIOutputRejectedError, AIUnavailableError
-from app.assessments import integrity
+from app.assessments import integrity, sharing
 from app.assessments.builder import settings_of
 from app.assessments.engine import ENGINE_VERSION, clock, idempotency
 from app.core.exceptions import ConflictError, NotFoundError
@@ -335,7 +335,7 @@ async def _submit(
             row.evaluated_at = clock.now()
     _finalise(attempt, version, questions, results)
     await db.flush()
-    await queue_report_when_scored(db, attempt)
+    await after_scoring(db, attempt)
     if attempt.evaluation_status == "pending_evaluation":
         await enqueue(db, EVALUATION_JOB, {"attempt_id": attempt.id}, dedupe_key=_job_key(attempt))
     if attempt.invitation_id is not None:
@@ -351,9 +351,11 @@ async def _submit(
 REPORT_JOB = "candidate_report"
 
 
-async def queue_report_when_scored(db: AsyncSession, attempt: AssessmentAttempt) -> None:
-    """A scored attempt gets its candidate report written once, in the background."""
+async def after_scoring(db: AsyncSession, attempt: AssessmentAttempt) -> None:
+    """A scored attempt gets its result number now and its candidate report written once,
+    in the background."""
     if attempt.evaluation_status == "scored":
+        await sharing.issue_org(db, attempt)
         await enqueue(
             db, REPORT_JOB, {"attempt_id": attempt.id}, dedupe_key=f"{REPORT_JOB}:{attempt.id}"
         )
@@ -681,7 +683,7 @@ async def evaluate_attempt(session: AsyncSession, payload: dict[str, Any]) -> No
             row.score, row.evaluation, row.evaluated_at = share, evaluation_json, now
     results = outcomes(questions, attempt.answers or {}, rows)
     _finalise(attempt, version, questions, results)
-    await queue_report_when_scored(session, attempt)
+    await after_scoring(session, attempt)
     if attempt.evaluation_status == "pending_evaluation":
         left = sum(o.pending for o in results.values())
         next_tries = tries + 1 if unavailable and not graded else 0

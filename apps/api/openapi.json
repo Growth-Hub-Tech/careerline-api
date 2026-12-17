@@ -3976,6 +3976,39 @@
         "title": "ApiResponse[ResultSharing]",
         "type": "object"
       },
+      "ApiResponse_ResultVerification_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultVerification"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[ResultVerification]",
+        "type": "object"
+      },
       "ApiResponse_Role_": {
         "properties": {
           "data": {
@@ -5178,6 +5211,12 @@
       "AssessmentSettings": {
         "description": "What a version asks. Every field is fixed once the version is approved.",
         "properties": {
+          "allow_public_sharing": {
+            "default": false,
+            "description": "The candidate may make their result number public for anyone to verify (answers and reports are never public)",
+            "title": "Allow Public Sharing",
+            "type": "boolean"
+          },
           "assessment_type": {
             "default": "skills_check",
             "enum": [
@@ -13014,6 +13053,37 @@
         "title": "ResultDetail",
         "type": "object"
       },
+      "ResultIntegrity": {
+        "properties": {
+          "algorithm": {
+            "title": "Algorithm",
+            "type": "string"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "title": "Issued At",
+            "type": "string"
+          },
+          "scheme": {
+            "description": "v1: a skill test; v2: an organisation assessment",
+            "title": "Scheme",
+            "type": "string"
+          },
+          "signature_valid": {
+            "description": "false: the result no longer matches what was issued (do not trust it)",
+            "title": "Signature Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signature_valid",
+          "algorithm",
+          "scheme",
+          "issued_at"
+        ],
+        "title": "ResultIntegrity",
+        "type": "object"
+      },
       "ResultRecommendation": {
         "properties": {
           "programme_id": {
@@ -13046,6 +13116,12 @@
       "ResultSharing": {
         "description": "How one result is shared. Private until is_public is turned on.",
         "properties": {
+          "can_be_public": {
+            "default": true,
+            "description": "false: an organisation result whose assessment does not allow sharing",
+            "title": "Can Be Public",
+            "type": "boolean"
+          },
           "image_url": {
             "description": "A PNG of the result, for the owner to download",
             "title": "Image Url",
@@ -13063,6 +13139,35 @@
             "description": "e.g. SKL-2026-000042: what employers verify",
             "title": "Result Number",
             "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set once a public result was made private (or disqualified): it can never be public again, and verification answers revoked",
+            "title": "Revoked At"
+          },
+          "revoked_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "owner_withdrew",
+                  "disqualified",
+                  "admin"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked Reason"
           },
           "show_score": {
             "description": "Off: the verification page shows the level only",
@@ -13162,6 +13267,132 @@
           "completed_at"
         ],
         "title": "ResultSummary",
+        "type": "object"
+      },
+      "ResultVerification": {
+        "description": "What anyone with a result number sees. valid: public now; revoked: withdrawn by its\nowner or disqualified (no details); not_found: no such number, or one never made public.",
+        "properties": {
+          "assessed_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assessment_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Title"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "holder_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Name"
+          },
+          "integrity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultIntegrity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issued_by": {
+            "default": "CareerLine",
+            "title": "Issued By",
+            "type": "string"
+          },
+          "percentage_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the owner hides the score",
+            "title": "Percentage Score"
+          },
+          "result_number": {
+            "title": "Result Number",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "revoked",
+              "not_found"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An organisation assessment's",
+            "title": "Version No"
+          }
+        },
+        "required": [
+          "status",
+          "result_number"
+        ],
+        "title": "ResultVerification",
         "type": "object"
       },
       "ReviewItem": {
@@ -16950,6 +17181,80 @@
         ]
       }
     },
+    "/api/v1/assessment-attempts/{attempt_id}/image.png": {
+      "get": {
+        "description": "The result as a 1200x630 PNG, with its number and verification address.",
+        "operationId": "download_assessment_result_image_api_v1_assessment_attempts__attempt_id__image_png_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "title": "Attempt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {}
+            },
+            "description": "The image"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Download Assessment Result Image",
+        "tags": [
+          "Organisation assessments"
+        ]
+      }
+    },
     "/api/v1/assessment-attempts/{attempt_id}/integrity-events": {
       "post": {
         "description": "Monitoring events the browser saw (up to 20 at a time), in order. The server counts them against the attempt's policy and answers whether to show a warning, with the message. Evidence for review, not proof; a flag is for a person to review and nothing is disqualified automatically. Only while the attempt is in progress (409 attempt_not_in_progress) and only after monitoring was consented to (409 monitoring_not_consented); an event type the policy does not monitor is a 422 event_not_monitored. meta keeps only browser, browser_version, os, device_type, viewport and fullscreen_supported. At most 30 calls a minute per attempt.",
@@ -17043,6 +17348,170 @@
           }
         ],
         "summary": "Record Integrity Events",
+        "tags": [
+          "Organisation assessments"
+        ]
+      }
+    },
+    "/api/v1/assessment-attempts/{attempt_id}/sharing": {
+      "get": {
+        "description": "The candidate's result number (issued when the result was scored). Private until is_public is on; can_be_public false: the organisation does not allow sharing. 409: no score yet.",
+        "operationId": "get_sharing_api_v1_assessment_attempts__attempt_id__sharing_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "title": "Attempt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ResultSharing_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Sharing",
+        "tags": [
+          "Organisation assessments"
+        ]
+      },
+      "patch": {
+        "description": "is_public on: anyone with the number can verify it (409 sharing_not_allowed: the assessment does not allow it; 409 result_revoked: it was withdrawn). Turning a public result off withdraws it for good. show_score off: verification shows the level only.",
+        "operationId": "update_sharing_api_v1_assessment_attempts__attempt_id__sharing_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "title": "Attempt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultSharingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ResultSharing_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Sharing",
         "tags": [
           "Organisation assessments"
         ]
@@ -25849,7 +26318,8 @@
     },
     "/api/v1/public/results/{result_number}": {
       "get": {
-        "description": "Checks a shared result. 404 not_found: no public result has this number (also when its owner keeps it private). At most 60 checks a minute per address.",
+        "deprecated": true,
+        "description": "Checks a shared skill-test result. 404 not_found: no public result has this number (also when its owner keeps it private). At most 60 checks a minute per address. Deprecated: use /public/results/{result_number}/verify, which covers every result.",
         "operationId": "verify_result_api_v1_public_results__result_number__get",
         "parameters": [
           {
@@ -25905,6 +26375,59 @@
           }
         },
         "summary": "Verify Result",
+        "tags": [
+          "Results"
+        ]
+      }
+    },
+    "/api/v1/public/results/{result_number}/verify": {
+      "get": {
+        "description": "Checks any result number: status valid (public now, with the signature check), revoked (withdrawn by its owner or disqualified; no details) or not_found (no such number, or one never made public, so a private result is never confirmed). Never shows answers, reports or device details. At most 60 checks a minute per address.",
+        "operationId": "verify_result_number_api_v1_public_results__result_number__verify_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "result_number",
+            "required": true,
+            "schema": {
+              "title": "Result Number",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ResultVerification_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests: slow down and retry after the Retry-After seconds"
+          }
+        },
+        "summary": "Verify Result Number",
         "tags": [
           "Results"
         ]

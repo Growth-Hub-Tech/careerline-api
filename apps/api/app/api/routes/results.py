@@ -14,6 +14,7 @@ from app.schemas.results import (
     ResultSharing,
     ResultSharingUpdate,
     ResultSummary,
+    ResultVerification,
     VerifiedResult,
 )
 from app.services.reports import (
@@ -193,12 +194,35 @@ async def download_result_image(
     "/{result_number}",
     response_model=VerifiedResult,
     responses=errors(404, 429),
-    description="Checks a shared result. 404 not_found: no public result has this number "
-    "(also when its owner keeps it private). At most 60 checks a minute per address.",
+    description="Checks a shared skill-test result. 404 not_found: no public result has this "
+    "number (also when its owner keeps it private). At most 60 checks a minute per address. "
+    "Deprecated: use /public/results/{result_number}/verify, which covers every result.",
+    deprecated=True,
 )
 async def verify_result(
     result_number: str, request: Request, db: AsyncSession = Depends(get_db, scope="function")
 ):
+    await _verify_allowance(db, request)
+    return await sharing.verify(db, result_number[:20])
+
+
+@public.get(
+    "/{result_number}/verify",
+    response_model=ResultVerification,
+    responses=errors(429),
+    description="Checks any result number: status valid (public now, with the signature "
+    "check), revoked (withdrawn by its owner or disqualified; no details) or not_found (no such "
+    "number, or one never made public, so a private result is never confirmed). Never shows "
+    "answers, reports or device details. At most 60 checks a minute per address.",
+)
+async def verify_result_number(
+    result_number: str, request: Request, db: AsyncSession = Depends(get_db, scope="function")
+):
+    await _verify_allowance(db, request)
+    return await sharing.verify_number(db, result_number[:20])
+
+
+async def _verify_allowance(db: AsyncSession, request: Request) -> None:
     limited = await rate_limit.hit(
         db,
         rate_limit.bucket("verify_result", rate_limit.client_ip(request) or "unknown"),
@@ -207,4 +231,3 @@ async def verify_result(
     )
     if not limited.allowed:
         raise rate_limit.limited_error(limited, "Too many checks. Try again in a minute.")
-    return await sharing.verify(db, result_number[:20])

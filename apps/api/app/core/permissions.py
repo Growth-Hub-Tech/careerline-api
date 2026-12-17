@@ -179,11 +179,15 @@ POLICIES: dict[str, Policy] = {
     "GET /results/{result_id}/image.png": SIGNED_IN,
     # Verifying a shared result: only results their owner made public answer
     "GET /public/results/{result_number}": PUBLIC,
+    "GET /public/results/{result_number}/verify": PUBLIC,
     # Taking an organisation assessment: the routes check the attempt is yours
     "GET /assessment-attempts/{attempt_id}": SIGNED_IN,
     "PUT /assessment-attempts/{attempt_id}/answers": SIGNED_IN,
     "POST /assessment-attempts/{attempt_id}/submit": SIGNED_IN,
     "POST /assessment-attempts/{attempt_id}/integrity-events": SIGNED_IN,
+    "GET /assessment-attempts/{attempt_id}/sharing": SIGNED_IN,
+    "PATCH /assessment-attempts/{attempt_id}/sharing": SIGNED_IN,
+    "GET /assessment-attempts/{attempt_id}/image.png": SIGNED_IN,
     # A report's download link: the signed token in the path is the proof
     "GET /reports/{token}": PUBLIC,
     # A learner's own things (they answer for the caller)

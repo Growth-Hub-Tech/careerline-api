@@ -91,11 +91,50 @@ class ResultSharing(BaseModel):
     show_score: bool = Field(description="Off: the verification page shows the level only")
     verify_url: str = Field(description="The public page anyone can open (works once public)")
     image_url: str = Field(description="A PNG of the result, for the owner to download")
+    can_be_public: bool = Field(
+        default=True,
+        description="false: an organisation result whose assessment does not allow sharing",
+    )
+    revoked_at: datetime | None = Field(
+        default=None,
+        description="Set once a public result was made private (or disqualified): it can "
+        "never be public again, and verification answers revoked",
+    )
+    revoked_reason: Literal["owner_withdrew", "disqualified", "admin"] | None = None
 
 
 class ResultSharingUpdate(BaseModel):
     is_public: bool | None = None
     show_score: bool | None = None
+
+
+class ResultIntegrity(BaseModel):
+    signature_valid: bool = Field(
+        description="false: the result no longer matches what was issued (do not trust it)"
+    )
+    algorithm: str
+    scheme: str = Field(description="v1: a skill test; v2: an organisation assessment")
+    issued_at: datetime
+
+
+class ResultVerification(BaseModel):
+    """What anyone with a result number sees. valid: public now; revoked: withdrawn by its
+    owner or disqualified (no details); not_found: no such number, or one never made public."""
+
+    status: Literal["valid", "revoked", "not_found"]
+    result_number: str
+    holder_name: str | None = None
+    assessment_title: str | None = None
+    version_no: int | None = Field(default=None, description="An organisation assessment's")
+    skills: list[str] = Field(default_factory=list)
+    assessed_level: LevelName | None = None
+    percentage_score: float | None = Field(
+        default=None, description="null when the owner hides the score"
+    )
+    completed_at: datetime | None = None
+    revoked_at: datetime | None = None
+    issued_by: str = "CareerLine"
+    integrity: ResultIntegrity | None = None
 
 
 class VerifiedResult(BaseModel):

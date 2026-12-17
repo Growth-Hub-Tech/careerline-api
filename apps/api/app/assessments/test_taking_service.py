@@ -32,7 +32,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assessments import adaptive_engine as engine
-from app.assessments import integrity
+from app.assessments import integrity, sharing
 from app.assessments.attempt_repo import (
     attempt_key,
     get_level_id_by_name,
@@ -271,20 +271,22 @@ async def _result_payload(
 
 
 async def save_skill_history(db: AsyncSession, attempt: TestAttempt, scored: engine.Result) -> None:
-    """One skill-history entry for a finished test (same transaction as the result)."""
-    db.add(
-        SkillHistory(
-            learner_id=attempt.learner_id,
-            skill_id=attempt.skill_id,
-            attempt_id=attempt.attempt_id,
-            level=LevelName(scored.level),
-            score=scored.percent_right,
-            confidence=scored.confidence,
-            strengths=scored.strengths,
-            weaknesses=scored.weaknesses,
-        )
+    """One skill-history entry for a finished test (same transaction as the result), with its
+    result number."""
+    history = SkillHistory(
+        learner_id=attempt.learner_id,
+        skill_id=attempt.skill_id,
+        attempt_id=attempt.attempt_id,
+        level=LevelName(scored.level),
+        score=scored.percent_right,
+        confidence=scored.confidence,
+        strengths=scored.strengths,
+        weaknesses=scored.weaknesses,
     )
+    db.add(history)
     await db.flush()
+    await db.refresh(history, ["recorded_at"])
+    await sharing.issue_skill_test(db, history)
 
 
 async def _finish(

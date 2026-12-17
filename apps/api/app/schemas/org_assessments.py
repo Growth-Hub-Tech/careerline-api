@@ -72,6 +72,11 @@ class AssessmentSettings(BaseModel):
         description="In-app reminders this many days before an invitation's deadline (none: no "
         "reminders); only a window that opens after the invitation was sent reminds",
     )
+    allow_public_sharing: bool = Field(
+        default=False,
+        description="The candidate may make their result number public for anyone to verify "
+        "(answers and reports are never public)",
+    )
     monitoring: MonitoringPolicy | None = Field(
         default=None,
         description="What an attempt records (none: the defaults: tab and window switches and "

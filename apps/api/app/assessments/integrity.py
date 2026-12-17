@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.assessments import sharing
 from app.assessments.engine import clock
 from app.core.exceptions import AppError, ConflictError, NotFoundError
 from app.core.logging import get_logger
@@ -345,6 +346,7 @@ async def review(
     attempt.integrity_review_note = data.note
     attempt.integrity_reviewed_by = reviewer_id
     attempt.integrity_reviewed_at = datetime.now(UTC)
+    await sharing.after_integrity_review(db, attempt)
     await db.flush()
     logger.info(
         "integrity_reviewed",

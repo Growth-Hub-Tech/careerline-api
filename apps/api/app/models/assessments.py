@@ -262,13 +262,26 @@ class AttemptRequest(Base):
 
 class SharedResult(Base):
     __tablename__ = "shared_results"
+    __table_args__ = (
+        CheckConstraint(
+            "(attempt_id IS NULL) <> (assessment_attempt_id IS NULL)",
+            name="ck_shared_results_one_attempt",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     result_number: Mapped[str] = mapped_column(String(20), nullable=False, unique=True)
-    attempt_id: Mapped[int] = mapped_column(
+    # exactly one is set: an individual skill test, or an organisation assessment
+    attempt_id: Mapped[int | None] = mapped_column(
         Integer,
         ForeignKey("test_attempt.attempt_id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
+        unique=True,
+    )
+    assessment_attempt_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("assessment_attempts.id", ondelete="CASCADE"),
+        nullable=True,
         unique=True,
     )
     learner_id: Mapped[int] = mapped_column(
@@ -277,6 +290,12 @@ class SharedResult(Base):
     is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     show_score: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
     signature: Mapped[str] = mapped_column(String(64), nullable=False)
+    signature_scheme: Mapped[str] = mapped_column(
+        String(10), nullable=False, server_default=text("'v1'")
+    )
+    first_public_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_reason: Mapped[str | None] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
