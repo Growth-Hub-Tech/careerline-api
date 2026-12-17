@@ -3,9 +3,11 @@
 - A candidate is one email per organisation. Their status follows their invitations: completed
   when one is completed, in_progress when one is accepted, invited when one is waiting (sent and
   not expired), otherwise added.
-- Invitations are in-app: only an email that has a CareerLine account can be a candidate or be
-  invited (409 no_account otherwise), and the invitee sees it in GET /invitations/received. Nothing is
-  emailed. POST /invitations (kind candidate) finds or adds the candidate by candidate_id or
+- Invitations are in-app (nothing is emailed): the invitee sees an in-app notice and the
+  invitation in GET /invitations/received. Any email can be invited as a candidate (they sign
+  up from the link with that email); a shortlisted candidate and a team member need an account
+  (409 no_account otherwise). Stages (invitation_stage) tell accepted, submitted and completed
+  apart. POST /invitations (kind candidate) finds or adds the candidate by candidate_id or
   email. Revoking a sent or accepted invitation is allowed (again: no change); an expired or
   completed one is a 409.
 - Another organisation's candidates and invitations are a 404, never a 403.
@@ -23,7 +25,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.assessments import builder, fixed_form, integrity
+from app.assessments import builder, fixed_form, integrity, org_results
 from app.assessments.adaptive_engine import DEFAULT_PLAN
 from app.assessments.test_taking_service import start_or_resume
 from app.core.config import settings
@@ -43,6 +45,7 @@ from app.models.organisations import Organisation, OrganisationMember
 from app.models.recruiting import Candidate, Invitation
 from app.models.roles import JobRole, JobRoleSkill
 from app.organisations import accommodations, consents
+from app.platform import notifications
 from app.schemas.common import Page
 from app.schemas.integrity import (
     Accommodation,
@@ -51,8 +54,14 @@ from app.schemas.integrity import (
     AccommodationStatus,
 )
 from app.schemas.invitations import Invitation as InvitationOut
-from app.schemas.invitations import InvitationCreate, InvitationPublic
-from app.schemas.org_assessments import ConsentGiven, InvitedAssessment, InvitingOrganisation
+from app.schemas.invitations import InvitationCreate, InvitationPublic, InvitationStage
+from app.schemas.notifications import NoticeSummary
+from app.schemas.org_assessments import (
+    AttemptFacts,
+    ConsentGiven,
+    InvitedAssessment,
+    InvitingOrganisation,
+)
 from app.schemas.recruiter import Candidate as CandidateOut
 from app.schemas.recruiter import CandidateCreate, CandidateReport, CandidateTestResult
 from app.services import reports, test_catalogue
@@ -105,6 +114,36 @@ def invitation_status(row: Invitation) -> str:
     if row.status == "sent" and row.expires_at <= _now():
         return "expired"
     return row.status
+
+
+def invitation_stage(
+    row: Invitation, attempt: AttemptFacts | None, now: datetime
+) -> InvitationStage:
+    """Where an invitation is. Accepted, submitted and completed differ: submitted is handed in
+    but not scored yet (written answers with the AI), completed is scored. A reviewer's
+    disqualification outranks the rest; a revoked invitation stays revoked."""
+    if row.status == "revoked":
+        return "revoked"
+    if attempt is not None:
+        if attempt.integrity_status == "disqualified":
+            return "disqualified"
+        if attempt.status == "submitted":
+            return "completed" if attempt.score is not None else "submitted"
+        return "in_progress"
+    if row.status == "completed":  # a skill-test invitation, finished outside this table
+        return "completed"
+    if row.expires_at <= now:
+        return "expired"
+    return "accepted" if row.status == "accepted" else "invited"
+
+
+CLOSED_STAGES: frozenset[str] = frozenset({"submitted", "completed", "revoked", "disqualified"})
+
+
+async def stages_of(db: AsyncSession, rows: list[Invitation]) -> dict[int, InvitationStage]:
+    facts = await org_results.attempt_facts(db, {r.id for r in rows})
+    now = _now()
+    return {r.id: invitation_stage(r, facts.get(r.id), now) for r in rows}
 
 
 # ---------- candidates ----------
@@ -342,6 +381,8 @@ def _invitation_out(
     assessment_name: str | None = None,
     assessment_attempt_id: int | None = None,
     accommodation_status: AccommodationStatus | None = None,
+    stage: InvitationStage | None = None,
+    last_notice: NoticeSummary | None = None,
 ) -> InvitationOut:
     status = invitation_status(row)
     return InvitationOut(
@@ -369,6 +410,8 @@ def _invitation_out(
         opened_at=row.opened_at,
         resent_count=row.resent_count or 0,
         accommodation_status=accommodation_status,
+        stage=stage,
+        last_notice=last_notice,
     )
 
 
@@ -380,6 +423,8 @@ async def invitations_out(db: AsyncSession, rows: list[Invitation]) -> list[Invi
     assessment_ids = {r.id for r in rows if r.assessment_version_id is not None}
     attempts = await fixed_form.attempt_ids_for_invitations(db, assessment_ids)
     asked = await accommodations.for_invitations(db, assessment_ids)
+    stages = await stages_of(db, rows)
+    notices = await notifications.latest_by_invitation(db, {r.id for r in rows})
     return [
         _invitation_out(
             r,
@@ -387,6 +432,8 @@ async def invitations_out(db: AsyncSession, rows: list[Invitation]) -> list[Invi
             facts[r.assessment_version_id][0].name if r.assessment_version_id in facts else None,
             attempts.get(r.id),
             asked[r.id].status if r.id in asked else None,
+            stages[r.id],
+            notices.get(r.id),
         )
         for r in rows
     ]
@@ -423,7 +470,8 @@ async def send_invitation(
         raise NotFoundError(f"Organisation {data.organisation_id} not found")
     test = await test_catalogue.get_test(db, data.test_id)  # 404 for a test nobody can take
     email = _email(str(data.email))
-    await _require_account(db, email)
+    if data.kind != "candidate":  # a candidate signs up from the link; team members have accounts
+        await _require_account(db, email)
     candidate_id = None
     if data.kind == "candidate":
         candidate = await _candidate_for(db, actor, data, email)
@@ -445,8 +493,10 @@ async def send_invitation(
     )
     db.add(row)
     await db.flush()
+    await notify_invited(db, row)
     logger.info("invitation_sent", invitation_id=row.id, organisation_id=actor.organisation_id)
-    return _invitation_out(row, test.title)
+    (out,) = await invitations_out(db, [row])
+    return out
 
 
 async def _own_invitation(
@@ -494,6 +544,14 @@ async def revoke_invitation(
     if status != "revoked":
         row.status, row.revoked_at = "revoked", _now()
         await db.flush()
+        await notifications.notify(
+            db,
+            email=row.email,
+            kind="revoked",
+            title="An invitation was withdrawn",
+            body="The organisation withdrew this invitation. Its link no longer works.",
+            invitation_id=row.id,
+        )
     (out,) = await invitations_out(db, [row])
     return out
 
@@ -619,7 +677,16 @@ async def open_invitation(db: AsyncSession, token: str) -> InvitationPublic:
     if row.opened_at is None and row.status == "sent":
         row.opened_at = _now()
         await db.flush()
-    return await _public(db, row)
+    await notifications.mark_opened(db, row.id)
+    out = await _public(db, row)
+    out.has_account = bool(await emails_with_accounts(db, {row.email}))
+    return out
+
+
+async def invited_email(db: AsyncSession, token: str) -> str:
+    """The email an open invitation was sent to (signing up from its link must use it)."""
+    row = await _by_token(db, token)
+    return row.email
 
 
 async def received_invitations(
@@ -731,7 +798,77 @@ async def resend_invitation(
     row.resent_count = (row.resent_count or 0) + 1
     row.last_resent_at = now
     await db.flush()
+    await notify_invited(db, row)
     logger.info("invitation_resent", invitation_id=row.id, count=row.resent_count)
+    (out,) = await invitations_out(db, [row])
+    return out
+
+
+async def notify_invited(db: AsyncSession, row: Invitation) -> None:
+    await notifications.notify(
+        db,
+        email=row.email,
+        kind="invitation",
+        title="You have a new invitation",
+        body=f"Open it before {row.expires_at:%d %b %Y}.",
+        invitation_id=row.id,
+    )
+
+
+class InvitationClosedError(ConflictError):
+    code = "invitation_closed"
+
+
+async def _open_for_change(
+    db: AsyncSession, actor: OrganisationMember, invitation_id: int
+) -> Invitation:
+    row = await db.scalar(
+        select(Invitation).where(Invitation.id == invitation_id).with_for_update()
+    )
+    if row is None or row.organisation_id != actor.organisation_id:
+        raise NotFoundError(f"Invitation {invitation_id} not found")
+    stage = (await stages_of(db, [row]))[row.id]
+    if stage in CLOSED_STAGES:
+        raise InvitationClosedError(f"This invitation is {stage}: it no longer changes")
+    return row
+
+
+async def change_deadline(
+    db: AsyncSession, actor: OrganisationMember, invitation_id: int, expires_at: datetime
+) -> InvitationOut:
+    """A new deadline (the link stays the same); refused once the attempt was handed in."""
+    row = await _open_for_change(db, actor, invitation_id)
+    if expires_at <= _now():
+        raise ConflictError("The deadline must be in the future")
+    row.expires_at = expires_at
+    await db.flush()
+    await notifications.notify(
+        db,
+        email=row.email,
+        kind="deadline_changed",
+        title="Your invitation's deadline changed",
+        body=f"It now closes on {expires_at:%d %b %Y at %H:%M} UTC.",
+        invitation_id=row.id,
+    )
+    logger.info("invitation_deadline_changed", invitation_id=row.id)
+    (out,) = await invitations_out(db, [row])
+    return out
+
+
+async def remind(db: AsyncSession, actor: OrganisationMember, invitation_id: int) -> InvitationOut:
+    """A notice to the invitee; the link and deadline stay as they are."""
+    row = await _open_for_change(db, actor, invitation_id)
+    if row.expires_at <= _now():
+        raise InvitationClosedError("This invitation has expired: change its deadline first")
+    await notifications.notify(
+        db,
+        email=row.email,
+        kind="reminder",
+        title="A reminder about your invitation",
+        body=f"It closes on {row.expires_at:%d %b %Y at %H:%M} UTC.",
+        invitation_id=row.id,
+    )
+    logger.info("invitation_reminded", invitation_id=row.id)
     (out,) = await invitations_out(db, [row])
     return out
 

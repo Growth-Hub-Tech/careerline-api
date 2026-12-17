@@ -2828,6 +2828,39 @@
         "title": "ApiResponse[IntegrityReport]",
         "type": "object"
       },
+      "ApiResponse_InvitationBatchOut_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvitationBatchOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[InvitationBatchOut]",
+        "type": "object"
+      },
       "ApiResponse_InvitationPublic_": {
         "properties": {
           "data": {
@@ -2958,6 +2991,39 @@
           }
         },
         "title": "ApiResponse[MonitoringNotice]",
+        "type": "object"
+      },
+      "ApiResponse_NotificationOut_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotificationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[NotificationOut]",
         "type": "object"
       },
       "ApiResponse_OrgAssessmentDetail_": {
@@ -3222,6 +3288,39 @@
           }
         },
         "title": "ApiResponse[Page[BankQuestionRow]]",
+        "type": "object"
+      },
+      "ApiResponse_Page_CandidateInvitation__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Page_CandidateInvitation_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[Page[CandidateInvitation]]",
         "type": "object"
       },
       "ApiResponse_Page_CandidateResult__": {
@@ -4444,6 +4543,43 @@
         "title": "ApiResponse[list[CreditPack]]",
         "type": "object"
       },
+      "ApiResponse_list_NotificationOut__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/NotificationOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[NotificationOut]]",
+        "type": "object"
+      },
       "ApiResponse_list_Plan__": {
         "properties": {
           "data": {
@@ -5056,6 +5192,15 @@
             },
             "minItems": 1,
             "title": "Question Formats",
+            "type": "array"
+          },
+          "reminder_days_before_deadline": {
+            "description": "In-app reminders this many days before an invitation's deadline (none: no reminders); only a window that opens after the invitation was sent reminds",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 3,
+            "title": "Reminder Days Before Deadline",
             "type": "array"
           },
           "skill_ids": {
@@ -7144,6 +7289,195 @@
         "title": "CandidateCreate",
         "type": "object"
       },
+      "CandidateInvitation": {
+        "description": "One person an organisation invited to an assessment, with how far they got.",
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At"
+          },
+          "assessed_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "BEGINNER",
+                  "JUNIOR",
+                  "MID",
+                  "ADVANCED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessed Level"
+          },
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "integer"
+          },
+          "assessment_name": {
+            "title": "Assessment Name",
+            "type": "string"
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "integrity_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "clear",
+                  "warned",
+                  "flagged",
+                  "disqualified"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Monitoring flags (evidence for review, not proof)",
+            "title": "Integrity Status"
+          },
+          "invitation_id": {
+            "title": "Invitation Id",
+            "type": "integer"
+          },
+          "invited_at": {
+            "format": "date-time",
+            "title": "Invited At",
+            "type": "string"
+          },
+          "last_notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoticeSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result_available": {
+            "title": "Result Available",
+            "type": "boolean"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "stage": {
+            "enum": [
+              "invited",
+              "accepted",
+              "in_progress",
+              "submitted",
+              "completed",
+              "expired",
+              "revoked",
+              "disqualified"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          }
+        },
+        "required": [
+          "invitation_id",
+          "assessment_id",
+          "assessment_name",
+          "full_name",
+          "email",
+          "invited_at",
+          "accepted_at",
+          "expires_at",
+          "stage",
+          "attempt_id",
+          "started_at",
+          "submitted_at",
+          "duration_seconds",
+          "score",
+          "assessed_level",
+          "integrity_status",
+          "result_available",
+          "last_notice"
+        ],
+        "title": "CandidateInvitation",
+        "type": "object"
+      },
       "CandidateReport": {
         "description": "The scored report a recruiter gets once the candidate has finished (PRD 6.3).",
         "properties": {
@@ -9134,6 +9468,17 @@
             "title": "Kind",
             "type": "string"
           },
+          "last_notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoticeSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest in-app notice about it, and how far it got"
+          },
           "opened_at": {
             "anyOf": [
               {
@@ -9178,6 +9523,28 @@
             "format": "date-time",
             "title": "Sent At",
             "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "invited",
+                  "accepted",
+                  "in_progress",
+                  "submitted",
+                  "completed",
+                  "expired",
+                  "revoked",
+                  "disqualified"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "submitted: handed in, not scored yet; completed: scored; disqualified: by a reviewer of the monitoring events",
+            "title": "Stage"
           },
           "status": {
             "enum": [
@@ -9238,6 +9605,89 @@
           }
         },
         "title": "InvitationAccept",
+        "type": "object"
+      },
+      "InvitationBatchOut": {
+        "description": "A bulk invitation the job queue sends: queued, then done (or failed, with why).",
+        "properties": {
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "integer"
+          },
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BulkInvitationRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "assessment_id",
+          "status",
+          "total",
+          "sent",
+          "skipped",
+          "rows",
+          "error",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "InvitationBatchOut",
         "type": "object"
       },
       "InvitationCreate": {
@@ -9314,6 +9764,21 @@
           "test_id"
         ],
         "title": "InvitationCreate",
+        "type": "object"
+      },
+      "InvitationDeadline": {
+        "properties": {
+          "expires_at": {
+            "description": "The new deadline, in the future",
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expires_at"
+        ],
+        "title": "InvitationDeadline",
         "type": "object"
       },
       "InvitationPublic": {
@@ -9396,6 +9861,18 @@
           "full_name": {
             "title": "Full Name",
             "type": "string"
+          },
+          "has_account": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opened by link: whether the invited email has an account (sign in) or not (sign up from this link with that email)",
+            "title": "Has Account"
           },
           "invited_by": {
             "title": "Invited By",
@@ -9862,6 +10339,173 @@
           }
         },
         "title": "MonitoringPolicy",
+        "type": "object"
+      },
+      "NoticeSummary": {
+        "description": "An invitation's newest notice and how far it got.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          },
+          "kind": {
+            "enum": [
+              "invitation",
+              "reminder",
+              "deadline_changed",
+              "revoked",
+              "result_ready"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen At"
+          }
+        },
+        "required": [
+          "kind",
+          "created_at",
+          "delivered_at",
+          "seen_at",
+          "opened_at"
+        ],
+        "title": "NoticeSummary",
+        "type": "object"
+      },
+      "NotificationOut": {
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the person's app first fetched it",
+            "title": "Delivered At"
+          },
+          "invitation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invitation Id"
+          },
+          "kind": {
+            "enum": [
+              "invitation",
+              "reminder",
+              "deadline_changed",
+              "revoked",
+              "result_ready"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "notification_id": {
+            "title": "Notification Id",
+            "type": "integer"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When they opened the invitation link",
+            "title": "Opened At"
+          },
+          "seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "notification_id",
+          "kind",
+          "title",
+          "body",
+          "invitation_id",
+          "created_at",
+          "delivered_at",
+          "seen_at",
+          "opened_at"
+        ],
+        "title": "NotificationOut",
         "type": "object"
       },
       "OrgAssessmentDetail": {
@@ -10517,6 +11161,37 @@
           "offset"
         ],
         "title": "Page[BankQuestionRow]",
+        "type": "object"
+      },
+      "Page_CandidateInvitation_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateInvitation"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[CandidateInvitation]",
         "type": "object"
       },
       "Page_CandidateResult_": {
@@ -11875,6 +12550,19 @@
             "minLength": 1,
             "title": "Full Name",
             "type": "string"
+          },
+          "invitation_token": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Signing up from an invitation link: the email must be the invited one (422 invitation_email_mismatch); 404 for an unknown link.",
+            "title": "Invitation Token"
           },
           "organisation": {
             "anyOf": [
@@ -18099,6 +18787,97 @@
         "tags": [
           "Invitations"
         ]
+      },
+      "patch": {
+        "description": "Sets a new deadline (the link stays the same) and notifies the invitee in the app. 409 invitation_closed once the attempt is submitted, or the invitation was revoked or disqualified; 409 for a deadline in the past.",
+        "operationId": "change_deadline_api_v1_invitations__invitation_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitation_id",
+            "required": true,
+            "schema": {
+              "title": "Invitation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationDeadline"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Invitation_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Change Deadline",
+        "tags": [
+          "Invitations"
+        ]
       }
     },
     "/api/v1/invitations/{invitation_id}/accommodation": {
@@ -18260,6 +19039,89 @@
           }
         },
         "summary": "Decide Accommodation",
+        "tags": [
+          "Invitations"
+        ]
+      }
+    },
+    "/api/v1/invitations/{invitation_id}/remind": {
+      "post": {
+        "description": "An in-app reminder to the invitee; the link and deadline stay. 409 invitation_closed once submitted, revoked, disqualified or expired.",
+        "operationId": "remind_api_v1_invitations__invitation_id__remind_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitation_id",
+            "required": true,
+            "schema": {
+              "title": "Invitation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Invitation_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Remind",
         "tags": [
           "Invitations"
         ]
@@ -18692,6 +19554,111 @@
         "summary": "Get Learner Profile",
         "tags": [
           "Learners"
+        ]
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "description": "The newest 50 notices to your email, newest first. Fetching them marks them delivered.",
+        "operationId": "list_notifications_api_v1_notifications_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_NotificationOut__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Notifications",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/{notification_id}/seen": {
+      "post": {
+        "description": "Marks one notice seen. 404: not yours.",
+        "operationId": "mark_seen_api_v1_notifications__notification_id__seen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "notification_id",
+            "required": true,
+            "schema": {
+              "title": "Notification Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NotificationOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Mark Seen",
+        "tags": [
+          "Notifications"
         ]
       }
     },
@@ -19281,6 +20248,96 @@
         ]
       }
     },
+    "/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitation-batches/{batch_id}": {
+      "get": {
+        "operationId": "get_invitation_batch_api_v1_organisations__organisation_id__assessments__assessment_id__invitation_batches__batch_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "title": "Assessment Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_InvitationBatchOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Get Invitation Batch",
+        "tags": [
+          "Organisation assessments"
+        ]
+      }
+    },
     "/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitations": {
       "get": {
         "operationId": "list_invitations_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_get",
@@ -19605,6 +20662,108 @@
           }
         },
         "summary": "Invite Many",
+        "tags": [
+          "Organisation assessments"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitations/bulk-jobs": {
+      "post": {
+        "description": "Up to 500 people, sent by the job queue: follow it at GET .../invitation-batches/{batch_id}. Repeated or already-invited emails are skipped, so a retry invites nobody twice. 409 not_published, or the deadline has passed.",
+        "operationId": "queue_invitations_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_bulk_jobs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "title": "Assessment Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkInvitationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_InvitationBatchOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Queue Invitations",
         "tags": [
           "Organisation assessments"
         ]
@@ -22074,6 +23233,167 @@
         "summary": "Start Draft Audit",
         "tags": [
           "Organisation audit"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/candidate-invitations": {
+      "get": {
+        "description": "Everyone this organisation invited to an assessment (never another's), one row per invitation: stage, times, score, assessed level, monitoring flag and last notice. q searches name and email; stage, assessment_id and sort narrow it. Looks through the newest 5000 invitations.",
+        "operationId": "list_candidate_invitations_api_v1_organisations__organisation_id__candidate_invitations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stage",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "invited",
+                    "accepted",
+                    "in_progress",
+                    "submitted",
+                    "completed",
+                    "expired",
+                    "revoked",
+                    "disqualified"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assessment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assessment Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "newest",
+              "enum": [
+                "newest",
+                "oldest",
+                "name",
+                "score"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Page_CandidateInvitation__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "List Candidate Invitations",
+        "tags": [
+          "Organisation assessments"
         ]
       }
     },

@@ -10,6 +10,7 @@ from app.api.routes import (
     features,
     invitations,
     learners,
+    notifications,
     org_assessments,
     organisation_users,
     organisations,
@@ -56,6 +57,8 @@ api_router.include_router(organisations.router)
 api_router.include_router(recruiter.router)
 api_router.include_router(invitations.router)
 api_router.include_router(org_assessments.router)
+api_router.include_router(org_assessments.candidates_router)
+api_router.include_router(notifications.router)
 api_router.include_router(assessment_attempts.router)
 api_router.include_router(features.router)
 api_router.include_router(referrals.router)

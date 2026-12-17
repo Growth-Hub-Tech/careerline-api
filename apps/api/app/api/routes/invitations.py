@@ -13,7 +13,12 @@ from app.organisations import accommodations, recruiting
 from app.organisations.access import Membership
 from app.schemas.common import Page
 from app.schemas.integrity import Accommodation, AccommodationDecision, AccommodationRequest
-from app.schemas.invitations import Invitation, InvitationCreate, InvitationPublic
+from app.schemas.invitations import (
+    Invitation,
+    InvitationCreate,
+    InvitationDeadline,
+    InvitationPublic,
+)
 from app.schemas.org_assessments import InvitationAccept
 
 router = APIRouter(prefix="/invitations", tags=["Invitations"], route_class=EnvelopeRoute)
@@ -107,6 +112,38 @@ async def resend_invitation(
     actor: Membership = Depends(acting_member),
 ):
     return await recruiting.resend_invitation(db, actor, invitation_id)
+
+
+@router.patch(
+    "/{invitation_id}",
+    response_model=Invitation,
+    responses=errors(401, 403, 404, 409, 422),
+    description="Sets a new deadline (the link stays the same) and notifies the invitee in the "
+    "app. 409 invitation_closed once the attempt is submitted, or the invitation was revoked or "
+    "disqualified; 409 for a deadline in the past.",
+)
+async def change_deadline(
+    invitation_id: int,
+    data: InvitationDeadline,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    actor: Membership = Depends(acting_member),
+):
+    return await recruiting.change_deadline(db, actor, invitation_id, data.expires_at)
+
+
+@router.post(
+    "/{invitation_id}/remind",
+    response_model=Invitation,
+    responses=errors(401, 403, 404, 409),
+    description="An in-app reminder to the invitee; the link and deadline stay. 409 "
+    "invitation_closed once submitted, revoked, disqualified or expired.",
+)
+async def remind(
+    invitation_id: int,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    actor: Membership = Depends(acting_member),
+):
+    return await recruiting.remind(db, actor, invitation_id)
 
 
 # THE INVITEE: public view of one invitation, then accept (signed in as the invited account)

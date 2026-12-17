@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, EmailStr, Field
 
 from app.schemas.integrity import Accommodation, AccommodationStatus, MonitoringPolicy
+from app.schemas.notifications import NoticeSummary
 from app.schemas.org_assessments import (
     ConsentRequirement,
     InvitedAssessment,
@@ -14,6 +15,17 @@ from app.schemas.org_assessments import (
 
 InvitationKind = Literal["candidate", "team_member"]
 InvitationStatus = Literal["sent", "accepted", "completed", "expired", "revoked"]
+# Where an invitation is (a finer view than status, which stays for older readers)
+InvitationStage = Literal[
+    "invited",
+    "accepted",
+    "in_progress",
+    "submitted",
+    "completed",
+    "expired",
+    "revoked",
+    "disqualified",
+]
 
 
 class InvitationCreate(BaseModel):
@@ -61,6 +73,14 @@ class Invitation(BaseModel):
         description="The candidate's accommodation request, if any: read and decide it at "
         "/invitations/{id}/accommodation",
     )
+    stage: InvitationStage | None = Field(
+        default=None,
+        description="submitted: handed in, not scored yet; completed: scored; disqualified: by "
+        "a reviewer of the monitoring events",
+    )
+    last_notice: NoticeSummary | None = Field(
+        default=None, description="The newest in-app notice about it, and how far it got"
+    )
 
 
 class InvitationPublic(BaseModel):
@@ -98,3 +118,40 @@ class InvitationPublic(BaseModel):
     accommodation: Accommodation | None = Field(
         default=None, description="The candidate's accommodation request, if any"
     )
+    has_account: bool | None = Field(
+        default=None,
+        description="Opened by link: whether the invited email has an account (sign in) or not "
+        "(sign up from this link with that email)",
+    )
+
+
+CandidateSort = Literal["newest", "oldest", "name", "score"]
+
+
+class InvitationDeadline(BaseModel):
+    expires_at: datetime = Field(description="The new deadline, in the future")
+
+
+class CandidateInvitation(BaseModel):
+    """One person an organisation invited to an assessment, with how far they got."""
+
+    invitation_id: int
+    assessment_id: int
+    assessment_name: str
+    full_name: str
+    email: str
+    invited_at: datetime
+    accepted_at: datetime | None
+    expires_at: datetime
+    stage: InvitationStage
+    attempt_id: int | None
+    started_at: datetime | None
+    submitted_at: datetime | None
+    duration_seconds: int | None
+    score: float | None
+    assessed_level: Literal["BEGINNER", "JUNIOR", "MID", "ADVANCED"] | None
+    integrity_status: Literal["clear", "warned", "flagged", "disqualified"] | None = Field(
+        description="Monitoring flags (evidence for review, not proof)"
+    )
+    result_available: bool
+    last_notice: NoticeSummary | None

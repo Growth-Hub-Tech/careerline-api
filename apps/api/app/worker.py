@@ -20,6 +20,7 @@ from app.core.logging import configure_logging, get_logger, init_error_monitorin
 from app.db.session import engine
 from app.jobs.cleanup import schedule_todays_cleanup
 from app.jobs.runner import JobRunner
+from app.organisations.reminders import schedule_reminders
 
 logger = get_logger("app.worker")
 
@@ -53,6 +54,7 @@ async def run(
     await check_database()
     await schedule_todays_cleanup()
     await schedule_sweeper()
+    await schedule_reminders()
     runner = runner or JobRunner()
     await asyncio.gather(runner.run_forever(stop), _heartbeat(stop, heartbeat_seconds))
     await engine.dispose()

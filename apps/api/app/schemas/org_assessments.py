@@ -42,6 +42,9 @@ class DifficultyMix(BaseModel):
         return self
 
 
+MAX_REMINDER_DAYS = 30
+
+
 class AssessmentSettings(BaseModel):
     """What a version asks. Every field is fixed once the version is approved."""
 
@@ -63,6 +66,12 @@ class AssessmentSettings(BaseModel):
     )
     available_from: datetime | None = None
     available_until: datetime | None = None
+    reminder_days_before_deadline: list[int] = Field(
+        default_factory=lambda: [3, 1],
+        max_length=3,
+        description="In-app reminders this many days before an invitation's deadline (none: no "
+        "reminders); only a window that opens after the invitation was sent reminds",
+    )
     monitoring: MonitoringPolicy | None = Field(
         default=None,
         description="What an attempt records (none: the defaults: tab and window switches and "
@@ -82,6 +91,11 @@ class AssessmentSettings(BaseModel):
             and self.available_until <= self.available_from
         ):
             raise ValueError("available_until must be after available_from")
+        if any(not 1 <= d <= MAX_REMINDER_DAYS for d in self.reminder_days_before_deadline):
+            raise ValueError(f"reminder days are 1 to {MAX_REMINDER_DAYS}")
+        self.reminder_days_before_deadline = sorted(
+            set(self.reminder_days_before_deadline), reverse=True
+        )
         return self
 
 
@@ -292,6 +306,21 @@ class BulkInvitationResult(BaseModel):
     rows: list[BulkInvitationRow]
 
 
+class InvitationBatchOut(BaseModel):
+    """A bulk invitation the job queue sends: queued, then done (or failed, with why)."""
+
+    batch_id: int
+    assessment_id: int
+    status: Literal["queued", "done", "failed"]
+    total: int
+    sent: int
+    skipped: int
+    rows: list[BulkInvitationRow]
+    error: str | None
+    created_at: datetime
+    finished_at: datetime | None
+
+
 # ---------- taking an assessment ----------
 
 
@@ -320,6 +349,24 @@ class SkillScore(BaseModel):
     correct: int
     total: int
     percentage: float
+
+
+class AttemptFacts(BaseModel):
+    """What an invitation's attempt shows the organisation (no answers)."""
+
+    attempt_id: int
+    status: Literal["in_progress", "submitted"]
+    started_at: datetime
+    submitted_at: datetime | None
+    duration_seconds: int | None
+    score: float | None
+    passed: bool | None
+    evaluation_status: Literal["scored", "pending_evaluation", "failed"] | None
+    integrity_status: IntegrityStatus
+    assessed_level: Literal["BEGINNER", "JUNIOR", "MID", "ADVANCED"] | None = Field(
+        description="The level the score reaches on CareerLine's score bands (null: no score)"
+    )
+    result_available: bool = Field(description="Scored: the result can be read")
 
 
 class AssessmentAttemptState(BaseModel):

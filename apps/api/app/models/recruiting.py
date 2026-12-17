@@ -186,3 +186,39 @@ class AssessmentAccommodation(Base):
     decided_by: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
     )
+
+
+class InvitationBatch(Base):
+    """A bulk invitation, sent by the job queue (bulk_invitations): the people asked for, then
+    each row's outcome. Re-running the job skips anyone already invited."""
+
+    __tablename__ = "invitation_batches"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('queued', 'done', 'failed')", name="ck_invitation_batches_status"
+        ),
+        Index("ix_invitation_batches_assessment", "assessment_id", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    organisation_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("organisations.id", ondelete="CASCADE"), nullable=False
+    )
+    assessment_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False
+    )
+    created_by: Mapped[int] = mapped_column(
+        Integer, ForeignKey("learner.learner_id", ondelete="CASCADE"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="queued")
+    # {invitations: [{email, full_name}], message, expires_in_days}
+    request: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    total: Mapped[int] = mapped_column(Integer, nullable=False)
+    sent: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    skipped: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    rows: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, server_default="[]")
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

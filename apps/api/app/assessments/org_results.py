@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai import gateway
 from app.ai.context import AIContext
 from app.assessments import integrity
+from app.assessments.adaptive_engine import EngineConfig, score_to_level
 from app.assessments.builder import settings_of, skill_name_map
 from app.assessments.fixed_form import Outcome, answer_outcomes, submit_overdue
 from app.core.exceptions import ConflictError, NotFoundError
@@ -32,6 +33,7 @@ from app.schemas.org_assessments import (
     AIReport,
     AnsweredQuestion,
     AnswerEvaluation,
+    AttemptFacts,
     CandidateResult,
     CandidateResultDetail,
     DifficultyScore,
@@ -393,3 +395,43 @@ async def attempt_counts(db: AsyncSession, assessment_ids: list[int]) -> dict[in
         .group_by(AssessmentVersion.assessment_id)
     )
     return {aid: (started, done) for aid, started, done in rows.all()}
+
+
+def assessed_level(score: float | None) -> str | None:
+    """The level a score reaches on the platform's score bands (the skill tests' bands)."""
+    return None if score is None else score_to_level(round(score), EngineConfig())
+
+
+def _duration(attempt: AssessmentAttempt) -> int | None:
+    if attempt.duration_seconds is not None:
+        return attempt.duration_seconds
+    if attempt.submitted_at is None:
+        return None
+    return int((attempt.submitted_at - attempt.started_at).total_seconds())
+
+
+async def attempt_facts(db: AsyncSession, invitation_ids: set[int]) -> dict[int, AttemptFacts]:
+    """Each invitation's attempt, for the organisation's candidate list (one query)."""
+    if not invitation_ids:
+        return {}
+    rows = await db.scalars(
+        select(AssessmentAttempt).where(AssessmentAttempt.invitation_id.in_(invitation_ids))
+    )
+    out: dict[int, AttemptFacts] = {}
+    for a in rows:
+        done = a.status == "submitted"
+        score = float(a.score) if done and a.score is not None else None
+        out[a.invitation_id or 0] = AttemptFacts(
+            attempt_id=a.id,
+            status="submitted" if done else "in_progress",
+            started_at=a.started_at,
+            submitted_at=a.submitted_at,
+            duration_seconds=_duration(a) if done else None,
+            score=score,
+            passed=a.passed if done else None,
+            evaluation_status=a.evaluation_status if done else None,
+            integrity_status=a.integrity_status,
+            assessed_level=assessed_level(score),
+            result_available=score is not None,
+        )
+    return out

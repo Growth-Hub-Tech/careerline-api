@@ -222,6 +222,10 @@ POLICIES: dict[str, Policy] = {
     "GET /invitations/{invitation_id}": org(P.INVITATIONS_READ),
     "POST /invitations/{invitation_id}/revoke": org(P.INVITATIONS_MANAGE),
     "POST /invitations/{invitation_id}/resend": org(P.INVITATIONS_MANAGE),
+    "PATCH /invitations/{invitation_id}": org(P.INVITATIONS_MANAGE),
+    "POST /invitations/{invitation_id}/remind": org(P.INVITATIONS_MANAGE),
+    "GET /notifications": SIGNED_IN,  # your own notices
+    "POST /notifications/{notification_id}/seen": SIGNED_IN,
     "POST /invitations/token/{token}/accommodation": SIGNED_IN,  # the invitee only
     "GET /invitations/{invitation_id}/accommodation": org(P.INVITATIONS_READ),
     "PATCH /invitations/{invitation_id}/accommodation": org(P.INVITATIONS_MANAGE),
@@ -301,6 +305,13 @@ POLICIES: dict[str, Policy] = {
     "GET /organisations/{organisation_id}/assessments/{assessment_id}/invitations": org(
         P.ASSESSMENTS_READ
     ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/invitations/bulk-jobs": org(
+        P.ASSESSMENTS_MANAGE
+    ),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}/invitation-batches/{batch_id}": org(
+        P.ASSESSMENTS_READ
+    ),
+    "GET /organisations/{organisation_id}/candidate-invitations": org(P.ASSESSMENTS_READ),
     "GET /organisations/{organisation_id}/assessments/{assessment_id}/results": org(
         P.ASSESSMENTS_READ
     ),

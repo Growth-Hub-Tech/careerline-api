@@ -14,7 +14,13 @@ from app.organisations import assessments as service
 from app.organisations.access import Membership
 from app.schemas.common import Page
 from app.schemas.integrity import IntegrityReport, IntegrityReviewIn
-from app.schemas.invitations import Invitation, InvitationStatus
+from app.schemas.invitations import (
+    CandidateInvitation,
+    CandidateSort,
+    Invitation,
+    InvitationStage,
+    InvitationStatus,
+)
 from app.schemas.org_assessments import (
     AssessmentCreate,
     AssessmentInvitationCreate,
@@ -25,6 +31,7 @@ from app.schemas.org_assessments import (
     BulkInvitationResult,
     CandidateResult,
     CandidateResultDetail,
+    InvitationBatchOut,
     OrgAssessmentDetail,
     OrgAssessmentSummary,
     QuestionIn,
@@ -342,6 +349,40 @@ async def invite_many(
     return await service.invite_many(db, actor, assessment_id, data)
 
 
+@router.post(
+    "/{assessment_id}/invitations/bulk-jobs",
+    status_code=202,
+    response_model=InvitationBatchOut,
+    responses=errors(401, 403, 404, 409, 422),
+    description="Up to 500 people, sent by the job queue: follow it at "
+    "GET .../invitation-batches/{batch_id}. Repeated or already-invited emails are skipped, "
+    "so a retry invites nobody twice. 409 not_published, or the deadline has passed.",
+)
+async def queue_invitations(
+    organisation_id: int,
+    assessment_id: int,
+    data: BulkInvitationCreate,
+    db: AsyncSession = DB,
+    actor: Membership = ACTOR,
+):
+    return await service.queue_invitations(db, actor, assessment_id, data)
+
+
+@router.get(
+    "/{assessment_id}/invitation-batches/{batch_id}",
+    response_model=InvitationBatchOut,
+    responses=errors(401, 403, 404),
+)
+async def get_invitation_batch(
+    organisation_id: int,
+    assessment_id: int,
+    batch_id: int,
+    db: AsyncSession = DB,
+    actor: Membership = ACTOR,
+):
+    return await service.get_batch(db, actor, assessment_id, batch_id)
+
+
 @router.get(
     "/{assessment_id}/invitations",
     response_model=Page[Invitation],
@@ -469,3 +510,42 @@ async def review_integrity(
     actor: Membership = ACTOR,
 ):
     return await service.integrity_review(db, actor, assessment_id, attempt_id, data)
+
+
+candidates_router = APIRouter(
+    prefix="/organisations/{organisation_id}/candidate-invitations",
+    tags=["Organisation assessments"],
+    route_class=EnvelopeRoute,
+)
+
+
+@candidates_router.get(
+    "",
+    response_model=Page[CandidateInvitation],
+    responses=errors(401, 403, 422),
+    description="Everyone this organisation invited to an assessment (never another's), one "
+    "row per invitation: stage, times, score, assessed level, monitoring flag and last notice. "
+    "q searches name and email; stage, assessment_id and sort narrow it. Looks through the "
+    "newest 5000 invitations.",
+)
+async def list_candidate_invitations(
+    organisation_id: int,
+    q: str | None = Query(None, max_length=120),
+    stage: InvitationStage | None = None,
+    assessment_id: int | None = None,
+    sort: CandidateSort = "newest",
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = DB,
+    actor: Membership = ACTOR,
+):
+    return await service.candidate_invitations(
+        db,
+        actor,
+        q=q,
+        stage=stage,
+        assessment_id=assessment_id,
+        sort=sort,
+        limit=limit,
+        offset=offset,
+    )

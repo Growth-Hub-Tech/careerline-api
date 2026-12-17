@@ -7,22 +7,28 @@ invitee registers with that email to accept), one live invitation per person per
 """
 
 import secrets
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assessments import builder, fixed_form, org_results
 from app.core import rate_limit
-from app.core.exceptions import ConflictError, ForbiddenError
+from app.core.exceptions import AppError, ConflictError, ForbiddenError, NotFoundError
 from app.core.logging import get_logger
-from app.models.recruiting import Candidate, Invitation
+from app.jobs.queue import enqueue
+from app.jobs.registry import job
+from app.models.organisations import OrganisationMember
+from app.models.recruiting import Candidate, Invitation, InvitationBatch
 from app.organisations.access import Membership
-from app.organisations.recruiting import invitations_out
-from app.platform import flags
+from app.organisations.recruiting import invitations_out, notify_invited, stages_of
+from app.platform import flags, notifications
 from app.schemas.common import Page
 from app.schemas.integrity import IntegrityReport, IntegrityReviewIn
+from app.schemas.invitations import CandidateInvitation, CandidateSort, InvitationStage
 from app.schemas.invitations import Invitation as InvitationOut
 from app.schemas.org_assessments import (
     AssessmentCreate,
@@ -35,6 +41,7 @@ from app.schemas.org_assessments import (
     BulkInvitationRow,
     CandidateResult,
     CandidateResultDetail,
+    InvitationBatchOut,
     OrgAssessmentDetail,
     OrgAssessmentSummary,
     QuestionIn,
@@ -346,6 +353,7 @@ async def _send_one(
             )
             db.add(row)
             await db.flush()
+            await notify_invited(db, row)
     except IntegrityError:
         raise AlreadyInvitedError(f"{email} already has an invitation to this assessment") from None
     return row
@@ -390,10 +398,14 @@ async def invite(
     return out
 
 
-async def invite_many(
-    db: AsyncSession, actor: Membership, assessment_id: int, data: BulkInvitationCreate
+async def _invite_rows(
+    db: AsyncSession,
+    actor: Membership,
+    assessment_id: int,
+    data: BulkInvitationCreate,
 ) -> BulkInvitationResult:
-    """Every row is tried; a repeated or already-invited email is skipped, not an error."""
+    """Every row is tried; a repeated or already-invited email is skipped, not an error (so
+    running it again sends nobody twice)."""
     organisation_id = await _check(db, actor)
     version_id, skill, expires = await _target(
         db, organisation_id, assessment_id, data.expires_in_days
@@ -440,6 +452,171 @@ async def invite_many(
         "assessment_invitations_sent", assessment_id=assessment_id, sent=len(sent), rows=len(rows)
     )
     return BulkInvitationResult(sent=len(sent), skipped=len(rows) - len(sent), rows=rows)
+
+
+async def invite_many(
+    db: AsyncSession, actor: Membership, assessment_id: int, data: BulkInvitationCreate
+) -> BulkInvitationResult:
+    """The synchronous bulk invite: kept one release for the previous website (use bulk-jobs)."""
+    return await _invite_rows(db, actor, assessment_id, data)
+
+
+BULK_JOB = "bulk_invitations"
+
+
+def _batch_out(row: InvitationBatch) -> InvitationBatchOut:
+    return InvitationBatchOut(
+        batch_id=row.id,
+        assessment_id=row.assessment_id,
+        status=row.status,
+        total=row.total,
+        sent=row.sent,
+        skipped=row.skipped,
+        rows=[BulkInvitationRow.model_validate(r) for r in row.rows],
+        error=row.error,
+        created_at=row.created_at,
+        finished_at=row.finished_at,
+    )
+
+
+async def queue_invitations(
+    db: AsyncSession, actor: Membership, assessment_id: int, data: BulkInvitationCreate
+) -> InvitationBatchOut:
+    """Checks the assessment can be invited to now, then leaves the sending to the job queue."""
+    organisation_id = await _check(db, actor)
+    await _target(db, organisation_id, assessment_id, data.expires_in_days)
+    row = InvitationBatch(
+        organisation_id=organisation_id,
+        assessment_id=assessment_id,
+        created_by=actor.learner_id,
+        request=data.model_dump(mode="json"),
+        total=len(data.invitations),
+        rows=[],
+    )
+    db.add(row)
+    await db.flush()
+    await enqueue(db, BULK_JOB, {"batch_id": row.id}, dedupe_key=f"{BULK_JOB}:{row.id}")
+    await db.refresh(row)
+    logger.info("invitation_batch_queued", batch_id=row.id, total=row.total)
+    return _batch_out(row)
+
+
+@job(BULK_JOB)
+async def send_batch(db: AsyncSession, payload: dict) -> None:
+    """Runs in one transaction with the job: a retry starts again and skips anyone invited."""
+    row = await db.get(InvitationBatch, int(payload["batch_id"]), with_for_update=True)
+    if row is None or row.status != "queued":
+        return
+    actor = await db.scalar(
+        select(OrganisationMember).where(
+            OrganisationMember.organisation_id == row.organisation_id,
+            OrganisationMember.learner_id == row.created_by,
+        )
+    )
+    try:
+        if actor is None:
+            raise ForbiddenError("The person who asked is no longer in the organisation")
+        result = await _invite_rows(
+            db, actor, row.assessment_id, BulkInvitationCreate.model_validate(row.request)
+        )
+    except AppError as exc:  # the assessment closed, or the sender left: nothing to retry
+        row.status, row.error = "failed", str(exc)
+    else:
+        row.status = "done"
+        row.sent, row.skipped = result.sent, result.skipped
+        row.rows = [r.model_dump(mode="json") for r in result.rows]
+    row.finished_at = _now()
+    await db.flush()
+
+
+async def get_batch(
+    db: AsyncSession, actor: Membership, assessment_id: int, batch_id: int
+) -> InvitationBatchOut:
+    organisation_id = await _check(db, actor)
+    row = await db.get(InvitationBatch, batch_id)
+    if row is None or row.organisation_id != organisation_id or row.assessment_id != assessment_id:
+        raise NotFoundError(f"Invitation batch {batch_id} not found")
+    return _batch_out(row)
+
+
+CANDIDATES_SCANNED = 5000  # the newest invitations a candidate search looks through
+CANDIDATE_SORTS: dict[str, Callable[[CandidateInvitation], Any]] = {
+    "newest": lambda c: -c.invited_at.timestamp(),
+    "oldest": lambda c: c.invited_at.timestamp(),
+    "name": lambda c: c.full_name.lower(),
+    "score": lambda c: -(c.score if c.score is not None else -1),
+}
+
+
+async def candidate_invitations(
+    db: AsyncSession,
+    actor: Membership,
+    *,
+    q: str | None,
+    stage: InvitationStage | None,
+    assessment_id: int | None,
+    sort: CandidateSort,
+    limit: int,
+    offset: int,
+) -> Page[CandidateInvitation]:
+    """Everyone this organisation invited to an assessment, newest first; only its own."""
+    organisation_id = await _check(db, actor)
+    where = [Invitation.organisation_id == organisation_id, Invitation.assessment_id.is_not(None)]
+    if assessment_id is not None:
+        where.append(Invitation.assessment_id == assessment_id)
+    if q and q.strip():
+        like = f"%{q.strip().lower()}%"
+        where.append(
+            or_(
+                func.lower(Invitation.email).like(like), func.lower(Invitation.full_name).like(like)
+            )
+        )
+    rows = list(
+        await db.scalars(
+            select(Invitation)
+            .where(*where)
+            .order_by(Invitation.sent_at.desc(), Invitation.id.desc())
+            .limit(CANDIDATES_SCANNED)
+        )
+    )
+    stages = await stages_of(db, rows)
+    if stage is not None:
+        rows = [r for r in rows if stages[r.id] == stage]
+    facts = await org_results.attempt_facts(db, {r.id for r in rows})
+    notices = await notifications.latest_by_invitation(db, {r.id for r in rows})
+    facts_by_version = await builder.version_facts(
+        db, {r.assessment_version_id for r in rows if r.assessment_version_id is not None}
+    )
+    names = {vid: fact[0].name for vid, fact in facts_by_version.items()}
+    out = []
+    for r in rows:
+        f = facts.get(r.id)
+        out.append(
+            CandidateInvitation(
+                invitation_id=r.id,
+                assessment_id=r.assessment_id or 0,
+                assessment_name=names.get(r.assessment_version_id or 0, ""),
+                full_name=r.full_name,
+                email=r.email,
+                invited_at=r.sent_at,
+                accepted_at=r.accepted_at,
+                expires_at=r.expires_at,
+                stage=stages[r.id],
+                attempt_id=f.attempt_id if f else None,
+                started_at=f.started_at if f else None,
+                submitted_at=f.submitted_at if f else None,
+                duration_seconds=f.duration_seconds if f else None,
+                score=f.score if f else None,
+                assessed_level=f.assessed_level if f else None,
+                integrity_status=f.integrity_status if f else None,
+                result_available=f.result_available if f else False,
+                last_notice=notices.get(r.id),
+            )
+        )
+    out.sort(key=CANDIDATE_SORTS[sort])
+    return Page[CandidateInvitation](
+        items=out[offset : offset + limit], total=len(out), limit=limit, offset=offset
+    )
 
 
 async def list_invitations(

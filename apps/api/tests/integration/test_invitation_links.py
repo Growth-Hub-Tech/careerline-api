@@ -46,8 +46,10 @@ async def test_the_link_shows_who_invited_them(client, recruiter, learner, skill
             "consents_required",
             "monitoring",
             "accommodation",
+            "has_account",
         )
     }
+    assert added["has_account"] is True  # ada signs in rather than signing up
     assert added["email"] == "ada@example.com" and added["assessment"] is None
     assert added["monitoring"] is None and added["accommodation"] is None
     assert added["organisation"]["name"] == "Acme Recruiting"

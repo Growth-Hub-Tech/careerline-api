@@ -1022,7 +1022,11 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * Change Deadline
+     * @description Sets a new deadline (the link stays the same) and notifies the invitee in the app. 409 invitation_closed once the attempt is submitted, or the invitation was revoked or disqualified; 409 for a deadline in the past.
+     */
+    patch: operations['change_deadline_api_v1_invitations__invitation_id__patch'];
     trace?: never;
   };
   '/api/v1/invitations/{invitation_id}/accommodation': {
@@ -1047,6 +1051,26 @@ export interface paths {
      * @description Grants (with granted_overrides: camera_waived, fullscreen_waived, extra_minutes) or declines the request. Applies when the candidate starts; 409 once they have started.
      */
     patch: operations['decide_accommodation_api_v1_invitations__invitation_id__accommodation_patch'];
+    trace?: never;
+  };
+  '/api/v1/invitations/{invitation_id}/remind': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remind
+     * @description An in-app reminder to the invitee; the link and deadline stay. 409 invitation_closed once submitted, revoked, disqualified or expired.
+     */
+    post: operations['remind_api_v1_invitations__invitation_id__remind_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/api/v1/invitations/{invitation_id}/resend': {
@@ -1180,6 +1204,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Notifications
+     * @description The newest 50 notices to your email, newest first. Fetching them marks them delivered.
+     */
+    get: operations['list_notifications_api_v1_notifications_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications/{notification_id}/seen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mark Seen
+     * @description Marks one notice seen. 404: not yours.
+     */
+    post: operations['mark_seen_api_v1_notifications__notification_id__seen_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/organisations/me': {
     parameters: {
       query?: never;
@@ -1282,6 +1346,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitation-batches/{batch_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Invitation Batch */
+    get: operations['get_invitation_batch_api_v1_organisations__organisation_id__assessments__assessment_id__invitation_batches__batch_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitations': {
     parameters: {
       query?: never;
@@ -1317,6 +1398,26 @@ export interface paths {
      * @description Up to 500 people at once. Each row is sent or skipped (repeated or already invited); the sent rows carry their invite_url.
      */
     post: operations['invite_many_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_bulk_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitations/bulk-jobs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Queue Invitations
+     * @description Up to 500 people, sent by the job queue: follow it at GET .../invitation-batches/{batch_id}. Repeated or already-invited emails are skipped, so a retry invites nobody twice. 409 not_published, or the deadline has passed.
+     */
+    post: operations['queue_invitations_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_bulk_jobs_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1739,6 +1840,26 @@ export interface paths {
      * @description Owners and admins. 409: already started.
      */
     post: operations['start_draft_audit_api_v1_organisations__organisation_id__audits__audit_id__start_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/candidate-invitations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Candidate Invitations
+     * @description Everyone this organisation invited to an assessment (never another's), one row per invitation: stage, times, score, assessed level, monitoring flag and last notice. q searches name and email; stage, assessment_id and sort narrow it. Looks through the newest 5000 invitations.
+     */
+    get: operations['list_candidate_invitations_api_v1_organisations__organisation_id__candidate_invitations_get'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3797,6 +3918,18 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[InvitationBatchOut] */
+    ApiResponse_InvitationBatchOut_: {
+      data?: components['schemas']['InvitationBatchOut'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[InvitationPublic] */
     ApiResponse_InvitationPublic_: {
       data?: components['schemas']['InvitationPublic'] | null;
@@ -3836,6 +3969,18 @@ export interface components {
     /** ApiResponse[MonitoringNotice] */
     ApiResponse_MonitoringNotice_: {
       data?: components['schemas']['MonitoringNotice'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[NotificationOut] */
+    ApiResponse_NotificationOut_: {
+      data?: components['schemas']['NotificationOut'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -3932,6 +4077,18 @@ export interface components {
     /** ApiResponse[Page[BankQuestionRow]] */
     ApiResponse_Page_BankQuestionRow__: {
       data?: components['schemas']['Page_BankQuestionRow_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Page[CandidateInvitation]] */
+    ApiResponse_Page_CandidateInvitation__: {
+      data?: components['schemas']['Page_CandidateInvitation_'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -4381,6 +4538,19 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[list[NotificationOut]] */
+    ApiResponse_list_NotificationOut__: {
+      /** Data */
+      data?: components['schemas']['NotificationOut'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[list[Plan]] */
     ApiResponse_list_Plan__: {
       /** Data */
@@ -4629,6 +4799,11 @@ export interface components {
         | 'structured'
         | 'code'
       )[];
+      /**
+       * Reminder Days Before Deadline
+       * @description In-app reminders this many days before an invitation's deadline (none: no reminders); only a window that opens after the invitation was sent reminds
+       */
+      reminder_days_before_deadline?: number[];
       /** Skill Ids */
       skill_ids: number[];
       /**
@@ -5380,6 +5555,67 @@ export interface components {
       role_id?: number | null;
     };
     /**
+     * CandidateInvitation
+     * @description One person an organisation invited to an assessment, with how far they got.
+     */
+    CandidateInvitation: {
+      /** Accepted At */
+      accepted_at: string | null;
+      /** Assessed Level */
+      assessed_level: ('BEGINNER' | 'JUNIOR' | 'MID' | 'ADVANCED') | null;
+      /** Assessment Id */
+      assessment_id: number;
+      /** Assessment Name */
+      assessment_name: string;
+      /** Attempt Id */
+      attempt_id: number | null;
+      /** Duration Seconds */
+      duration_seconds: number | null;
+      /** Email */
+      email: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Integrity Status
+       * @description Monitoring flags (evidence for review, not proof)
+       */
+      integrity_status: ('clear' | 'warned' | 'flagged' | 'disqualified') | null;
+      /** Invitation Id */
+      invitation_id: number;
+      /**
+       * Invited At
+       * Format: date-time
+       */
+      invited_at: string;
+      last_notice: components['schemas']['NoticeSummary'] | null;
+      /** Result Available */
+      result_available: boolean;
+      /** Score */
+      score: number | null;
+      /**
+       * Stage
+       * @enum {string}
+       */
+      stage:
+        | 'invited'
+        | 'accepted'
+        | 'in_progress'
+        | 'submitted'
+        | 'completed'
+        | 'expired'
+        | 'revoked'
+        | 'disqualified';
+      /** Started At */
+      started_at: string | null;
+      /** Submitted At */
+      submitted_at: string | null;
+    };
+    /**
      * CandidateReport
      * @description The scored report a recruiter gets once the candidate has finished (PRD 6.3).
      */
@@ -6126,6 +6362,8 @@ export interface components {
        * @enum {string}
        */
       kind: 'candidate' | 'team_member';
+      /** @description The newest in-app notice about it, and how far it got */
+      last_notice?: components['schemas']['NoticeSummary'] | null;
       /**
        * Opened At
        * @description When the link was first opened
@@ -6146,6 +6384,22 @@ export interface components {
        */
       sent_at: string;
       /**
+       * Stage
+       * @description submitted: handed in, not scored yet; completed: scored; disqualified: by a reviewer of the monitoring events
+       */
+      stage?:
+        | (
+            | 'invited'
+            | 'accepted'
+            | 'in_progress'
+            | 'submitted'
+            | 'completed'
+            | 'expired'
+            | 'revoked'
+            | 'disqualified'
+          )
+        | null;
+      /**
        * Status
        * @enum {string}
        */
@@ -6164,6 +6418,38 @@ export interface components {
     InvitationAccept: {
       /** Consents */
       consents?: components['schemas']['ConsentGiven'][];
+    };
+    /**
+     * InvitationBatchOut
+     * @description A bulk invitation the job queue sends: queued, then done (or failed, with why).
+     */
+    InvitationBatchOut: {
+      /** Assessment Id */
+      assessment_id: number;
+      /** Batch Id */
+      batch_id: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Error */
+      error: string | null;
+      /** Finished At */
+      finished_at: string | null;
+      /** Rows */
+      rows: components['schemas']['BulkInvitationRow'][];
+      /** Sent */
+      sent: number;
+      /** Skipped */
+      skipped: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'queued' | 'done' | 'failed';
+      /** Total */
+      total: number;
     };
     /** InvitationCreate */
     InvitationCreate: {
@@ -6193,6 +6479,15 @@ export interface components {
       organisation_id?: number | null;
       /** Test Id */
       test_id: number;
+    };
+    /** InvitationDeadline */
+    InvitationDeadline: {
+      /**
+       * Expires At
+       * Format: date-time
+       * @description The new deadline, in the future
+       */
+      expires_at: string;
     };
     /**
      * InvitationPublic
@@ -6229,6 +6524,11 @@ export interface components {
       expires_at: string;
       /** Full Name */
       full_name: string;
+      /**
+       * Has Account
+       * @description Opened by link: whether the invited email has an account (sign in) or not (sign up from this link with that email)
+       */
+      has_account?: boolean | null;
       /** Invited By */
       invited_by: string;
       /** Message */
@@ -6393,6 +6693,61 @@ export interface components {
        * @default true
        */
       track_visibility: boolean;
+    };
+    /**
+     * NoticeSummary
+     * @description An invitation's newest notice and how far it got.
+     */
+    NoticeSummary: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Delivered At */
+      delivered_at: string | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'invitation' | 'reminder' | 'deadline_changed' | 'revoked' | 'result_ready';
+      /** Opened At */
+      opened_at: string | null;
+      /** Seen At */
+      seen_at: string | null;
+    };
+    /** NotificationOut */
+    NotificationOut: {
+      /** Body */
+      body: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Delivered At
+       * @description When the person's app first fetched it
+       */
+      delivered_at: string | null;
+      /** Invitation Id */
+      invitation_id: number | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'invitation' | 'reminder' | 'deadline_changed' | 'revoked' | 'result_ready';
+      /** Notification Id */
+      notification_id: number;
+      /**
+       * Opened At
+       * @description When they opened the invitation link
+       */
+      opened_at: string | null;
+      /** Seen At */
+      seen_at: string | null;
+      /** Title */
+      title: string;
     };
     /** OrgAssessmentDetail */
     OrgAssessmentDetail: {
@@ -6597,6 +6952,17 @@ export interface components {
     Page_BankQuestionRow_: {
       /** Items */
       items: components['schemas']['BankQuestionRow'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[CandidateInvitation] */
+    Page_CandidateInvitation_: {
+      /** Items */
+      items: components['schemas']['CandidateInvitation'][];
       /** Limit */
       limit: number;
       /** Offset */
@@ -7112,6 +7478,11 @@ export interface components {
       email: string;
       /** Full Name */
       full_name: string;
+      /**
+       * Invitation Token
+       * @description Signing up from an invitation link: the email must be the invited one (422 invitation_email_mismatch); 404 for an unknown link.
+       */
+      invitation_token?: string | null;
       /** @description Required for (and only for) an organisation account */
       organisation?: components['schemas']['OrganisationProfile'] | null;
       /** Password */
@@ -11052,6 +11423,77 @@ export interface operations {
       };
     };
   };
+  change_deadline_api_v1_invitations__invitation_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvitationDeadline'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invitation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_accommodation_api_v1_invitations__invitation_id__accommodation_get: {
     parameters: {
       query?: never;
@@ -11132,6 +11574,73 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiResponse_Accommodation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  remind_api_v1_invitations__invitation_id__remind_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invitation_'];
         };
       };
       /** @description Not logged in: missing, invalid or expired token */
@@ -11495,6 +12004,84 @@ export interface operations {
       };
       /** @description Not allowed: e.g. this belongs to another person */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_notifications_api_v1_notifications_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_NotificationOut__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  mark_seen_api_v1_notifications__notification_id__seen_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        notification_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_NotificationOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
         headers: {
           [name: string]: unknown;
         };
@@ -11937,6 +12524,66 @@ export interface operations {
       };
     };
   };
+  get_invitation_batch_api_v1_organisations__organisation_id__assessments__assessment_id__invitation_batches__batch_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        batch_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_InvitationBatchOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   list_invitations_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_get: {
     parameters: {
       query?: {
@@ -12095,6 +12742,78 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiResponse_BulkInvitationResult_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  queue_invitations_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_bulk_jobs_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BulkInvitationCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_InvitationBatchOut_'];
         };
       };
       /** @description Not logged in: missing, invalid or expired token */
@@ -13750,6 +14469,73 @@ export interface operations {
       };
       /** @description Conflict: e.g. this attempt was already submitted */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_candidate_invitations_api_v1_organisations__organisation_id__candidate_invitations_get: {
+    parameters: {
+      query?: {
+        q?: string | null;
+        stage?:
+          | (
+              | 'invited'
+              | 'accepted'
+              | 'in_progress'
+              | 'submitted'
+              | 'completed'
+              | 'expired'
+              | 'revoked'
+              | 'disqualified'
+            )
+          | null;
+        assessment_id?: number | null;
+        sort?: 'newest' | 'oldest' | 'name' | 'score';
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_CandidateInvitation__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
         headers: {
           [name: string]: unknown;
         };

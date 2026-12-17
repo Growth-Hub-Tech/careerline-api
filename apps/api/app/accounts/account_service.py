@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.accounts import referrals
 from app.accounts.session_service import revoke_all_sessions, start_session
 from app.core import rate_limit
-from app.core.exceptions import BadRequestError, UnauthorizedError
+from app.core.exceptions import AppError, BadRequestError, UnauthorizedError
 from app.core.logging import get_logger
 from app.core.security import (
     burn_password_check,
@@ -18,6 +18,7 @@ from app.core.security import (
 )
 from app.models.models import Learner, LearnerStatus
 from app.organisations import profile as organisation_profile
+from app.organisations import recruiting
 from app.schemas.auth import RegisterRequest
 from app.schemas.common import PASSWORD_MAX_LENGTH
 
@@ -34,6 +35,11 @@ SIGNUPS_PER_IP_PER_HOUR = 20
 
 INVALID_LOGIN = "Invalid email or password"
 INVALID_RESET = "That email and PIN don't match an account"
+
+
+class InvitationEmailMismatchError(AppError):
+    status_code = 422
+    code = "invitation_email_mismatch"
 
 
 class EmailTakenError(BadRequestError):
@@ -106,6 +112,10 @@ async def register(
                 result, "Too many sign-ups from this network. Try again later."
             )
     email = normalise_email(str(data.email))
+    if data.invitation_token is not None:
+        invited = await recruiting.invited_email(db, data.invitation_token)
+        if normalise_email(invited) != email:
+            raise InvitationEmailMismatchError("Sign up with the email this invitation was sent to")
     if await find_learner_by_email(db, email) is not None:
         # Sign-up is the one place that has to say so: it signs the new account in straight away
         raise EmailTakenError("An account with this email already exists")
