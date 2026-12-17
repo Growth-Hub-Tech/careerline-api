@@ -73,6 +73,7 @@ export const PAGE_ACCESS: Readonly<Record<string, readonly UserType[]>> = {
   '/users': ORGANIZATIONS,
   '/assessments': ORGANISATION_USER_TYPES,
   '/assessments/new': ORGANISATION_USER_TYPES,
+  '/assessments/candidates': ORGANISATION_USER_TYPES,
   '/assessments/:assessmentId': ORGANISATION_USER_TYPES,
   '/assessments/:assessmentId/results/:attemptId': ORGANISATION_USER_TYPES,
 };

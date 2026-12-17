@@ -6,6 +6,7 @@ import { AppShell } from '../../components/AppShell';
 import { NAV_BY_TYPE } from '../../components/AppShell/navigation';
 import { featureQueries } from '../../lib/api/queries';
 import { USER_TYPE_LABELS, useCurrentUser, useSignOut } from '../../lib/user';
+import { NotificationsBell } from '../../components/NotificationsBell';
 
 export const AppLayout = () => {
   const { name, userType } = useCurrentUser();
@@ -21,6 +22,7 @@ export const AppLayout = () => {
       user={{ name, role: USER_TYPE_LABELS[userType] }}
       navigation={{ ...navigation, main: shown }}
       onSignOut={signOut}
+      notifications={<NotificationsBell />}
     >
       <Suspense fallback={<PageLoader title="Loading" className="flex-1" />}>
         <Outlet />

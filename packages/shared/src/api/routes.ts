@@ -111,6 +111,8 @@ export const API_ROUTES = {
     received: '/invitations/received',
     revoke: (invitationId: number) => `/invitations/${invitationId}/revoke`,
     resend: (invitationId: number) => `/invitations/${invitationId}/resend`,
+    detail: (invitationId: number) => `/invitations/${invitationId}`,
+    remind: (invitationId: number) => `/invitations/${invitationId}/remind`,
     byToken: (token: string) => `/invitations/token/${segment(token)}`,
     accept: (token: string) => `/invitations/token/${segment(token)}/accept`,
     requestAccommodation: (token: string) => `/invitations/token/${segment(token)}/accommodation`,
@@ -163,6 +165,11 @@ export const API_ROUTES = {
       `/organisations/${oid}/assessments/${aid}/invitations`,
     bulkInvitations: (oid: number, aid: number) =>
       `/organisations/${oid}/assessments/${aid}/invitations/bulk`,
+    bulkJobs: (oid: number, aid: number) =>
+      `/organisations/${oid}/assessments/${aid}/invitations/bulk-jobs`,
+    batch: (oid: number, aid: number, batchId: number) =>
+      `/organisations/${oid}/assessments/${aid}/invitation-batches/${batchId}`,
+    candidates: (oid: number) => `/organisations/${oid}/candidate-invitations`,
     results: (oid: number, aid: number) => `/organisations/${oid}/assessments/${aid}/results`,
     resultsCsv: (oid: number, aid: number) =>
       `/organisations/${oid}/assessments/${aid}/results.csv`,
@@ -178,6 +185,10 @@ export const API_ROUTES = {
     answers: (attemptId: number) => `/assessment-attempts/${attemptId}/answers`,
     submit: (attemptId: number) => `/assessment-attempts/${attemptId}/submit`,
     integrityEvents: (attemptId: number) => `/assessment-attempts/${attemptId}/integrity-events`,
+  },
+  notifications: {
+    list: '/notifications',
+    seen: (notificationId: number) => `/notifications/${notificationId}/seen`,
   },
   roles: {
     list: '/roles',

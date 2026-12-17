@@ -36,10 +36,16 @@ export const queryKeys = {
       ['organisation', 'assessments', assessmentId, 'result', attemptId] as const,
     accommodation: (invitationId: number) =>
       ['organisation', 'invitations', invitationId, 'accommodation'] as const,
+    invitationBatch: (assessmentId: number, batchId: number) =>
+      ['organisation', 'assessments', assessmentId, 'batches', batchId] as const,
+    // under assessments, so any invitation change refreshes it
+    candidateInvitations: (filters: object) =>
+      ['organisation', 'assessments', 'candidate-invitations', filters] as const,
   },
 
   assessmentAttempt: (attemptId: number) => ['assessment-attempts', attemptId] as const,
   resultSharing: (resultId: number) => ['results', resultId, 'sharing'] as const,
+  notifications: ['notifications'] as const,
   verifiedResult: (resultNumber: string) => ['verify', resultNumber] as const,
 
   roles: {

@@ -17,7 +17,12 @@ const NAV_LINKS: readonly [string, string][] = [
 const setup = (address = '/dashboard') =>
   render(
     <MemoryRouter initialEntries={[address]}>
-      <AppShell user={USER} navigation={NAV_BY_TYPE.beginner} onSignOut={vi.fn()}>
+      <AppShell
+        user={USER}
+        navigation={NAV_BY_TYPE.beginner}
+        onSignOut={vi.fn()}
+        notifications={<button type="button">Notifications</button>}
+      >
         <p>Page content</p>
       </AppShell>
     </MemoryRouter>,

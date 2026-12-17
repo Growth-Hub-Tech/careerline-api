@@ -161,42 +161,50 @@ const Welcome = ({ invitation }: { invitation: InvitationPublic }) => {
           or your answers.
         </p>
 
-        <div className="grid gap-8 md:grid-cols-2 md:gap-16">
-          <section className="flex flex-col justify-between gap-8 rounded-sm border border-slate-200 p-5 shadow-[0_2px_6px_rgba(32,37,49,0.06)]">
-            <div className="flex flex-col gap-3">
-              <h2 className="text-[26px] font-semibold text-slate-700 sm:text-[32px]">
-                For New Candidate
-              </h2>
-              <p className="text-[16px] text-slate-600">
-                Create your account with the email address this invitation was sent to
-                {invitation.email ? ` (${invitation.email})` : ''}. Your test then waits for you in
-                Tasks.
-              </p>
-            </div>
-            <Link
-              to={
-                invitation.email
-                  ? `${AUTH_PATHS.signUp}?email=${encodeURIComponent(invitation.email)}`
-                  : AUTH_PATHS.signUp
-              }
-              state={{ from: location }}
-              className={AMBER_BUTTON}
-            >
-              Create Account and Continue
-            </Link>
-          </section>
-
-          <section className="flex flex-col justify-between gap-8 rounded-sm border border-slate-200 p-5 shadow-[0_2px_6px_rgba(32,37,49,0.06)]">
-            <div className="flex flex-col gap-3">
-              <h2 className="text-[26px] font-semibold text-slate-700 sm:text-[32px]">
-                For Existing Account
-              </h2>
-              <p className="text-[20px] text-slate-500 sm:text-[24px]">Already have an account?</p>
-            </div>
-            <Link to={AUTH_PATHS.signIn} state={{ from: location }} className={OUTLINE_BUTTON}>
-              Sign in to Continue
-            </Link>
-          </section>
+        {/* has_account tells which one applies; unknown (an older API): both */}
+        <div
+          className={`grid gap-8 md:gap-16 ${invitation.has_account == null ? 'md:grid-cols-2' : 'mx-auto w-full max-w-[560px]'}`}
+        >
+          {invitation.has_account !== true && (
+            <section className="flex flex-col justify-between gap-8 rounded-sm border border-slate-200 p-5 shadow-[0_2px_6px_rgba(32,37,49,0.06)]">
+              <div className="flex flex-col gap-3">
+                <h2 className="text-[26px] font-semibold text-slate-700 sm:text-[32px]">
+                  For New Candidate
+                </h2>
+                <p className="text-[16px] text-slate-600">
+                  Create your account with the email address this invitation was sent to
+                  {invitation.email ? ` (${invitation.email})` : ''}. Your test then waits for you
+                  in Tasks.
+                </p>
+              </div>
+              <Link
+                to={
+                  invitation.email
+                    ? `${AUTH_PATHS.signUp}?email=${encodeURIComponent(invitation.email)}&invitation=${encodeURIComponent(invitation.token)}`
+                    : AUTH_PATHS.signUp
+                }
+                state={{ from: location }}
+                className={AMBER_BUTTON}
+              >
+                Create Account and Continue
+              </Link>
+            </section>
+          )}
+          {invitation.has_account !== false && (
+            <section className="flex flex-col justify-between gap-8 rounded-sm border border-slate-200 p-5 shadow-[0_2px_6px_rgba(32,37,49,0.06)]">
+              <div className="flex flex-col gap-3">
+                <h2 className="text-[26px] font-semibold text-slate-700 sm:text-[32px]">
+                  For Existing Account
+                </h2>
+                <p className="text-[20px] text-slate-500 sm:text-[24px]">
+                  Already have an account?
+                </p>
+              </div>
+              <Link to={AUTH_PATHS.signIn} state={{ from: location }} className={OUTLINE_BUTTON}>
+                Sign in to Continue
+              </Link>
+            </section>
+          )}
         </div>
       </div>
     </Page>

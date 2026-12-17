@@ -40,6 +40,9 @@ const AssessmentNew = lazy(() =>
 const AssessmentDetail = lazy(() =>
   import('./pages/AssessmentDetail').then((page) => ({ default: page.AssessmentDetail })),
 );
+const AssessmentCandidates = lazy(() =>
+  import('./pages/AssessmentCandidates').then((page) => ({ default: page.AssessmentCandidates })),
+);
 const AssessmentResult = lazy(() =>
   import('./pages/AssessmentResult').then((page) => ({ default: page.AssessmentResult })),
 );
@@ -68,6 +71,7 @@ export const organisationRoutes: RouteObject[] = [
   guard(accessFor('/assessments'), [
     { path: '/assessments', element: <Assessments /> },
     { path: '/assessments/new', element: <AssessmentNew /> },
+    { path: '/assessments/candidates', element: <AssessmentCandidates /> },
     { path: '/assessments/:assessmentId', element: <AssessmentDetail /> },
     { path: '/assessments/:assessmentId/results/:attemptId', element: <AssessmentResult /> },
   ]),

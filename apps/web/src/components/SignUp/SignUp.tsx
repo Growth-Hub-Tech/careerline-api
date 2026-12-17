@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LuBuilding2, LuUser } from 'react-icons/lu';
 import { rememberPendingEmail, type AccountType } from '../../lib/user';
 import { signUpSchema, type SignUpValues } from '@careerline/validation';
@@ -25,6 +25,9 @@ export const SignUp = () => {
   const [params] = useSearchParams();
   const referralCode = params.get('ref')?.trim() || undefined;
   const invitedEmail = params.get('email')?.trim() || undefined;
+  const invitationToken = (invitedEmail && params.get('invitation')?.trim()) || undefined;
+  // back to the invitation once signed up
+  const location = useLocation();
   const accountType: AccountType =
     !invitedEmail && params.get('account') === 'organisation' ? 'organisation' : 'individual';
 
@@ -38,8 +41,12 @@ export const SignUp = () => {
   });
 
   const submit = handleSubmit((values) => {
-    rememberPendingEmail(values.email, { accountType: values.accountType, referralCode });
-    navigate(AUTH_PATHS.completeProfile);
+    rememberPendingEmail(values.email, {
+      accountType: values.accountType,
+      referralCode,
+      invitationToken,
+    });
+    navigate(AUTH_PATHS.completeProfile, { state: location.state });
   });
 
   return (

@@ -22,7 +22,7 @@ type Values = CompleteProfileValues & { organisation?: OrganisationProfileValues
 
 export const CompleteProfile = () => {
   const [email] = useState(() => readPendingEmail() ?? '');
-  const [{ accountType, referralCode }] = useState(readPendingSignUp);
+  const [{ accountType, referralCode, invitationToken }] = useState(readPendingSignUp);
   const forOrganisation = accountType === 'organisation';
   const registerAccount = useRegister();
   const [formError, setFormError] = useState<string>();
@@ -57,6 +57,7 @@ export const CompleteProfile = () => {
         password,
         organisation: organisation ? toOrganisationProfile(organisation) : undefined,
         referralCode,
+        invitationToken,
       });
       // Now signed in, RedirectSignedIn sends them on: an organisation's owner to the dashboard
       // (their role is their type), anyone else to Get started

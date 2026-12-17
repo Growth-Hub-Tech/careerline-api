@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Alert } from '@careerline/ui/Alert';
 import { Button } from '@careerline/ui/Button';
+import { Dialog } from '@careerline/ui/Dialog';
 import { QueryState } from '@careerline/ui/PageState';
 import { Section } from '@careerline/ui/Section';
 import { Select } from '@careerline/ui/Select';
@@ -13,17 +14,20 @@ import { Table, type TableColumn } from '@careerline/ui/Table';
 import { TextField } from '@careerline/ui/TextField';
 import { Textarea } from '@careerline/ui/Textarea';
 import { describeError, formatDate } from '@careerline/shared';
-import type { BulkInvitationResult, Invitation, OrgAssessmentDetail } from '@careerline/shared';
+import type { Invitation, NoticeSummary, OrgAssessmentDetail } from '@careerline/shared';
 import { parseInvitees } from '@careerline/validation';
 import {
   assessmentQueries,
-  useBulkInvite,
+  batchQueries,
+  useChangeDeadline,
   useInviteToAssessment,
+  useQueueInvitations,
+  useRemindInvitation,
   useResendInvitation,
   useRevokeAssessmentInvitation,
 } from '../../api/assessments';
 import { ASSESSMENTS_MANAGE } from '../../lib/assessments';
-import { INVITATION_STATUS } from '../../lib/invitations';
+import { INVITATION_STAGE, INVITATION_STATUS, OPEN_STAGES } from '../../lib/invitations';
 import { useOrganisationCan } from '../../lib/permissions';
 import { AccommodationDialog } from './AccommodationDialog';
 
@@ -114,25 +118,61 @@ const InviteOne = ({ assessmentId }: { readonly assessmentId: number }) => {
   );
 };
 
+// The rows sent and skipped, once the queue has sent them
+const BatchProgress = ({ assessmentId, batchId }: { assessmentId: number; batchId: number }) => {
+  const batch = useQuery(batchQueries.batch(assessmentId, batchId));
+  const data = batch.data;
+  if (batch.isError) return <Alert variant="error">{describeError(batch.error)}</Alert>;
+  if (!data || data.status === 'queued') {
+    return (
+      <Alert variant="info">
+        Sending {data?.total ?? ''} invitations. This page updates when they are ready.
+      </Alert>
+    );
+  }
+  if (data.status === 'failed') {
+    return <Alert variant="error">The invitations were not sent: {data.error}</Alert>;
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <Alert variant={data.skipped > 0 ? 'warning' : 'success'}>
+        {data.sent} invitations created, {data.skipped} skipped. Each person sees theirs in the app;
+        copy a link below to share it another way.
+      </Alert>
+      <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto text-[14px]">
+        {data.rows.map((row) => (
+          <li key={row.row} className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{row.email}</span>
+            {row.invite_url ? (
+              <CopyLink url={row.invite_url} />
+            ) : (
+              <span className="text-slate-600">Skipped: {row.reason}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 const InviteMany = ({ assessmentId }: { readonly assessmentId: number }) => {
-  const bulk = useBulkInvite(assessmentId);
+  const queue = useQueueInvitations(assessmentId);
   const [text, setText] = useState('');
   const [invalid, setInvalid] = useState<number[]>([]);
-  const [result, setResult] = useState<BulkInvitationResult>();
+  const [batchId, setBatchId] = useState<number>();
 
   const send = () => {
     const parsed = parseInvitees(text);
     setInvalid(parsed.invalid);
-    setResult(undefined);
     if (parsed.invalid.length > 0 || parsed.rows.length === 0) return;
-    bulk.mutate(
+    queue.mutate(
       {
         invitations: parsed.rows.map((row) => ({ email: row.email, full_name: row.fullName })),
         expires_in_days: BULK_EXPIRY_DAYS,
       },
       {
-        onSuccess: (answer) => {
-          setResult(answer);
+        onSuccess: (batch) => {
+          setBatchId(batch.batch_id);
           setText('');
         },
       },
@@ -149,31 +189,53 @@ const InviteMany = ({ assessmentId }: { readonly assessmentId: number }) => {
         onChange={(event) => setText(event.target.value)}
         error={invalid.length > 0 ? `No valid email on line ${invalid.join(', ')}` : undefined}
       />
-      {bulk.error && <Alert variant="error">{describeError(bulk.error)}</Alert>}
-      <Button className="w-fit" disabled={!text.trim()} isLoading={bulk.isPending} onClick={send}>
+      {queue.error && <Alert variant="error">{describeError(queue.error)}</Alert>}
+      <Button className="w-fit" disabled={!text.trim()} isLoading={queue.isPending} onClick={send}>
         Create invitations
       </Button>
-      {result && (
-        <div className="flex flex-col gap-3">
-          <Alert variant={result.skipped > 0 ? 'warning' : 'success'}>
-            {result.sent} invitations created, {result.skipped} skipped. Copy each link below to
-            share it.
-          </Alert>
-          <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto text-[14px]">
-            {result.rows.map((row) => (
-              <li key={row.row} className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{row.email}</span>
-                {row.invite_url ? (
-                  <CopyLink url={row.invite_url} />
-                ) : (
-                  <span className="text-slate-600">Skipped: {row.reason}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {batchId !== undefined && <BatchProgress assessmentId={assessmentId} batchId={batchId} />}
     </div>
+  );
+};
+
+// A new deadline for one invitation (its link stays the same)
+const DeadlineDialog = ({
+  invitation,
+  open,
+  onClose,
+}: {
+  invitation: Invitation;
+  open: boolean;
+  onClose: () => void;
+}) => {
+  const change = useChangeDeadline();
+  const [value, setValue] = useState('');
+  return (
+    <Dialog open={open} onClose={onClose} title={`New deadline for ${invitation.full_name}`}>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          change.mutate(
+            { invitationId: invitation.invitation_id, expiresAt: new Date(value).toISOString() },
+            { onSuccess: onClose },
+          );
+        }}
+      >
+        <TextField
+          label="Closes at"
+          type="datetime-local"
+          required
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          hint={`Now ${formatDate(invitation.expires_at, { withTime: true })}. They are told in the app.`}
+        />
+        {change.isError && <Alert variant="error">{describeError(change.error)}</Alert>}
+        <Button type="submit" className="w-fit" disabled={!value} isLoading={change.isPending}>
+          Save the deadline
+        </Button>
+      </form>
+    </Dialog>
   );
 };
 
@@ -186,8 +248,11 @@ const InvitationActions = ({
 }) => {
   const resend = useResendInvitation();
   const revoke = useRevokeAssessmentInvitation();
+  const remind = useRemindInvitation();
   const [accommodationOpen, setAccommodationOpen] = useState(false);
-  const error = resend.error ?? revoke.error;
+  const [deadlineOpen, setDeadlineOpen] = useState(false);
+  const error = resend.error ?? revoke.error ?? remind.error;
+  const open = invitation.stage ? OPEN_STAGES.includes(invitation.stage) : false;
   return (
     <div className="flex flex-wrap items-center gap-1">
       {invitation.accommodation_status && (
@@ -206,6 +271,27 @@ const InvitationActions = ({
       )}
       {invitation.status === 'sent' && invitation.invite_url && (
         <CopyLink url={invitation.invite_url} />
+      )}
+      {open && invitation.stage !== 'in_progress' && (
+        <Button
+          variant="transparent"
+          isLoading={remind.isPending}
+          onClick={() => remind.mutate(invitation.invitation_id)}
+        >
+          Remind
+        </Button>
+      )}
+      {open && (
+        <>
+          <Button variant="transparent" onClick={() => setDeadlineOpen(true)}>
+            Deadline
+          </Button>
+          <DeadlineDialog
+            invitation={invitation}
+            open={deadlineOpen}
+            onClose={() => setDeadlineOpen(false)}
+          />
+        </>
       )}
       {OPEN.includes(invitation.status) && (
         <Button
@@ -230,6 +316,16 @@ const InvitationActions = ({
   );
 };
 
+// How far the newest in-app notice got (CareerLine sends no email)
+const noticeProgress = (notice: NoticeSummary) =>
+  notice.opened_at
+    ? `Link opened ${formatDate(notice.opened_at)}`
+    : notice.seen_at
+      ? `Notice seen ${formatDate(notice.seen_at)}`
+      : notice.delivered_at
+        ? `Notice delivered ${formatDate(notice.delivered_at)}`
+        : 'Notice not delivered yet';
+
 const ACCOMMODATION = {
   requested: 'Accommodation asked for',
   granted: 'Accommodation granted',
@@ -252,9 +348,18 @@ const columns = (canManage: boolean, assessmentId: number): TableColumn<Invitati
     header: 'Status',
     render: (row) => (
       <span className="flex flex-col items-start gap-1">
-        <StatusLabel status={INVITATION_STATUS[row.status].tone}>
-          {INVITATION_STATUS[row.status].label}
-        </StatusLabel>
+        {row.stage ? (
+          <StatusLabel status={INVITATION_STAGE[row.stage].tone}>
+            {INVITATION_STAGE[row.stage].label}
+          </StatusLabel>
+        ) : (
+          <StatusLabel status={INVITATION_STATUS[row.status].tone}>
+            {INVITATION_STATUS[row.status].label}
+          </StatusLabel>
+        )}
+        {row.last_notice && (
+          <span className="text-[13px] text-slate-600">{noticeProgress(row.last_notice)}</span>
+        )}
         {row.accommodation_status && (
           <span className="text-[13px] text-slate-600">
             {ACCOMMODATION[row.accommodation_status]}

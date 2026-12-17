@@ -50,11 +50,16 @@ export const Assessments = () => {
     <div className="flex w-full max-w-[1000px] flex-col gap-8 px-5 py-10 sm:px-20">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="page-title">Assessments</h1>
-        {canManage && (
-          <Link to="/assessments/new" className={PRIMARY_ACTION}>
-            New assessment
+        <div className="flex flex-wrap items-center gap-4">
+          <Link to="/assessments/candidates" className={LINK_CLASS}>
+            All candidates
           </Link>
-        )}
+          {canManage && (
+            <Link to="/assessments/new" className={PRIMARY_ACTION}>
+              New assessment
+            </Link>
+          )}
+        </div>
       </div>
       <Checkbox
         label="Show archived assessments"

@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../../../lib/api';
 import { queryKeys } from '../../../lib/api/queryKeys';
+import { POLL_INTERVAL } from '../../../lib/api/queryClient';
 import { API_ROUTES } from '@careerline/shared';
 import type {
   Accommodation,
@@ -11,12 +12,15 @@ import type {
   AssessmentSettings,
   AssessmentVersion,
   BulkInvitationCreate,
-  BulkInvitationResult,
+  CandidateInvitationPage,
   CandidateResultDetail,
   CandidateResultPage,
   IntegrityReport,
   IntegrityReviewIn,
   Invitation,
+  InvitationBatch,
+  InvitationDeadline,
+  InvitationStage,
   InvitationPage,
   OrgAssessmentCreate,
   OrgAssessmentDetail,
@@ -218,13 +222,73 @@ export const useInviteToAssessment = (assessmentId: number) => {
   });
 };
 
-export const useBulkInvite = (assessmentId: number) => {
+// Many people at once go through the job queue: follow the batch until it is done
+export const useQueueInvitations = (assessmentId: number) =>
+  useMutation({
+    mutationFn: async (data: BulkInvitationCreate) =>
+      apiPost<InvitationBatch>(R.bulkJobs(await organisationId(), assessmentId), data),
+  });
+
+export const batchQueries = {
+  batch: (assessmentId: number, batchId: number) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.invitationBatch(assessmentId, batchId),
+      queryFn: async ({ signal }) =>
+        apiGet<InvitationBatch>(R.batch(await organisationId(), assessmentId, batchId), {
+          signal,
+        }),
+      refetchInterval: (query) => (query.state.data?.status === 'queued' ? POLL_INTERVAL : false),
+    }),
+};
+
+export const useChangeDeadline = () => {
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: async (data: BulkInvitationCreate) =>
-      apiPost<BulkInvitationResult>(R.bulkInvitations(await organisationId(), assessmentId), data),
+    mutationFn: ({ invitationId, expiresAt }: { invitationId: number; expiresAt: string }) =>
+      apiPatch<Invitation>(API_ROUTES.invitations.detail(invitationId), {
+        expires_at: expiresAt,
+      } satisfies InvitationDeadline),
     onSuccess: refresh,
   });
+};
+
+export const useRemindInvitation = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (invitationId: number) =>
+      apiPost<Invitation>(API_ROUTES.invitations.remind(invitationId)),
+    onSuccess: refresh,
+  });
+};
+
+export interface CandidateFilters {
+  readonly q: string;
+  readonly stage: InvitationStage | '';
+  readonly assessmentId: number | null;
+  readonly sort: 'newest' | 'oldest' | 'name' | 'score';
+  readonly offset: number;
+}
+
+export const CANDIDATES_PAGE_SIZE = 50;
+
+export const candidateQueries = {
+  list: (filters: CandidateFilters) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.candidateInvitations(filters),
+      queryFn: async ({ signal }) =>
+        apiGet<CandidateInvitationPage>(R.candidates(await organisationId()), {
+          query: {
+            ...(filters.q.trim() ? { q: filters.q.trim() } : {}),
+            ...(filters.stage ? { stage: filters.stage } : {}),
+            ...(filters.assessmentId ? { assessment_id: filters.assessmentId } : {}),
+            sort: filters.sort,
+            limit: CANDIDATES_PAGE_SIZE,
+            offset: filters.offset,
+          },
+          signal,
+        }),
+      placeholderData: keepPreviousData,
+    }),
 };
 
 export const useResendInvitation = () => {

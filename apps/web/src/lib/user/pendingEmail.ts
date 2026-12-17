@@ -7,6 +7,8 @@ export type AccountType = 'individual' | 'organisation';
 export interface PendingSignUp {
   readonly accountType: AccountType;
   readonly referralCode?: string;
+  /** Signing up from an invitation link: the API checks the email is the invited one */
+  readonly invitationToken?: string;
 }
 
 const write = (key: string, value: string) => {
@@ -34,10 +36,11 @@ export const readPendingSignUp = (): PendingSignUp => {
   try {
     const stored: unknown = JSON.parse(window.sessionStorage.getItem(DETAILS_KEY) ?? 'null');
     if (stored && typeof stored === 'object' && 'accountType' in stored) {
-      const { accountType, referralCode } = stored as Record<string, unknown>;
+      const { accountType, referralCode, invitationToken } = stored as Record<string, unknown>;
       return {
         accountType: accountType === 'organisation' ? 'organisation' : 'individual',
         referralCode: typeof referralCode === 'string' ? referralCode : undefined,
+        invitationToken: typeof invitationToken === 'string' ? invitationToken : undefined,
       };
     }
   } catch {

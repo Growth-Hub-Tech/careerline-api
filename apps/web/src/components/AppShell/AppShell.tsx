@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { LuBell, LuLogOut, LuMenu, LuX } from 'react-icons/lu';
+import { LuLogOut, LuMenu, LuX } from 'react-icons/lu';
 import logo from '@careerline/ui/assets/careerline.png';
 import { MAIN_ID, SkipLink } from '@careerline/ui/SkipLink';
 import type { NavEntry, UserNavigation } from './navigation';
@@ -46,10 +46,18 @@ interface AppShellProps {
   readonly user: ShellUser;
   readonly navigation: UserNavigation;
   readonly onSignOut: () => void;
+  /** The top bar's notifications control */
+  readonly notifications: ReactNode;
   readonly children: ReactNode;
 }
 
-export const AppShell = ({ user, navigation, onSignOut, children }: AppShellProps) => {
+export const AppShell = ({
+  user,
+  navigation,
+  onSignOut,
+  notifications,
+  children,
+}: AppShellProps) => {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -86,13 +94,7 @@ export const AppShell = ({ user, navigation, onSignOut, children }: AppShellProp
         </div>
 
         <div className="flex items-center gap-4 sm:gap-6">
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="cursor-pointer rounded-full p-2 text-slate-700 transition-colors hover:bg-gray-50 focus-ring"
-          >
-            <LuBell size={20} aria-hidden="true" />
-          </button>
+          {notifications}
 
           <div className="flex items-center gap-3">
             <span
