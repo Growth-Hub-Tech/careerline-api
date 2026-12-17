@@ -46,6 +46,9 @@ const AssessmentCandidates = lazy(() =>
 const AssessmentResult = lazy(() =>
   import('./pages/AssessmentResult').then((page) => ({ default: page.AssessmentResult })),
 );
+const AssessmentCompare = lazy(() =>
+  import('./pages/AssessmentCompare').then((page) => ({ default: page.AssessmentCompare })),
+);
 const CompanyTargets = lazy(() =>
   import('./pages/CompanyTargets').then((page) => ({ default: page.CompanyTargets })),
 );
@@ -74,5 +77,6 @@ export const organisationRoutes: RouteObject[] = [
     { path: '/assessments/candidates', element: <AssessmentCandidates /> },
     { path: '/assessments/:assessmentId', element: <AssessmentDetail /> },
     { path: '/assessments/:assessmentId/results/:attemptId', element: <AssessmentResult /> },
+    { path: '/assessments/:assessmentId/compare', element: <AssessmentCompare /> },
   ]),
 ];

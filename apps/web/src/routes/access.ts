@@ -76,6 +76,7 @@ export const PAGE_ACCESS: Readonly<Record<string, readonly UserType[]>> = {
   '/assessments/candidates': ORGANISATION_USER_TYPES,
   '/assessments/:assessmentId': ORGANISATION_USER_TYPES,
   '/assessments/:assessmentId/results/:attemptId': ORGANISATION_USER_TYPES,
+  '/assessments/:assessmentId/compare': ORGANISATION_USER_TYPES,
 };
 
 // The user types that may open a page. A public page is open to all; a page in no area to nobody.

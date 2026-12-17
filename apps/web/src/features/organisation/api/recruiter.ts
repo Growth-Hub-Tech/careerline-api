@@ -132,11 +132,10 @@ export const useRevokeInvitation = () => {
 export const useAcceptInvitation = (token: string) => {
   const client = useQueryClient();
   return useMutation({
-    // The consents the invitee ticked go with it (an organisation assessment needs them all)
-    mutationFn: async (consents: InvitationAccept['consents']) => {
-      const accepted = await apiPost<InvitationPublic>(API_ROUTES.invitations.accept(token), {
-        consents,
-      });
+    // The consents the invitee ticked go with it (an organisation assessment needs them all),
+    // and any level they say they have per skill (never scored)
+    mutationFn: async (body: InvitationAccept) => {
+      const accepted = await apiPost<InvitationPublic>(API_ROUTES.invitations.accept(token), body);
       if (accepted.attempt_id === null && accepted.assessment_attempt_id == null) {
         throw new Error('The test could not be started.');
       }

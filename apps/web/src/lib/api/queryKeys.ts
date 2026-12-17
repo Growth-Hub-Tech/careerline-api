@@ -34,6 +34,8 @@ export const queryKeys = {
       ['organisation', 'assessments', assessmentId, 'results', versionId] as const,
     assessmentResult: (assessmentId: number, attemptId: number) =>
       ['organisation', 'assessments', assessmentId, 'result', attemptId] as const,
+    assessmentCompare: (assessmentId: number, attemptIds: readonly number[]) =>
+      ['organisation', 'assessments', assessmentId, 'compare', attemptIds] as const,
     accommodation: (invitationId: number) =>
       ['organisation', 'invitations', invitationId, 'accommodation'] as const,
     invitationBatch: (assessmentId: number, batchId: number) =>

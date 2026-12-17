@@ -179,6 +179,10 @@ export const API_ROUTES = {
       `/organisations/${oid}/assessments/${aid}/results/${attemptId}/ai-report`,
     integrityReview: (oid: number, aid: number, attemptId: number) =>
       `/organisations/${oid}/assessments/${aid}/results/${attemptId}/integrity-review`,
+    reportReview: (oid: number, aid: number, attemptId: number) =>
+      `/organisations/${oid}/assessments/${aid}/results/${attemptId}/report-review`,
+    compare: (oid: number, aid: number) =>
+      `/organisations/${oid}/assessments/${aid}/results/compare`,
   },
   assessmentAttempts: {
     detail: (attemptId: number) => `/assessment-attempts/${attemptId}`,

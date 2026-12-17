@@ -4,6 +4,7 @@ import { queryKeys } from '../../../lib/api/queryKeys';
 import { POLL_INTERVAL } from '../../../lib/api/queryClient';
 import { API_ROUTES } from '@careerline/shared';
 import type {
+  AIReport,
   Accommodation,
   AccommodationDecision,
   AssessmentInvitationCreate,
@@ -13,6 +14,7 @@ import type {
   AssessmentVersion,
   BulkInvitationCreate,
   CandidateInvitationPage,
+  CandidateResult,
   CandidateResultDetail,
   CandidateResultPage,
   IntegrityReport,
@@ -26,6 +28,7 @@ import type {
   OrgAssessmentDetail,
   OrgAssessmentPage,
   OrgAssessmentUpdate,
+  ReportReviewIn,
 } from '@careerline/shared';
 import { organisationId } from './organisation';
 
@@ -95,6 +98,17 @@ export const assessmentQueries = {
           signal,
         }),
       placeholderData: keepPreviousData,
+    }),
+
+  // 2 to 4 results of one version, in the order given (the API refuses mixed versions)
+  compare: (assessmentId: number, attemptIds: readonly number[]) =>
+    queryOptions({
+      queryKey: queryKeys.organisation.assessmentCompare(assessmentId, attemptIds),
+      queryFn: async ({ signal }) =>
+        apiGet<CandidateResult[]>(R.compare(await organisationId(), assessmentId), {
+          query: { attempt_ids: attemptIds },
+          signal,
+        }),
     }),
 
   result: (assessmentId: number, attemptId: number) =>
@@ -318,6 +332,20 @@ export const useMakeAiReport = (assessmentId: number, attemptId: number) => {
       queryClient.setQueryData(
         queryKeys.organisation.assessmentResult(assessmentId, attemptId),
         detail,
+      ),
+  });
+};
+
+// A team member's note on the AI report; writing a new report clears it
+export const useReviewReport = (assessmentId: number, attemptId: number) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (review: ReportReviewIn) =>
+      apiPost<AIReport>(R.reportReview(await organisationId(), assessmentId, attemptId), review),
+    onSuccess: (report) =>
+      queryClient.setQueryData<CandidateResultDetail>(
+        queryKeys.organisation.assessmentResult(assessmentId, attemptId),
+        (detail) => (detail ? { ...detail, ai_report: report } : detail),
       ),
   });
 };

@@ -6,8 +6,11 @@ import { Alert } from '@careerline/ui/Alert';
 import { AUTH_PATHS } from '../components/Auth';
 import { Button } from '@careerline/ui/Button';
 import { Checkbox } from '@careerline/ui/Checkbox';
+import { Select } from '@careerline/ui/Select';
 import { PageLoader } from '@careerline/ui/Loader';
 import type { InvitationPublic } from '../lib/api';
+import type { LevelName } from '@careerline/shared';
+import { LEVEL_LABELS } from '../lib/tests/catalog';
 import { describeError } from '@careerline/shared';
 import { catalogQueries } from '../lib/api/queries';
 import { recruiterQueries, useAcceptInvitation } from '../features/organisation';
@@ -225,6 +228,47 @@ const Fact = ({ label, value }: { label: string; value: ReactNode }) => (
   </div>
 );
 
+type Claims = Readonly<Record<string, LevelName>>;
+
+// Optional: the level the candidate says they have in each skill, shown beside the measured one
+const ClaimedLevels = ({
+  assessment,
+  claims,
+  onChange,
+}: {
+  readonly assessment: NonNullable<InvitationPublic['assessment']>;
+  readonly claims: Claims;
+  readonly onChange: (claims: Claims) => void;
+}) => (
+  <fieldset className="flex flex-col gap-4">
+    <legend className="mb-2 text-[18px] font-semibold text-slate-700">
+      Your level in each skill (optional)
+    </legend>
+    <p className="text-[15px] text-slate-600">
+      The organisation sees it beside the level your answers show. It never changes your score.
+    </p>
+    <div className="grid gap-4 sm:grid-cols-2">
+      {(assessment.skill_ids ?? []).map((skillId, index) => (
+        <Select
+          key={skillId}
+          label={assessment.skills[index] ?? `Skill ${index + 1}`}
+          options={[
+            { value: '', label: 'Prefer not to say' },
+            ...Object.entries(LEVEL_LABELS).map(([value, label]) => ({ value, label })),
+          ]}
+          value={claims[skillId] ?? ''}
+          onChange={(event) => {
+            const { [skillId]: _dropped, ...rest } = claims;
+            onChange(
+              event.target.value ? { ...rest, [skillId]: event.target.value as LevelName } : rest,
+            );
+          }}
+        />
+      ))}
+    </div>
+  </fieldset>
+);
+
 // Signed in: what the test is, the rules, and the start button
 const Ready = ({ token, invitation }: { token: string; invitation: InvitationPublic }) => {
   const navigate = useNavigate();
@@ -233,6 +277,7 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
   const test = useSkills(invitation.test_id, !invitation.assessment);
   const [agreed, setAgreed] = useState<ReadonlySet<string>>(new Set());
   const [cameraPassed, setCameraPassed] = useState(false);
+  const [claims, setClaims] = useState<Claims>({});
   const monitoring = invitation.monitoring;
   const rulesId = useId();
   const consents = invitation.consents_required ?? [];
@@ -278,7 +323,10 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
   const start = () => {
     fullscreen();
     accept.mutate(
-      consents.map(({ kind, version }) => ({ kind, version })),
+      {
+        consents: consents.map(({ kind, version }) => ({ kind, version })),
+        ...(Object.keys(claims).length > 0 ? { claimed_levels: claims } : {}),
+      },
       { onSuccess: open },
     );
   };
@@ -374,32 +422,41 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
             Continue the Test
           </Button>
         ) : (
-          <fieldset className="flex flex-col gap-5">
-            <legend className="mb-2 text-[18px] font-semibold text-slate-700">
-              Before you start, please confirm
-            </legend>
-            {consents.map((consent) => (
-              <Checkbox
-                key={consent.kind}
-                label={consent.text}
-                checked={agreed.has(consent.kind)}
-                onChange={(event) => toggle(consent.kind, event.target.checked)}
+          <>
+            {invitation.assessment && (invitation.assessment.skill_ids ?? []).length > 0 && (
+              <ClaimedLevels
+                assessment={invitation.assessment}
+                claims={claims}
+                onChange={setClaims}
               />
-            ))}
-            <Button
-              variant="accent"
-              disabled={
-                wrongAccount ||
-                cameraMissing ||
-                consents.some((consent) => !agreed.has(consent.kind))
-              }
-              isLoading={accept.isPending || accept.isSuccess}
-              onClick={start}
-              className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"
-            >
-              Start Test Now
-            </Button>
-          </fieldset>
+            )}
+            <fieldset className="flex flex-col gap-5">
+              <legend className="mb-2 text-[18px] font-semibold text-slate-700">
+                Before you start, please confirm
+              </legend>
+              {consents.map((consent) => (
+                <Checkbox
+                  key={consent.kind}
+                  label={consent.text}
+                  checked={agreed.has(consent.kind)}
+                  onChange={(event) => toggle(consent.kind, event.target.checked)}
+                />
+              ))}
+              <Button
+                variant="accent"
+                disabled={
+                  wrongAccount ||
+                  cameraMissing ||
+                  consents.some((consent) => !agreed.has(consent.kind))
+                }
+                isLoading={accept.isPending || accept.isSuccess}
+                onClick={start}
+                className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"
+              >
+                Start Test Now
+              </Button>
+            </fieldset>
+          </>
         )}
 
         <p className="text-center text-[14px] text-slate-600">

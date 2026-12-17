@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { LuCheck, LuX } from 'react-icons/lu';
@@ -6,15 +7,17 @@ import { Button, LINK_CLASS } from '@careerline/ui/Button';
 import { QueryState } from '@careerline/ui/PageState';
 import { Section } from '@careerline/ui/Section';
 import { StatusLabel } from '@careerline/ui/StatusLabel';
+import { Textarea } from '@careerline/ui/Textarea';
 import { describeError, formatDate, formatPercent } from '@careerline/shared';
 import type { CandidateResultDetail } from '@careerline/shared';
 import { LEVEL_LABELS } from '../../../lib/tests/catalog';
-import { assessmentQueries, useMakeAiReport } from '../api/assessments';
+import { assessmentQueries, useMakeAiReport, useReviewReport } from '../api/assessments';
 import { IntegrityPanel } from '../components/assessments/IntegrityPanel';
-import { ASSESSMENTS_MANAGE, DIFFICULTIES } from '../lib/assessments';
+import { ASSESSMENTS_MANAGE, DIFFICULTIES, skillLine } from '../lib/assessments';
 import { useOrganisationCan } from '../lib/permissions';
 
-type Insights = NonNullable<CandidateResultDetail['ai_report']>['strengths'];
+type Report = NonNullable<CandidateResultDetail['ai_report']>;
+type Insights = Report['strengths'];
 type Answered = CandidateResultDetail['questions'][number];
 
 const UNSCORED: Record<string, string> = {
@@ -84,6 +87,59 @@ interface ResultProps {
   readonly assessmentId: number;
 }
 
+const MAX_NOTE = 2000;
+
+// A team member's note on the report: who checked it and what they found
+const ReportReview = ({
+  report,
+  assessmentId,
+  attemptId,
+}: {
+  readonly report: Report;
+  readonly assessmentId: number;
+  readonly attemptId: number;
+}) => {
+  const review = useReviewReport(assessmentId, attemptId);
+  const canManage = useOrganisationCan(ASSESSMENTS_MANAGE);
+  const [note, setNote] = useState(report.review?.note ?? '');
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-slate-200 pt-4">
+      {report.review && (
+        <p className="text-[14px] text-slate-700">
+          Reviewed {formatDate(report.review.reviewed_at)}: {report.review.note}
+        </p>
+      )}
+      {canManage && (
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            review.mutate({ note: note.trim() });
+          }}
+        >
+          <Textarea
+            label="Your review of this report"
+            value={note}
+            maxLength={MAX_NOTE}
+            onChange={(event) => setNote(event.target.value)}
+          />
+          {review.error && <Alert variant="error">{describeError(review.error)}</Alert>}
+          <Button
+            type="submit"
+            variant="secondary"
+            className="w-fit"
+            disabled={!note.trim()}
+            isLoading={review.isPending}
+          >
+            Save the review
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+};
+
 const AiReport = ({ result, assessmentId }: ResultProps) => {
   const make = useMakeAiReport(assessmentId, result.attempt_id);
   const canManage = useOrganisationCan(ASSESSMENTS_MANAGE);
@@ -93,8 +149,9 @@ const AiReport = ({ result, assessmentId }: ResultProps) => {
     return (
       <div className="flex flex-col gap-3">
         <p className="text-[15px] text-slate-600">
-          An AI summary of this result, built only from the scores below. It describes; it never
-          recommends hiring or rejecting anyone.
+          An AI summary of this result, built only from the scores and answers below. It is written
+          once the result is scored, when your organisation&apos;s AI allowance allows. It
+          describes; it never recommends hiring or rejecting anyone, and never changes the result.
         </p>
         {make.error && <Alert variant="error">{describeError(make.error)}</Alert>}
         {canManage && result.status === 'submitted' && result.score !== null && (
@@ -125,10 +182,18 @@ const AiReport = ({ result, assessmentId }: ResultProps) => {
       <StatusLabel status="info">AI-generated · check it against the scores</StatusLabel>
       <p className="text-[15px] text-slate-950">{report.summary}</p>
       {insights('Strengths', report.strengths)}
+      {insights('Weaknesses', report.weaknesses ?? [])}
       {insights('Areas to develop', report.development_areas)}
+      {insights('Learning recommendations', report.recommendations ?? [])}
       <p className="text-[13px] text-slate-600">
         Written {formatDate(report.generated_at)} by {report.model}
       </p>
+      <ReportReview
+        key={report.generated_at}
+        report={report}
+        assessmentId={assessmentId}
+        attemptId={result.attempt_id}
+      />
     </div>
   );
 };
@@ -142,7 +207,7 @@ const Result = ({ result, assessmentId }: ResultProps) => (
       </p>
     </div>
 
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {[
         ['Score', result.score === null ? '—' : formatPercent(result.score)],
         [
@@ -156,6 +221,7 @@ const Result = ({ result, assessmentId }: ResultProps) => (
                 : `Below the ${result.passing_score}% pass mark`,
         ],
         ['Level tested', LEVEL_LABELS[result.expected_level]],
+        ['Level shown', result.assessed_level ? LEVEL_LABELS[result.assessed_level] : '—'],
       ].map(([label, value]) => (
         <div key={label} className="rounded-lg border border-slate-200 p-4">
           <p className="text-[13px] text-slate-600">{label}</p>
@@ -176,7 +242,7 @@ const Result = ({ result, assessmentId }: ResultProps) => (
           <li key={skill.skill_id} className="flex justify-between gap-4">
             <span>{skill.skill_name}</span>
             <span>
-              {skill.correct} of {skill.total} ({Math.round(skill.percentage)}%)
+              {skill.correct} of {skill.total} · {skillLine(skill)}
             </span>
           </li>
         ))}

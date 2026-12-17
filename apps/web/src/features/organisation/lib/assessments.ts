@@ -2,9 +2,11 @@ import type {
   AssessmentQuestionFormat,
   AssessmentSettings,
   AssessmentVersionSummary,
+  CandidateResult,
 } from '@careerline/shared';
 import type { Status } from '@careerline/ui/StatusLabel';
 import type { AssessmentFormData, AssessmentFormValues } from '@careerline/validation';
+import { LEVEL_LABELS } from '../../../lib/tests/catalog';
 
 export const ASSESSMENT_TYPES: Record<AssessmentSettings['assessment_type'], string> = {
   screening: 'Screening',
@@ -110,3 +112,30 @@ export const THRESHOLD_ACTIONS: Record<AssessmentFormData['thresholdAction'], st
   flag_for_review: 'Flag for a person to review',
   disqualify: 'Flag; a reviewer who upholds it disqualifies',
 };
+
+export const MIN_COMPARED = 2;
+export const MAX_COMPARED = 4;
+
+/** The results to compare from `?ids=4,2`: distinct positive ids in the order given, at most
+ * MAX_COMPARED. */
+export const compareIds = (raw: string | null): number[] =>
+  [
+    ...new Set(
+      (raw ?? '')
+        .split(',')
+        .map(Number)
+        .filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ].slice(0, MAX_COMPARED);
+
+type SkillScore = CandidateResult['skills'][number];
+
+// "40% · shown Beginner · claimed Mid": the measured level always, the claim only if made
+export const skillLine = (skill: SkillScore): string =>
+  [
+    `${Math.round(skill.percentage)}%`,
+    skill.demonstrated_level && `shown ${LEVEL_LABELS[skill.demonstrated_level]}`,
+    skill.claimed_level && `claimed ${LEVEL_LABELS[skill.claimed_level]}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');

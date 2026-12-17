@@ -49,6 +49,14 @@ describe('http client', () => {
     expect(sent(fetcher).url).toBe('https://api.example.test/tests?category=tech&page=2');
   });
 
+  it('repeats the key for each value of a list', async () => {
+    const { client, fetcher } = setup(() => json([]));
+
+    await client.get('/compare', { query: { attempt_ids: [4, 2] } });
+
+    expect(sent(fetcher).url).toBe('https://api.example.test/compare?attempt_ids=4&attempt_ids=2');
+  });
+
   it('asks for JSON', async () => {
     const { client, fetcher } = setup(() => json({}));
 

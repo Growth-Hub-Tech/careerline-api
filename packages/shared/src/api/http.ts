@@ -1,7 +1,7 @@
 import { ApiError } from './ApiError';
 import { NETWORK_MESSAGE, readError } from './readError';
 
-type QueryValue = string | number | boolean | undefined;
+type QueryValue = string | number | boolean | undefined | readonly (string | number)[];
 
 type QueryParams = Readonly<Record<string, QueryValue>>;
 
@@ -33,7 +33,9 @@ const buildUrl = (baseUrl: string, path: string, query: QueryParams | undefined)
   const params = new URLSearchParams();
 
   Object.entries(query ?? {}).forEach(([key, value]) => {
-    if (value !== undefined) params.append(key, String(value));
+    // a list repeats its key (?id=1&id=2), as the API reads list parameters
+    if (Array.isArray(value)) value.forEach((item) => params.append(key, String(item)));
+    else if (value !== undefined) params.append(key, String(value));
   });
 
   const search = params.toString();
