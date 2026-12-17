@@ -22,6 +22,7 @@ const form = {
   invitationDeadline: '',
   availableFrom: '',
   availableUntil: '',
+  allowPublicSharing: false,
   cameraCheck: 'off',
   fullscreen: 'required',
   trackVisibility: true,

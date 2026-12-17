@@ -71,6 +71,7 @@ export const formFromSettings = (
   invitationDeadline: toLocalInput(settings?.invitation_deadline),
   availableFrom: toLocalInput(settings?.available_from),
   availableUntil: toLocalInput(settings?.available_until),
+  allowPublicSharing: settings?.allow_public_sharing ?? false,
   cameraCheck: settings?.monitoring?.camera_check ?? 'off',
   fullscreen: settings?.monitoring?.fullscreen ?? 'off',
   trackVisibility: settings?.monitoring?.track_visibility ?? true,
@@ -93,6 +94,7 @@ export const settingsFromForm = (values: AssessmentFormData): AssessmentSettings
   invitation_deadline: toIso(values.invitationDeadline),
   available_from: toIso(values.availableFrom),
   available_until: toIso(values.availableUntil),
+  allow_public_sharing: values.allowPublicSharing,
   monitoring: {
     consent_required: true,
     camera_check: values.cameraCheck,

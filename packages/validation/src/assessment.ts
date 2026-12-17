@@ -61,6 +61,7 @@ export const assessmentFormSchema = z
     invitationDeadline: z.string(),
     availableFrom: z.string(),
     availableUntil: z.string(),
+    allowPublicSharing: z.boolean(),
     // monitoring: evidence for review, never proof (the API keeps consent always required)
     cameraCheck: z.enum(['off', 'required']),
     fullscreen: z.enum(['off', 'required']),

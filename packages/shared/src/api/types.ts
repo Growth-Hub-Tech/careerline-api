@@ -191,4 +191,4 @@ export type AccommodationDecision = Schemas['AccommodationDecision'];
 // Sharing and verifying a result
 export type ResultSharing = Schemas['ResultSharing'];
 export type ResultSharingUpdate = Schemas['ResultSharingUpdate'];
-export type VerifiedResult = Schemas['VerifiedResult'];
+export type ResultVerification = Schemas['ResultVerification'];

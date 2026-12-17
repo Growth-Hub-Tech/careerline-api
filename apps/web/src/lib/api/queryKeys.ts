@@ -46,7 +46,7 @@ export const queryKeys = {
   },
 
   assessmentAttempt: (attemptId: number) => ['assessment-attempts', attemptId] as const,
-  resultSharing: (resultId: number) => ['results', resultId, 'sharing'] as const,
+  resultSharing: (kind: 'skill_test' | 'assessment', id: number) => ['sharing', kind, id] as const,
   notifications: ['notifications'] as const,
   verifiedResult: (resultNumber: string) => ['verify', resultNumber] as const,
 

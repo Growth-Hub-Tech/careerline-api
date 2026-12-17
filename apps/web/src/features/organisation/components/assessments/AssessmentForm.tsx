@@ -234,6 +234,11 @@ export const AssessmentForm = ({
         />
       </div>
 
+      <Checkbox
+        label="Candidates may make their result public, so anyone with its number can verify it (answers and reports are never public)"
+        {...register('allowPublicSharing')}
+      />
+
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-1 text-[14px] font-medium text-slate-950">Monitoring</legend>
         <p className="text-[14px] text-slate-600">

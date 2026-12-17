@@ -11,7 +11,7 @@ import type {
   IntegrityEventBatch,
   ResultSharing,
   ResultSharingUpdate,
-  VerifiedResult,
+  ResultVerification,
 } from '@careerline/shared';
 
 const EVALUATION_POLL_MS = 10_000;
@@ -69,29 +69,48 @@ export const useSubmitAssessment = (attemptId: number) => {
   };
 };
 
+/** A shareable result: a skill test's result, or an organisation assessment's attempt. */
+export interface SharingTarget {
+  readonly kind: 'skill_test' | 'assessment';
+  readonly id: number;
+}
+
+const ROUTES_OF = {
+  skill_test: API_ROUTES.results,
+  assessment: API_ROUTES.assessmentAttempts,
+} as const;
+
+export const sharingPaths = ({ kind, id }: SharingTarget) => ({
+  sharing: ROUTES_OF[kind].sharing(id),
+  image: ROUTES_OF[kind].image(id),
+});
+
 export const sharingQueries = {
-  sharing: (resultId: number) =>
+  sharing: (target: SharingTarget) =>
     queryOptions({
-      queryKey: queryKeys.resultSharing(resultId),
-      queryFn: ({ signal }) =>
-        apiGet<ResultSharing>(API_ROUTES.results.sharing(resultId), { signal }),
+      queryKey: queryKeys.resultSharing(target.kind, target.id),
+      queryFn: ({ signal }) => apiGet<ResultSharing>(sharingPaths(target).sharing, { signal }),
     }),
 
   verify: (resultNumber: string) =>
     queryOptions({
       queryKey: queryKeys.verifiedResult(resultNumber),
       queryFn: ({ signal }) =>
-        apiGet<VerifiedResult>(API_ROUTES.results.verify(resultNumber), { signal, auth: false }),
+        apiGet<ResultVerification>(API_ROUTES.results.verify(resultNumber), {
+          signal,
+          auth: false,
+        }),
       retry: false,
     }),
 };
 
-export const useUpdateSharing = (resultId: number) => {
+export const useUpdateSharing = (target: SharingTarget) => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (change: ResultSharingUpdate) =>
-      apiPatch<ResultSharing>(API_ROUTES.results.sharing(resultId), change),
-    onSuccess: (sharing) => client.setQueryData(queryKeys.resultSharing(resultId), sharing),
+      apiPatch<ResultSharing>(sharingPaths(target).sharing, change),
+    onSuccess: (sharing) =>
+      client.setQueryData(queryKeys.resultSharing(target.kind, target.id), sharing),
   });
 };
 

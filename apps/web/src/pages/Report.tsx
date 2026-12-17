@@ -304,7 +304,7 @@ const ResultView = ({ result }: { result: ResultDetail }) => (
     <SkillReport result={result} />
 
     <div className="w-full max-w-[1100px]">
-      <ResultSharingPanel resultId={result.result_id} />
+      <ResultSharingPanel target={{ kind: 'skill_test', id: result.result_id }} />
     </div>
 
     <div className="w-full max-w-[1100px]">

@@ -524,6 +524,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/assessment-attempts/{attempt_id}/image.png': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Download Assessment Result Image
+     * @description The result as a 1200x630 PNG, with its number and verification address.
+     */
+    get: operations['download_assessment_result_image_api_v1_assessment_attempts__attempt_id__image_png_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/assessment-attempts/{attempt_id}/integrity-events': {
     parameters: {
       query?: never;
@@ -542,6 +562,30 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/assessment-attempts/{attempt_id}/sharing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Sharing
+     * @description The candidate's result number (issued when the result was scored). Private until is_public is on; can_be_public false: the organisation does not allow sharing. 409: no score yet.
+     */
+    get: operations['get_sharing_api_v1_assessment_attempts__attempt_id__sharing_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Sharing
+     * @description is_public on: anyone with the number can verify it (409 sharing_not_allowed: the assessment does not allow it; 409 result_revoked: it was withdrawn). Turning a public result off withdraws it for good. show_score off: verification shows the level only.
+     */
+    patch: operations['update_sharing_api_v1_assessment_attempts__attempt_id__sharing_patch'];
     trace?: never;
   };
   '/api/v1/assessment-attempts/{attempt_id}/submit': {
@@ -2352,9 +2396,30 @@ export interface paths {
     };
     /**
      * Verify Result
-     * @description Checks a shared result. 404 not_found: no public result has this number (also when its owner keeps it private). At most 60 checks a minute per address.
+     * @deprecated
+     * @description Checks a shared skill-test result. 404 not_found: no public result has this number (also when its owner keeps it private). At most 60 checks a minute per address. Deprecated: use /public/results/{result_number}/verify, which covers every result.
      */
     get: operations['verify_result_api_v1_public_results__result_number__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/results/{result_number}/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Verify Result Number
+     * @description Checks any result number: status valid (public now, with the signature check), revoked (withdrawn by its owner or disqualified; no details) or not_found (no such number, or one never made public, so a private result is never confirmed). Never shows answers, reports or device details. At most 60 checks a minute per address.
+     */
+    get: operations['verify_result_number_api_v1_public_results__result_number__verify_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -4376,6 +4441,18 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[ResultVerification] */
+    ApiResponse_ResultVerification_: {
+      data?: components['schemas']['ResultVerification'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Role] */
     ApiResponse_Role_: {
       data?: components['schemas']['Role'] | null;
@@ -4827,6 +4904,12 @@ export interface components {
      * @description What a version asks. Every field is fixed once the version is approved.
      */
     AssessmentSettings: {
+      /**
+       * Allow Public Sharing
+       * @description The candidate may make their result number public for anyone to verify (answers and reports are never public)
+       * @default false
+       */
+      allow_public_sharing: boolean;
       /**
        * Assessment Type
        * @default skills_check
@@ -7683,6 +7766,26 @@ export interface components {
        */
       test_id: number;
     };
+    /** ResultIntegrity */
+    ResultIntegrity: {
+      /** Algorithm */
+      algorithm: string;
+      /**
+       * Issued At
+       * Format: date-time
+       */
+      issued_at: string;
+      /**
+       * Scheme
+       * @description v1: a skill test; v2: an organisation assessment
+       */
+      scheme: string;
+      /**
+       * Signature Valid
+       * @description false: the result no longer matches what was issued (do not trust it)
+       */
+      signature_valid: boolean;
+    };
     /** ResultRecommendation */
     ResultRecommendation: {
       /** Programme Id */
@@ -7698,6 +7801,12 @@ export interface components {
      */
     ResultSharing: {
       /**
+       * Can Be Public
+       * @description false: an organisation result whose assessment does not allow sharing
+       * @default true
+       */
+      can_be_public: boolean;
+      /**
        * Image Url
        * @description A PNG of the result, for the owner to download
        */
@@ -7711,6 +7820,13 @@ export interface components {
        * @description e.g. SKL-2026-000042: what employers verify
        */
       result_number: string;
+      /**
+       * Revoked At
+       * @description Set once a public result was made private (or disqualified): it can never be public again, and verification answers revoked
+       */
+      revoked_at?: string | null;
+      /** Revoked Reason */
+      revoked_reason?: ('owner_withdrew' | 'disqualified' | 'admin') | null;
       /**
        * Show Score
        * @description Off: the verification page shows the level only
@@ -7755,6 +7871,47 @@ export interface components {
        * @description 200 + skill_id, as in GET /roles
        */
       test_id: number;
+    };
+    /**
+     * ResultVerification
+     * @description What anyone with a result number sees. valid: public now; revoked: withdrawn by its
+     *     owner or disqualified (no details); not_found: no such number, or one never made public.
+     */
+    ResultVerification: {
+      assessed_level?: components['schemas']['LevelName'] | null;
+      /** Assessment Title */
+      assessment_title?: string | null;
+      /** Completed At */
+      completed_at?: string | null;
+      /** Holder Name */
+      holder_name?: string | null;
+      integrity?: components['schemas']['ResultIntegrity'] | null;
+      /**
+       * Issued By
+       * @default CareerLine
+       */
+      issued_by: string;
+      /**
+       * Percentage Score
+       * @description null when the owner hides the score
+       */
+      percentage_score?: number | null;
+      /** Result Number */
+      result_number: string;
+      /** Revoked At */
+      revoked_at?: string | null;
+      /** Skills */
+      skills?: string[];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'valid' | 'revoked' | 'not_found';
+      /**
+       * Version No
+       * @description An organisation assessment's
+       */
+      version_no?: number | null;
     };
     /** ReviewItem */
     ReviewItem: {
@@ -10038,6 +10195,64 @@ export interface operations {
       };
     };
   };
+  download_assessment_result_image_api_v1_assessment_attempts__attempt_id__image_png_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The image */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'image/png': unknown;
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   record_integrity_events_api_v1_assessment_attempts__attempt_id__integrity_events_post: {
     parameters: {
       query?: never;
@@ -10100,6 +10315,126 @@ export interface operations {
       };
       /** @description Too many requests: slow down and retry after the Retry-After seconds */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_sharing_api_v1_assessment_attempts__attempt_id__sharing_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_ResultSharing_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_sharing_api_v1_assessment_attempts__attempt_id__sharing_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResultSharingUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_ResultSharing_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
         headers: {
           [name: string]: unknown;
         };
@@ -16291,6 +16626,46 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  verify_result_number_api_v1_public_results__result_number__verify_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        result_number: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_ResultVerification_'];
         };
       };
       /** @description Validation error: the request body or parameters are invalid (see details) */

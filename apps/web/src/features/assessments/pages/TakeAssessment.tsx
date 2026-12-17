@@ -11,6 +11,7 @@ import { API_ROUTES } from '@careerline/shared';
 import type { AssessmentAttemptState, IntegrityEventType } from '@careerline/shared';
 import { assessmentAttemptQueries, useSaveAnswer, useSubmitAssessment } from '../api/assessments';
 import { CandidateQuestion } from '../components/CandidateQuestion';
+import { ResultSharingPanel } from '../components/ResultSharingPanel';
 import { IntegrityMonitor } from '../integrity/IntegrityMonitor';
 
 interface StartState {
@@ -51,6 +52,9 @@ const Submitted = ({ state }: { state: AssessmentAttemptState }) => (
     <p className="text-[15px] text-slate-600">
       {state.organisation_name} can now see your result and answers for this assessment.
     </p>
+    {state.evaluation_status === 'scored' && (
+      <ResultSharingPanel target={{ kind: 'assessment', id: state.attempt_id }} />
+    )}
     <Link to="/tasks" className={`${PRIMARY_ACTION} w-fit`}>
       Back to my tasks
     </Link>

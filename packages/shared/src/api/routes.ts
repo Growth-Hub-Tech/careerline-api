@@ -99,7 +99,7 @@ export const API_ROUTES = {
     report: (resultId: number) => `/results/${resultId}/report`,
     sharing: (resultId: number) => `/results/${resultId}/sharing`,
     image: (resultId: number) => `/results/${resultId}/image.png`,
-    verify: (resultNumber: string) => `/public/results/${segment(resultNumber)}`,
+    verify: (resultNumber: string) => `/public/results/${segment(resultNumber)}/verify`,
   },
   recruiter: {
     candidates: '/recruiter/candidates',
@@ -189,6 +189,8 @@ export const API_ROUTES = {
     answers: (attemptId: number) => `/assessment-attempts/${attemptId}/answers`,
     submit: (attemptId: number) => `/assessment-attempts/${attemptId}/submit`,
     integrityEvents: (attemptId: number) => `/assessment-attempts/${attemptId}/integrity-events`,
+    sharing: (attemptId: number) => `/assessment-attempts/${attemptId}/sharing`,
+    image: (attemptId: number) => `/assessment-attempts/${attemptId}/image.png`,
   },
   notifications: {
     list: '/notifications',
