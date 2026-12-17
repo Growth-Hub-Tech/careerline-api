@@ -349,6 +349,12 @@ class SkillScore(BaseModel):
     correct: int
     total: int
     percentage: float
+    demonstrated_level: LevelName | None = Field(
+        default=None, description="The level this skill's percentage reaches on the score bands"
+    )
+    claimed_level: LevelName | None = Field(
+        default=None, description="The level the candidate said they have (never scored)"
+    )
 
 
 class AttemptFacts(BaseModel):
@@ -445,6 +451,9 @@ class CandidateResult(BaseModel):
     score: float | None
     passed: bool | None
     skills: list[SkillScore]
+    assessed_level: LevelName | None = Field(
+        default=None, description="The level the score reaches on the score bands (null: no score)"
+    )
     evaluation_status: Literal["scored", "pending_evaluation", "failed"] | None = Field(
         default=None,
         description="pending_evaluation: written answers are still being graded (no score "
@@ -499,15 +508,37 @@ class AIInsight(BaseModel):
     evidence: str = Field(description="what in the result it rests on")
 
 
+class ReportReview(BaseModel):
+    note: str
+    reviewer_id: int
+    reviewed_at: datetime
+
+
+class ReportReviewIn(BaseModel):
+    note: str = Field(min_length=1, max_length=2000)
+
+
 class AIReport(BaseModel):
-    """An AI interpretation of one result. Advisory only: it never says hire or reject."""
+    """An AI interpretation of one result. Advisory only: it never says hire or reject, and it
+    never changes the result's status, score or stage."""
 
     ai_generated: Literal[True] = True
     summary: str
     strengths: list[AIInsight]
     development_areas: list[AIInsight]
+    weaknesses: list[AIInsight] = Field(default_factory=list)
+    recommendations: list[AIInsight] = Field(
+        default_factory=list, description="learning steps for the candidate, not decisions"
+    )
     generated_at: datetime
     model: str
+    review: ReportReview | None = Field(
+        default=None, description="A team member's note on this report; a new report clears it"
+    )
+
+
+MIN_COMPARED = 2
+MAX_COMPARED = 4
 
 
 class CandidateResultDetail(CandidateResult):
@@ -542,6 +573,12 @@ class InvitationAccept(BaseModel):
     """The consents the invitee ticked; an assessment invitation needs every one it lists."""
 
     consents: list[ConsentGiven] = Field(default_factory=list, max_length=10)
+    claimed_levels: dict[int, LevelName] | None = Field(
+        default=None,
+        description="An organisation assessment: the level the candidate says they have, per "
+        "skill id (optional, never scored; the report sets it beside the measured level). "
+        "Skills the assessment does not cover are ignored.",
+    )
 
 
 class InvitedAssessment(BaseModel):
@@ -550,6 +587,9 @@ class InvitedAssessment(BaseModel):
     description: str | None
     assessment_type: AssessmentType
     skills: list[str]
+    skill_ids: list[int] = Field(
+        default_factory=list, description="In the order of skills: the keys of claimed_levels"
+    )
     question_count: int
     time_limit_minutes: int
     available_from: datetime | None

@@ -113,6 +113,7 @@ async def start_for_invitation(
     *,
     monitoring_consent: str | None = None,
     overrides: AccommodationOverrides | None = None,
+    claimed_levels: dict[int, str] | None = None,
 ) -> AssessmentAttempt:
     """The invitation's attempt: started now, or the one already started (never a second).
 
@@ -151,6 +152,12 @@ async def start_for_invitation(
         expires_at=expires,
         answers={},
         engine_version=ENGINE_VERSION,
+        claimed_levels={
+            str(skill): level
+            for skill, level in (claimed_levels or {}).items()
+            if skill in settings.skill_ids
+        }
+        or None,
     )
     integrity.consent_at_start(
         row, integrity.effective_policy(settings.monitoring, overrides), monitoring_consent
@@ -328,6 +335,7 @@ async def _submit(
             row.evaluated_at = clock.now()
     _finalise(attempt, version, questions, results)
     await db.flush()
+    await queue_report_when_scored(db, attempt)
     if attempt.evaluation_status == "pending_evaluation":
         await enqueue(db, EVALUATION_JOB, {"attempt_id": attempt.id}, dedupe_key=_job_key(attempt))
     if attempt.invitation_id is not None:
@@ -338,6 +346,17 @@ async def _submit(
         ended_by=ended_by,
         evaluation_status=attempt.evaluation_status,
     )
+
+
+REPORT_JOB = "candidate_report"
+
+
+async def queue_report_when_scored(db: AsyncSession, attempt: AssessmentAttempt) -> None:
+    """A scored attempt gets its candidate report written once, in the background."""
+    if attempt.evaluation_status == "scored":
+        await enqueue(
+            db, REPORT_JOB, {"attempt_id": attempt.id}, dedupe_key=f"{REPORT_JOB}:{attempt.id}"
+        )
 
 
 def _job_key(attempt: AssessmentAttempt, tries: int = 0, left: int | None = None) -> str:
@@ -662,6 +681,7 @@ async def evaluate_attempt(session: AsyncSession, payload: dict[str, Any]) -> No
             row.score, row.evaluation, row.evaluated_at = share, evaluation_json, now
     results = outcomes(questions, attempt.answers or {}, rows)
     _finalise(attempt, version, questions, results)
+    await queue_report_when_scored(session, attempt)
     if attempt.evaluation_status == "pending_evaluation":
         left = sum(o.pending for o in results.values())
         next_tries = tries + 1 if unavailable and not graded else 0

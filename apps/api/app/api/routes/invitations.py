@@ -184,6 +184,9 @@ async def accept_invitation(
         data.consents if data else [],
         client_ip(request),
         request.headers.get("user-agent"),
+        {k: v.value for k, v in data.claimed_levels.items()}
+        if data and data.claimed_levels
+        else None,
     )
 
 

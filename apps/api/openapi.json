@@ -562,7 +562,7 @@
         "type": "object"
       },
       "AIReport": {
-        "description": "An AI interpretation of one result. Advisory only: it never says hire or reject.",
+        "description": "An AI interpretation of one result. Advisory only: it never says hire or reject, and it\nnever changes the result's status, score or stage.",
         "properties": {
           "ai_generated": {
             "const": true,
@@ -586,6 +586,25 @@
             "title": "Model",
             "type": "string"
           },
+          "recommendations": {
+            "description": "learning steps for the candidate, not decisions",
+            "items": {
+              "$ref": "#/components/schemas/AIInsight"
+            },
+            "title": "Recommendations",
+            "type": "array"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportReview"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A team member's note on this report; a new report clears it"
+          },
           "strengths": {
             "items": {
               "$ref": "#/components/schemas/AIInsight"
@@ -596,6 +615,13 @@
           "summary": {
             "title": "Summary",
             "type": "string"
+          },
+          "weaknesses": {
+            "items": {
+              "$ref": "#/components/schemas/AIInsight"
+            },
+            "title": "Weaknesses",
+            "type": "array"
           }
         },
         "required": [
@@ -1744,6 +1770,39 @@
           }
         },
         "title": "ApiResponse[AIPriceOut]",
+        "type": "object"
+      },
+      "ApiResponse_AIReport_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AIReport]",
         "type": "object"
       },
       "ApiResponse_AITaskOut_": {
@@ -4504,6 +4563,43 @@
           }
         },
         "title": "ApiResponse[list[BankSkillRow]]",
+        "type": "object"
+      },
+      "ApiResponse_list_CandidateResult__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CandidateResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[CandidateResult]]",
         "type": "object"
       },
       "ApiResponse_list_CreditPack__": {
@@ -7546,6 +7642,17 @@
       },
       "CandidateResult": {
         "properties": {
+          "assessed_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The level the score reaches on the score bands (null: no score)"
+          },
           "attempt_id": {
             "title": "Attempt Id",
             "type": "integer"
@@ -7701,6 +7808,17 @@
                 "type": "null"
               }
             ]
+          },
+          "assessed_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The level the score reaches on the score bands (null: no score)"
           },
           "assessment_name": {
             "title": "Assessment Name",
@@ -9595,6 +9713,21 @@
       "InvitationAccept": {
         "description": "The consents the invitee ticked; an assessment invitation needs every one it lists.",
         "properties": {
+          "claimed_levels": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/LevelName"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An organisation assessment: the level the candidate says they have, per skill id (optional, never scored; the report sets it beside the measured level). Skills the assessment does not cover are ignored.",
+            "title": "Claimed Levels"
+          },
           "consents": {
             "items": {
               "$ref": "#/components/schemas/ConsentGiven"
@@ -10007,6 +10140,14 @@
           "question_count": {
             "title": "Question Count",
             "type": "integer"
+          },
+          "skill_ids": {
+            "description": "In the order of skills: the keys of claimed_levels",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Skill Ids",
+            "type": "array"
           },
           "skills": {
             "items": {
@@ -12671,6 +12812,45 @@
         "title": "Report",
         "type": "object"
       },
+      "ReportReview": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "reviewer_id": {
+            "title": "Reviewer Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "note",
+          "reviewer_id",
+          "reviewed_at"
+        ],
+        "title": "ReportReview",
+        "type": "object"
+      },
+      "ReportReviewIn": {
+        "properties": {
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "ReportReviewIn",
+        "type": "object"
+      },
       "ResultDetail": {
         "properties": {
           "attempt_id": {
@@ -13542,9 +13722,31 @@
       },
       "SkillScore": {
         "properties": {
+          "claimed_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The level the candidate said they have (never scored)"
+          },
           "correct": {
             "title": "Correct",
             "type": "integer"
+          },
+          "demonstrated_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The level this skill's percentage reaches on the score bands"
           },
           "percentage": {
             "title": "Percentage",
@@ -21112,6 +21314,122 @@
         ]
       }
     },
+    "/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/compare": {
+      "get": {
+        "description": "2 to 4 results side by side, in the order asked: score, assessed level, and each skill's demonstrated and claimed level. 409 different_versions: only results of one version compare.",
+        "operationId": "compare_results_api_v1_organisations__organisation_id__assessments__assessment_id__results_compare_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "title": "Assessment Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "attempt_ids",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 4,
+              "minItems": 2,
+              "title": "Attempt Ids",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_CandidateResult__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad request: invalid input (the message says what is wrong)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Compare Results",
+        "tags": [
+          "Organisation assessments"
+        ]
+      }
+    },
     "/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}": {
       "get": {
         "description": "One candidate's result: scores per skill and difficulty, each answer, and the AI report once made.",
@@ -21450,6 +21768,117 @@
           }
         },
         "summary": "Review Integrity",
+        "tags": [
+          "Organisation assessments"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/report-review": {
+      "post": {
+        "description": "A team member's note on the AI report, kept with it (who and when). Writing a new report clears the note. 409: the result has no report yet.",
+        "operationId": "review_report_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__report_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "title": "Assessment Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "title": "Attempt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AIReport_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Review Report",
         "tags": [
           "Organisation assessments"
         ]

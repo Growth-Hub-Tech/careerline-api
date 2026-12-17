@@ -200,6 +200,8 @@ class AssessmentAttempt(IntegrityColumns, Base):
     submission_key: Mapped[str | None] = mapped_column(String(100), nullable=True, unique=True)
     engine_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
     evaluation_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    # the level the candidate said they have, per skill id ("12": "MID"); never scored
+    claimed_levels: Mapped[dict[str, str] | None] = mapped_column(JSONB, nullable=True)
 
 
 class AssessmentAttemptAnswer(Base):

@@ -7,6 +7,7 @@ the caller's organisation; every query here is also limited to that assessment's
 
 import csv
 import io
+import json
 from datetime import UTC, datetime
 from typing import Any, Literal
 
@@ -19,8 +20,9 @@ from app.assessments import integrity
 from app.assessments.adaptive_engine import EngineConfig, score_to_level
 from app.assessments.builder import settings_of, skill_name_map
 from app.assessments.fixed_form import Outcome, answer_outcomes, submit_overdue
-from app.core.exceptions import ConflictError, NotFoundError
+from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.models.assessments import (
+    Assessment,
     AssessmentAttempt,
     AssessmentAttemptAnswer,
     AssessmentQuestion,
@@ -30,6 +32,8 @@ from app.models.models import Learner
 from app.schemas.integrity import IntegrityReport, IntegrityReviewIn
 from app.schemas.org_assessments import (
     CHOICE_FORMATS,
+    MAX_COMPARED,
+    MIN_COMPARED,
     AIReport,
     AnsweredQuestion,
     AnswerEvaluation,
@@ -37,6 +41,7 @@ from app.schemas.org_assessments import (
     CandidateResult,
     CandidateResultDetail,
     DifficultyScore,
+    ReportReview,
     SkillScore,
 )
 
@@ -45,6 +50,11 @@ ResultSort = Literal["score", "submitted_at", "name"]
 
 STRENGTH_FROM = 70
 GAP_UNDER = 50
+ANSWER_EXCERPT_CHARS = 400
+
+
+class DifferentVersionsError(ConflictError):
+    code = "different_versions"
 
 
 async def _version_ids(db: AsyncSession, assessment_id: int) -> list[int]:
@@ -84,7 +94,9 @@ def _query(
     return query
 
 
-def _skills(scores: list[dict] | None, names: dict[int, str]) -> list[SkillScore]:
+def _skills(
+    scores: list[dict] | None, names: dict[int, str], claimed: dict[str, str] | None
+) -> list[SkillScore]:
     return [
         SkillScore(
             skill_id=s["skill_id"],
@@ -92,6 +104,8 @@ def _skills(scores: list[dict] | None, names: dict[int, str]) -> list[SkillScore
             correct=s["correct"],
             total=s["total"],
             percentage=s["percentage"],
+            demonstrated_level=assessed_level(s["percentage"]),
+            claimed_level=(claimed or {}).get(str(s["skill_id"])),
         )
         for s in scores or []
     ]
@@ -101,6 +115,7 @@ def _result(
     attempt: AssessmentAttempt, version_no: int, learner: Learner, names: dict[int, str]
 ) -> CandidateResult:
     done = attempt.status == "submitted"
+    score = float(attempt.score) if done and attempt.score is not None else None
     return CandidateResult(
         attempt_id=attempt.id,
         invitation_id=attempt.invitation_id,
@@ -118,9 +133,10 @@ def _result(
         )
         if done and attempt.submitted_at
         else None,
-        score=float(attempt.score) if done and attempt.score is not None else None,
+        score=score,
         passed=attempt.passed if done else None,
-        skills=_skills(attempt.skill_scores if done else None, names),
+        skills=_skills(attempt.skill_scores if done else None, names, attempt.claimed_levels),
+        assessed_level=assessed_level(score),
         evaluation_status=attempt.evaluation_status if done else None,
         integrity_status=attempt.integrity_status,
     )
@@ -266,19 +282,40 @@ async def integrity_review(
 def _evidence(detail: CandidateResultDetail) -> dict[str, str]:
     evidence = {
         "overall": f"Scored {detail.score}% (passing score {detail.passing_score}%): "
-        + ("passed" if detail.passed else "did not pass"),
+        + ("passed" if detail.passed else "did not pass")
+        + (f"; level shown {detail.assessed_level.value}" if detail.assessed_level else ""),
     }
     for s in detail.skills:
         evidence[f"skill:{s.skill_id}"] = (
             f"{s.skill_name}: {s.correct} of {s.total} right ({s.percentage}%)"
+            + (f"; level shown {s.demonstrated_level.value}" if s.demonstrated_level else "")
+            + (f"; level claimed {s.claimed_level.value}" if s.claimed_level else "")
         )
     for name, d in detail.difficulty.items():
         evidence[f"difficulty:{name}"] = (
             f"{name} questions: {d.correct} of {d.total} right ({d.percentage}%)"
         )
-    if detail.duration_seconds is not None:
-        evidence["time"] = f"Took {round(detail.duration_seconds / 60)} minutes"
+    for q in detail.questions:
+        if q.response is None:
+            continue
+        judged = "; ".join(
+            f"{c.id} {'met' if c.met else 'not met'}"
+            for c in (q.evaluation.criteria if q.evaluation else [])
+        )
+        evidence[f"answer:{q.question_id}"] = (
+            f'Written answer to "{q.prompt[:120]}": '
+            f"{json.dumps(q.response)[:ANSWER_EXCERPT_CHARS]}"
+            + (f" (rubric: {judged})" if judged else "")
+        )
     return evidence
+
+
+def _context(detail: CandidateResultDetail) -> dict[str, str]:
+    """Background the report may not cite: time taken and monitoring."""
+    context = {"monitoring": f"Integrity status {detail.integrity_status}"}
+    if detail.duration_seconds is not None:
+        context["time"] = f"Took {round(detail.duration_seconds / 60)} minutes"
+    return context
 
 
 async def make_ai_report(
@@ -306,6 +343,7 @@ async def make_ai_report(
             "assessment_name": assessment_name,
             "passing_score": detail.passing_score,
             "evidence": _evidence(detail),
+            "context": _context(detail),
         },
         AIContext(
             feature="candidate_summary",
@@ -322,6 +360,58 @@ async def make_ai_report(
     await db.flush()
     detail.ai_report = report
     return detail
+
+
+async def report_target(db: AsyncSession, attempt_id: int) -> tuple[int, str, int] | None:
+    """(assessment id, name, organisation id) of a scored attempt that has no report yet."""
+    row = (
+        await db.execute(
+            select(Assessment.id, Assessment.name, Assessment.organisation_id)
+            .join(AssessmentVersion, AssessmentVersion.assessment_id == Assessment.id)
+            .join(AssessmentAttempt, AssessmentAttempt.version_id == AssessmentVersion.id)
+            .where(
+                AssessmentAttempt.id == attempt_id,
+                AssessmentAttempt.evaluation_status == "scored",
+                AssessmentAttempt.ai_report.is_(None),
+            )
+        )
+    ).first()
+    return None if row is None else (row[0], row[1], row[2])
+
+
+async def review_report(
+    db: AsyncSession, assessment_id: int, attempt_id: int, reviewer_id: int, note: str
+) -> AIReport:
+    attempt, _, _ = await _attempt(db, assessment_id, attempt_id)
+    locked = await db.scalar(
+        select(AssessmentAttempt).where(AssessmentAttempt.id == attempt.id).with_for_update()
+    )
+    assert locked is not None
+    if locked.ai_report is None:
+        raise ConflictError("This result has no AI report to review yet")
+    report = AIReport.model_validate(locked.ai_report)
+    report.review = ReportReview(
+        note=note.strip(), reviewer_id=reviewer_id, reviewed_at=datetime.now(UTC)
+    )
+    locked.ai_report = report.model_dump(mode="json")
+    await db.flush()
+    return report
+
+
+async def compare(
+    db: AsyncSession, assessment_id: int, attempt_ids: list[int]
+) -> list[CandidateResult]:
+    """Finished results side by side, in the order asked. Only one version's results compare:
+    different versions ask different questions."""
+    ids = list(dict.fromkeys(attempt_ids))
+    if not MIN_COMPARED <= len(ids) <= MAX_COMPARED:
+        raise BadRequestError(f"Compare {MIN_COMPARED} to {MAX_COMPARED} different results")
+    loaded = [await _attempt(db, assessment_id, i) for i in ids]
+    if len({version.id for _, version, _ in loaded}) > 1:
+        raise DifferentVersionsError("Only results of the same assessment version can be compared")
+    version = loaded[0][1]
+    names = await skill_name_map(db, set(settings_of(version).skill_ids))
+    return [_result(a, version.version_no, learner, names) for a, _, learner in loaded]
 
 
 def _cell(value: object) -> str:

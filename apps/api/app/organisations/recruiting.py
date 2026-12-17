@@ -595,6 +595,7 @@ def _invited_assessment(facts: tuple) -> InvitedAssessment:
         description=assessment.description,
         assessment_type=settings.assessment_type,
         skills=skills,
+        skill_ids=settings.skill_ids,
         question_count=settings.question_count,
         time_limit_minutes=settings.time_limit_minutes,
         available_from=settings.available_from,
@@ -716,6 +717,7 @@ async def accept_invitation(
     given: list[ConsentGiven] | None = None,
     ip: str | None = None,
     user_agent: str | None = None,
+    claimed_levels: dict[int, str] | None = None,
 ) -> InvitationPublic:
     learner_id = learner.learner_id
     row = await _by_token(db, token, lock=True)
@@ -724,7 +726,9 @@ async def accept_invitation(
     if row.status in ("revoked", "completed"):
         raise ConflictError(f"This invitation is {row.status}")
     if row.assessment_version_id is not None:
-        return await _accept_assessment(db, row, learner_id, given or [], ip, user_agent)
+        return await _accept_assessment(
+            db, row, learner_id, given or [], ip, user_agent, claimed_levels
+        )
     await consents.record(db, row.id, learner_id, given or [], ip, user_agent)
     if row.status == "accepted":
         if row.accepted_by != learner_id:
@@ -748,6 +752,7 @@ async def _accept_assessment(
     given: list[ConsentGiven],
     ip: str | None,
     user_agent: str | None,
+    claimed_levels: dict[int, str] | None = None,
 ) -> InvitationPublic:
     """An organisation assessment: every consent first, then its one attempt."""
     if row.status == "accepted" and row.accepted_by != learner_id:
@@ -762,6 +767,7 @@ async def _accept_assessment(
         row.id,
         monitoring_consent=next((g.version for g in given if g.kind == "monitoring"), None),
         overrides=await accommodations.granted_overrides(db, row.id),
+        claimed_levels=claimed_levels,
     )
     if row.status != "accepted":
         row.status, row.accepted_at, row.accepted_by = "accepted", _now(), learner_id

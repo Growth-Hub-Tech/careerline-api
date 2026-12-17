@@ -161,11 +161,17 @@ def test_generated_questions_that_fail_the_checks_are_dropped():
         {"summary": "Good.", "strengths": [{"text": "x", "evidence": "invented"}]},
         {"summary": "She is a strong female engineer."},
         {"summary": "   "},
+        {"summary": "Answered every question quickly."},
+        {"summary": "Fine.", "weaknesses": [{"text": "Took long", "evidence": "time"}]},
+        {"summary": "Fine.", "recommendations": [{"text": "Practise", "evidence": "invented"}]},
     ],
 )
-def test_a_summary_that_decides_or_invents_is_refused(answer):
+def test_a_summary_that_decides_invents_or_cites_context_is_refused(answer):
     data = candidate_summary.Input(
-        assessment_name="SQL", passing_score=60, evidence={"score": "80%"}
+        assessment_name="SQL",
+        passing_score=60,
+        evidence={"score": "80%"},
+        context={"time": "Took 40 minutes"},
     )
     with pytest.raises(AIOutputRejectedError):
         candidate_summary.check(candidate_summary.Output.model_validate(answer), data)

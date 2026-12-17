@@ -270,7 +270,7 @@ async def test_an_unavailable_ai_is_tried_again_later_without_grading_twice(
     await _run_jobs()
     state = (await client.get(f"{API}/assessment-attempts/{attempt_id}", headers=invitee)).json()
     assert state["data"]["evaluation_status"] == "scored" and state["data"]["score"] == 100.0
-    assert len(provider.calls) == 1
+    assert [c.schema_name for c in provider.calls].count("answer_evaluation") == 1
 
 
 async def test_saves_and_submits_are_idempotent(client, db):

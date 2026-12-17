@@ -22,6 +22,9 @@ from app.schemas.invitations import (
     InvitationStatus,
 )
 from app.schemas.org_assessments import (
+    MAX_COMPARED,
+    MIN_COMPARED,
+    AIReport,
     AssessmentCreate,
     AssessmentInvitationCreate,
     AssessmentPreview,
@@ -35,6 +38,7 @@ from app.schemas.org_assessments import (
     OrgAssessmentDetail,
     OrgAssessmentSummary,
     QuestionIn,
+    ReportReviewIn,
     VersionDetail,
 )
 
@@ -459,6 +463,24 @@ async def export_results(
 
 
 @router.get(
+    "/{assessment_id}/results/compare",
+    response_model=list[CandidateResult],
+    responses=errors(400, 401, 403, 404, 409, 422),
+    description=f"{MIN_COMPARED} to {MAX_COMPARED} results side by side, in the order asked: "
+    "score, assessed level, and each skill's demonstrated and claimed level. 409 "
+    "different_versions: only results of one version compare.",
+)
+async def compare_results(
+    organisation_id: int,
+    assessment_id: int,
+    attempt_ids: list[int] = Query(min_length=MIN_COMPARED, max_length=MAX_COMPARED),
+    db: AsyncSession = DB,
+    actor: Membership = ACTOR,
+):
+    return await service.compare_results(db, actor, assessment_id, attempt_ids)
+
+
+@router.get(
     "/{assessment_id}/results/{attempt_id}",
     response_model=CandidateResultDetail,
     responses=errors(401, 403, 404),
@@ -491,6 +513,24 @@ async def make_ai_report(
     actor: Membership = ACTOR,
 ):
     return await service.ai_report(db, actor, assessment_id, attempt_id)
+
+
+@router.post(
+    "/{assessment_id}/results/{attempt_id}/report-review",
+    response_model=AIReport,
+    responses=errors(401, 403, 404, 409, 422),
+    description="A team member's note on the AI report, kept with it (who and when). Writing a "
+    "new report clears the note. 409: the result has no report yet.",
+)
+async def review_report(
+    organisation_id: int,
+    assessment_id: int,
+    attempt_id: int,
+    data: ReportReviewIn,
+    db: AsyncSession = DB,
+    actor: Membership = ACTOR,
+):
+    return await service.review_report(db, actor, assessment_id, attempt_id, data.note)
 
 
 @router.post(

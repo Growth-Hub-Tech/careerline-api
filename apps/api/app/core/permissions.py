@@ -318,8 +318,14 @@ POLICIES: dict[str, Policy] = {
     "GET /organisations/{organisation_id}/assessments/{assessment_id}/results.csv": org(
         P.ASSESSMENTS_READ
     ),
+    "GET /organisations/{organisation_id}/assessments/{assessment_id}/results/compare": org(
+        P.ASSESSMENTS_READ
+    ),
     "GET /organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}": org(
         P.ASSESSMENTS_READ
+    ),
+    "POST /organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/report-review": org(
+        P.ASSESSMENTS_MANAGE
     ),
     "POST /organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/ai-report": org(
         P.ASSESSMENTS_MANAGE

@@ -15,9 +15,17 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai import gateway
+from app.ai.errors import AIBudgetExceededError, AIOutputRejectedError
 from app.assessments import builder, fixed_form, org_results
 from app.core import rate_limit
-from app.core.exceptions import AppError, ConflictError, ForbiddenError, NotFoundError
+from app.core.exceptions import (
+    AppError,
+    ConflictError,
+    ForbiddenError,
+    NotFoundError,
+    RateLimitedError,
+)
 from app.core.logging import get_logger
 from app.jobs.queue import enqueue
 from app.jobs.registry import job
@@ -31,6 +39,7 @@ from app.schemas.integrity import IntegrityReport, IntegrityReviewIn
 from app.schemas.invitations import CandidateInvitation, CandidateSort, InvitationStage
 from app.schemas.invitations import Invitation as InvitationOut
 from app.schemas.org_assessments import (
+    AIReport,
     AssessmentCreate,
     AssessmentInvitationCreate,
     AssessmentPreview,
@@ -702,6 +711,41 @@ async def ai_report(
     return await org_results.make_ai_report(
         db, assessment_id, assessment.name, attempt_id, organisation_id=organisation_id
     )
+
+
+@job(fixed_form.REPORT_JOB)
+async def write_candidate_report(session: AsyncSession, payload: dict[str, Any]) -> None:
+    """The report written once a result is scored. It is advice only and never changes the
+    result. Over the hourly allowance, out of budget or refused by the checks, it is skipped (a
+    team member can still ask for one); a provider failure raises, so the queue retries."""
+    attempt_id = payload["attempt_id"]
+    target = await org_results.report_target(session, attempt_id)
+    if target is None or not await gateway.is_available("candidate_summary"):
+        return
+    assessment_id, name, organisation_id = target
+    try:
+        await _ai_allowance(session, organisation_id, "ai_report")
+        await org_results.make_ai_report(
+            session, assessment_id, name, attempt_id, organisation_id=organisation_id
+        )
+    except (RateLimitedError, AIBudgetExceededError, AIOutputRejectedError) as exc:
+        logger.warning("candidate_report_skipped", attempt_id=attempt_id, reason=exc.code)
+
+
+async def review_report(
+    db: AsyncSession, actor: Membership, assessment_id: int, attempt_id: int, note: str
+) -> AIReport:
+    organisation_id = await _check(db, actor)
+    await builder.own_assessment(db, organisation_id, assessment_id)
+    return await org_results.review_report(db, assessment_id, attempt_id, actor.learner_id, note)
+
+
+async def compare_results(
+    db: AsyncSession, actor: Membership, assessment_id: int, attempt_ids: list[int]
+) -> list[CandidateResult]:
+    organisation_id = await _check(db, actor)
+    await builder.own_assessment(db, organisation_id, assessment_id)
+    return await org_results.compare(db, assessment_id, attempt_ids)
 
 
 async def integrity_review(

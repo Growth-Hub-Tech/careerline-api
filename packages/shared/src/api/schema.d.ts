@@ -1478,6 +1478,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/compare': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Compare Results
+     * @description 2 to 4 results side by side, in the order asked: score, assessed level, and each skill's demonstrated and claimed level. 409 different_versions: only results of one version compare.
+     */
+    get: operations['compare_results_api_v1_organisations__organisation_id__assessments__assessment_id__results_compare_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}': {
     parameters: {
       query?: never;
@@ -1532,6 +1552,26 @@ export interface paths {
      * @description A person's decision on a finished attempt's monitoring events (evidence for review, not proof): cleared, or upheld (flagged; disqualified when the version's policy action is disqualify). It can be revised; the latest decision stands.
      */
     post: operations['review_integrity_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__integrity_review_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/report-review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Review Report
+     * @description A team member's note on the AI report, kept with it (who and when). Writing a new report clears the note. 409: the result has no report yet.
+     */
+    post: operations['review_report_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__report_review_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3042,7 +3082,8 @@ export interface components {
     };
     /**
      * AIReport
-     * @description An AI interpretation of one result. Advisory only: it never says hire or reject.
+     * @description An AI interpretation of one result. Advisory only: it never says hire or reject, and it
+     *     never changes the result's status, score or stage.
      */
     AIReport: {
       /**
@@ -3060,10 +3101,19 @@ export interface components {
       generated_at: string;
       /** Model */
       model: string;
+      /**
+       * Recommendations
+       * @description learning steps for the candidate, not decisions
+       */
+      recommendations?: components['schemas']['AIInsight'][];
+      /** @description A team member's note on this report; a new report clears it */
+      review?: components['schemas']['ReportReview'] | null;
       /** Strengths */
       strengths: components['schemas']['AIInsight'][];
       /** Summary */
       summary: string;
+      /** Weaknesses */
+      weaknesses?: components['schemas']['AIInsight'][];
     };
     /** AITaskOut */
     AITaskOut: {
@@ -3512,6 +3562,18 @@ export interface components {
     /** ApiResponse[AIPriceOut] */
     ApiResponse_AIPriceOut_: {
       data?: components['schemas']['AIPriceOut'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AIReport] */
+    ApiResponse_AIReport_: {
+      data?: components['schemas']['AIReport'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -4516,6 +4578,19 @@ export interface components {
     ApiResponse_list_BankSkillRow__: {
       /** Data */
       data?: components['schemas']['BankSkillRow'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[CandidateResult]] */
+    ApiResponse_list_CandidateResult__: {
+      /** Data */
+      data?: components['schemas']['CandidateResult'][] | null;
       /** Message */
       message?: string | null;
       /**
@@ -5640,6 +5715,8 @@ export interface components {
     };
     /** CandidateResult */
     CandidateResult: {
+      /** @description The level the score reaches on the score bands (null: no score) */
+      assessed_level?: components['schemas']['LevelName'] | null;
       /** Attempt Id */
       attempt_id: number;
       /** Duration Seconds */
@@ -5688,6 +5765,8 @@ export interface components {
     /** CandidateResultDetail */
     CandidateResultDetail: {
       ai_report: components['schemas']['AIReport'] | null;
+      /** @description The level the score reaches on the score bands (null: no score) */
+      assessed_level?: components['schemas']['LevelName'] | null;
       /** Assessment Name */
       assessment_name: string;
       /** Attempt Id */
@@ -6416,6 +6495,13 @@ export interface components {
      * @description The consents the invitee ticked; an assessment invitation needs every one it lists.
      */
     InvitationAccept: {
+      /**
+       * Claimed Levels
+       * @description An organisation assessment: the level the candidate says they have, per skill id (optional, never scored; the report sets it beside the measured level). Skills the assessment does not cover are ignored.
+       */
+      claimed_levels?: {
+        [key: string]: components['schemas']['LevelName'];
+      } | null;
       /** Consents */
       consents?: components['schemas']['ConsentGiven'][];
     };
@@ -6567,6 +6653,11 @@ export interface components {
       name: string;
       /** Question Count */
       question_count: number;
+      /**
+       * Skill Ids
+       * @description In the order of skills: the keys of claimed_levels
+       */
+      skill_ids?: number[];
       /** Skills */
       skills: string[];
       /** Time Limit Minutes */
@@ -7514,6 +7605,23 @@ export interface components {
        */
       status: 'generating' | 'ready' | 'failed';
     };
+    /** ReportReview */
+    ReportReview: {
+      /** Note */
+      note: string;
+      /**
+       * Reviewed At
+       * Format: date-time
+       */
+      reviewed_at: string;
+      /** Reviewer Id */
+      reviewer_id: number;
+    };
+    /** ReportReviewIn */
+    ReportReviewIn: {
+      /** Note */
+      note: string;
+    };
     /** ResultDetail */
     ResultDetail: {
       /** Attempt Id */
@@ -7876,8 +7984,12 @@ export interface components {
     };
     /** SkillScore */
     SkillScore: {
+      /** @description The level the candidate said they have (never scored) */
+      claimed_level?: components['schemas']['LevelName'] | null;
       /** Correct */
       correct: number;
+      /** @description The level this skill's percentage reaches on the score bands */
+      demonstrated_level?: components['schemas']['LevelName'] | null;
       /** Percentage */
       percentage: number;
       /** Skill Id */
@@ -13049,6 +13161,85 @@ export interface operations {
       };
     };
   };
+  compare_results_api_v1_organisations__organisation_id__assessments__assessment_id__results_compare_get: {
+    parameters: {
+      query: {
+        attempt_ids: number[];
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_CandidateResult__'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_result_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__get: {
     parameters: {
       query?: never;
@@ -13238,6 +13429,79 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiResponse_IntegrityReport_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  review_report_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__report_review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportReviewIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIReport_'];
         };
       };
       /** @description Not logged in: missing, invalid or expired token */
