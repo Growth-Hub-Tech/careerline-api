@@ -49,6 +49,9 @@ const AssessmentResult = lazy(() =>
 const AssessmentCompare = lazy(() =>
   import('./pages/AssessmentCompare').then((page) => ({ default: page.AssessmentCompare })),
 );
+const OrganisationBilling = lazy(() =>
+  import('./pages/OrganisationBilling').then((page) => ({ default: page.OrganisationBilling })),
+);
 const CompanyTargets = lazy(() =>
   import('./pages/CompanyTargets').then((page) => ({ default: page.CompanyTargets })),
 );
@@ -71,6 +74,9 @@ export const organisationRoutes: RouteObject[] = [
     { path: '/team/audits/:auditId', element: <AuditProgress /> },
   ]),
   guard(accessFor('/users'), [{ path: '/users', element: <Users /> }]),
+  guard(accessFor('/organisation/billing'), [
+    { path: '/organisation/billing', element: <OrganisationBilling /> },
+  ]),
   guard(accessFor('/assessments'), [
     { path: '/assessments', element: <Assessments /> },
     { path: '/assessments/new', element: <AssessmentNew /> },

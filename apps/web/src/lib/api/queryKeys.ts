@@ -13,6 +13,7 @@ export const queryKeys = {
     users: ['organisation', 'users'] as const,
     members: ['organisation', 'members'] as const,
     audits: ['organisation', 'audits'] as const,
+    billing: ['organisation', 'billing'] as const,
     audit: (auditId: number) => ['organisation', 'audits', auditId] as const,
     auditDeltas: (auditId: number) => ['organisation', 'audits', auditId, 'deltas'] as const,
     heatmaps: ['organisation', 'heatmap'] as const,
@@ -117,6 +118,8 @@ export const queryKeys = {
     creditPacks: ['credit-packs'] as const,
     plans: ['plans'] as const,
     subscription: ['subscription'] as const,
+    catalogue: ['billing-catalogue'] as const,
+    invoice: (reference: string) => ['payments', reference, 'invoice'] as const,
   },
 
   privacy: {

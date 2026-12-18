@@ -17,6 +17,13 @@ class AIBudgetExceededError(AppError):
     code = "ai_budget_exceeded"
 
 
+class AICreditsRequiredError(AIBudgetExceededError):
+    """The organisation's wallet has too few AI credits for this task: the call was never made.
+    A kind of budget refusal, so callers that handle one handle both."""
+
+    code = "insufficient_credits"
+
+
 class AIOutputRejectedError(AppError):
     """The model answered, but the answer failed the task's checks, so it was not kept."""
 

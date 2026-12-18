@@ -76,7 +76,15 @@ export const API_ROUTES = {
     creditPacks: '/payments/credit-packs',
     checkout: '/payments/checkout',
     detail: (reference: string) => `/payments/${segment(reference)}`,
+    invoice: (reference: string) => `/payments/${segment(reference)}/invoice`,
     credits: '/credits',
+  },
+  billing: {
+    catalogue: '/billing/catalogue',
+    organisation: (organisationId: number) => `/organisations/${organisationId}/billing`,
+    checkout: (organisationId: number) => `/organisations/${organisationId}/billing/checkout`,
+    invoice: (organisationId: number, reference: string) =>
+      `/organisations/${organisationId}/billing/payments/${segment(reference)}/invoice`,
   },
   privacy: {
     consents: '/privacy/consents',

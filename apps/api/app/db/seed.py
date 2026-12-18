@@ -21,7 +21,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import Connection, Table, create_engine, func, literal_column, or_, select, text
+from sqlalchemy import (
+    Connection,
+    Integer,
+    Table,
+    create_engine,
+    func,
+    literal_column,
+    or_,
+    select,
+    text,
+)
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.pool import NullPool
 
@@ -36,7 +46,7 @@ from app.models.models import (
     Skill,
     Subskill,
 )
-from app.models.payments import CreditPack, TestPrice
+from app.models.payments import CreditPack, TestPrice, UsagePrice
 from app.models.programmes import Programme, ProgrammeRole, ProgrammeSkill
 from app.models.roles import JobRole, JobRoleSkill, JobTitle
 from app.models.subscriptions import SubscriptionPlan
@@ -64,6 +74,7 @@ TABLES: dict[str, Table] = {
     "credit_packs": CreditPack.__table__,  # type: ignore[dict-item]
     "test_prices": TestPrice.__table__,  # type: ignore[dict-item]
     "subscription_plans": SubscriptionPlan.__table__,  # type: ignore[dict-item]
+    "usage_prices": UsagePrice.__table__,  # type: ignore[dict-item]
 }
 LEVEL_TABLES = ("proficiency_level", "level_threshold")
 
@@ -195,6 +206,7 @@ def read_seed_rows(limits: quality.Thresholds | None = None) -> dict[str, list[d
                 "is_active": True,
             }
         )
+    rows["usage_prices"] = list(_read("usage_prices.json")["prices"])
     return rows
 
 
@@ -227,6 +239,8 @@ def _move_id_counter_past_max(conn: Connection, table: Table) -> None:
     if len(table.primary_key.columns) != 1:
         return  # a link table (two-column key): no id counter
     (key,) = table.primary_key.columns
+    if not isinstance(key.type, Integer):
+        return  # a text key (usage_prices.usage_key): no id counter
     highest = conn.execute(select(func.max(key))).scalar()
     conn.execute(
         text("SELECT setval(pg_get_serial_sequence(:table, :column), :value, :called)"),
@@ -256,6 +270,12 @@ def load(conn: Connection, tables: tuple[str, ...] = tuple(TABLES)) -> dict[str,
             _retire_rows_not_in_files(conn, table, rows[name])
         if name in ("programme_roles", "programme_skills"):
             _drop_links_not_in_files(conn, table, rows[name])
+        if name == "usage_prices":  # a price taken out of the file: that action is free again
+            conn.execute(
+                table.delete().where(
+                    table.c.usage_key.not_in([r["usage_key"] for r in rows["usage_prices"]])
+                )
+            )
         if name == "test_prices":  # a price taken out of the file: that test is free again
             conn.execute(
                 table.delete().where(

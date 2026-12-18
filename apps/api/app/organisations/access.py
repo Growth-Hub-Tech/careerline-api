@@ -40,6 +40,8 @@ class Permission(StrEnum):
     INVITATIONS_MANAGE = "invitations.manage"
     ASSESSMENTS_READ = "organisation.assessments.read"  # assessments, their invitations, results
     ASSESSMENTS_MANAGE = "organisation.assessments.manage"  # build, publish, invite
+    BILLING_READ = "organisation.billing.read"  # credits, plan, payments, invoices
+    BILLING_MANAGE = "organisation.billing.manage"  # buy credits and plans
 
 
 ROLE_PERMISSIONS: dict[Role, set[Permission]] = {

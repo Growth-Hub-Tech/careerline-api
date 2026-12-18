@@ -20,6 +20,7 @@ import asyncio
 import json
 import random
 import time
+import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from decimal import Decimal
@@ -31,12 +32,15 @@ from app.ai import config, cost, guard, tokens, usage
 from app.ai.context import AIContext
 from app.ai.errors import (
     AIBudgetExceededError,
+    AICreditsRequiredError,
     AIOutputRejectedError,
     AIUnavailableError,
     ProviderError,
 )
 from app.ai.providers.base import ChatRequest, ChatResponse
 from app.ai.tasks import registry
+from app.billing import catalogue, entitlements
+from app.billing.credits import InsufficientCreditsError
 from app.core.logging import get_logger
 from app.db.session import AsyncSessionLocal
 
@@ -176,6 +180,30 @@ async def _call_with_retries(
     raise last
 
 
+async def _charge(task_key: str, ctx: AIContext) -> str | None:
+    """An organisation's task takes its catalogue price in AI credits first (in its own
+    transaction); the key to give it back with, or None when it is free."""
+    if ctx.organisation_id is None:
+        return None
+    key = f"ai:{uuid.uuid4()}"
+    async with AsyncSessionLocal() as db:
+        try:
+            charged = await entitlements.consume(
+                db, ctx.organisation_id, catalogue.ai_usage_key(task_key), key
+            )
+        except InsufficientCreditsError as error:
+            raise AICreditsRequiredError(str(error)) from error
+        await db.commit()
+    return key if charged else None
+
+
+async def _refund(task_key: str, ctx: AIContext, key: str) -> None:
+    assert ctx.organisation_id is not None
+    async with AsyncSessionLocal() as db:
+        await entitlements.release(db, ctx.organisation_id, catalogue.ai_usage_key(task_key), key)
+        await db.commit()
+
+
 async def run_task(
     task_key: str,
     inputs: BaseModel | dict[str, Any],
@@ -185,8 +213,24 @@ async def run_task(
 ) -> TaskResult:
     """Runs one task and returns its checked output. deadline: a time.monotonic() moment the
     call must end by (a job that makes several calls passes its own); at most
-    TASK_DEADLINE_SECONDS from now."""
+    TASK_DEADLINE_SECONDS from now. An organisation's task is paid in AI credits, and given
+    back when it gives no usable answer."""
     ctx = ctx or AIContext()
+    charge = await _charge(task_key, ctx)
+    try:
+        return await _run_task(task_key, inputs, ctx, deadline)
+    except BaseException:
+        if charge is not None:
+            await _refund(task_key, ctx, charge)
+        raise
+
+
+async def _run_task(
+    task_key: str,
+    inputs: BaseModel | dict[str, Any],
+    ctx: AIContext,
+    deadline: float | None,
+) -> TaskResult:
     task = registry.get(task_key)
     data = (
         inputs if isinstance(inputs, task.input_model) else task.input_model.model_validate(inputs)

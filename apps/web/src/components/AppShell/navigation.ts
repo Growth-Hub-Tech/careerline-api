@@ -82,6 +82,7 @@ export const NAV_BY_TYPE: Record<UserType, UserNavigation> = {
       { label: 'Targets', path: '/team/targets', icon: LuTarget },
       { label: 'Users', path: '/users', icon: LuUsers },
       ASSESSMENTS,
+      { label: 'Credits', path: '/organisation/billing', icon: LuWallet },
       { label: 'Plans', path: '/pricing', icon: LuTag },
       TASKS,
     ],

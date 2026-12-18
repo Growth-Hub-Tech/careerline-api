@@ -43,8 +43,7 @@ from app.assessments.scoring_repo import (
     assign_learner_level,
 )
 from app.assessments.scoring_service import generate_recommendations
-from app.learning import paths as learning_paths
-from app.learning.planning import Weakness
+from app.billing import catalogue, credits
 from app.core.exceptions import (
     BadRequestError,
     ConflictError,
@@ -53,6 +52,8 @@ from app.core.exceptions import (
     NotFoundError,
 )
 from app.core.logging import get_logger
+from app.learning import paths as learning_paths
+from app.learning.planning import Weakness
 from app.models.history import SkillHistory
 from app.models.models import (
     AttemptQuestion,
@@ -77,7 +78,6 @@ from app.schemas.attempts import (
     SubskillOutcome,
     SubskillRef,
 )
-from app.services import payments
 from app.services.explanations import queue_explanations
 
 logger = get_logger(__name__)
@@ -365,7 +365,7 @@ async def _expire(db: AsyncSession, attempt: TestAttempt, served: list[Served]) 
         attempt.end_time = _now().replace(tzinfo=None)  # type: ignore[assignment]
         logger.info("attempt_expired", attempt_id=attempt.attempt_id)
         if not _answers(served):
-            await payments.refund_test(db, attempt.learner_id, attempt.attempt_id)
+            await credits.refund_test(db, attempt.learner_id, attempt.attempt_id)
     await db.flush()
 
 
@@ -374,7 +374,7 @@ async def cancel(db: AsyncSession, attempt: TestAttempt) -> None:
     attempt.attempt_status = AttemptStatus.CANCELLED
     attempt.end_time = _now().replace(tzinfo=None)  # type: ignore[assignment]
     if not _answers(await _served(db, attempt.attempt_id)):
-        await payments.refund_test(db, attempt.learner_id, attempt.attempt_id)
+        await credits.refund_test(db, attempt.learner_id, attempt.attempt_id)
     await db.flush()
 
 
@@ -548,8 +548,8 @@ async def start_or_resume(
     db.add(attempt)
     await db.flush()
     if charge:
-        price = await payments.test_price(db, skill_id)
-        await payments.charge_for_test(db, learner_id, attempt.attempt_id, price)
+        price = await catalogue.test_price(db, skill_id)
+        await credits.charge_for_test(db, learner_id, attempt.attempt_id, price)
     first: list[Served] = []
     await _serve_next(db, attempt, first, start_level)
     logger.info(

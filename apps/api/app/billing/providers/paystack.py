@@ -1,4 +1,5 @@
-"""Paystack: start a transaction, check one, and check a webhook's signature.
+"""Paystack, the payment provider (implements app/billing/providers/base.PaymentProvider):
+start a transaction, check one, charge a saved card, refund, and read a signed webhook.
 
 - The secret key is settings.PAYSTACK_SECRET_KEY, from the environment only. Without it nothing
   here is called (the payment routes answer 503 first).
@@ -10,12 +11,19 @@
 
 import hashlib
 import hmac
+import json
 import secrets
-from dataclasses import dataclass
 from typing import Any
 
 import httpx
 
+from app.billing.providers.base import (
+    Initialized,
+    ProviderError,
+    ProviderEvent,
+    RefundStarted,
+    Transaction,
+)
 from app.core.config import settings
 from app.core.logging import get_logger
 
@@ -28,29 +36,48 @@ PAYSTACK_TIMEOUT_SECONDS = 15.0
 # None = the real network; tests replace it with httpx.MockTransport
 TRANSPORT: httpx.AsyncBaseTransport | None = None
 
+NAME = "paystack"
+# Paystack's event names, as the provider-neutral kinds billing handles
+EVENT_KINDS = {
+    "charge.success": "charge_success",
+    "charge.failed": "charge_failed",
+    "refund.processed": "refund_processed",
+    "refund.failed": "refund_failed",
+}
 
-class PaystackError(Exception):
+
+class PaystackError(ProviderError):
     pass
 
 
-@dataclass(frozen=True)
-class Initialized:
-    authorization_url: str
-    access_code: str
+class PaystackProvider:
+    """Paystack behind the provider interface; the module's functions do the work."""
 
+    NAME = NAME
 
-@dataclass(frozen=True)
-class Transaction:
-    """What /transaction/verify says about a payment. status: success, failed, abandoned,
-    ongoing, pending, processing, queued or reversed (Paystack's words)."""
+    def configured(self) -> bool:
+        return configured()
 
-    status: str
-    amount: int
-    currency: str
-    transaction_id: int | None
-    channel: str | None
-    # a reusable card authorization: what subscription renewals are charged to
-    authorization_code: str | None = None
+    def new_reference(self) -> str:
+        return new_reference()
+
+    def valid_signature(self, body: bytes, signature: str | None) -> bool:
+        return valid_signature(body, signature, settings.PAYSTACK_SECRET_KEY)
+
+    def parse_event(self, body: bytes) -> ProviderEvent:
+        return parse_event(body)
+
+    async def initialize(self, **kwargs: Any) -> Initialized:
+        return await initialize(**kwargs)
+
+    async def charge_authorization(self, **kwargs: Any) -> Transaction:
+        return await charge_authorization(**kwargs)
+
+    async def verify(self, reference: str) -> Transaction:
+        return await verify(reference)
+
+    async def refund(self, reference: str, amount: int) -> RefundStarted:
+        return await refund(reference, amount)
 
 
 def configured() -> bool:
@@ -168,6 +195,49 @@ def transaction_from(data: dict[str, Any]) -> Transaction:
         else None,
         channel=data.get("channel") if isinstance(data.get("channel"), str) else None,
         authorization_code=_reusable_authorization(data.get("authorization")),
+        gateway_response=str(data["gateway_response"])[:200]
+        if isinstance(data.get("gateway_response"), str)
+        else None,
+    )
+
+
+async def refund(reference: str, amount: int) -> RefundStarted:
+    """Give a paid transaction's money back (whole). Paystack answers at once with a pending
+    refund; refund.processed (or refund.failed) arrives by webhook."""
+    data = await _call("POST", "/refund", json={"transaction": reference, "amount": amount})
+    return RefundStarted(
+        provider_reference=str(data.get("id") or ""), status=str(data.get("status") or "")
+    )
+
+
+def parse_event(body: bytes) -> ProviderEvent:
+    """A webhook body (already signature-checked). ValueError when it is not a JSON object."""
+    event = json.loads(body)
+    if not isinstance(event, dict):
+        raise ValueError("not a JSON object")
+    name = str(event.get("event") or "")
+    raw = event.get("data")
+    data: dict[str, Any] = raw if isinstance(raw, dict) else {}
+    kind = EVENT_KINDS.get(name, "other")
+    # a refund event names the payment it gives back under data.transaction
+    source = data
+    if kind.startswith("refund_") and isinstance(data.get("transaction"), dict):
+        source = data["transaction"]
+    reference = next(
+        (
+            value
+            for value in (source.get("reference"), data.get("transaction_reference"))
+            if isinstance(value, str) and value
+        ),
+        None,
+    )
+    return ProviderEvent(
+        name=name[:80],
+        kind=kind,
+        event_id=str(data.get("id") or hashlib.sha256(body).hexdigest())[:128],
+        reference=reference[:64] if reference else None,
+        transaction=transaction_from(data) if kind.startswith("charge_") else None,
+        payload=event,
     )
 
 

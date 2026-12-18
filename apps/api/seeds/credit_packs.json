@@ -1,5 +1,5 @@
 {
-  "_note": "Prices in kobo (NGN 5,000 = 500000). A pack taken out of this file stops being sold.",
+  "_note": "Prices in kobo (NGN 5,000 = 500000). A pack taken out of this file stops being sold. kind assessment: test and invitation credits (people and organisations); kind ai: an organisation's AI credits (organisations only). Placeholder AI pack prices: the team sets the real ones.",
   "packs": [
     {
       "pack_id": 1,
@@ -8,7 +8,8 @@
       "price": {
         "amount": 500000,
         "currency": "NGN"
-      }
+      },
+      "kind": "assessment"
     },
     {
       "pack_id": 2,
@@ -17,7 +18,8 @@
       "price": {
         "amount": 1000000,
         "currency": "NGN"
-      }
+      },
+      "kind": "assessment"
     },
     {
       "pack_id": 3,
@@ -26,7 +28,28 @@
       "price": {
         "amount": 4500000,
         "currency": "NGN"
-      }
+      },
+      "kind": "assessment"
+    },
+    {
+      "pack_id": 4,
+      "name": "AI Starter",
+      "credits": 50,
+      "price": {
+        "amount": 1000000,
+        "currency": "NGN"
+      },
+      "kind": "ai"
+    },
+    {
+      "pack_id": 5,
+      "name": "AI Team",
+      "credits": 200,
+      "price": {
+        "amount": 3500000,
+        "currency": "NGN"
+      },
+      "kind": "ai"
     }
   ]
 }

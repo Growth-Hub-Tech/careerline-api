@@ -41,6 +41,7 @@ export const PAGE_ACCESS: Readonly<Record<string, readonly UserType[]>> = {
   '/settings': ANY_ACCOUNT,
   '/settings/privacy': ANY_ACCOUNT,
   '/billing': ANY_ACCOUNT,
+  '/billing/invoices/:reference': ANY_ACCOUNT,
   '/credits': ANY_ACCOUNT,
   '/payments/callback': ANY_ACCOUNT,
   // Anyone sent a test or an organisation's assessment takes it (the API checks it is theirs)
@@ -73,6 +74,7 @@ export const PAGE_ACCESS: Readonly<Record<string, readonly UserType[]>> = {
   '/team/members/:memberId': ORGANIZATIONS,
   '/team/targets': ORGANIZATIONS,
   '/users': ORGANIZATIONS,
+  '/organisation/billing': ORGANIZATIONS,
   '/assessments': ORGANISATION_USER_TYPES,
   '/assessments/new': ORGANISATION_USER_TYPES,
   '/assessments/candidates': ORGANISATION_USER_TYPES,

@@ -6,7 +6,7 @@ import { Button, SECONDARY_ACTION } from '@careerline/ui/Button';
 import { QueryState } from '@careerline/ui/PageState';
 import { StatusLabel } from '@careerline/ui/StatusLabel';
 import type { AssessmentSummary, Organisation, Role, TeamMember } from '../../../lib/api';
-import { describeError } from '@careerline/shared';
+import { ErrorWithBilling } from '../components/ErrorWithBilling';
 import { catalogQueries, combineResults, roleQueries } from '../../../lib/api/queries';
 import { organisationQueries, useStartAudit } from '../api/organisation';
 import { MEMBER_STATUS } from '../lib/labels';
@@ -75,7 +75,7 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
 
   return (
     <div className="flex flex-col gap-5">
-      {startAudit.isError && <Alert variant="error">{describeError(startAudit.error)}</Alert>}
+      {startAudit.isError && <ErrorWithBilling error={startAudit.error} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button

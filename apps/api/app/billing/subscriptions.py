@@ -1,9 +1,11 @@
 """Subscriptions.
 
-Plans come from seeds/subscription_plans.json. Subscribing is a Paystack checkout of item_type
-subscription_plan (POST /subscriptions or POST /payments/checkout): payments.settle() calls
-activate() once Paystack has the money, in the same transaction, so a plan starts exactly once
-per payment. Each paid period adds the plan's credits (reason subscription_grant).
+Plans come from seeds/subscription_plans.json. Subscribing is a provider checkout of item_type
+subscription_plan (POST /subscriptions, POST /payments/checkout or an organisation's billing
+checkout): payments.settle() calls activate() once the provider has the money, in the same
+transaction, so a plan starts exactly once per payment. Each paid period adds the plan's credits
+(reason subscription_grant): an organisation plan's to the organisation's wallet (assessment and
+AI credits), any other plan's to the person.
 
 Who can buy what: an individual plan, anyone; a recruiter plan, someone with an organisation
 account (owner, admin or recruiter); an organisation plan, an organisation's owner or admin, and
@@ -33,18 +35,17 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.billing.providers import get_provider
+from app.billing.providers.base import ProviderError, Transaction
 from app.core.config import settings
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.logging import get_logger
-from app.integrations import paystack
 from app.jobs.queue import enqueue
 from app.jobs.registry import job
 from app.models.models import Learner
 from app.models.payments import Payment
 from app.models.subscriptions import Subscription, SubscriptionPlan
 from app.organisations.access import membership_of
-from app.schemas.common import Money
-from app.schemas.subscriptions import Plan
 from app.schemas.subscriptions import Subscription as SubscriptionOut
 
 logger = get_logger(__name__)
@@ -74,28 +75,6 @@ def add_interval(start: datetime, interval: str) -> datetime:
     return start.replace(year=year, month=month, day=day)
 
 
-def _plan_out(plan: SubscriptionPlan) -> Plan:
-    return Plan(
-        plan_id=plan.plan_id,
-        name=plan.name,
-        audience=plan.audience,
-        interval=plan.interval,
-        price=Money(amount=plan.price_amount, currency=plan.currency),
-        credits_per_interval=plan.credits_per_interval,
-        seats=plan.seats,
-        features=list(plan.features or []),
-    )
-
-
-async def list_plans(db: AsyncSession) -> list[Plan]:
-    rows = await db.scalars(
-        select(SubscriptionPlan)
-        .where(SubscriptionPlan.is_active.is_(True))
-        .order_by(SubscriptionPlan.plan_id)
-    )
-    return [_plan_out(row) for row in rows]
-
-
 def _status_now(row: Subscription, now: datetime) -> str:
     if row.status == "cancelled":
         return "cancelled"
@@ -123,7 +102,7 @@ def _grace_ends_at(row: Subscription) -> datetime | None:
     return _aware(row.current_period_end) + timedelta(days=SUBSCRIPTION_GRACE_DAYS)
 
 
-async def _subscription_out(db: AsyncSession, row: Subscription) -> SubscriptionOut:
+async def subscription_out(db: AsyncSession, row: Subscription) -> SubscriptionOut:
     plan = await db.get(SubscriptionPlan, row.plan_id)
     return SubscriptionOut(
         subscription_id=row.id,
@@ -163,7 +142,7 @@ async def my_subscription(db: AsyncSession, learner_id: int) -> SubscriptionOut 
             .order_by(Subscription.created_at.desc(), Subscription.id.desc())
             .limit(1)
         )
-    return None if row is None else await _subscription_out(db, row)
+    return None if row is None else await subscription_out(db, row)
 
 
 async def cancel(db: AsyncSession, learner_id: int) -> SubscriptionOut:
@@ -176,7 +155,7 @@ async def cancel(db: AsyncSession, learner_id: int) -> SubscriptionOut:
         row.updated_at = _now()
         await db.flush()
         logger.info("subscription_cancelled", subscription_id=row.id)
-    return await _subscription_out(db, row)
+    return await subscription_out(db, row)
 
 
 async def resume(db: AsyncSession, learner_id: int) -> SubscriptionOut:
@@ -203,13 +182,31 @@ async def resume(db: AsyncSession, learner_id: int) -> SubscriptionOut:
             run_after=_now(),
         )
     logger.info("subscription_resumed", subscription_id=row.id)
-    return await _subscription_out(db, row)
+    return await subscription_out(db, row)
+
+
+async def end_after_refund(db: AsyncSession, payment: Payment) -> None:
+    """A refunded plan payment ends the plan now: the period it paid for is no longer paid."""
+    owner = (
+        Subscription.organisation_id == payment.organisation_id
+        if payment.organisation_id is not None
+        else Subscription.learner_id == payment.learner_id
+    )
+    for row in await db.scalars(
+        select(Subscription)
+        .where(owner, Subscription.plan_id == payment.item_id, Subscription.status.in_(LIVE))
+        .with_for_update()
+    ):
+        row.status = "cancelled"
+        row.cancelled_at = row.updated_at = _now()
+        logger.info("subscription_ended_by_refund", subscription_id=row.id)
+    await db.flush()
 
 
 # ---------- buying ----------
 
 
-async def _live_organisation_plan(db: AsyncSession, organisation_id: int) -> Subscription | None:
+async def live_organisation_plan(db: AsyncSession, organisation_id: int) -> Subscription | None:
     for row in await db.scalars(
         select(Subscription).where(
             Subscription.organisation_id == organisation_id, Subscription.status.in_(LIVE)
@@ -221,11 +218,16 @@ async def _live_organisation_plan(db: AsyncSession, organisation_id: int) -> Sub
     return None
 
 
-async def plan_for_checkout(db: AsyncSession, learner: Learner, plan_id: int) -> SubscriptionPlan:
-    """The plan this person may start paying for now (404, 403 or 409 otherwise)."""
+async def plan_for_checkout(
+    db: AsyncSession, learner: Learner, plan_id: int, organisation_id: int | None = None
+) -> SubscriptionPlan:
+    """The plan this person may start paying for now (404, 403 or 409 otherwise). Bought for an
+    organisation's wallet (organisation_id), only an organisation plan is sold."""
     plan = await db.get(SubscriptionPlan, plan_id)
     if plan is None or not plan.is_active:
         raise NotFoundError(f"No subscription plan with id {plan_id}")
+    if organisation_id is not None and plan.audience != "organisation":
+        raise NotFoundError(f"No organisation plan with id {plan_id}")
     if plan.audience != "individual":
         member = await membership_of(db, learner.learner_id)
         if member is None:
@@ -235,7 +237,7 @@ async def plan_for_checkout(db: AsyncSession, learner: Learner, plan_id: int) ->
                 raise ForbiddenError(
                     f"The {plan.name} plan is bought by the organisation's owner or an admin"
                 )
-            other = await _live_organisation_plan(db, member.organisation_id)
+            other = await live_organisation_plan(db, member.organisation_id)
             if other is not None and other.learner_id != learner.learner_id:
                 raise ConflictError("Your organisation already has an organisation plan")
     live = await _live(db, learner.learner_id)
@@ -250,9 +252,9 @@ async def plan_for_checkout(db: AsyncSession, learner: Learner, plan_id: int) ->
     return plan
 
 
-async def activate(db: AsyncSession, payment: Payment, transaction: paystack.Transaction) -> int:
-    """A paid plan payment: start the plan, or renew the live one. Returns the credits added
-    to the person by the caller (the plan's credits for the period)."""
+async def activate(db: AsyncSession, payment: Payment, transaction: Transaction) -> Subscription:
+    """A paid plan payment: start the plan, or renew the live one. Returns the subscription;
+    the caller adds the period's credits to the wallet it names."""
     plan = await db.get(SubscriptionPlan, payment.item_id)
     assert plan is not None  # plans are retired, never deleted
     now = _now()
@@ -276,7 +278,9 @@ async def activate(db: AsyncSession, payment: Payment, transaction: paystack.Tra
         organisation_id = None
         if plan.audience == "organisation":
             member = await membership_of(db, payment.learner_id)
-            organisation_id = member.organisation_id if member else None
+            organisation_id = payment.organisation_id or (
+                member.organisation_id if member else None
+            )
         row = Subscription(
             learner_id=payment.learner_id,
             plan_id=plan.plan_id,
@@ -296,11 +300,11 @@ async def activate(db: AsyncSession, payment: Payment, transaction: paystack.Tra
     await db.flush()
     payment.subscription_id = row.id
     await schedule_renewal(db, row)
-    return plan.credits_per_interval
+    return row
 
 
 async def organisation_seats(db: AsyncSession, organisation_id: int, own_seats: int) -> int:
-    plan = await _live_organisation_plan(db, organisation_id)
+    plan = await live_organisation_plan(db, organisation_id)
     return max(own_seats, plan.seats or 0) if plan else own_seats
 
 
@@ -334,7 +338,7 @@ def _same_moment(a: str, b: datetime) -> bool:
 
 @job(RENEW_JOB)
 async def renew(session: AsyncSession, payload: dict[str, object]) -> None:
-    from app.services import payments  # payments uses this module
+    from app.billing import payments  # payments uses this module
 
     row = await session.scalar(
         select(Subscription)
@@ -364,8 +368,9 @@ async def renew(session: AsyncSession, payload: dict[str, object]) -> None:
     existing = await session.scalar(select(Payment).where(Payment.reference == reference))
     if existing is not None and existing.status != "pending":
         return  # this attempt already ended
+    provider = get_provider()
     try:
-        transaction = await paystack.charge_authorization(
+        transaction = await provider.charge_authorization(
             email=learner.email,
             amount=plan.price_amount,
             currency=plan.currency,
@@ -378,15 +383,17 @@ async def renew(session: AsyncSession, payload: dict[str, object]) -> None:
                 "subscription_id": row.id,
             },
         )
-    except paystack.PaystackError:
-        # a known reference, or no answer: ask Paystack what happened to it; no answer at
+    except ProviderError:
+        # a known reference, or no answer: ask the provider what happened to it; no answer at
         # all raises, and the job runs again later with the same reference
-        transaction = await paystack.verify(reference)
+        transaction = await provider.verify(reference)
     if existing is None:
         session.add(
             Payment(
                 reference=reference,
                 learner_id=learner.learner_id,
+                organisation_id=row.organisation_id,
+                provider=provider.NAME,
                 item_type="subscription_plan",
                 item_id=plan.plan_id,
                 description=f"{plan.name} subscription (renewal)",

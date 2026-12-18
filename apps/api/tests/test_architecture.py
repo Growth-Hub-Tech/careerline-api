@@ -68,16 +68,16 @@ RULES = (
     ),
     Rule(
         "the Paystack client",
-        _module("app.integrations.paystack"),
+        _module("app.billing.providers.paystack"),
         owner="app/billing/providers/",
-        allowed=frozenset(
-            {
-                "app/integrations/paystack.py",
-                "app/services/payments.py",
-                "app/services/subscriptions.py",
-            }
-        ),
+        allowed=frozenset(),
         text=("api.paystack.co",),
+    ),
+    Rule(
+        "the billing tables (payments, credits, plans, invoices, refunds)",
+        _module("app.models.payments", "app.models.subscriptions"),
+        owner="app/billing/",
+        allowed=frozenset({"app/services/privacy.py"}),
     ),
     Rule(
         "the organisation tables",
@@ -208,6 +208,7 @@ def test_the_rules_see_both_kinds_of_import():
     assert not _module("openai")(("app.ai.providers", "openai"))
     assert _module("app.ai.providers")(("app.ai.providers", "openai"))
     assert _module("app.ai.providers")(("app.ai.providers.openai", "OpenAIProvider"))
-    assert _module("app.integrations.paystack")(("app.integrations", "paystack"))
+    assert _module("app.billing.providers.paystack")(("app.billing.providers", "paystack"))
+    assert not _module("app.billing.providers.paystack")(("app.billing.providers", "get_provider"))
     assert _names("app.models.models", "Question")(("app.models.models", "Question"))
     assert not _names("app.models.models", "Question")(("app.models.models", "Skill"))

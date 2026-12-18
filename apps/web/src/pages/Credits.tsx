@@ -7,17 +7,11 @@ import type { CreditTransaction, Credits as CreditsData } from '../lib/api';
 import { paymentQueries } from '../lib/api/queries';
 import { formatDate } from '@careerline/shared';
 import { describeCredits } from '../lib/tests/catalog';
-
-const REASONS: Record<CreditTransaction['reason'], string> = {
-  purchase: 'Bought credits',
-  test_started: 'Started a test',
-  refund: 'Refund',
-  subscription_grant: 'Credits from your plan',
-};
+import { CREDIT_REASONS } from '../lib/payments/labels';
 
 const COLUMNS: readonly TableColumn<CreditTransaction>[] = [
   { key: 'date', header: 'Date', render: (row) => formatDate(row.created_at) },
-  { key: 'reason', header: 'What happened', render: (row) => REASONS[row.reason] },
+  { key: 'reason', header: 'What happened', render: (row) => CREDIT_REASONS[row.reason] },
   {
     key: 'change',
     header: 'Change',

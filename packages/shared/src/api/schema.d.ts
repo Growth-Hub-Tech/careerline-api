@@ -917,6 +917,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/billing/catalogue': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Catalogue
+     * @description Every credit pack (assessment and AI), plan and usage price on sale. Public. The only prices to show: checkout charges these, never a price the browser sends.
+     */
+    get: operations['get_catalogue_api_v1_billing_catalogue_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/credits': {
     parameters: {
       query?: never;
@@ -2014,6 +2034,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/organisations/{organisation_id}/billing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Organisation Billing
+     * @description The organisation's credits (assessment and AI), live plan, what it unlocks, the latest 50 credit changes and its payments (paged).
+     */
+    get: operations['get_organisation_billing_api_v1_organisations__organisation_id__billing_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/billing/checkout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start Organisation Checkout
+     * @description Buy credits (a credit pack, assessment or AI) or an organisation plan for the organisation's wallet; then as POST /payments/checkout. The credits are added only once the payment provider confirms the payment.
+     */
+    post: operations['start_organisation_checkout_api_v1_organisations__organisation_id__billing_checkout_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/billing/payments/{reference}/invoice': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Organisation Invoice
+     * @description The invoice of one of the organisation's paid payments.
+     */
+    get: operations['get_organisation_invoice_api_v1_organisations__organisation_id__billing_payments__reference__invoice_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/organisations/{organisation_id}/candidate-invitations': {
     parameters: {
       query?: never;
@@ -2236,6 +2316,26 @@ export interface paths {
      * @description A pending payment is checked with Paystack first, so this shows paid as soon as Paystack has the money (even before its webhook arrives). Someone else's payment is 404.
      */
     get: operations['get_payment_api_v1_payments__reference__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/payments/{reference}/invoice': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Payment Invoice
+     * @description The invoice of one of your paid (or refunded) payments. 404: not yours, or not paid.
+     */
+    get: operations['get_payment_invoice_api_v1_payments__reference__invoice_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -4021,6 +4121,18 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[Catalogue] */
+    ApiResponse_Catalogue_: {
+      data?: components['schemas']['Catalogue'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Checkout] */
     ApiResponse_Checkout_: {
       data?: components['schemas']['Checkout'] | null;
@@ -4165,6 +4277,18 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[Invoice] */
+    ApiResponse_Invoice_: {
+      data?: components['schemas']['Invoice'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[JobTitleList] */
     ApiResponse_JobTitleList_: {
       data?: components['schemas']['JobTitleList'] | null;
@@ -4228,6 +4352,18 @@ export interface components {
     /** ApiResponse[OrgAssessmentDetail] */
     ApiResponse_OrgAssessmentDetail_: {
       data?: components['schemas']['OrgAssessmentDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[OrganisationBilling] */
+    ApiResponse_OrganisationBilling_: {
+      data?: components['schemas']['OrganisationBilling'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -6084,6 +6220,21 @@ export interface components {
       /** Title */
       title: string;
     };
+    /**
+     * Catalogue
+     * @description CareerLine's prices: the only source the website shows (and the only one checkout uses).
+     */
+    Catalogue: {
+      /** Credit Packs */
+      credit_packs: components['schemas']['CreditPack'][];
+      /** Plans */
+      plans: components['schemas']['Plan'][];
+      /**
+       * Usage Prices
+       * @description What an organisation's paid actions cost; an action not listed is free
+       */
+      usage_prices: components['schemas']['UsagePrice'][];
+    };
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
       /** Current Password */
@@ -6108,6 +6259,16 @@ export interface components {
       credits_added: number;
       /** Description */
       description: string;
+      /**
+       * Failure Reason
+       * @description Why a failed payment failed
+       */
+      failure_reason?: string | null;
+      /**
+       * Invoice Number
+       * @description Set once paid: GET /payments/{reference}/invoice
+       */
+      invoice_number?: string | null;
       /** Item Id */
       item_id: number;
       /**
@@ -6115,6 +6276,11 @@ export interface components {
        * @enum {string}
        */
       item_type: 'credit_pack' | 'subscription_plan';
+      /**
+       * Organisation Id
+       * @description Bought for this organisation's wallet; null: your own
+       */
+      organisation_id?: number | null;
       /** Paid At */
       paid_at: string | null;
       /** Reference */
@@ -6123,7 +6289,7 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: 'pending' | 'paid' | 'failed' | 'abandoned';
+      status: 'pending' | 'paid' | 'failed' | 'abandoned' | 'refunded';
     };
     /** CheckoutRequest */
     CheckoutRequest: {
@@ -6211,6 +6377,13 @@ export interface components {
     CreditPack: {
       /** Credits */
       credits: number;
+      /**
+       * Kind
+       * @description assessment: tests and invitations; ai: an organisation's AI work (organisations only)
+       * @default assessment
+       * @enum {string}
+       */
+      kind: 'assessment' | 'ai';
       /** Name */
       name: string;
       /** Pack Id */
@@ -6229,12 +6402,33 @@ export interface components {
        */
       created_at: string;
       /**
+       * Kind
+       * @default assessment
+       * @enum {string}
+       */
+      kind: 'assessment' | 'ai';
+      /**
        * Reason
        * @enum {string}
        */
-      reason: 'purchase' | 'test_started' | 'refund' | 'subscription_grant';
+      reason:
+        | 'purchase'
+        | 'test_started'
+        | 'refund'
+        | 'subscription_grant'
+        | 'invitation_sent'
+        | 'invitation_refund'
+        | 'ai_used'
+        | 'ai_refund'
+        | 'payment_refunded'
+        | 'starter_grant';
       /** Transaction Id */
       transaction_id: number;
+      /**
+       * Usage Key
+       * @description The paid action (org_invitation, ai:<task>), if any
+       */
+      usage_key?: string | null;
     };
     /** Credits */
     Credits: {
@@ -6881,6 +7075,47 @@ export interface components {
       website: string | null;
     };
     /**
+     * Invoice
+     * @description A paid payment's invoice. Prices are CareerLine's catalogue prices, never the browser's.
+     */
+    Invoice: {
+      /** Customer Email */
+      customer_email: string;
+      /** Customer Name */
+      customer_name: string;
+      /**
+       * Issued At
+       * Format: date-time
+       */
+      issued_at: string;
+      /** Lines */
+      lines: components['schemas']['InvoiceLine'][];
+      /**
+       * Number
+       * @description e.g. CL-2026-000123
+       */
+      number: string;
+      /** Organisation Name */
+      organisation_name: string | null;
+      /** Reference */
+      reference: string;
+      /**
+       * Status
+       * @description paid, or refunded
+       * @enum {string}
+       */
+      status: 'pending' | 'paid' | 'failed' | 'abandoned' | 'refunded';
+      total: components['schemas']['Money'];
+    };
+    /** InvoiceLine */
+    InvoiceLine: {
+      amount: components['schemas']['Money'];
+      /** Description */
+      description: string;
+      /** Quantity */
+      quantity: number;
+    };
+    /**
      * JobTitleItem
      * @description One step of the job-title ladder and the level expected at it.
      */
@@ -7319,6 +7554,38 @@ export interface components {
       /** Website */
       website?: string | null;
     };
+    /** OrganisationBilling */
+    OrganisationBilling: {
+      credits: components['schemas']['OrganisationCredits'];
+      /**
+       * Entitlements
+       * @description What its plan unlocks
+       */
+      entitlements: string[];
+      /** Organisation Id */
+      organisation_id: number;
+      payments: components['schemas']['Page_Payment_'];
+      /** @description The organisation's live plan, if any */
+      plan: components['schemas']['Subscription'] | null;
+      /**
+       * Transactions
+       * @description The latest 50 changes
+       */
+      transactions: components['schemas']['CreditTransaction'][];
+    };
+    /** OrganisationCredits */
+    OrganisationCredits: {
+      /**
+       * Ai
+       * @description AI credits: the organisation's AI work (reports, generation)
+       */
+      ai: number;
+      /**
+       * Assessment
+       * @description Assessment credits: 1 per invitation sent, by default
+       */
+      assessment: number;
+    };
     /**
      * OrganisationProfile
      * @description An organisation's own details. Its name is unique: 409 organisation_name_taken.
@@ -7598,6 +7865,16 @@ export interface components {
       credits_added: number;
       /** Description */
       description: string;
+      /**
+       * Failure Reason
+       * @description Why a failed payment failed
+       */
+      failure_reason?: string | null;
+      /**
+       * Invoice Number
+       * @description Set once paid: GET /payments/{reference}/invoice
+       */
+      invoice_number?: string | null;
       /** Item Id */
       item_id: number;
       /**
@@ -7605,6 +7882,11 @@ export interface components {
        * @enum {string}
        */
       item_type: 'credit_pack' | 'subscription_plan';
+      /**
+       * Organisation Id
+       * @description Bought for this organisation's wallet; null: your own
+       */
+      organisation_id?: number | null;
       /** Paid At */
       paid_at: string | null;
       /** Reference */
@@ -7613,10 +7895,16 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: 'pending' | 'paid' | 'failed' | 'abandoned';
+      status: 'pending' | 'paid' | 'failed' | 'abandoned' | 'refunded';
     };
     /** Plan */
     Plan: {
+      /**
+       * Ai Credits Per Interval
+       * @description AI credits an organisation plan adds to its wallet each period
+       * @default 0
+       */
+      ai_credits_per_interval: number;
       /**
        * Audience
        * @enum {string}
@@ -7624,6 +7912,11 @@ export interface components {
       audience: 'individual' | 'recruiter' | 'organisation';
       /** Credits Per Interval */
       credits_per_interval: number;
+      /**
+       * Entitlements
+       * @description What the plan unlocks, by key (team_audits, capability_heatmap)
+       */
+      entitlements?: string[];
       /** Features */
       features: string[];
       /**
@@ -8742,6 +9035,23 @@ export interface components {
       learner_id: number;
       /** Token Type */
       token_type: string;
+    };
+    /** UsagePrice */
+    UsagePrice: {
+      /** Credits */
+      credits: number;
+      /** Description */
+      description: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'assessment' | 'ai';
+      /**
+       * Usage Key
+       * @description org_invitation, or ai:<task> (an AI task's key)
+       */
+      usage_key: string;
     };
     /**
      * VerifiedResult
@@ -11749,6 +12059,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_catalogue_api_v1_billing_catalogue_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Catalogue_'];
         };
       };
     };
@@ -15724,6 +16054,224 @@ export interface operations {
       };
     };
   };
+  get_organisation_billing_api_v1_organisations__organisation_id__billing_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_OrganisationBilling_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  start_organisation_checkout_api_v1_organisations__organisation_id__billing_checkout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CheckoutRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Checkout_'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Service unavailable: try again shortly */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_organisation_invoice_api_v1_organisations__organisation_id__billing_payments__reference__invoice_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        reference: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invoice_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   list_candidate_invitations_api_v1_organisations__organisation_id__candidate_invitations_get: {
     parameters: {
       query?: {
@@ -16596,6 +17144,55 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiResponse_Payment_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_payment_invoice_api_v1_payments__reference__invoice_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invoice_'];
         };
       };
       /** @description Not logged in: missing, invalid or expired token */

@@ -16,6 +16,7 @@ import {
   useResumeSubscription,
 } from '../lib/api/queries';
 import { formatDate, formatMoney } from '@careerline/shared';
+import { invoicePath, PAYMENT_STATUS } from '../lib/payments/labels';
 
 const PRICING = `/pricing?return=${encodeURIComponent('/billing')}`;
 
@@ -23,13 +24,6 @@ const PLAN_STATUS: Record<Subscription['status'], { label: string; tone: Status 
   active: { label: 'Active', tone: 'success' },
   past_due: { label: 'Payment failed', tone: 'error' },
   cancelled: { label: 'Ended', tone: 'neutral' },
-};
-
-const PAYMENT_STATUS: Record<Payment['status'], { label: string; tone: Status }> = {
-  pending: { label: 'Pending', tone: 'warning' },
-  paid: { label: 'Paid', tone: 'success' },
-  failed: { label: 'Failed', tone: 'error' },
-  abandoned: { label: 'Not completed', tone: 'neutral' },
 };
 
 const PAYMENTS: readonly TableColumn<Payment>[] = [
@@ -44,6 +38,16 @@ const PAYMENTS: readonly TableColumn<Payment>[] = [
         {PAYMENT_STATUS[row.status].label}
       </StatusLabel>
     ),
+  },
+  {
+    key: 'invoice',
+    header: 'Invoice',
+    render: (row) =>
+      row.invoice_number ? (
+        <Link to={invoicePath(row.reference)} className={LINK_CLASS}>
+          {row.invoice_number}
+        </Link>
+      ) : null,
   },
 ];
 

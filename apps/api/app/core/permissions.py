@@ -142,6 +142,7 @@ POLICIES: dict[str, Policy] = {
     "GET /beginner-path/intake": PUBLIC,
     "GET /payments/credit-packs": PUBLIC,
     "GET /subscriptions/plans": PUBLIC,
+    "GET /billing/catalogue": PUBLIC,
     "GET /referrals": SIGNED_IN,
     "POST /referrals": SIGNED_IN,
     "GET /features": PUBLIC,  # signed in, it also counts flags on for your organisation
@@ -215,6 +216,7 @@ POLICIES: dict[str, Policy] = {
     "POST /payments/checkout": SIGNED_IN,
     "GET /payments": SIGNED_IN,
     "GET /payments/{reference}": SIGNED_IN,
+    "GET /payments/{reference}/invoice": SIGNED_IN,
     "GET /credits": SIGNED_IN,
     "GET /subscriptions/me": SIGNED_IN,
     "POST /subscriptions": SIGNED_IN,
@@ -252,6 +254,11 @@ POLICIES: dict[str, Policy] = {
     "DELETE /organisations/{organisation_id}/users/{learner_id}": org(P.USERS_MANAGE),
     "GET /organisations/{organisation_id}/members": org(P.TEAM_READ),
     "POST /organisations/{organisation_id}/members": org(P.TEAM_MANAGE),
+    "GET /organisations/{organisation_id}/billing": org(P.BILLING_READ),
+    "POST /organisations/{organisation_id}/billing/checkout": org(P.BILLING_MANAGE),
+    "GET /organisations/{organisation_id}/billing/payments/{reference}/invoice": org(
+        P.BILLING_READ
+    ),
     "GET /organisations/{organisation_id}/audits": org(P.AUDITS_READ),
     "POST /organisations/{organisation_id}/audits": org(P.AUDITS_MANAGE),
     "GET /organisations/{organisation_id}/audits/{audit_id}": org(P.AUDITS_READ),

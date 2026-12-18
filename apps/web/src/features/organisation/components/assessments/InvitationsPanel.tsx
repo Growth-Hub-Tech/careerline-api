@@ -14,6 +14,7 @@ import { Table, type TableColumn } from '@careerline/ui/Table';
 import { TextField } from '@careerline/ui/TextField';
 import { Textarea } from '@careerline/ui/Textarea';
 import { describeError, formatDate } from '@careerline/shared';
+import { ErrorWithBilling } from '../ErrorWithBilling';
 import type { Invitation, NoticeSummary, OrgAssessmentDetail } from '@careerline/shared';
 import { parseInvitees } from '@careerline/validation';
 import {
@@ -104,7 +105,7 @@ const InviteOne = ({ assessmentId }: { readonly assessmentId: number }) => {
         />
         <Select label="Link works for" options={EXPIRY_OPTIONS} {...register('expiresInDays')} />
       </div>
-      {invite.error && <Alert variant="error">{describeError(invite.error)}</Alert>}
+      {invite.error && <ErrorWithBilling error={invite.error} />}
       {sent?.invite_url && (
         <Alert variant="success">
           Invitation ready for {sent.email}. CareerLine sends no email: share this link with them.{' '}
@@ -189,7 +190,7 @@ const InviteMany = ({ assessmentId }: { readonly assessmentId: number }) => {
         onChange={(event) => setText(event.target.value)}
         error={invalid.length > 0 ? `No valid email on line ${invalid.join(', ')}` : undefined}
       />
-      {queue.error && <Alert variant="error">{describeError(queue.error)}</Alert>}
+      {queue.error && <ErrorWithBilling error={queue.error} />}
       <Button className="w-fit" disabled={!text.trim()} isLoading={queue.isPending} onClick={send}>
         Create invitations
       </Button>

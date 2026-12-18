@@ -22,6 +22,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.billing import entitlements
 from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.core.logging import get_logger
 from app.models.audits import Audit, AuditMember, OrganisationTarget, TeamMember
@@ -48,6 +49,8 @@ logger = get_logger(__name__)
 
 INDUSTRY_MIN_RESULTS = 5
 AUDIT_INVITATION_DAYS = 14  # how long the team's test invitations work
+# The plan entitlement that starting audits needs, when a plan on sale includes it
+TEAM_AUDITS = "team_audits"
 RETEST_COOLDOWN_DAYS = 14  # an audit can be re-tested this long after its last test started
 
 
@@ -429,6 +432,7 @@ async def _baseline_tests(db: AsyncSession, audit: Audit) -> dict[int, set[int]]
 
 
 async def create_audit(db: AsyncSession, actor: OrganisationMember, data: AuditCreate) -> AuditOut:
+    await entitlements.require_feature(db, actor.organisation_id, TEAM_AUDITS)
     members = await _pick_members(db, actor.organisation_id, data)
     audit = Audit(
         organisation_id=actor.organisation_id,
@@ -448,6 +452,7 @@ async def create_audit(db: AsyncSession, actor: OrganisationMember, data: AuditC
 
 
 async def start_audit(db: AsyncSession, actor: OrganisationMember, audit_id: int) -> AuditOut:
+    await entitlements.require_feature(db, actor.organisation_id, TEAM_AUDITS)
     audit = await db.scalar(
         select(Audit)
         .where(Audit.id == audit_id, Audit.organisation_id == actor.organisation_id)
@@ -489,6 +494,7 @@ async def retest_audit(
     db: AsyncSession, actor: OrganisationMember, audit_id: int, data: AuditRetest
 ) -> AuditOut:
     """A new audit for the baseline's people (or some of them) and their same tests."""
+    await entitlements.require_feature(db, actor.organisation_id, TEAM_AUDITS)
     first = await _own_audit(db, actor.organisation_id, audit_id)
     if first.started_at is None:
         raise ConflictError("This audit is still a draft: start it before re-testing it")

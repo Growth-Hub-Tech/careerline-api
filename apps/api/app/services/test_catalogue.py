@@ -13,14 +13,14 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assessments.adaptive_engine import DEFAULT_PLAN
+from app.billing import catalogue
+from app.billing.credits import credit_balance
 from app.core.exceptions import NotFoundError
 from app.models.models import LevelName, Skill, Subskill
-from app.models.payments import TestPrice
 from app.models.roles import JobRoleSkill
 from app.question_bank.question_repo import testable_skill_ids
 from app.schemas.assessments import AssessmentAccess, AssessmentDetail, AssessmentSummary
 from app.schemas.common import Page
-from app.services.payments import credit_balance
 
 # A test is one skill's test: test_id = 200 + skill_id (the numbering every client already uses)
 TEST_ID_OFFSET = 200
@@ -42,16 +42,7 @@ async def _summaries(db: AsyncSession, skill_ids: list[int]) -> list[AssessmentS
             select(Skill).where(Skill.skill_id.in_(skill_ids)).order_by(Skill.skill_id)
         )
     ).all()
-    prices: dict[int, int] = {
-        skill_id: price
-        for skill_id, price in (
-            await db.execute(
-                select(TestPrice.skill_id, TestPrice.price_credits).where(
-                    TestPrice.skill_id.in_(skill_ids)
-                )
-            )
-        ).all()
-    }
+    prices = await catalogue.test_prices(db, skill_ids)
     roles: dict[int, list[int]] = {}
     for skill_id, role_id in (
         await db.execute(

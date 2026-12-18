@@ -15,6 +15,7 @@ import type {
   HeatmapGrouping,
   Organisation,
   OrganisationRole,
+  OrganisationBilling,
   OrganisationUpdate,
   OrganisationUser,
   OrganisationUserList,
@@ -41,6 +42,17 @@ export const organisationId = async () =>
 
 export const organisationQueries = {
   me: meQuery,
+
+  // Credits, plan, the latest credit changes and payments (the latest 20)
+  billing: () =>
+    queryOptions({
+      queryKey: queryKeys.organisation.billing,
+      queryFn: async ({ signal }) =>
+        apiGet<OrganisationBilling>(API_ROUTES.billing.organisation(await organisationId()), {
+          query: { limit: 20, offset: 0 },
+          signal,
+        }),
+    }),
 
   users: () =>
     queryOptions({

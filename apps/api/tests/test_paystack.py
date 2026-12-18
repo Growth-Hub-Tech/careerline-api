@@ -3,7 +3,7 @@
 import hashlib
 import hmac
 
-from app.integrations import paystack
+from app.billing.providers import paystack
 
 
 def test_a_signature_is_the_hmac_sha512_of_the_raw_body():

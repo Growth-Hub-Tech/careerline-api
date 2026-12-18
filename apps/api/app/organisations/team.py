@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.billing import subscriptions
 from app.core.exceptions import BadRequestError, NotFoundError, PaymentRequiredError
 from app.models.audits import TeamMember
 from app.models.history import SkillHistory
@@ -27,7 +28,6 @@ from app.schemas.common import LevelName, Page
 from app.schemas.organisations import Organisation as OrganisationOut
 from app.schemas.organisations import RosterResult, RosterUpload
 from app.schemas.organisations import TeamMember as TeamMemberOut
-from app.services import subscriptions
 
 
 def _now() -> datetime:

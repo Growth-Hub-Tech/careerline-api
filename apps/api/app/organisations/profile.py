@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.billing import credits
 from app.core.exceptions import ConflictError, NotFoundError
 from app.core.logging import get_logger
 from app.models.models import Learner
@@ -73,6 +74,7 @@ async def create_with_owner(
     )
     owner.account_kind = "organisation"
     await db.flush()
+    await credits.starter_grant(db, organisation.id)
     logger.info("organisation_created", organisation_id=organisation.id, owner_id=owner.learner_id)
     return organisation
 

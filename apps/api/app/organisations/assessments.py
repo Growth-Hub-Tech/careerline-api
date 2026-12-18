@@ -18,6 +18,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai import gateway
 from app.ai.errors import AIBudgetExceededError, AIOutputRejectedError
 from app.assessments import builder, fixed_form, org_results
+from app.billing import catalogue, entitlements
+from app.billing.entitlements import invitation_key
 from app.core import rate_limit
 from app.core.exceptions import (
     AppError,
@@ -362,6 +364,9 @@ async def _send_one(
             )
             db.add(row)
             await db.flush()
+            await entitlements.consume(
+                db, actor.organisation_id, catalogue.ORG_INVITATION, invitation_key(row.id)
+            )
             await notify_invited(db, row)
     except IntegrityError:
         raise AlreadyInvitedError(f"{email} already has an invitation to this assessment") from None
@@ -418,6 +423,10 @@ async def _invite_rows(
     organisation_id = await _check(db, actor)
     version_id, skill, expires = await _target(
         db, organisation_id, assessment_id, data.expires_in_days
+    )
+    unique_emails = {_email(str(person.email)) for person in data.invitations}
+    await entitlements.require_credits(
+        db, organisation_id, catalogue.ORG_INVITATION, len(unique_emails)
     )
     rows: list[BulkInvitationRow] = []
     seen: set[str] = set()
@@ -494,6 +503,12 @@ async def queue_invitations(
     """Checks the assessment can be invited to now, then leaves the sending to the job queue."""
     organisation_id = await _check(db, actor)
     await _target(db, organisation_id, assessment_id, data.expires_in_days)
+    await entitlements.require_credits(
+        db,
+        organisation_id,
+        catalogue.ORG_INVITATION,
+        len({_email(str(person.email)) for person in data.invitations}),
+    )
     row = InvitationBatch(
         organisation_id=organisation_id,
         assessment_id=assessment_id,

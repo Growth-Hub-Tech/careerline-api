@@ -7,6 +7,7 @@ from app.api.routes import (
     attempts,
     auth,
     beginner_path,
+    billing,
     features,
     invitations,
     learners,
@@ -50,6 +51,7 @@ api_router.include_router(beginner_path.router)
 api_router.include_router(programmes.router)
 api_router.include_router(payments.router)
 api_router.include_router(subscriptions.router)
+api_router.include_router(billing.router)
 api_router.include_router(privacy.router)
 api_router.include_router(recommendations.router)
 api_router.include_router(learning.router)

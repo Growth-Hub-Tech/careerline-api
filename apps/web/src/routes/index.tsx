@@ -30,6 +30,7 @@ import {
   PaymentCheck,
   PrivacyCentre,
   Billing,
+  Invoice,
   Reports,
   Report,
 } from './lazyPages';
@@ -68,6 +69,7 @@ export const getRoutes = (): RouteObject[] => [
               { path: '/dashboard', element: <Dashboard /> },
               { path: '/credits', element: <Credits /> },
               { path: '/billing', element: <Billing /> },
+              { path: '/billing/invoices/:reference', element: <Invoice /> },
               { path: '/settings', element: <Settings /> },
               { path: '/support', element: <Support /> },
               { path: '/payments/callback', element: <PaymentCheck /> },

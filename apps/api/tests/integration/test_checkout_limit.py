@@ -4,7 +4,7 @@ open thousands of Paystack transactions in someone's name."""
 # ruff: noqa: F811 (pytest fixtures imported from test_payments)
 
 from app.api import API_PREFIX
-from app.services import payments as payment_service
+from app.billing import payments as payment_service
 from tests.integration.conftest import assert_error_envelope
 from tests.integration.test_payments import fake_paystack, packs  # noqa: F401
 

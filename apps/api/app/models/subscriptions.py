@@ -51,8 +51,17 @@ class SubscriptionPlan(Base):
     price_amount: Mapped[int] = mapped_column(Integer, nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False, server_default="NGN")
     credits_per_interval: Mapped[int] = mapped_column(Integer, nullable=False)
+    # AI credits an organisation plan adds to the organisation's wallet each period
+    ai_credits_per_interval: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default="0"
+    )
     seats: Mapped[int | None] = mapped_column(Integer, nullable=True)
     features: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    # what the plan unlocks, by key (team_audits, capability_heatmap); a feature some active
+    # plan lists is for subscribers only
+    entitlements: Mapped[list[str]] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
     )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")

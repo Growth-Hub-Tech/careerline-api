@@ -1,6 +1,6 @@
 import type { Checkout, Money } from '../../lib/api';
 import { describeError } from '@careerline/shared';
-import { useCheckout, useSubscribe } from '../../lib/api/queries';
+import { useCheckout, useOrganisationCheckout, useSubscribe } from '../../lib/api/queries';
 import { formatMoney } from '@careerline/shared';
 import { callbackUrl, rememberReturn } from '../../lib/payments/checkoutReturn';
 import { Alert } from '@careerline/ui/Alert';
@@ -20,19 +20,28 @@ interface BuyDialogProps {
   readonly item: BuyItem | null;
   readonly returnTo: string;
   readonly onClose: () => void;
+  // Buys for this organisation's wallet instead of the person's own
+  readonly organisationId?: number;
 }
 
-export const BuyDialog = ({ item, returnTo, onClose }: BuyDialogProps) => {
+export const BuyDialog = ({ item, returnTo, onClose, organisationId }: BuyDialogProps) => {
   const checkout = useCheckout();
   const subscribe = useSubscribe();
+  const organisationCheckout = useOrganisationCheckout(organisationId);
 
   if (!item) return null;
 
-  const purchase = item.kind === 'credit_pack' ? checkout : subscribe;
+  const forOrganisation = organisationId !== undefined;
+  const purchase = forOrganisation
+    ? organisationCheckout
+    : item.kind === 'credit_pack'
+      ? checkout
+      : subscribe;
 
   const close = () => {
     checkout.reset();
     subscribe.reset();
+    organisationCheckout.reset();
     onClose();
   };
 
@@ -43,7 +52,12 @@ export const BuyDialog = ({ item, returnTo, onClose }: BuyDialogProps) => {
   };
 
   const pay = () => {
-    if (item.kind === 'credit_pack') {
+    if (forOrganisation) {
+      organisationCheckout.mutate(
+        { item_type: item.kind, item_id: item.id, callback_url: callbackUrl() },
+        { onSuccess: goToPaystack },
+      );
+    } else if (item.kind === 'credit_pack') {
       checkout.mutate(
         { item_type: 'credit_pack', item_id: item.id, callback_url: callbackUrl() },
         { onSuccess: goToPaystack },

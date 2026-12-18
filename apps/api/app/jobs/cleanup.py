@@ -13,6 +13,7 @@ from typing import Any
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.billing import reconciliation
 from app.core.logging import get_logger
 from app.db.session import AsyncSessionLocal
 from app.jobs.queue import enqueue
@@ -75,6 +76,8 @@ async def cleanup(session: AsyncSession, payload: dict[str, Any]) -> None:
     await schedule_cleanup(session, following, run_after=datetime.combine(following, RUN_AT))
     # the question bank's daily statistics ride on the same chain
     await enqueue(session, question_stats.JOB_KIND, {}, dedupe_key=f"question_stats:{day}")
+    # and so does the billing check against the provider and the ledger
+    await reconciliation.schedule(session, day.isoformat())
     logger.info(
         "cleanup_done",
         jobs=jobs.rowcount,  # type: ignore[attr-defined]

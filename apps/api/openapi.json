@@ -2590,6 +2590,39 @@
         "title": "ApiResponse[Candidate]",
         "type": "object"
       },
+      "ApiResponse_Catalogue_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Catalogue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[Catalogue]",
+        "type": "object"
+      },
       "ApiResponse_Checkout_": {
         "properties": {
           "data": {
@@ -2986,6 +3019,39 @@
         "title": "ApiResponse[Invitation]",
         "type": "object"
       },
+      "ApiResponse_Invoice_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Invoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[Invoice]",
+        "type": "object"
+      },
       "ApiResponse_JobTitleList_": {
         "properties": {
           "data": {
@@ -3182,6 +3248,39 @@
           }
         },
         "title": "ApiResponse[OrgAssessmentDetail]",
+        "type": "object"
+      },
+      "ApiResponse_OrganisationBilling_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrganisationBilling"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[OrganisationBilling]",
         "type": "object"
       },
       "ApiResponse_OrganisationUserList_": {
@@ -8288,6 +8387,40 @@
         "title": "CareerPathRecommendation",
         "type": "object"
       },
+      "Catalogue": {
+        "description": "CareerLine's prices: the only source the website shows (and the only one checkout uses).",
+        "properties": {
+          "credit_packs": {
+            "items": {
+              "$ref": "#/components/schemas/CreditPack"
+            },
+            "title": "Credit Packs",
+            "type": "array"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/Plan"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "usage_prices": {
+            "description": "What an organisation's paid actions cost; an action not listed is free",
+            "items": {
+              "$ref": "#/components/schemas/UsagePrice"
+            },
+            "title": "Usage Prices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "credit_packs",
+          "plans",
+          "usage_prices"
+        ],
+        "title": "Catalogue",
+        "type": "object"
+      },
       "ChangePasswordRequest": {
         "properties": {
           "current_password": {
@@ -8332,6 +8465,30 @@
             "title": "Description",
             "type": "string"
           },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a failed payment failed",
+            "title": "Failure Reason"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set once paid: GET /payments/{reference}/invoice",
+            "title": "Invoice Number"
+          },
           "item_id": {
             "title": "Item Id",
             "type": "integer"
@@ -8343,6 +8500,18 @@
             ],
             "title": "Item Type",
             "type": "string"
+          },
+          "organisation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bought for this organisation's wallet; null: your own",
+            "title": "Organisation Id"
           },
           "paid_at": {
             "anyOf": [
@@ -8365,7 +8534,8 @@
               "pending",
               "paid",
               "failed",
-              "abandoned"
+              "abandoned",
+              "refunded"
             ],
             "title": "Status",
             "type": "string"
@@ -8567,6 +8737,16 @@
             "title": "Credits",
             "type": "integer"
           },
+          "kind": {
+            "default": "assessment",
+            "description": "assessment: tests and invitations; ai: an organisation's AI work (organisations only)",
+            "enum": [
+              "assessment",
+              "ai"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -8603,12 +8783,27 @@
             "title": "Created At",
             "type": "string"
           },
+          "kind": {
+            "default": "assessment",
+            "enum": [
+              "assessment",
+              "ai"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "reason": {
             "enum": [
               "purchase",
               "test_started",
               "refund",
-              "subscription_grant"
+              "subscription_grant",
+              "invitation_sent",
+              "invitation_refund",
+              "ai_used",
+              "ai_refund",
+              "payment_refunded",
+              "starter_grant"
             ],
             "title": "Reason",
             "type": "string"
@@ -8616,6 +8811,18 @@
           "transaction_id": {
             "title": "Transaction Id",
             "type": "integer"
+          },
+          "usage_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paid action (org_invitation, ai:<task>), if any",
+            "title": "Usage Key"
           }
         },
         "required": [
@@ -10378,6 +10585,101 @@
         "title": "InvitingOrganisation",
         "type": "object"
       },
+      "Invoice": {
+        "description": "A paid payment's invoice. Prices are CareerLine's catalogue prices, never the browser's.",
+        "properties": {
+          "customer_email": {
+            "title": "Customer Email",
+            "type": "string"
+          },
+          "customer_name": {
+            "title": "Customer Name",
+            "type": "string"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "title": "Issued At",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "number": {
+            "description": "e.g. CL-2026-000123",
+            "title": "Number",
+            "type": "string"
+          },
+          "organisation_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organisation Name"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "status": {
+            "description": "paid, or refunded",
+            "enum": [
+              "pending",
+              "paid",
+              "failed",
+              "abandoned",
+              "refunded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "number",
+          "reference",
+          "issued_at",
+          "customer_name",
+          "customer_email",
+          "organisation_name",
+          "lines",
+          "total",
+          "status"
+        ],
+        "title": "Invoice",
+        "type": "object"
+      },
+      "InvoiceLine": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "description",
+          "quantity",
+          "amount"
+        ],
+        "title": "InvoiceLine",
+        "type": "object"
+      },
       "JobTitleItem": {
         "description": "One step of the job-title ladder and the level expected at it.",
         "properties": {
@@ -11516,6 +11818,77 @@
         "title": "Organisation",
         "type": "object"
       },
+      "OrganisationBilling": {
+        "properties": {
+          "credits": {
+            "$ref": "#/components/schemas/OrganisationCredits"
+          },
+          "entitlements": {
+            "description": "What its plan unlocks",
+            "items": {
+              "type": "string"
+            },
+            "title": "Entitlements",
+            "type": "array"
+          },
+          "organisation_id": {
+            "title": "Organisation Id",
+            "type": "integer"
+          },
+          "payments": {
+            "$ref": "#/components/schemas/Page_Payment_"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Subscription"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The organisation's live plan, if any"
+          },
+          "transactions": {
+            "description": "The latest 50 changes",
+            "items": {
+              "$ref": "#/components/schemas/CreditTransaction"
+            },
+            "title": "Transactions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "organisation_id",
+          "credits",
+          "plan",
+          "entitlements",
+          "transactions",
+          "payments"
+        ],
+        "title": "OrganisationBilling",
+        "type": "object"
+      },
+      "OrganisationCredits": {
+        "properties": {
+          "ai": {
+            "description": "AI credits: the organisation's AI work (reports, generation)",
+            "title": "Ai",
+            "type": "integer"
+          },
+          "assessment": {
+            "description": "Assessment credits: 1 per invitation sent, by default",
+            "title": "Assessment",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessment",
+          "ai"
+        ],
+        "title": "OrganisationCredits",
+        "type": "object"
+      },
       "OrganisationProfile": {
         "description": "An organisation's own details. Its name is unique: 409 organisation_name_taken.",
         "properties": {
@@ -12315,6 +12688,30 @@
             "title": "Description",
             "type": "string"
           },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a failed payment failed",
+            "title": "Failure Reason"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set once paid: GET /payments/{reference}/invoice",
+            "title": "Invoice Number"
+          },
           "item_id": {
             "title": "Item Id",
             "type": "integer"
@@ -12326,6 +12723,18 @@
             ],
             "title": "Item Type",
             "type": "string"
+          },
+          "organisation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bought for this organisation's wallet; null: your own",
+            "title": "Organisation Id"
           },
           "paid_at": {
             "anyOf": [
@@ -12348,7 +12757,8 @@
               "pending",
               "paid",
               "failed",
-              "abandoned"
+              "abandoned",
+              "refunded"
             ],
             "title": "Status",
             "type": "string"
@@ -12370,6 +12780,12 @@
       },
       "Plan": {
         "properties": {
+          "ai_credits_per_interval": {
+            "default": 0,
+            "description": "AI credits an organisation plan adds to its wallet each period",
+            "title": "Ai Credits Per Interval",
+            "type": "integer"
+          },
           "audience": {
             "enum": [
               "individual",
@@ -12382,6 +12798,14 @@
           "credits_per_interval": {
             "title": "Credits Per Interval",
             "type": "integer"
+          },
+          "entitlements": {
+            "description": "What the plan unlocks, by key (team_audits, capability_heatmap)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Entitlements",
+            "type": "array"
           },
           "features": {
             "items": {
@@ -15279,6 +15703,39 @@
           "full_name"
         ],
         "title": "TokenResponse",
+        "type": "object"
+      },
+      "UsagePrice": {
+        "properties": {
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "assessment",
+              "ai"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "usage_key": {
+            "description": "org_invitation, or ai:<task> (an AI task's key)",
+            "title": "Usage Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "usage_key",
+          "kind",
+          "credits",
+          "description"
+        ],
+        "title": "UsagePrice",
         "type": "object"
       },
       "VerifiedResult": {
@@ -19490,6 +19947,28 @@
         "summary": "Get My Career Paths",
         "tags": [
           "Beginner path"
+        ]
+      }
+    },
+    "/api/v1/billing/catalogue": {
+      "get": {
+        "description": "Every credit pack (assessment and AI), plan and usage price on sale. Public. The only prices to show: checkout charges these, never a price the browser sends.",
+        "operationId": "get_catalogue_api_v1_billing_catalogue_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Catalogue_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Catalogue",
+        "tags": [
+          "Billing"
         ]
       }
     },
@@ -25197,6 +25676,312 @@
         ]
       }
     },
+    "/api/v1/organisations/{organisation_id}/billing": {
+      "get": {
+        "description": "The organisation's credits (assessment and AI), live plan, what it unlocks, the latest 50 credit changes and its payments (paged).",
+        "operationId": "get_organisation_billing_api_v1_organisations__organisation_id__billing_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganisationBilling_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Get Organisation Billing",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/billing/checkout": {
+      "post": {
+        "description": "Buy credits (a credit pack, assessment or AI) or an organisation plan for the organisation's wallet; then as POST /payments/checkout. The credits are added only once the payment provider confirms the payment.",
+        "operationId": "start_organisation_checkout_api_v1_organisations__organisation_id__billing_checkout_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Checkout_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad request: invalid input (the message says what is wrong)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict: e.g. this attempt was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests: slow down and retry after the Retry-After seconds"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service unavailable: try again shortly"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Start Organisation Checkout",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/billing/payments/{reference}/invoice": {
+      "get": {
+        "description": "The invoice of one of the organisation's paid payments.",
+        "operationId": "get_organisation_invoice_api_v1_organisations__organisation_id__billing_payments__reference__invoice_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organisation_id",
+            "required": true,
+            "schema": {
+              "title": "Organisation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Invoice_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "summary": "Get Organisation Invoice",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
     "/api/v1/organisations/{organisation_id}/candidate-invitations": {
       "get": {
         "description": "Everyone this organisation invited to an assessment (never another's), one row per invitation: stage, times, score, assessed level, monitoring flag and last notice. q searches name and email; stage, assessment_id and sort narrow it. Looks through the newest 5000 invitations.",
@@ -26544,6 +27329,74 @@
           }
         ],
         "summary": "Get Payment",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/payments/{reference}/invoice": {
+      "get": {
+        "description": "The invoice of one of your paid (or refunded) payments. 404: not yours, or not paid.",
+        "operationId": "get_payment_invoice_api_v1_payments__reference__invoice_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Invoice_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Payment Invoice",
         "tags": [
           "Payments"
         ]

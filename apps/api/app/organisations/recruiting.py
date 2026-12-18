@@ -28,6 +28,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.assessments import builder, fixed_form, integrity, org_results
 from app.assessments.adaptive_engine import DEFAULT_PLAN
 from app.assessments.test_taking_service import start_or_resume
+from app.billing import catalogue, entitlements
+from app.billing.entitlements import invitation_key
 from app.core.config import settings
 from app.core.exceptions import ConflictError, ExpiredError, ForbiddenError, NotFoundError
 from app.core.logging import get_logger
@@ -138,6 +140,20 @@ def invitation_stage(
 
 
 CLOSED_STAGES: frozenset[str] = frozenset({"submitted", "completed", "revoked", "disqualified"})
+
+
+async def expired_unaccepted(db: AsyncSession, invitation_ids: list[int]) -> list[tuple[int, int]]:
+    """(invitation id, organisation id) of these that expired without being accepted."""
+    if not invitation_ids:
+        return []
+    rows = await db.execute(
+        select(Invitation.id, Invitation.organisation_id).where(
+            Invitation.id.in_(invitation_ids),
+            Invitation.status == "sent",
+            Invitation.expires_at <= _now(),
+        )
+    )
+    return [(row.id, row.organisation_id) for row in rows]
 
 
 async def stages_of(db: AsyncSession, rows: list[Invitation]) -> dict[int, InvitationStage]:
@@ -544,6 +560,11 @@ async def revoke_invitation(
     if status != "revoked":
         row.status, row.revoked_at = "revoked", _now()
         await db.flush()
+        # an invitation never accepted gives its credit back (an accepted one was used)
+        if row.accepted_at is None:
+            await entitlements.release(
+                db, row.organisation_id, catalogue.ORG_INVITATION, invitation_key(row.id)
+            )
         await notifications.notify(
             db,
             email=row.email,
