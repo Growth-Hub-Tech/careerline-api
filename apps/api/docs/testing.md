@@ -7,7 +7,7 @@ This page says which tests prove each business workflow, and how to run them. `t
 - **Everything, the way CI runs it:** run `make db-up`, export the `TEST_DATABASE_URL` it prints, then run `make test`.
 - **The API only:** from `apps/api`, run `scripts/py pytest`. Unit tests need no database; `tests/integration/` needs `TEST_DATABASE_URL`.
 - **One file:** `scripts/py pytest tests/integration/test_concurrency.py`.
-- **The browser journeys:** `make e2e`. These run locally and never in CI (see `e2e/README.md`).
+- **The browser journeys:** `make e2e`. These run locally and never in CI (see `apps/e2e/README.md`).
 
 The tests never reach a real outside service. The AI provider is a fake (`tests/ai_fakes.py`), and so is Paystack (`tests/integration/test_payments.py`, `tests/integration/test_billing.py`).
 
@@ -58,4 +58,4 @@ The tests never reach a real outside service. The AI provider is a fake (`tests/
 | Network interruptions             | `tests/integration/test_payments.py::test_paystack_down_at_checkout_is_a_503_and_saves_nothing`, `tests/integration/test_errors_and_validation.py::test_a_failed_save_is_not_reported_as_success` |
 | Assessment timeout behaviour      | `tests/integration/test_test_taking.py::test_an_expired_test_with_enough_answers_is_scored`, `tests/integration/test_engine_core.py::test_answers_arriving_within_the_grace_still_count`, `tests/integration/test_engine_core.py::test_the_sweeper_closes_attempts_nobody_has_open` |
 
-The browser journeys in `e2e/` use no AI key and no Paystack key, so the AI and payment paths are proven only by the tests above.
+The browser journeys in `apps/e2e/` use no AI key and no Paystack key, so the AI and payment paths are proven only by the tests above.

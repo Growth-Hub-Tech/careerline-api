@@ -1,0 +1,16 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// run.sh starts the servers and sets these addresses before Playwright runs.
+export default defineConfig({
+  testDir: 'tests',
+  workers: 1,
+  retries: 0,
+  timeout: 60_000,
+  reporter: 'list',
+  use: {
+    baseURL: process.env.E2E_WEB_URL,
+    actionTimeout: 15_000,
+    trace: 'retain-on-failure',
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+});
