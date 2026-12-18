@@ -72,7 +72,10 @@ class LearningPath(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="active")
     reassess_after: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     reassessment_attempt_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id", ondelete="SET NULL"), nullable=True
+        Integer,
+        ForeignKey("test_attempt.attempt_id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
     reassessment_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(

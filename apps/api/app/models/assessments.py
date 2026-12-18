@@ -58,7 +58,7 @@ class Assessment(Base):
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_by: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True, index=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -104,14 +104,14 @@ class AssessmentVersion(Base):
         DateTime(timezone=True), nullable=True
     )
     created_by: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True, index=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     approved_by: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True, index=True
     )
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -221,7 +221,10 @@ class AssessmentAttemptAnswer(Base):
         Integer, ForeignKey("assessment_attempts.id", ondelete="CASCADE"), nullable=False
     )
     assessment_question_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("assessment_questions.id", ondelete="CASCADE"), nullable=False
+        Integer,
+        ForeignKey("assessment_questions.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     question_version_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("question_versions.id", ondelete="SET NULL"), nullable=True
@@ -285,7 +288,7 @@ class SharedResult(Base):
         unique=True,
     )
     learner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("learner.learner_id", ondelete="CASCADE"), nullable=False, index=True
     )
     is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     show_score: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))

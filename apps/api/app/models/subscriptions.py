@@ -91,7 +91,7 @@ class Subscription(Base):
         Integer, ForeignKey("subscription_plans.plan_id"), nullable=False
     )
     organisation_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("organisations.id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("organisations.id", ondelete="SET NULL"), nullable=True, index=True
     )
     status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="active")
     current_period_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

@@ -40,7 +40,7 @@ class IntegrityColumns:
     )
     warnings_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     integrity_reviewed_by: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True, index=True
     )
     integrity_reviewed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

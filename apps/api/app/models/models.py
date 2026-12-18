@@ -187,7 +187,7 @@ class Question(Base):
         String(20), nullable=False, default="seed", server_default="seed"
     )
     organisation_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("organisations.id"), nullable=True
+        Integer, ForeignKey("organisations.id"), nullable=True, index=True
     )
     generation_meta: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     current_version: Mapped[int] = mapped_column(
@@ -274,7 +274,7 @@ class LearnerAnswer(Base):
 
     learner_answer_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     question_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("questions.question_id"), nullable=False
@@ -292,11 +292,11 @@ class LearnerLevel(Base):
 
     learner_level_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     learner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("learner.learner_id"), nullable=True
+        Integer, ForeignKey("learner.learner_id"), nullable=True, index=True
     )
     skill_id: Mapped[int] = mapped_column(Integer, ForeignKey("skills.skill_id"), nullable=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=True
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=True, index=True
     )
     level_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("proficiency_level.level_id"), nullable=True
@@ -310,7 +310,7 @@ class AttemptDifficultyScore(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     difficulty_level: Mapped[LevelName] = mapped_column(
         pg_enum(LevelName, "levelname"), nullable=False
@@ -326,7 +326,7 @@ class AttemptSubskillScore(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     subskill_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("subskills.subskill_id"), nullable=False
@@ -342,10 +342,10 @@ class SubskillRecommendation(Base):
 
     recommendation_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     learner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("learner.learner_id"), nullable=False
+        Integer, ForeignKey("learner.learner_id"), nullable=False, index=True
     )
     priority: Mapped[int] = mapped_column(Integer, nullable=False)
     percentage_score: Mapped[float] = mapped_column(Numeric(5, 2), default=0.00)
@@ -376,10 +376,10 @@ class LearnerProfile(Base):
 
     profile_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     learner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("learner.learner_id"), nullable=False
+        Integer, ForeignKey("learner.learner_id"), nullable=False, index=True
     )
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     question_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("behavioural_questions.question_id"), nullable=False

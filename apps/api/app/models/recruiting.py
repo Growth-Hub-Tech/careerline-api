@@ -44,7 +44,7 @@ class Candidate(Base):
         Integer, ForeignKey("job_roles.role_id", ondelete="SET NULL"), nullable=True
     )
     added_by: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True, index=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -98,7 +98,7 @@ class Invitation(Base):
     message: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="sent")
     sent_by: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True, index=True
     )
     sent_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -106,10 +106,13 @@ class Invitation(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     accepted_by: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True, index=True
     )
     attempt_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id", ondelete="SET NULL"), nullable=True
+        Integer,
+        ForeignKey("test_attempt.attempt_id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -118,7 +121,10 @@ class Invitation(Base):
         Integer, ForeignKey("assessments.id", ondelete="SET NULL"), nullable=True
     )
     assessment_version_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("assessment_versions.id", ondelete="SET NULL"), nullable=True
+        Integer,
+        ForeignKey("assessment_versions.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
     # when the link was first opened, and how often a new link was sent
     opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -145,7 +151,7 @@ class InvitationConsent(Base):
         Integer, ForeignKey("invitations.id", ondelete="CASCADE"), nullable=False
     )
     learner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("learner.learner_id", ondelete="CASCADE"), nullable=False, index=True
     )
     kind: Mapped[str] = mapped_column(String(20), nullable=False)
     version: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -184,7 +190,7 @@ class AssessmentAccommodation(Base):
     )
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     decided_by: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True, index=True
     )
 
 
@@ -202,13 +208,13 @@ class InvitationBatch(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     organisation_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("organisations.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("organisations.id", ondelete="CASCADE"), nullable=False, index=True
     )
     assessment_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False
     )
     created_by: Mapped[int] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("learner.learner_id", ondelete="CASCADE"), nullable=False, index=True
     )
     status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="queued")
     # {invitations: [{email, full_name}], message, expires_in_days}

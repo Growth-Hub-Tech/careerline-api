@@ -92,7 +92,7 @@ class Payment(Base):
     )
     # bought for this organisation's wallet (by learner_id, one of its owners or admins)
     organisation_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("organisations.id"), nullable=True
+        Integer, ForeignKey("organisations.id"), nullable=True, index=True
     )
     provider: Mapped[str] = mapped_column(String(20), nullable=False, server_default="paystack")
     failure_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
@@ -110,7 +110,7 @@ class Payment(Base):
     channel: Mapped[str | None] = mapped_column(String(40), nullable=True)
     # the subscription a paid subscription_plan payment started or renewed
     subscription_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("subscriptions.id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("subscriptions.id", ondelete="SET NULL"), nullable=True, index=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
