@@ -65,10 +65,10 @@ export const PathOptions = () => (
     <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-[1280px]">
         <div className="mx-auto max-w-[760px] text-center">
-          <h2 className="font-heading text-[24px] leading-[1.25] font-bold text-white sm:text-[32px] lg:text-[36px]">
+          <h2 className="font-heading text-2xl leading-[1.25] font-bold text-white sm:text-4xl lg:text-5xl">
             Get Guidance for Career Path or Measure Skill Level, at a Global Standard.
           </h2>
-          <p className="mt-4 text-[14px] leading-relaxed text-[#e6e7f2] sm:mt-5 sm:text-[15px]">
+          <p className="mt-4 text-sm leading-relaxed text-[#e6e7f2] sm:mt-5 sm:text-body">
             CareerLine AI tells you which career path fits you, tells organizations how their team
             measures up, and tells recruiters whether a candidate is truly ready.
           </p>
@@ -83,14 +83,14 @@ export const PathOptions = () => (
                 >
                   <Icon size={22} />
                 </span>
-                <h3 className="mt-4 text-center font-heading text-[20px] font-bold text-[#1f2230]">
+                <h3 className="mt-4 text-center font-heading text-xl font-bold text-[#1f2230]">
                   {title}
                 </h3>
-                <p className="mt-3 text-center text-[13px] leading-relaxed text-[#5a6278]">
+                <p className="mt-3 text-center text-caption leading-relaxed text-[#5a6278]">
                   {description}
                 </p>
 
-                <div className="mt-5 flex items-center gap-3 text-[11px] text-[#5a6278]">
+                <div className="mt-5 flex items-center gap-3 text-xs text-[#5a6278]">
                   <span className="h-px flex-1 bg-[#e3e5ee]" />
                   for
                   <span className="h-px flex-1 bg-[#e3e5ee]" />
@@ -100,7 +100,7 @@ export const PathOptions = () => (
                   {tags.map((tag) => (
                     <li
                       key={tag}
-                      className="rounded-full bg-[#eef0f5] px-3 py-1 text-[12px] font-medium text-[#2f3347]"
+                      className="rounded-full bg-[#eef0f5] px-3 py-1 text-xs font-medium text-[#2f3347]"
                     >
                       {tag}
                     </li>
@@ -109,7 +109,7 @@ export const PathOptions = () => (
 
                 <a
                   href={path}
-                  className={`mt-6 flex h-11 w-full items-center justify-between rounded-full px-4 text-[14px] font-medium text-white transition-colors focus-ring ${button}`}
+                  className={`mt-6 flex h-11 w-full items-center justify-between rounded-full px-4 text-sm font-medium text-white transition-colors focus-ring ${button}`}
                 >
                   {cta}
                   <LuArrowUpRight size={16} aria-hidden="true" />

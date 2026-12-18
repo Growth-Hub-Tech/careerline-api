@@ -90,7 +90,7 @@ const FillForm = ({ skill, onDone }: { skill: BankSkill; onDone: () => void }) =
         onChange={(event) => setValues({ ...values, count: Number(event.target.value) })}
       />
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[14px] font-semibold text-fg">Formats</legend>
+        <legend className="mb-1 text-sm font-semibold text-fg">Formats</legend>
         {(formats.data ?? [])
           .filter((f) => f.enabled)
           .map((f) => (
@@ -103,7 +103,7 @@ const FillForm = ({ skill, onDone }: { skill: BankSkill; onDone: () => void }) =
           ))}
       </fieldset>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[14px] font-semibold text-fg">Levels</legend>
+        <legend className="mb-1 text-sm font-semibold text-fg">Levels</legend>
         {BANK_LEVELS.map((level) => (
           <Checkbox
             key={level}
@@ -166,7 +166,7 @@ export const QuestionBank = () => {
           variant="transparent"
           border="solid"
           fullWidth={false}
-          className="h-9 text-[14px]"
+          className="h-9 text-sm"
           aria-label={`Write questions for ${s.skill_name}`}
           onClick={() => setFilling(s)}
         >
@@ -213,8 +213,8 @@ export const QuestionBank = () => {
   return (
     <div className="flex max-w-[1200px] flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] font-bold text-fg">Question bank</h1>
-        <p className="max-w-[70ch] text-[15px] text-fg-muted">
+        <h1 className="font-heading text-3xl font-bold text-fg">Question bank</h1>
+        <p className="max-w-[70ch] text-body text-fg-muted">
           Every question CareerLine serves comes from here. AI-written questions arrive as drafts
           and are used only once approved; organisations’ own questions stay private to them. An
           edit adds a version, so past attempts keep what they were shown.
@@ -321,7 +321,7 @@ export const QuestionBank = () => {
                   >
                     Previous
                   </Button>
-                  <span className="text-[14px] text-fg-muted">
+                  <span className="text-sm text-fg-muted">
                     {`${offset + 1}–${Math.min(offset + BANK_PAGE_SIZE, total)} of ${total}`}
                   </span>
                   <Button

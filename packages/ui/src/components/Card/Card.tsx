@@ -44,18 +44,16 @@ export const Card = ({
           {title && (
             <Heading
               id={titleId}
-              className="font-heading text-[18px] leading-[1.3] font-bold text-slate-950"
+              className="font-heading text-lg leading-[1.3] font-bold text-slate-950"
             >
               {title}
             </Heading>
           )}
-          {description && (
-            <p className="text-[14px] leading-[1.55] text-slate-600">{description}</p>
-          )}
+          {description && <p className="text-sm leading-[1.55] text-slate-600">{description}</p>}
         </div>
       )}
 
-      {children && <div className="text-[14px] text-slate-800">{children}</div>}
+      {children && <div className="text-sm text-slate-800">{children}</div>}
 
       {footer && <div className="mt-auto flex flex-wrap items-center gap-3">{footer}</div>}
     </Wrapper>

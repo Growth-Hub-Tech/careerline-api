@@ -8,7 +8,7 @@ export interface Crumb {
 
 export const Breadcrumbs = ({ items }: { readonly items: readonly Crumb[] }) => (
   <nav aria-label="Breadcrumb">
-    <ol className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
+    <ol className="flex flex-wrap items-center gap-1.5 text-caption text-fg-muted">
       {items.map((crumb, index) => {
         const isLast = index === items.length - 1;
         return (

@@ -26,17 +26,17 @@ const Valid = ({ data }: { data: ResultVerification }) => {
   return (
     <Frame>
       {data.integrity?.signature_valid ? (
-        <p className="flex items-center gap-2 text-[15px] font-semibold text-teal-700">
+        <p className="flex items-center gap-2 text-body font-semibold text-teal-700">
           <LuBadgeCheck size={20} aria-hidden="true" /> Verified by {data.issued_by}
         </p>
       ) : (
-        <p className="flex items-center gap-2 text-[15px] font-semibold text-red-700">
+        <p className="flex items-center gap-2 text-body font-semibold text-red-700">
           <LuTriangleAlert size={20} aria-hidden="true" /> This record no longer matches what was
           issued. Do not rely on it.
         </p>
       )}
       <h1 className="page-title">{data.holder_name}</h1>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-[15px] text-slate-700">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-body text-slate-700">
         {data.assessment_title && (
           <Fact label="Assessment">
             {data.assessment_title}
@@ -78,7 +78,7 @@ export const VerifyResult = () => {
     return (
       <Frame>
         <h1 className="page-title">The result could not be checked</h1>
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           {hasStatus(result.error, 429)
             ? 'Too many checks from your network. Try again in a minute.'
             : 'Something went wrong. Try again in a moment.'}
@@ -92,11 +92,11 @@ export const VerifyResult = () => {
   if (data.status === 'revoked') {
     return (
       <Frame>
-        <p className="flex items-center gap-2 text-[15px] font-semibold text-red-700">
+        <p className="flex items-center gap-2 text-body font-semibold text-red-700">
           <LuBan size={20} aria-hidden="true" /> Withdrawn
         </p>
         <h1 className="page-title">This result was withdrawn</h1>
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           {data.result_number} was issued by {data.issued_by} but has been withdrawn
           {data.revoked_at ? ` since ${formatLongDate(data.revoked_at)}` : ''}. Do not rely on it.
         </p>
@@ -106,7 +106,7 @@ export const VerifyResult = () => {
   return (
     <Frame>
       <h1 className="page-title">No public result has this number</h1>
-      <p className="text-[15px] text-slate-600">
+      <p className="text-body text-slate-600">
         Check {resultNumber} with the person who shared it: the number may be wrong, or the result
         has not been made public.
       </p>

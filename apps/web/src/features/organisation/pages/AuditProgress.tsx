@@ -107,7 +107,7 @@ const RetestChanges = ({ auditId }: { auditId: number }) => {
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-[20px] font-bold text-slate-800">
+      <h2 id={headingId} className="text-xl font-bold text-slate-800">
         Change since the first audit
       </h2>
       <QueryState query={deltas} loadingTitle="Loading the changes" loaderClassName="">
@@ -130,14 +130,14 @@ const StatusCounts = ({ members }: { members: readonly TeamMember[] }) => {
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-[20px] font-bold text-slate-800">
+      <h2 id={headingId} className="text-xl font-bold text-slate-800">
         Where people are
       </h2>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Object.entries(MEMBER_STATUS).map(([status, { label }]) => (
           <div key={status} className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <dt className="text-[13px] text-slate-500">{label}</dt>
-            <dd className="text-[24px] font-bold text-slate-900">
+            <dt className="text-caption text-slate-500">{label}</dt>
+            <dd className="text-2xl font-bold text-slate-900">
               {members.filter((item) => item.status === status).length}
             </dd>
           </div>
@@ -160,8 +160,8 @@ const Retest = ({ audit }: { audit: Audit }) => {
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-indigo-50 p-5">
-      <h2 className="text-[17px] font-semibold text-slate-900">Measure progress</h2>
-      <p className="text-[14px] text-slate-700">
+      <h2 className="text-lg font-semibold text-slate-900">Measure progress</h2>
+      <p className="text-sm text-slate-700">
         Test the same roles again after training to see how much the team has moved.
       </p>
       {retest.isError && <Alert variant="error">{describeError(retest.error)}</Alert>}
@@ -184,7 +184,7 @@ const AuditView = ({ audit, team }: { audit: Audit; team: readonly TeamMember[] 
 
   return (
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
-      <Link to="/team" className={`w-fit text-[14px] ${LINK_CLASS}`}>
+      <Link to="/team" className={`w-fit text-sm ${LINK_CLASS}`}>
         Back to team audits
       </Link>
       <header className="flex flex-col gap-3">
@@ -199,7 +199,7 @@ const AuditView = ({ audit, team }: { audit: Audit; team: readonly TeamMember[] 
           valueText={`${audit.members_completed} of ${audit.members_total} finished`}
           className="max-w-[480px]"
         />
-        <p className="text-[14px] text-slate-600">
+        <p className="text-sm text-slate-600">
           {audit.members_completed} of {audit.members_total} finished
         </p>
       </header>
@@ -220,7 +220,7 @@ const AuditView = ({ audit, team }: { audit: Audit; team: readonly TeamMember[] 
 
       {audit.benchmarks.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-[20px] font-bold text-slate-800">Benchmarks</h2>
+          <h2 className="text-xl font-bold text-slate-800">Benchmarks</h2>
           <Table
             caption="Benchmarks"
             columns={BENCHMARKS}

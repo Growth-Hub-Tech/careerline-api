@@ -18,7 +18,7 @@ import { LoadFailed } from '@careerline/ui/PageState';
 
 const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="flex flex-col gap-4">
-    <h2 className="font-heading text-[28px] leading-[1.25] font-bold text-slate-950">{title}</h2>
+    <h2 className="font-heading text-3xl leading-[1.25] font-bold text-slate-950">{title}</h2>
     {children}
   </div>
 );
@@ -36,7 +36,7 @@ const TestEnded = ({
 
   return (
     <Panel title={title}>
-      <p className="text-[15px] text-slate-600">{message}</p>
+      <p className="text-body text-slate-600">{message}</p>
       <Link to={`/tests/${testId}`} className={`${PRIMARY_ACTION} w-fit`}>
         Back to the test
       </Link>
@@ -62,14 +62,14 @@ const TimeLeft = ({ expiresAt, serverNow, onTimeUp }: TimeLeftProps) => {
       {!isUp && timeLeft <= WARN_AT && (
         <p
           role="alert"
-          className="flex items-center gap-3 self-center bg-red-600 px-4 py-2 text-[14px] font-semibold text-white sm:text-[16px]"
+          className="flex items-center gap-3 self-center bg-red-600 px-4 py-2 text-sm font-semibold text-white sm:text-base"
         >
           <LuTriangleAlert size={24} aria-hidden="true" className="shrink-0" />
           Time is running out: {Math.ceil(timeLeft / 60000)} minutes left. Your test ends when the
           time runs out, and answers you have saved count towards your result.
         </p>
       )}
-      <p role="timer" className="self-end text-[14px] font-medium text-slate-600">
+      <p role="timer" className="self-end text-sm font-medium text-slate-600">
         Time left {formatClock(timeLeft)}
       </p>
     </div>

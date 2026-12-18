@@ -52,7 +52,7 @@ export const ContactChannels = ({ contact }: { readonly contact: ContactDetails 
 
   if (contactChannels.length === 0) {
     return (
-      <p className="text-[15px] text-[#6b7280]">
+      <p className="text-body text-[#6b7280]">
         Our contact details will be listed here soon. Most questions are answered in the{' '}
         <a href="/help" className="font-medium text-[#4a3f8c] hover:underline">
           Help Center

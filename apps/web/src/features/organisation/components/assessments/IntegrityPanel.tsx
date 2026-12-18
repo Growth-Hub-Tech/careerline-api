@@ -92,7 +92,7 @@ const ReviewForm = ({
       }}
     >
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[14px] font-medium text-slate-950">Your decision</legend>
+        <legend className="mb-1 text-sm font-medium text-slate-950">Your decision</legend>
         {(
           [
             ['cleared', 'Cleared: the events do not change how I read this result'],
@@ -104,7 +104,7 @@ const ReviewForm = ({
             ],
           ] as const
         ).map(([value, label]) => (
-          <label key={value} className="flex items-center gap-2 text-[14px] text-slate-700">
+          <label key={value} className="flex items-center gap-2 text-sm text-slate-700">
             <input
               type="radio"
               name={`integrity-${attemptId}`}
@@ -159,7 +159,7 @@ export const IntegrityPanel = ({
 
   if (!integrity.policy) {
     return (
-      <p className="text-[15px] text-slate-600">
+      <p className="text-body text-slate-600">
         This attempt was not monitored: the candidate did not consent to monitoring.
       </p>
     );
@@ -169,7 +169,7 @@ export const IntegrityPanel = ({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <StatusLabel status={status.tone}>{status.label}</StatusLabel>
-        <span className="text-[14px] text-slate-600">
+        <span className="text-sm text-slate-600">
           {integrity.warnings_count} warning{integrity.warnings_count === 1 ? '' : 's'} shown
           {integrity.consented_at && ` · consented ${formatDate(integrity.consented_at)}`}
         </span>
@@ -188,7 +188,7 @@ export const IntegrityPanel = ({
       />
 
       {integrity.review_outcome && (
-        <p className="text-[14px] text-slate-700">
+        <p className="text-sm text-slate-700">
           Reviewed {integrity.reviewed_at && formatDate(integrity.reviewed_at)}:{' '}
           <strong>{integrity.review_outcome === 'cleared' ? 'cleared' : 'upheld'}</strong>.{' '}
           {integrity.review_note}

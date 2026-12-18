@@ -74,8 +74,8 @@ export const Monitoring = () => {
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <h1 className="font-heading text-[28px] font-bold text-fg">Monitoring</h1>
-          <p className="max-w-[70ch] text-[15px] text-fg-muted">
+          <h1 className="font-heading text-3xl font-bold text-fg">Monitoring</h1>
+          <p className="max-w-[70ch] text-body text-fg-muted">
             The database, background jobs, AI and payments as the API sees them now. Admin changes
             are in the{' '}
             <Link to="/audit-log" className={LINK_CLASS}>
@@ -97,7 +97,7 @@ export const Monitoring = () => {
       <QueryState query={monitoring} loadingTitle="Checking">
         {(data) => (
           <>
-            <p className="text-[14px] text-fg-muted">Checked {when(data.checked_at)}</p>
+            <p className="text-sm text-fg-muted">Checked {when(data.checked_at)}</p>
             <Summary data={data} />
             <Section title="Dead jobs" plain>
               <Table

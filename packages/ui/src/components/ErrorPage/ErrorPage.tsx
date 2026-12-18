@@ -23,16 +23,16 @@ export const ErrorPage = ({
     <span
       data-testid="error-code"
       aria-hidden="true"
-      className="font-heading text-[48px] leading-none font-bold text-indigo-800 sm:text-[64px]"
+      className="font-heading text-7xl leading-none font-bold text-indigo-800 sm:text-8xl"
     >
       {code}
     </span>
 
-    <h1 className="mt-4 font-heading text-[24px] leading-[1.25] font-bold text-slate-950 sm:text-[28px]">
+    <h1 className="mt-4 font-heading text-2xl leading-[1.25] font-bold text-slate-950 sm:text-3xl">
       {title}
     </h1>
 
-    <p className="mt-2 max-w-[440px] text-[14px] leading-[1.55] text-slate-600">{description}</p>
+    <p className="mt-2 max-w-[440px] text-sm leading-[1.55] text-slate-600">{description}</p>
 
     {children && (
       <div className="mt-8 flex w-full max-w-[560px] flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">

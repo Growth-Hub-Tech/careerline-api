@@ -28,13 +28,13 @@ export const Invoice = () => {
             <header className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h1 className="page-title">Invoice {data.number}</h1>
-                <p className="text-[15px] text-slate-600">Issued {formatDate(data.issued_at)}</p>
+                <p className="text-body text-slate-600">Issued {formatDate(data.issued_at)}</p>
               </div>
               <StatusLabel status={PAYMENT_STATUS[data.status].tone}>
                 {PAYMENT_STATUS[data.status].label}
               </StatusLabel>
             </header>
-            <dl className="grid gap-4 text-[15px] sm:grid-cols-2">
+            <dl className="grid gap-4 text-body sm:grid-cols-2">
               <div>
                 <dt className="font-semibold text-slate-800">Billed to</dt>
                 <dd className="text-slate-600">
@@ -51,7 +51,7 @@ export const Invoice = () => {
               </div>
             </dl>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[15px]">
+              <table className="w-full text-left text-body">
                 <caption className="sr-only">What was bought</caption>
                 <thead className="border-b border-slate-200 text-slate-600">
                   <tr>
@@ -80,7 +80,7 @@ export const Invoice = () => {
                     <th scope="row" colSpan={2} className="py-3 text-right font-semibold">
                       Total
                     </th>
-                    <td className="py-3 text-right text-[18px] font-bold text-slate-950">
+                    <td className="py-3 text-right text-lg font-bold text-slate-950">
                       {formatMoney(data.total)}
                     </td>
                   </tr>

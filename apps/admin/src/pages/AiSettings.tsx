@@ -243,7 +243,7 @@ export const AiSettings = () => {
       header: 'Task',
       render: (t) => (
         <span>
-          <code className="text-[13px]">{t.task_key}</code>{' '}
+          <code className="text-caption">{t.task_key}</code>{' '}
           <span className="text-fg-muted">{t.prompt_version}</span>
         </span>
       ),
@@ -269,7 +269,7 @@ export const AiSettings = () => {
           variant="transparent"
           border="solid"
           fullWidth={false}
-          className="h-9 text-[14px]"
+          className="h-9 text-sm"
           aria-label={`Change ${t.task_key}`}
           onClick={() => setEditing(t)}
         >
@@ -289,8 +289,8 @@ export const AiSettings = () => {
   return (
     <div className="flex max-w-[1100px] flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] font-bold text-fg">AI settings</h1>
-        <p className="max-w-[70ch] text-[15px] text-fg-muted">
+        <h1 className="font-heading text-3xl font-bold text-fg">AI settings</h1>
+        <p className="max-w-[70ch] text-body text-fg-muted">
           Which OpenAI model answers each AI task. Changes apply to the next request and are in the
           audit log. The prices are CareerLine’s own records, used to estimate costs.
         </p>

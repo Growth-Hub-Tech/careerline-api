@@ -137,7 +137,7 @@ const Details = ({ question }: { question: BankQuestion }) => {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center gap-3">
         <QuestionStatus status={question.status} />
-        <span className="text-[14px] text-fg-muted">
+        <span className="text-sm text-fg-muted">
           {`${question.skill_name} · ${question.subskill_name} · ${question.format.replace('_', ' ')} · ${question.difficulty} · version ${question.current_version}`}
         </span>
       </div>
@@ -151,9 +151,9 @@ const Details = ({ question }: { question: BankQuestion }) => {
         </Section>
       ) : (
         <Section title="Question">
-          <p className="text-[16px] whitespace-pre-wrap text-fg">{question.prompt}</p>
+          <p className="text-base whitespace-pre-wrap text-fg">{question.prompt}</p>
           {question.options.length > 0 && (
-            <ol className="mt-4 flex list-decimal flex-col gap-1 pl-6 text-[15px]">
+            <ol className="mt-4 flex list-decimal flex-col gap-1 pl-6 text-body">
               {question.options.map((o) => (
                 <li key={o.option_id} className={o.is_correct ? 'font-semibold text-fg' : ''}>
                   {o.text}
@@ -163,19 +163,19 @@ const Details = ({ question }: { question: BankQuestion }) => {
             </ol>
           )}
           {question.answer_key?.accepted != null && (
-            <p className="mt-4 text-[15px]">
+            <p className="mt-4 text-body">
               {`Accepted answers: ${(question.answer_key.accepted as string[]).join(' | ')}`}
             </p>
           )}
           {criteria.length > 0 && (
-            <ul className="mt-4 flex list-disc flex-col gap-1 pl-6 text-[15px]">
+            <ul className="mt-4 flex list-disc flex-col gap-1 pl-6 text-body">
               {criteria.map((c) => (
                 <li key={c.id}>{`${c.description} (${c.points} points)`}</li>
               ))}
             </ul>
           )}
           {question.explanation && (
-            <p className="mt-4 text-[14px] text-fg-muted">{question.explanation}</p>
+            <p className="mt-4 text-sm text-fg-muted">{question.explanation}</p>
           )}
           <div className="mt-6 flex flex-wrap gap-3">
             <Button fullWidth={false} onClick={() => setEditing(true)}>
@@ -232,13 +232,13 @@ const Details = ({ question }: { question: BankQuestion }) => {
             />
           </div>
         ) : (
-          <p className="text-[15px] text-fg-muted">
+          <p className="text-body text-fg-muted">
             No answers counted yet. Figures are worked out once a day.
           </p>
         )}
       </Section>
       <Section title="Versions">
-        <ul className="flex flex-col gap-1 text-[14px]">
+        <ul className="flex flex-col gap-1 text-sm">
           {question.versions.map((v) => (
             <li key={v.version_no}>
               {`Version ${v.version_no} · ${formatDate(v.created_at, { withTime: true })}${v.created_by ? ` · ${v.created_by}` : ''}`}
@@ -258,10 +258,10 @@ export const QuestionDetail = () => {
   });
   return (
     <div className="flex max-w-[900px] flex-col gap-6">
-      <Link to="/question-bank" className="text-[14px] text-brand underline">
+      <Link to="/question-bank" className="text-sm text-brand underline">
         Back to the question bank
       </Link>
-      <h1 className="font-heading text-[28px] font-bold text-fg">{`Question ${questionId}`}</h1>
+      <h1 className="font-heading text-3xl font-bold text-fg">{`Question ${questionId}`}</h1>
       <QueryState query={question} loadingTitle="Loading the question">
         {(data) => <Details question={data} />}
       </QueryState>

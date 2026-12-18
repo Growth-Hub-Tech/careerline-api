@@ -105,10 +105,10 @@ export const MonitoringChecks = ({
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4 rounded-xl border p-5">
-      <h2 id={headingId} className="text-[20px] font-semibold text-slate-800">
+      <h2 id={headingId} className="text-xl font-semibold text-slate-800">
         Monitoring requirements
       </h2>
-      <ul className="flex list-disc flex-col gap-2 pl-5 text-[15px] text-slate-700">
+      <ul className="flex list-disc flex-col gap-2 pl-5 text-body text-slate-700">
         {cameraRequired && (
           <li>
             A camera check before you start. It only confirms a camera works: nothing is recorded or
@@ -160,7 +160,7 @@ export const MonitoringChecks = ({
       ) : (
         <button
           type="button"
-          className="self-start text-[15px] font-medium text-indigo-700 underline focus-ring"
+          className="self-start text-body font-medium text-indigo-700 underline focus-ring"
           onClick={() => setAsking(true)}
         >
           Cannot meet a requirement? Ask for an accommodation

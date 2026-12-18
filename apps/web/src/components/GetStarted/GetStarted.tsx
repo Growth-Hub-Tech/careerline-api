@@ -32,7 +32,7 @@ export const GetStarted = () => {
       <main className="flex flex-1 justify-center px-5 py-12 sm:px-8 sm:py-16 lg:py-[120px]">
         <form className="w-full max-w-108" onSubmit={onSubmit}>
           <fieldset>
-            <legend className="max-w-75 font-heading text-[24px] leading-tight font-bold text-slate-950 sm:text-[26px]">
+            <legend className="max-w-75 font-heading text-2xl leading-tight font-bold text-slate-950 sm:text-3xl">
               How are you planning to use Careerline?
             </legend>
 
@@ -49,10 +49,10 @@ export const GetStarted = () => {
                     <Icon size={22} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-heading text-[18px] font-semibold text-slate-950">
+                    <span className="block font-heading text-lg font-semibold text-slate-950">
                       {title}
                     </span>
-                    <span className="mt-1 block text-[13px] leading-[1.4] text-slate-600">
+                    <span className="mt-1 block text-caption leading-[1.4] text-slate-600">
                       {description}
                     </span>
                   </span>
@@ -74,7 +74,7 @@ export const GetStarted = () => {
           <section aria-labelledby="for-organisations" className="mt-12">
             <h2
               id="for-organisations"
-              className="font-heading text-[18px] font-semibold text-slate-950"
+              className="font-heading text-lg font-semibold text-slate-950"
             >
               For organisations
             </h2>
@@ -90,15 +90,15 @@ export const GetStarted = () => {
                     <Icon size={20} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold text-slate-900">{title}</span>
-                    <span className="mt-0.5 block text-[13px] leading-[1.4] text-slate-600">
+                    <span className="block text-body font-semibold text-slate-900">{title}</span>
+                    <span className="mt-0.5 block text-caption leading-[1.4] text-slate-600">
                       {description}
                     </span>
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-[14px] leading-normal text-slate-600">
+            <p className="mt-4 text-sm leading-normal text-slate-600">
               These need an organisation account. You are signed in as {user.email}, an individual
               account. Sign out, then create an organisation account; you become its owner.
             </p>

@@ -20,9 +20,9 @@ import { useUser } from '../lib/user';
 import { saveAttempt } from '../lib/tests/attemptStore';
 
 const AMBER_BUTTON =
-  'inline-flex h-12 w-full items-center justify-center rounded-lg bg-amber-500 px-6 text-[18px] font-semibold text-slate-950 transition-colors hover:bg-amber-600 focus-ring';
+  'inline-flex h-12 w-full items-center justify-center rounded-lg bg-amber-500 px-6 text-lg font-semibold text-slate-950 transition-colors hover:bg-amber-600 focus-ring';
 const OUTLINE_BUTTON =
-  'inline-flex h-12 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-6 text-[18px] font-semibold text-amber-700 transition-colors hover:bg-amber-50 focus-ring';
+  'inline-flex h-12 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-6 text-lg font-semibold text-amber-700 transition-colors hover:bg-amber-50 focus-ring';
 
 const Page = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-1 items-start justify-center bg-gray-100 px-5 py-10 sm:py-16">
@@ -33,7 +33,7 @@ const Page = ({ children }: { children: ReactNode }) => (
 );
 
 const Title = ({ children }: { children: ReactNode }) => (
-  <h1 className="text-center text-[28px] leading-[1.2] font-bold text-slate-600 sm:text-[36px]">
+  <h1 className="text-center text-3xl leading-[1.2] font-bold text-slate-600 sm:text-5xl">
     {children}
   </h1>
 );
@@ -41,7 +41,7 @@ const Title = ({ children }: { children: ReactNode }) => (
 const InvalidLink = () => (
   <Page>
     <Title>This link is invalid or has expired</Title>
-    <p className="mt-4 text-center text-[16px] text-slate-600">
+    <p className="mt-4 text-center text-base text-slate-600">
       The invitation may have been cancelled, used already, or it is too old. Ask the organisation
       that invited you to send a new one.
     </p>
@@ -61,14 +61,14 @@ const SkillChips = ({ testId }: { testId: number }) => {
 
   return (
     <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-16">
-      <p id={labelId} className="text-[16px] text-slate-600">
+      <p id={labelId} className="text-base text-slate-600">
         Skills to be Tested
       </p>
       <ul aria-labelledby={labelId} className="flex flex-wrap justify-center gap-4 sm:gap-6">
         {test.subskills.map((skill) => (
           <li
             key={skill}
-            className="rounded-xl bg-gray-200 px-4 py-4 text-[16px] font-medium text-slate-600 shadow-[0_2px_4px_rgba(32,37,49,0.12)]"
+            className="rounded-xl bg-gray-200 px-4 py-4 text-base font-medium text-slate-600 shadow-[0_2px_4px_rgba(32,37,49,0.12)]"
           >
             {skill}
           </li>
@@ -86,11 +86,11 @@ const AssessmentFacts = ({ invitation }: { invitation: InvitationPublic }) => {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <section className="flex flex-col gap-2 rounded-xl border border-slate-200 p-5">
-        <h2 className="text-[18px] font-semibold text-slate-700">About {invitation.invited_by}</h2>
+        <h2 className="text-lg font-semibold text-slate-700">About {invitation.invited_by}</h2>
         {organisation?.description && (
-          <p className="text-[15px] text-slate-600">{organisation.description}</p>
+          <p className="text-body text-slate-600">{organisation.description}</p>
         )}
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px] text-slate-600">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-slate-600">
           {organisation?.industry && (
             <>
               <dt className="font-medium">Industry</dt>
@@ -112,11 +112,11 @@ const AssessmentFacts = ({ invitation }: { invitation: InvitationPublic }) => {
         </dl>
       </section>
       <section className="flex flex-col gap-2 rounded-xl border border-slate-200 p-5">
-        <h2 className="text-[18px] font-semibold text-slate-700">{assessment.name}</h2>
+        <h2 className="text-lg font-semibold text-slate-700">{assessment.name}</h2>
         {assessment.description && (
-          <p className="text-[15px] text-slate-600">{assessment.description}</p>
+          <p className="text-body text-slate-600">{assessment.description}</p>
         )}
-        <p className="text-[14px] text-slate-600">
+        <p className="text-sm text-slate-600">
           {assessment.question_count} questions · {assessment.time_limit_minutes} minutes ·{' '}
           {assessment.skills.join(', ')}
         </p>
@@ -132,7 +132,7 @@ const Welcome = ({ invitation }: { invitation: InvitationPublic }) => {
   return (
     <Page>
       <div className="flex flex-col gap-10">
-        <div className="flex flex-col items-center gap-4 text-center text-[18px] text-slate-500 sm:text-[20px]">
+        <div className="flex flex-col items-center gap-4 text-center text-lg text-slate-500 sm:text-xl">
           <h1 className="sr-only">Your test invitation</h1>
           <p>
             Invited by: <span className="font-medium text-slate-600">{invitation.invited_by}</span>
@@ -148,11 +148,11 @@ const Welcome = ({ invitation }: { invitation: InvitationPublic }) => {
           <SkillChips testId={invitation.test_id} />
         )}
 
-        <p className="text-center text-[20px] font-medium text-slate-600 sm:text-[24px]">
+        <p className="text-center text-xl font-medium text-slate-600 sm:text-2xl">
           Expires on {formatLongDate(invitation.expires_at)}.
         </p>
 
-        <p className="flex items-start gap-4 bg-gray-100 px-5 py-5 text-[15px] leading-[1.6] text-slate-700 sm:px-6 sm:text-[16px]">
+        <p className="flex items-start gap-4 bg-gray-100 px-5 py-5 text-body leading-[1.6] text-slate-700 sm:px-6 sm:text-base">
           <span
             aria-hidden="true"
             className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white"
@@ -171,10 +171,10 @@ const Welcome = ({ invitation }: { invitation: InvitationPublic }) => {
           {invitation.has_account !== true && (
             <section className="flex flex-col justify-between gap-8 rounded-sm border border-slate-200 p-5 shadow-[0_2px_6px_rgba(32,37,49,0.06)]">
               <div className="flex flex-col gap-3">
-                <h2 className="text-[26px] font-semibold text-slate-700 sm:text-[32px]">
+                <h2 className="text-3xl font-semibold text-slate-700 sm:text-4xl">
                   For New Candidate
                 </h2>
-                <p className="text-[16px] text-slate-600">
+                <p className="text-base text-slate-600">
                   Create your account with the email address this invitation was sent to
                   {invitation.email ? ` (${invitation.email})` : ''}. Your test then waits for you
                   in Tasks.
@@ -196,12 +196,10 @@ const Welcome = ({ invitation }: { invitation: InvitationPublic }) => {
           {invitation.has_account !== false && (
             <section className="flex flex-col justify-between gap-8 rounded-sm border border-slate-200 p-5 shadow-[0_2px_6px_rgba(32,37,49,0.06)]">
               <div className="flex flex-col gap-3">
-                <h2 className="text-[26px] font-semibold text-slate-700 sm:text-[32px]">
+                <h2 className="text-3xl font-semibold text-slate-700 sm:text-4xl">
                   For Existing Account
                 </h2>
-                <p className="text-[20px] text-slate-500 sm:text-[24px]">
-                  Already have an account?
-                </p>
+                <p className="text-xl text-slate-500 sm:text-2xl">Already have an account?</p>
               </div>
               <Link to={AUTH_PATHS.signIn} state={{ from: location }} className={OUTLINE_BUTTON}>
                 Sign in to Continue
@@ -222,7 +220,7 @@ const RULES = [
 ] as const;
 
 const Fact = ({ label, value }: { label: string; value: ReactNode }) => (
-  <div className="flex flex-col items-center justify-center gap-5 rounded-xl bg-gray-200 px-4 py-10 text-center text-[16px] text-slate-600 sm:text-[17px]">
+  <div className="flex flex-col items-center justify-center gap-5 rounded-xl bg-gray-200 px-4 py-10 text-center text-base text-slate-600 sm:text-lg">
     <dt>{label}</dt>
     <dd>{value}</dd>
   </div>
@@ -241,10 +239,10 @@ const ClaimedLevels = ({
   readonly onChange: (claims: Claims) => void;
 }) => (
   <fieldset className="flex flex-col gap-4">
-    <legend className="mb-2 text-[18px] font-semibold text-slate-700">
+    <legend className="mb-2 text-lg font-semibold text-slate-700">
       Your level in each skill (optional)
     </legend>
-    <p className="text-[15px] text-slate-600">
+    <p className="text-body text-slate-600">
       The organisation sees it beside the level your answers show. It never changes your score.
     </p>
     <div className="grid gap-4 sm:grid-cols-2">
@@ -337,12 +335,12 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-4">
           <Title>Show What You Can Really Do</Title>
-          <p className="mx-auto max-w-[70ch] text-[16px] font-semibold text-slate-600 sm:text-[17px]">
+          <p className="mx-auto max-w-[70ch] text-base font-semibold text-slate-600 sm:text-lg">
             {invitation.invited_by} invites you to take a skill test in {invitation.test_title}.
             This is your chance to let your real skill speak, not your CV.
           </p>
           {invitation.message && (
-            <blockquote className="mx-auto max-w-[70ch] border-l-4 border-amber-500 pl-4 text-[15px] text-slate-700 italic">
+            <blockquote className="mx-auto max-w-[70ch] border-l-4 border-amber-500 pl-4 text-body text-slate-700 italic">
               {invitation.message}
             </blockquote>
           )}
@@ -371,10 +369,10 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
           aria-labelledby={rulesId}
           className="flex flex-col gap-4 rounded-xl bg-gray-100 py-5"
         >
-          <h2 id={rulesId} className="px-5 text-[28px] font-semibold text-slate-600 sm:text-[34px]">
+          <h2 id={rulesId} className="px-5 text-3xl font-semibold text-slate-600 sm:text-4xl">
             Before You Start
           </h2>
-          <ul className="flex flex-col gap-5 px-5 text-[16px] text-slate-600 sm:text-[17px]">
+          <ul className="flex flex-col gap-5 px-5 text-base text-slate-600 sm:text-lg">
             {RULES.map((rule) => (
               <li key={rule} className="flex items-center gap-5">
                 <span
@@ -387,7 +385,7 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
               </li>
             ))}
           </ul>
-          <p className="flex items-center gap-5 rounded-lg bg-red-600 px-5 py-2 text-[16px] font-medium text-white sm:text-[17px]">
+          <p className="flex items-center gap-5 rounded-lg bg-red-600 px-5 py-2 text-base font-medium text-white sm:text-lg">
             <span
               aria-hidden="true"
               className="flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-white"
@@ -417,7 +415,7 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
               fullscreen();
               open(invitation);
             }}
-            className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"
+            className="h-16 text-2xl font-bold sm:h-[76px] sm:text-4xl"
           >
             Continue the Test
           </Button>
@@ -431,7 +429,7 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
               />
             )}
             <fieldset className="flex flex-col gap-5">
-              <legend className="mb-2 text-[18px] font-semibold text-slate-700">
+              <legend className="mb-2 text-lg font-semibold text-slate-700">
                 Before you start, please confirm
               </legend>
               {consents.map((consent) => (
@@ -451,7 +449,7 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
                 }
                 isLoading={accept.isPending || accept.isSuccess}
                 onClick={start}
-                className="h-16 text-[24px] font-bold sm:h-[76px] sm:text-[32px]"
+                className="h-16 text-2xl font-bold sm:h-[76px] sm:text-4xl"
               >
                 Start Test Now
               </Button>
@@ -459,7 +457,7 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
           </>
         )}
 
-        <p className="text-center text-[14px] text-slate-600">
+        <p className="text-center text-sm text-slate-600">
           Note that once you start, you cannot pause the timer.
         </p>
       </div>
@@ -470,7 +468,7 @@ const Ready = ({ token, invitation }: { token: string; invitation: InvitationPub
 const Finished = ({ invitation }: { invitation: InvitationPublic }) => (
   <Page>
     <Title>You have finished this test</Title>
-    <p className="mt-4 text-center text-[16px] text-slate-600">
+    <p className="mt-4 text-center text-base text-slate-600">
       {invitation.invited_by} has your result for {invitation.test_title}.
     </p>
   </Page>

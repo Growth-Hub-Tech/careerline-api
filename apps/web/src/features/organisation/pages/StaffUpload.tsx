@@ -89,10 +89,10 @@ const Uploader = ({ roles }: { roles: readonly RoleSummary[] }) => {
     <div className="flex flex-col gap-6">
       <div className="grid gap-8 lg:grid-cols-[410px_1fr] lg:gap-[130px]">
         <section className="flex flex-col gap-6 border border-indigo-600 px-8 py-12 sm:px-10">
-          <h2 className="text-[14px] font-semibold text-slate-950">
+          <h2 className="text-sm font-semibold text-slate-950">
             Your file must include the following details:
           </h2>
-          <ul className="flex flex-col gap-3 text-[12px] text-slate-950">
+          <ul className="flex flex-col gap-3 text-xs text-slate-950">
             <li>Staff’s full name</li>
             <li>Email address</li>
             <li>Department</li>
@@ -101,7 +101,7 @@ const Uploader = ({ roles }: { roles: readonly RoleSummary[] }) => {
           <a
             href={TEMPLATE_HREF}
             download="staff-list-template.csv"
-            className="w-fit text-[13px] font-medium text-indigo-700 underline hover:text-indigo-900"
+            className="w-fit text-caption font-medium text-indigo-700 underline hover:text-indigo-900"
           >
             Download the template
           </a>
@@ -120,10 +120,10 @@ const Uploader = ({ roles }: { roles: readonly RoleSummary[] }) => {
               isOver ? 'border-indigo-600 bg-indigo-50' : 'border-indigo-300 bg-white'
             }`}
           >
-            <span className="text-[16px] font-medium text-slate-950">
+            <span className="text-base font-medium text-slate-950">
               {fileName ?? 'Drag file here or click to browse'}
             </span>
-            <span className="text-[11px] text-slate-600">
+            <span className="text-xs text-slate-600">
               {fileName ? 'Click to choose another file.' : 'Accepted format: CSV.'}
             </span>
             <input
@@ -140,7 +140,7 @@ const Uploader = ({ roles }: { roles: readonly RoleSummary[] }) => {
             isLoading={uploadRoster.isPending}
             disabled={!list || broken > 0 || members.length === 0}
             onClick={upload}
-            className="h-[90px] max-w-[510px] text-[20px]"
+            className="h-[90px] max-w-[510px] text-xl"
           >
             Upload File
           </Button>
@@ -157,7 +157,7 @@ const Uploader = ({ roles }: { roles: readonly RoleSummary[] }) => {
               {broken} {broken === 1 ? 'row needs' : 'rows need'} fixing before you can upload.
             </Alert>
           ) : (
-            <p className="text-[15px] text-slate-700">{people(members.length)} ready to upload.</p>
+            <p className="text-body text-slate-700">{people(members.length)} ready to upload.</p>
           )}
           <Table
             caption="Staff list preview"
@@ -183,13 +183,13 @@ export const StaffUpload = () => {
         {([organisation, roles]) => (
           <>
             <header className="flex flex-col gap-4">
-              <h1 className="text-[32px] leading-[1.2] text-slate-600 sm:text-[40px]">
+              <h1 className="text-4xl leading-[1.2] text-slate-600 sm:text-6xl">
                 Welcome, {organisation.name}
               </h1>
-              <p className="text-[20px] font-semibold text-slate-500 sm:text-[24px]">
+              <p className="text-xl font-semibold text-slate-500 sm:text-2xl">
                 Kindly upload your staff roster below
               </p>
-              <p className="max-w-[90ch] text-[14px] text-slate-500">
+              <p className="max-w-[90ch] text-sm text-slate-500">
                 Upload a spreadsheet listing each staff member, their department and their role, so
                 CareerLine AI can assign the correct test to each person. Use the email each person
                 signs in to CareerLine with: an audit only invites people with an account. We check

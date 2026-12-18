@@ -93,8 +93,8 @@ export const BuyDialog = ({ item, returnTo, onClose, organisationId }: BuyDialog
         </>
       }
     >
-      <div className="flex flex-col gap-3 text-[15px] text-slate-700">
-        <p className="text-[24px] font-bold text-slate-950">{price}</p>
+      <div className="flex flex-col gap-3 text-body text-slate-700">
+        <p className="text-2xl font-bold text-slate-950">{price}</p>
         <p>{item.summary}</p>
         {item.seats ? <p>For up to {item.seats} seats</p> : null}
         {purchase.isError && <Alert variant="error">{describeError(purchase.error)}</Alert>}

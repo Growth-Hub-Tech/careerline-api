@@ -54,10 +54,10 @@ const Seats = ({ organisation }: { organisation: Organisation }) => {
       <h2 id={headingId} className="sr-only">
         Seats
       </h2>
-      <p className="text-[15px] font-medium text-slate-800">
+      <p className="text-body font-medium text-slate-800">
         {organisation.seats_used} of {organisation.seats_total} seats used
       </p>
-      <p className="text-[13px] text-slate-500">Seats are sold in blocks of at least 50.</p>
+      <p className="text-caption text-slate-500">Seats are sold in blocks of at least 50.</p>
       <Link to={`/pricing?return=${encodeURIComponent('/team')}`} className={LINK_CLASS}>
         Buy seats
       </Link>
@@ -77,7 +77,7 @@ export const TeamAudits = () => {
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Team audits</h1>
-        <p className="max-w-[60ch] text-[15px] text-slate-600">
+        <p className="max-w-[60ch] text-body text-slate-600">
           Test your staff against the skills their roles need and follow each audit to the end.
         </p>
       </header>
@@ -104,7 +104,7 @@ export const TeamAudits = () => {
               </Link>
             </div>
             {audits.length === 0 ? (
-              <p className="text-[15px] text-slate-600">No audits yet.</p>
+              <p className="text-body text-slate-600">No audits yet.</p>
             ) : (
               <Table
                 caption="Audits"

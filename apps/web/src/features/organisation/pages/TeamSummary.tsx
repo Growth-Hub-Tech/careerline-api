@@ -21,8 +21,8 @@ const shown = (count: number) => (count === 0 ? 'None' : count);
 
 const Stat = ({ label, value }: { label: string; value: string | number }) => (
   <div className="flex flex-col items-center gap-1 rounded-lg border border-indigo-300 bg-white px-4 py-4 shadow-[0_4px_8px_rgba(32,37,49,0.15)]">
-    <p className="text-[14px] text-slate-700">{label}</p>
-    <p className="text-[44px] leading-tight font-bold text-slate-600">{value}</p>
+    <p className="text-sm text-slate-700">{label}</p>
+    <p className="text-6xl leading-tight font-bold text-slate-600">{value}</p>
   </div>
 );
 
@@ -47,11 +47,11 @@ const Filters = ({ departments, hidden, onToggle, members }: FiltersProps) => {
   return (
     <aside className="flex flex-col gap-10 rounded-xl bg-teal-700 px-6 py-8 text-white lg:w-[272px] lg:shrink-0 lg:rounded-none lg:py-24">
       <fieldset className="flex flex-col gap-5">
-        <legend id={departmentsId} className="mb-5 text-[24px] font-semibold">
+        <legend id={departmentsId} className="mb-5 text-2xl font-semibold">
           Department
         </legend>
         {departments.map(({ department }) => (
-          <label key={department} className="flex cursor-pointer items-center gap-5 text-[16px]">
+          <label key={department} className="flex cursor-pointer items-center gap-5 text-base">
             <input
               type="checkbox"
               checked={!hidden.has(department)}
@@ -64,10 +64,10 @@ const Filters = ({ departments, hidden, onToggle, members }: FiltersProps) => {
       </fieldset>
 
       <section aria-labelledby={statusId} className="flex flex-col gap-4">
-        <h2 id={statusId} className="text-[24px] font-semibold">
+        <h2 id={statusId} className="text-2xl font-semibold">
           Assessment Status
         </h2>
-        <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-3 text-[15px]">
+        <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-3 text-body">
           {statuses.map(([label, count]) => (
             <Fragment key={label}>
               <dt>{label}</dt>
@@ -91,7 +91,7 @@ const People = ({ members }: { members: readonly TeamMember[] }) => (
           >
             {member.full_name}
           </Link>
-          <span className="text-[13px] text-slate-500">{member.role_title}</span>
+          <span className="text-caption text-slate-500">{member.role_title}</span>
         </span>
         <StatusLabel status={MEMBER_STATUS[member.status].tone}>
           {MEMBER_STATUS[member.status].label}
@@ -128,10 +128,10 @@ const Summary = ({ members }: { members: readonly TeamMember[] }) => {
 
       <div className="flex min-w-0 flex-1 flex-col gap-10 px-5 py-10 sm:px-8 lg:px-9 lg:py-16">
         <header className="flex flex-col gap-2">
-          <h1 className="text-[32px] leading-[1.15] font-bold text-slate-700 sm:text-[48px]">
+          <h1 className="text-4xl leading-[1.15] font-bold text-slate-700 sm:text-7xl">
             Staff Skills Assessment summary
           </h1>
-          <p className="text-[16px] font-semibold text-slate-500">
+          <p className="text-base font-semibold text-slate-500">
             Follow your staff’s tests, spot the gaps and send tests across departments.
           </p>
         </header>
@@ -163,7 +163,7 @@ const Summary = ({ members }: { members: readonly TeamMember[] }) => {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search department"
-                className="h-9 w-full rounded-full border border-indigo-600 bg-white pr-4 pl-10 text-[15px] text-slate-800 placeholder:text-slate-500 focus:ring-3 focus:ring-indigo-100 focus:outline-none"
+                className="h-9 w-full rounded-full border border-indigo-600 bg-white pr-4 pl-10 text-body text-slate-800 placeholder:text-slate-500 focus:ring-3 focus:ring-indigo-100 focus:outline-none"
               />
             </div>
           </div>
@@ -177,7 +177,7 @@ const Summary = ({ members }: { members: readonly TeamMember[] }) => {
                     <th
                       key={column}
                       scope="col"
-                      className="px-3 py-3 text-[18px] font-semibold text-slate-700"
+                      className="px-3 py-3 text-lg font-semibold text-slate-700"
                     >
                       {column}
                     </th>
@@ -199,7 +199,7 @@ const Summary = ({ members }: { members: readonly TeamMember[] }) => {
                   const isOpen = open === row.department;
                   return (
                     <Fragment key={row.department}>
-                      <tr className="border-b border-indigo-600 text-[18px] text-slate-600">
+                      <tr className="border-b border-indigo-600 text-lg text-slate-600">
                         <th scope="row" className="px-3 py-3 text-left font-normal">
                           {row.department}
                         </th>
@@ -213,7 +213,7 @@ const Summary = ({ members }: { members: readonly TeamMember[] }) => {
                             type="button"
                             aria-expanded={isOpen}
                             onClick={() => setOpen(isOpen ? null : row.department)}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-teal-300 px-2 py-1 text-[12px] font-medium text-teal-950 hover:bg-teal-400 focus-ring"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-teal-300 px-2 py-1 text-xs font-medium text-teal-950 hover:bg-teal-400 focus-ring"
                           >
                             {isOpen ? 'Close' : 'Expand'}
                             <span className="sr-only"> {row.department}</span>
@@ -255,9 +255,7 @@ export const TeamSummary = () => {
           list.length === 0 ? (
             <div className="flex flex-col gap-4 px-5 py-10 sm:px-12">
               <h1 className="page-title">Staff Skills Assessment summary</h1>
-              <p className="text-[15px] text-slate-600">
-                Upload your staff list to see the summary.
-              </p>
+              <p className="text-body text-slate-600">Upload your staff list to see the summary.</p>
               {canManageTeam && (
                 <Link to="/team/import" className="w-fit font-medium text-indigo-700 underline">
                   Upload staff list

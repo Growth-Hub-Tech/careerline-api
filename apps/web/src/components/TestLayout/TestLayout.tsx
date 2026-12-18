@@ -18,14 +18,14 @@ export const TestLayout = ({ title, skills = [], children }: TestLayoutProps) =>
       <aside className="flex w-full shrink-0 flex-col gap-8 rounded-xl bg-white p-6 lg:min-h-[778px] lg:w-[274px] lg:px-10 lg:py-[72px]">
         <Link
           to="/dashboard"
-          className="inline-flex w-fit items-center gap-2 rounded-md text-[17px] text-indigo-700 transition-colors hover:text-indigo-900 focus-ring"
+          className="inline-flex w-fit items-center gap-2 rounded-md text-lg text-indigo-700 transition-colors hover:text-indigo-900 focus-ring"
         >
           <LuArrowLeft size={18} aria-hidden="true" />
           Back To Dashboard
         </Link>
 
         <div className="flex flex-col gap-5">
-          <h1 className="text-[17px] leading-[1.35] font-semibold text-slate-900">{title}</h1>
+          <h1 className="text-lg leading-[1.35] font-semibold text-slate-900">{title}</h1>
           {skills.length > 0 && (
             <>
               <h2 id={skillsId} className="sr-only">
@@ -40,7 +40,7 @@ export const TestLayout = ({ title, skills = [], children }: TestLayoutProps) =>
                         <span className="min-h-10 w-px flex-1 bg-indigo-200" />
                       )}
                     </span>
-                    <span className="pb-6 text-[13px] leading-5 text-slate-700">{skill}</span>
+                    <span className="pb-6 text-caption leading-5 text-slate-700">{skill}</span>
                   </li>
                 ))}
               </ol>

@@ -214,7 +214,7 @@ export const AiUsage = () => {
           variant="transparent"
           border="solid"
           fullWidth={false}
-          className="h-9 text-[14px]"
+          className="h-9 text-sm"
           onClick={() => toggle.mutate(b)}
         >
           {b.active ? 'Pause' : 'Resume'}
@@ -233,8 +233,8 @@ export const AiUsage = () => {
   return (
     <div className="flex max-w-[1100px] flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] font-bold text-fg">AI usage and budgets</h1>
-        <p className="max-w-[70ch] text-[15px] text-fg-muted">
+        <h1 className="font-heading text-3xl font-bold text-fg">AI usage and budgets</h1>
+        <p className="max-w-[70ch] text-body text-fg-muted">
           Every AI request is recorded with its tokens and an estimated cost. Budgets stop or flag
           spending; alerts show here and in the audit log.
         </p>
@@ -256,7 +256,7 @@ export const AiUsage = () => {
               />
               <Stat label="Projected month" value={usd(data.internal.projected_month_usd)} />
             </div>
-            <p className="text-[14px] text-fg-muted">{data.internal.note}.</p>
+            <p className="text-sm text-fg-muted">{data.internal.note}.</p>
             <Alert variant={data.provider_reported.available ? 'success' : 'info'}>
               {data.provider_reported.available
                 ? `${data.provider ?? 'The provider'} reports ${usd(data.provider_reported.available_usd)} available (${data.provider_reported.source ?? 'its API'}).`

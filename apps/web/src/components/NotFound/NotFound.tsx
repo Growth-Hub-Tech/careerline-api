@@ -17,7 +17,7 @@ export const NotFound = () => {
       <Button variant="transparent" border="solid" fullWidth={false} onClick={() => navigate(-1)}>
         Go back
       </Button>
-      <p className="w-full text-center text-[12px] text-slate-500 sm:order-last">
+      <p className="w-full text-center text-xs text-slate-500 sm:order-last">
         Still stuck?{' '}
         <Link to="/contact" className="font-medium text-indigo-800 hover:underline">
           Contact us

@@ -28,7 +28,7 @@ const NavItem = ({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => voi
         end={entry.end}
         onClick={onNavigate}
         className={({ isActive }) =>
-          `flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+          `flex h-11 items-center gap-3 rounded-lg px-3 text-body font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
             isActive
               ? 'bg-white/15 text-white'
               : 'text-indigo-100 hover:bg-white/10 hover:text-white'
@@ -100,20 +100,20 @@ export const AppShell = ({
             <span
               data-testid="user-avatar"
               aria-hidden="true"
-              className="flex size-10 items-center justify-center rounded-full bg-indigo-100 text-[14px] font-semibold text-indigo-800"
+              className="flex size-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-800"
             >
               {getInitials(user.name)}
             </span>
             <div className="hidden leading-tight sm:block">
-              <p className="text-[14px] font-medium text-slate-950">{user.name}</p>
-              <p className="text-[12px] text-slate-500">{user.role}</p>
+              <p className="text-sm font-medium text-slate-950">{user.name}</p>
+              <p className="text-xs text-slate-500">{user.role}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onSignOut}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-[14px] font-medium text-slate-700 transition-colors hover:bg-gray-50 focus-ring"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-gray-50 focus-ring"
           >
             <LuLogOut size={18} aria-hidden="true" />
             <span className="sr-only sm:not-sr-only">Sign out</span>

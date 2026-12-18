@@ -36,12 +36,12 @@ const Provider = ({ provider }: { provider: AIProviderStatus }) => {
   return (
     <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-heading text-[18px] font-bold text-fg">{provider.key}</h2>
+        <h2 className="font-heading text-lg font-bold text-fg">{provider.key}</h2>
         <StatusLabel status={provider.configured ? 'success' : 'warning'}>
           {provider.configured ? 'Key set on the server' : 'No key on the server'}
         </StatusLabel>
       </div>
-      <dl className="grid gap-x-6 gap-y-2 text-[15px] sm:grid-cols-[auto_1fr]">
+      <dl className="grid gap-x-6 gap-y-2 text-body sm:grid-cols-[auto_1fr]">
         <dt className="text-fg-muted">Model</dt>
         <dd className="text-fg">{provider.default_model}</dd>
         <dt className="text-fg-muted">Fallback model</dt>
@@ -81,8 +81,8 @@ export const AiProviders = () => {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] font-bold text-fg">AI providers</h1>
-        <p className="max-w-[70ch] text-[15px] text-fg-muted">
+        <h1 className="font-heading text-3xl font-bold text-fg">AI providers</h1>
+        <p className="max-w-[70ch] text-body text-fg-muted">
           Keys live only in the server&apos;s environment. Check that a provider answers with one
           tiny request; choose models on the Settings page.
         </p>

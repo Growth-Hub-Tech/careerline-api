@@ -30,7 +30,7 @@ const NavGroup = ({ group, onNavigate }: { group: SideNavGroup; onNavigate?: () 
       {group.label && (
         <p
           id={headingId}
-          className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-wide text-fg-muted uppercase"
+          className="px-3 pt-3 pb-1 text-xs font-semibold tracking-wide text-fg-muted uppercase"
         >
           {group.label}
         </p>
@@ -43,7 +43,7 @@ const NavGroup = ({ group, onNavigate }: { group: SideNavGroup; onNavigate?: () 
               end={item.end}
               onClick={onNavigate}
               className={({ isActive }) =>
-                `focus-ring flex items-center gap-3 rounded-lg px-3 py-2 text-[14px] font-medium ${
+                `focus-ring flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
                   isActive
                     ? 'bg-surface-muted text-fg'
                     : 'text-fg-muted hover:bg-surface-muted hover:text-fg'

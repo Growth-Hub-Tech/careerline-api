@@ -28,7 +28,7 @@ const CreditHistory = ({ credits }: { credits: CreditsData }) => {
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-3">
         <h1 className="page-title">Credits</h1>
-        <p className="text-[15px] text-slate-600">You have {describeCredits(balance)}.</p>
+        <p className="text-body text-slate-600">You have {describeCredits(balance)}.</p>
         <Link
           to={`/pricing?return=${encodeURIComponent('/credits')}`}
           className={`${PRIMARY_ACTION} w-fit`}
@@ -38,7 +38,7 @@ const CreditHistory = ({ credits }: { credits: CreditsData }) => {
       </header>
 
       {transactions.length === 0 ? (
-        <p className="text-[15px] text-slate-600">No credit activity yet.</p>
+        <p className="text-body text-slate-600">No credit activity yet.</p>
       ) : (
         <Table
           caption="Credit history"

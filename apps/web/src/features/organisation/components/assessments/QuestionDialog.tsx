@@ -212,10 +212,10 @@ export const QuestionDialog = ({ version, question, onClose }: QuestionDialogPro
         )}
         {isRubricFormat(format) && (
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1 text-[14px] font-medium text-slate-950">
+            <legend className="mb-1 text-sm font-medium text-slate-950">
               Rubric: what a good answer shows
             </legend>
-            <p className="text-[13px] text-slate-500">
+            <p className="text-caption text-slate-500">
               AI judges whether the answer meets each criterion; the points come from this rubric.
               {format === 'code' && ' Code is read, never run.'}
             </p>
@@ -255,7 +255,7 @@ export const QuestionDialog = ({ version, question, onClose }: QuestionDialogPro
               </Button>
             )}
             {errors.rubric?.message && (
-              <p className="text-[14px] text-red-700">{errors.rubric.message}</p>
+              <p className="text-sm text-red-700">{errors.rubric.message}</p>
             )}
           </fieldset>
         )}
@@ -266,7 +266,7 @@ export const QuestionDialog = ({ version, question, onClose }: QuestionDialogPro
             name="correct"
             render={({ field }) => (
               <fieldset className="flex flex-col gap-3">
-                <legend className="mb-1 text-[14px] font-medium text-slate-950">
+                <legend className="mb-1 text-sm font-medium text-slate-950">
                   Options (tick the right {format === 'multiple_choice' ? 'answers' : 'answer'})
                 </legend>
                 {/* Options are plain strings with no id of their own; the position is their identity */}
@@ -325,7 +325,7 @@ export const QuestionDialog = ({ version, question, onClose }: QuestionDialogPro
                   </Button>
                 )}
                 {(errors.options?.message ?? errors.correct?.message) && (
-                  <p className="text-[14px] text-red-700">
+                  <p className="text-sm text-red-700">
                     {errors.options?.message ?? errors.correct?.message}
                   </p>
                 )}

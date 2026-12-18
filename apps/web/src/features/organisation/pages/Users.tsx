@@ -103,7 +103,7 @@ const People = ({ users, canManage }: PeopleProps) => {
       render: (row) => (
         <span className="flex flex-col">
           <span className="font-medium">{row.full_name}</span>
-          <span className="text-[13px] text-slate-500">{row.email}</span>
+          <span className="text-caption text-slate-500">{row.email}</span>
         </span>
       ),
     },
@@ -163,7 +163,7 @@ const People = ({ users, canManage }: PeopleProps) => {
 
       {canManage ? (
         <Section title="Add a person">
-          <p className="text-[14px] text-slate-600">
+          <p className="text-sm text-slate-600">
             They need a CareerLine AI account first. Owners and admins can change users; recruiters
             can send tests.
           </p>
@@ -192,7 +192,7 @@ const People = ({ users, canManage }: PeopleProps) => {
           </Button>
         </Section>
       ) : (
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           Only owners and admins can change who has access.
         </p>
       )}
@@ -248,12 +248,12 @@ export const Users = () => {
     <div className="flex w-full max-w-[1000px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Users</h1>
-        <p className="text-[15px] text-slate-600">People who can sign in to your organisation.</p>
+        <p className="text-body text-slate-600">People who can sign in to your organisation.</p>
       </header>
       <QueryState query={account} loadingTitle="Loading the people">
         {(me) =>
           me.organisation_id == null ? (
-            <p className="text-[15px] text-slate-600">
+            <p className="text-body text-slate-600">
               Your account is not part of an organisation yet.
             </p>
           ) : (

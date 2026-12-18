@@ -6,6 +6,7 @@ import { Button, PRIMARY_ACTION } from '@careerline/ui/Button';
 import { Countdown } from '@careerline/ui/Countdown';
 import { ConfirmDialog } from '@careerline/ui/Dialog';
 import { QueryState } from '@careerline/ui/PageState';
+import { ProgressBar } from '@careerline/ui/ProgressBar';
 import { describeError } from '@careerline/shared';
 import { API_ROUTES } from '@careerline/shared';
 import type { AssessmentAttemptState, IntegrityEventType } from '@careerline/shared';
@@ -42,14 +43,14 @@ const Submitted = ({ state }: { state: AssessmentAttemptState }) => (
       </Alert>
     )}
     {state.score !== null && state.score !== undefined && (
-      <p className="text-[18px] text-slate-700">
+      <p className="text-lg text-slate-700">
         Your score: <strong>{state.score}%</strong>
         {state.passed !== null && state.passed !== undefined && (
           <> · {state.passed ? 'You reached the passing score.' : 'Below the passing score.'}</>
         )}
       </p>
     )}
-    <p className="text-[15px] text-slate-600">
+    <p className="text-body text-slate-600">
       {state.organisation_name} can now see your result and answers for this assessment.
     </p>
     {state.evaluation_status === 'scored' && (
@@ -61,6 +62,31 @@ const Submitted = ({ state }: { state: AssessmentAttemptState }) => (
   </div>
 );
 
+// Answers save as they are chosen: say so, and say when one did not
+const SaveStatus = ({
+  save,
+  answered,
+}: {
+  save: ReturnType<typeof useSaveAnswer>;
+  answered: number;
+}) => {
+  const text = save.isPending
+    ? 'Saving your answer…'
+    : save.isError
+      ? 'Your last answer was not saved. Choose it again.'
+      : answered > 0
+        ? 'All answers saved'
+        : 'Answers save as you choose them';
+  return (
+    <p
+      aria-live="polite"
+      className={`text-caption ${save.isError ? 'font-medium text-red-700' : 'text-slate-600'}`}
+    >
+      {text}
+    </p>
+  );
+};
+
 const Questions = ({ state, refetch }: { state: AssessmentAttemptState; refetch: () => void }) => {
   const save = useSaveAnswer(state.attempt_id);
   const submit = useSubmitAssessment(state.attempt_id);
@@ -71,16 +97,29 @@ const Questions = ({ state, refetch }: { state: AssessmentAttemptState; refetch:
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="page-title">{state.assessment_name}</h1>
-          <p className="text-[15px] text-slate-600">
-            For {state.organisation_name} · {answered} of {state.questions.length} answered ·
-            answers save as you go
-          </p>
+      <header className="sticky top-0 z-10 -mx-5 flex flex-col gap-3 border-b border-slate-200 bg-white/95 px-5 py-4 backdrop-blur sm:-mx-10 sm:px-10">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-1">
+            <h1 className="page-title">{state.assessment_name}</h1>
+            <p className="text-body text-slate-600">For {state.organisation_name}</p>
+          </div>
+          <Countdown expiresAt={state.expires_at} serverNow={state.server_now} onTimeUp={refetch} />
         </div>
-        <Countdown expiresAt={state.expires_at} serverNow={state.server_now} onTimeUp={refetch} />
+        <div className="flex flex-col gap-1">
+          <ProgressBar
+            label={`${answered} of ${state.questions.length} answered`}
+            value={answered}
+            max={state.questions.length}
+            size="sm"
+          />
+          <SaveStatus save={save} answered={answered} />
+        </div>
       </header>
+
+      <p className="text-body text-slate-700">
+        Answer every question; you can change an answer until you submit. When the time runs out,
+        your saved answers are submitted for you.
+      </p>
 
       {state.monitoring && (
         <IntegrityMonitor
@@ -124,11 +163,11 @@ const Questions = ({ state, refetch }: { state: AssessmentAttemptState; refetch:
       <ConfirmDialog
         open={confirming}
         title="Submit your answers?"
-        description={
+        description={`${
           answered < state.questions.length
-            ? `You have answered ${answered} of ${state.questions.length} questions. Unanswered questions count as wrong.`
-            : 'You cannot change them after this.'
-        }
+            ? `You have answered ${answered} of ${state.questions.length} questions. Unanswered questions count as wrong. `
+            : ''
+        }You cannot change your answers after this. ${state.organisation_name} will see your result and answers.`}
         confirmLabel="Submit"
         isPending={submit.isPending}
         onConfirm={() => submit.submit(() => setConfirming(false))}

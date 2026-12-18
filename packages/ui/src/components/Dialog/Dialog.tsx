@@ -98,10 +98,7 @@ export const Dialog = ({
         className="relative max-h-[calc(100dvh-2rem)] w-full max-w-[480px] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl focus:outline-none"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2
-            id={titleId}
-            className="font-heading text-[20px] leading-[1.3] font-bold text-slate-950"
-          >
+          <h2 id={titleId} className="font-heading text-xl leading-[1.3] font-bold text-slate-950">
             {title}
           </h2>
           <button
@@ -115,7 +112,7 @@ export const Dialog = ({
         </div>
 
         {description && (
-          <p id={descriptionId} className="mt-2 text-[14px] leading-[1.55] text-slate-600">
+          <p id={descriptionId} className="mt-2 text-sm leading-[1.55] text-slate-600">
             {description}
           </p>
         )}

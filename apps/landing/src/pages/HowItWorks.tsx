@@ -43,10 +43,10 @@ const GROUPS = [
 export const HowItWorks = () => (
   <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-10 px-5 py-14 sm:px-8">
     <header className="flex flex-col gap-4">
-      <h1 className="font-heading text-[36px] leading-[1.15] font-bold text-slate-950">
+      <h1 className="font-heading text-5xl leading-[1.15] font-bold text-slate-950">
         How it works
       </h1>
-      <p className="max-w-[62ch] text-[18px] leading-[1.6] text-slate-700">
+      <p className="max-w-[62ch] text-lg leading-[1.6] text-slate-700">
         CareerLine AI helps four groups with one testing engine: it finds where someone stands and
         says what to do next.
       </p>
@@ -55,7 +55,7 @@ export const HowItWorks = () => (
     <div className="grid gap-6 md:grid-cols-2">
       {GROUPS.map((group) => (
         <Section key={group.title} title={group.title}>
-          <ol className="flex list-decimal flex-col gap-2 pl-5 text-[15px] text-slate-700">
+          <ol className="flex list-decimal flex-col gap-2 pl-5 text-body text-slate-700">
             {group.steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
@@ -71,7 +71,7 @@ export const HowItWorks = () => (
     </div>
 
     <Section title="One engine underneath">
-      <p className="text-[15px] leading-[1.6] text-slate-700">
+      <p className="text-body leading-[1.6] text-slate-700">
         Skill tests are adaptive: a right answer brings a harder question, a wrong one an easier
         question, so the test finds your level instead of giving everyone the same score. Each
         result names your strengths and weaknesses and links a gap to a programme that closes it.

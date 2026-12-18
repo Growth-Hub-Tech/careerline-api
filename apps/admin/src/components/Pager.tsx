@@ -21,7 +21,7 @@ export const Pager = ({ offset, total, pageSize, onChange }: PagerProps) => {
       >
         Previous
       </Button>
-      <span className="text-[14px] text-fg-muted">
+      <span className="text-sm text-fg-muted">
         {offset + 1}–{Math.min(offset + pageSize, total)} of {total}
       </span>
       <Button

@@ -31,7 +31,7 @@ export const PreviewDialog = ({ assessmentId, versionId, onClose }: PreviewDialo
       <QueryState query={query} loadingTitle="Loading the preview">
         {(preview) => (
           <div className="flex flex-col gap-5">
-            <p className="text-[14px] text-slate-600">
+            <p className="text-sm text-slate-600">
               {preview.assessment_name} · {preview.questions.length} questions ·{' '}
               {preview.time_limit_minutes} minutes. Candidates see no answers, rubric or
               explanations.

@@ -114,15 +114,15 @@ const Draft = ({ targets, roles, onDone }: DraftProps) => {
           Add suggestions
         </Button>
       </div>
-      <p className="text-[13px] text-slate-600">
+      <p className="text-caption text-slate-600">
         Suggestions use the level each role needs at its mid title. Change any level before you
         approve.
       </p>
 
       <div className="w-full overflow-x-auto rounded-lg border border-slate-200 bg-white">
-        <table className="w-full border-collapse text-[14px]">
+        <table className="w-full border-collapse text-sm">
           <caption className="sr-only">Draft targets</caption>
-          <thead className="bg-gray-50 text-left text-[13px] text-slate-700">
+          <thead className="bg-gray-50 text-left text-caption text-slate-700">
             <tr>
               <th scope="col" className="px-4 py-3 font-semibold">
                 Role and skill
@@ -231,7 +231,7 @@ const TargetsView = ({ targets, roles }: TargetsViewProps) => {
   return (
     <div className="flex flex-col gap-6">
       {targets.items.length === 0 ? (
-        <p className="text-[15px] text-slate-600">No targets yet.</p>
+        <p className="text-body text-slate-600">No targets yet.</p>
       ) : (
         <Table
           caption="Targets"
@@ -259,7 +259,7 @@ export const CompanyTargets = () => {
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Company targets</h1>
-        <p className="max-w-[60ch] text-[15px] text-slate-600">
+        <p className="max-w-[60ch] text-body text-slate-600">
           Set the level each role should reach in each skill, and by when.
         </p>
       </header>

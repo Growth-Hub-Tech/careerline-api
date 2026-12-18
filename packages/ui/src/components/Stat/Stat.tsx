@@ -32,16 +32,16 @@ export const Stat = ({ label, value, hint, delta, className = '' }: StatProps) =
   <div
     className={`flex flex-col gap-1 rounded-card border border-line bg-surface p-4 ${className}`}
   >
-    <p className="text-[13px] text-fg-muted">{label}</p>
-    <p className="text-[28px] leading-tight font-semibold text-fg">{value}</p>
+    <p className="text-caption text-fg-muted">{label}</p>
+    <p className="text-3xl leading-tight font-semibold text-fg">{value}</p>
     {delta && (
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-caption text-fg-muted">
         <span className={`font-medium ${toneOf(delta)}`}>
           {(delta.format ?? percent)(delta.value)}
         </span>{' '}
         <span>vs {delta.period}</span>
       </p>
     )}
-    {hint && <p className="text-[13px] text-fg-muted">{hint}</p>}
+    {hint && <p className="text-caption text-fg-muted">{hint}</p>}
   </div>
 );

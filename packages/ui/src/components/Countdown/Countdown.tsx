@@ -21,7 +21,7 @@ export const Countdown = ({
   return (
     <p
       role="timer"
-      className={`rounded-lg px-3 py-1.5 text-[15px] font-semibold tabular-nums ${
+      className={`rounded-lg px-3 py-1.5 text-body font-semibold tabular-nums ${
         warn ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-700'
       }`}
       aria-live={warn ? 'polite' : 'off'}

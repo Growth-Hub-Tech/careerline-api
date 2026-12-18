@@ -55,7 +55,7 @@ const AnsweredGauge = ({ percent }: { percent: number }) => {
           className="stroke-terracotta-600 transition-[stroke-dasharray] duration-300"
         />
       </svg>
-      <p className="absolute inset-0 flex items-center justify-center text-[24px] font-medium text-slate-950 sm:text-[32px]">
+      <p className="absolute inset-0 flex items-center justify-center text-2xl font-medium text-slate-950 sm:text-4xl">
         <span aria-hidden="true">{value}%</span>
         <span className="sr-only">{value}% of the questions answered</span>
       </p>
@@ -122,11 +122,11 @@ export const QuestionCard = ({
       <div className="flex flex-col items-center gap-3 text-center">
         <h2
           id={headingId}
-          className="max-w-[32ch] font-heading text-[24px] leading-[1.25] font-bold text-slate-950 sm:text-[32px]"
+          className="max-w-[32ch] font-heading text-2xl leading-[1.25] font-bold text-slate-950 sm:text-4xl"
         >
           {text}
         </h2>
-        {hint && <p className="text-[15px] text-slate-600">{hint}</p>}
+        {hint && <p className="text-body text-slate-600">{hint}</p>}
       </div>
 
       <div
@@ -159,11 +159,11 @@ export const QuestionCard = ({
                   onChange={() => choose(option.value)}
                   className="sr-only"
                 />
-                <span className="text-[16px] sm:text-[18px]">{option.label}</span>
+                <span className="text-base sm:text-lg">{option.label}</span>
                 {index < 9 && (
                   <kbd
                     aria-hidden="true"
-                    className="flex size-6 shrink-0 items-center justify-center rounded-md border border-current font-sans text-[13px]"
+                    className="flex size-6 shrink-0 items-center justify-center rounded-md border border-current font-sans text-caption"
                   >
                     {index + 1}
                   </kbd>
@@ -173,7 +173,7 @@ export const QuestionCard = ({
           </div>
 
           {error && (
-            <p id={errorId} role="alert" className="text-[14px] text-red-700">
+            <p id={errorId} role="alert" className="text-sm text-red-700">
               {error}
             </p>
           )}

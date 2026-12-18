@@ -79,7 +79,7 @@ export const AssessmentForm = ({
         name="skillIds"
         render={({ field, fieldState }) => (
           <fieldset aria-describedby={`${skillsId}-error`} className="flex flex-col gap-3">
-            <legend className="mb-2 text-[14px] font-medium text-slate-950">
+            <legend className="mb-2 text-sm font-medium text-slate-950">
               Skills ({field.value.length} of up to 8)
             </legend>
             <TextField
@@ -88,9 +88,9 @@ export const AssessmentForm = ({
               onChange={(event) => setFilter(event.target.value)}
             />
             <div className="grid max-h-64 gap-2 overflow-y-auto rounded-lg border border-slate-200 p-3 sm:grid-cols-2">
-              {skills.isPending && <p className="text-[14px] text-slate-600">Loading skills…</p>}
+              {skills.isPending && <p className="text-sm text-slate-600">Loading skills…</p>}
               {skills.isError && (
-                <p className="text-[14px] text-red-700">{describeError(skills.error)}</p>
+                <p className="text-sm text-red-700">{describeError(skills.error)}</p>
               )}
               {shown.map((skill) => (
                 <Checkbox
@@ -108,7 +108,7 @@ export const AssessmentForm = ({
               ))}
             </div>
             {fieldState.error && (
-              <p id={`${skillsId}-error`} className="text-[14px] text-red-700">
+              <p id={`${skillsId}-error`} className="text-sm text-red-700">
                 {fieldState.error.message}
               </p>
             )}
@@ -134,9 +134,7 @@ export const AssessmentForm = ({
         name="questionFormats"
         render={({ field, fieldState }) => (
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-[14px] font-medium text-slate-950">
-              Question formats
-            </legend>
+            <legend className="mb-2 text-sm font-medium text-slate-950">Question formats</legend>
             {Object.entries(QUESTION_FORMATS).map(([format, label]) => (
               <Checkbox
                 key={format}
@@ -151,9 +149,7 @@ export const AssessmentForm = ({
                 }
               />
             ))}
-            {fieldState.error && (
-              <p className="text-[14px] text-red-700">{fieldState.error.message}</p>
-            )}
+            {fieldState.error && <p className="text-sm text-red-700">{fieldState.error.message}</p>}
           </fieldset>
         )}
       />
@@ -186,7 +182,7 @@ export const AssessmentForm = ({
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[14px] font-medium text-slate-950">
+        <legend className="mb-2 text-sm font-medium text-slate-950">
           Difficulty mix (% of questions, adds up to 100)
         </legend>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -240,8 +236,8 @@ export const AssessmentForm = ({
       />
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-1 text-[14px] font-medium text-slate-950">Monitoring</legend>
-        <p className="text-[14px] text-slate-600">
+        <legend className="mb-1 text-sm font-medium text-slate-950">Monitoring</legend>
+        <p className="text-sm text-slate-600">
           Candidates see what is recorded and agree before they start. A browser cannot see other
           devices, screenshots or other programs, so this is not proctoring: events are evidence for
           a person to review, never proof. Nothing is recorded from the camera.

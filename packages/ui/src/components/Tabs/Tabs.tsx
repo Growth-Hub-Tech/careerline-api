@@ -76,7 +76,7 @@ export const Tabs = ({
               tabIndex={isSelected ? 0 : -1}
               onClick={() => select(index)}
               onKeyDown={(event) => onKeyDown(event, index)}
-              className={`focus-ring -mb-px border-b-2 px-3 py-2 text-[14px] font-medium whitespace-nowrap ${
+              className={`focus-ring -mb-px border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap ${
                 isSelected
                   ? 'border-accent text-fg'
                   : 'border-transparent text-fg-muted hover:text-fg'

@@ -92,7 +92,7 @@ const BuySection = ({
     })),
     ...plans.map((plan) => ({ key: `plan-${plan.plan_id}`, item: planItem(plan) })),
   ];
-  if (offers.length === 0) return <p className="text-[15px] text-slate-600">Nothing is on sale.</p>;
+  if (offers.length === 0) return <p className="text-body text-slate-600">Nothing is on sale.</p>;
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {offers.map(({ key, item }) => (
@@ -101,10 +101,8 @@ const BuySection = ({
           className="flex flex-col gap-2 rounded-xl border border-slate-200 p-4 dark:border-line"
         >
           <p className="font-semibold text-slate-900 dark:text-fg">{item.name}</p>
-          <p className="text-[20px] font-bold text-slate-950 dark:text-fg">
-            {formatMoney(item.price)}
-          </p>
-          <p className="text-[14px] text-slate-600">{item.summary}</p>
+          <p className="text-xl font-bold text-slate-950 dark:text-fg">{formatMoney(item.price)}</p>
+          <p className="text-sm text-slate-600">{item.summary}</p>
           <Button fullWidth={false} onClick={() => onBuy(item)}>
             Buy
           </Button>
@@ -127,7 +125,7 @@ export const OrganisationBilling = () => {
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Organisation billing</h1>
-        <p className="max-w-[60ch] text-[15px] text-slate-600">
+        <p className="max-w-[60ch] text-body text-slate-600">
           Invitations to your assessments use assessment credits, and AI reports and generation use
           AI credits. Credits do not expire.
         </p>
@@ -150,7 +148,7 @@ export const OrganisationBilling = () => {
             </div>
             {catalogue.usage_prices.length > 0 && (
               <Section title="What things cost">
-                <ul className="flex flex-col gap-1 text-[15px] text-slate-700">
+                <ul className="flex flex-col gap-1 text-body text-slate-700">
                   {catalogue.usage_prices.map((price) => (
                     <li key={price.usage_key}>
                       {price.description}: {price.credits} {KIND_LABEL[price.kind]}
@@ -166,7 +164,7 @@ export const OrganisationBilling = () => {
             )}
             <Section title="Credit history" plain>
               {billing.transactions.length === 0 ? (
-                <p className="text-[15px] text-slate-600">No credit changes yet.</p>
+                <p className="text-body text-slate-600">No credit changes yet.</p>
               ) : (
                 <Table
                   caption="Credit history"
@@ -178,7 +176,7 @@ export const OrganisationBilling = () => {
             </Section>
             <Section title="Payments" plain>
               {billing.payments.items.length === 0 ? (
-                <p className="text-[15px] text-slate-600">No payments yet.</p>
+                <p className="text-body text-slate-600">No payments yet.</p>
               ) : (
                 <Table
                   caption="Payments"

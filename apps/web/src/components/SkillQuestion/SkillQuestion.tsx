@@ -37,7 +37,7 @@ export const SkillQuestion = ({
   return (
     <section aria-labelledby={headingId} className="flex w-full flex-col gap-6">
       <div className="flex max-w-[470px] flex-col gap-2">
-        <p id={progressId} className="text-[12px] font-semibold text-slate-950">
+        <p id={progressId} className="text-xs font-semibold text-slate-950">
           Question {questionNumber} of {questionCount}
         </p>
         <div
@@ -57,7 +57,7 @@ export const SkillQuestion = ({
 
       <h2
         id={headingId}
-        className="max-w-[28ch] text-[22px] leading-[1.25] font-bold text-slate-700 sm:text-[26px]"
+        className="max-w-[28ch] text-2xl leading-[1.25] font-bold text-slate-700 sm:text-3xl"
       >
         {text}
       </h2>
@@ -73,7 +73,7 @@ export const SkillQuestion = ({
               key={option.value}
               className="group flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white px-4 py-3 transition-colors hover:bg-gray-50 has-checked:border-indigo-600 has-checked:bg-indigo-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-600"
             >
-              <span className="text-[18px] text-slate-700 sm:text-[22px]">{option.label}</span>
+              <span className="text-lg text-slate-700 sm:text-2xl">{option.label}</span>
               <input
                 type="radio"
                 name={groupId}
@@ -95,7 +95,7 @@ export const SkillQuestion = ({
           disabled={selected === undefined}
           isLoading={isSubmitting}
           onClick={onNext}
-          className="h-11 text-[16px]"
+          className="h-11 text-base"
         >
           {isSubmitting ? 'Sending...' : isLast ? 'Submit test' : 'Save & Next'}
         </Button>

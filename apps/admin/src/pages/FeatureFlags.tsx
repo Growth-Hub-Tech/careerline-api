@@ -144,7 +144,7 @@ export const FeatureFlags = () => {
     {
       key: 'key',
       header: 'Key',
-      render: (flag) => <code className="text-[13px]">{flag.key}</code>,
+      render: (flag) => <code className="text-caption">{flag.key}</code>,
     },
     { key: 'description', header: 'Description', render: (flag) => flag.description ?? '' },
     { key: 'state', header: 'State', render: stateOf },
@@ -167,7 +167,7 @@ export const FeatureFlags = () => {
           variant="transparent"
           border="solid"
           fullWidth={false}
-          className="h-9 text-[14px]"
+          className="h-9 text-sm"
           aria-label={`Change ${flag.key}`}
           onClick={() => setEditing(draftOf(flag))}
         >
@@ -180,8 +180,8 @@ export const FeatureFlags = () => {
   return (
     <div className="flex max-w-[1100px] flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] font-bold text-fg">Feature flags</h1>
-        <p className="max-w-[70ch] text-[15px] text-fg-muted">
+        <h1 className="font-heading text-3xl font-bold text-fg">Feature flags</h1>
+        <p className="max-w-[70ch] text-body text-fg-muted">
           Large features ship turned off. Turn one on for a test organisation first, then for
           everyone. The server checks the same flags, and every change is in the audit log.
         </p>

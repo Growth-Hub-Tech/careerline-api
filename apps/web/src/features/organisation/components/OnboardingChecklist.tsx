@@ -35,12 +35,12 @@ export const OnboardingChecklist = () => {
 
   return (
     <Section title="Set up your organisation">
-      <p className="text-[14px] text-slate-600">
+      <p className="text-sm text-slate-600">
         {finished} of {steps.length} done
       </p>
       <ol className="flex flex-col gap-3">
         {steps.map(({ label, to, done }) => (
-          <li key={to} className="flex items-center gap-3 text-[15px]">
+          <li key={to} className="flex items-center gap-3 text-body">
             {done ? (
               <>
                 <LuCircleCheck aria-hidden="true" className="shrink-0 text-teal-700" size={20} />

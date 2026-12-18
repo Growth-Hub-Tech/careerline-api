@@ -11,7 +11,7 @@ export const AssessmentNew = () => {
 
   return (
     <div className="flex w-full max-w-[1000px] flex-col gap-8 px-5 py-10 sm:px-20">
-      <Link to="/assessments" className={`w-fit text-[14px] ${LINK_CLASS}`}>
+      <Link to="/assessments" className={`w-fit text-sm ${LINK_CLASS}`}>
         Back to assessments
       </Link>
       <h1 className="page-title">New assessment</h1>

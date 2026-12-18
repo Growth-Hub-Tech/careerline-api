@@ -45,12 +45,12 @@ const InProgress = ({ attemptId, attemptPath, onCancelled }: InProgressProps) =>
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="text-[14px] text-slate-700">You have this test in progress.</p>
+      <p className="text-sm text-slate-700">You have this test in progress.</p>
       {cancelAttempt.isError && <Alert variant="error">{describeError(cancelAttempt.error)}</Alert>}
       <div className="flex flex-wrap gap-3">
         <Link
           to={attemptPath}
-          className="inline-flex h-12 items-center justify-center rounded-lg bg-indigo-600 px-5 text-[16px] font-medium text-white transition-colors hover:bg-indigo-700 focus-ring"
+          className="inline-flex h-12 items-center justify-center rounded-lg bg-indigo-600 px-5 text-base font-medium text-white transition-colors hover:bg-indigo-700 focus-ring"
         >
           Continue test
         </Link>
@@ -154,7 +154,7 @@ const StartTest = ({ test }: { test: AssessmentDetail }) => {
       </div>
       {notice.data && (
         <div className="flex max-w-[70ch] flex-col gap-2 rounded-lg border border-slate-200 p-4">
-          <p className="text-[14px] text-slate-600">{notice.data.text}</p>
+          <p className="text-sm text-slate-600">{notice.data.text}</p>
           <Checkbox
             label="I agree to this monitoring"
             checked={monitored}
@@ -189,21 +189,21 @@ const TestView = ({ test, access }: TestViewProps) => {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h2 className="font-heading text-[28px] leading-[1.25] font-bold text-slate-950">
+        <h2 className="font-heading text-3xl leading-[1.25] font-bold text-slate-950">
           {test.title}
         </h2>
-        <p className="max-w-[60ch] text-[15px] leading-[1.55] text-slate-600">{test.description}</p>
-        <p className="text-[14px] font-medium text-slate-700">{facts}</p>
+        <p className="max-w-[60ch] text-body leading-[1.55] text-slate-600">{test.description}</p>
+        <p className="text-sm font-medium text-slate-700">{facts}</p>
       </header>
 
       {test.what_you_get.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h3 id={listId} className="text-[16px] font-semibold text-slate-950">
+          <h3 id={listId} className="text-base font-semibold text-slate-950">
             What you get
           </h3>
           <ul
             aria-labelledby={listId}
-            className="flex list-disc flex-col gap-1 pl-5 text-[14px] text-slate-700"
+            className="flex list-disc flex-col gap-1 pl-5 text-sm text-slate-700"
           >
             {test.what_you_get.map((item) => (
               <li key={item}>{item}</li>
@@ -214,7 +214,7 @@ const TestView = ({ test, access }: TestViewProps) => {
 
       {access?.can_start ? (
         <>
-          <p className="text-[14px] text-slate-700">{describeAccess(access)}</p>
+          <p className="text-sm text-slate-700">{describeAccess(access)}</p>
           <StartTest test={test} />
         </>
       ) : (

@@ -45,11 +45,11 @@ const SummaryCard = ({ title, items, tone }: SummaryCardProps) => {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg bg-gray-100 p-6 text-[13px] leading-[1.5] text-slate-700"
+      className="flex flex-col gap-3 rounded-lg bg-gray-100 p-6 text-caption leading-[1.5] text-slate-700"
     >
       <h2
         id={headingId}
-        className={`text-[15px] font-semibold ${tone === 'teal' ? 'text-teal-700' : 'text-orange-700'}`}
+        className={`text-body font-semibold ${tone === 'teal' ? 'text-teal-700' : 'text-orange-700'}`}
       >
         {title}
       </h2>
@@ -98,7 +98,7 @@ const DownloadReport = ({ resultId }: { resultId: number }) => {
         fullWidth={false}
         isLoading={isPreparing}
         onClick={start}
-        className="min-w-[260px] text-[14px]"
+        className="min-w-[260px] text-sm"
       >
         {isPreparing ? 'Preparing your report...' : 'Download your report'}
       </Button>
@@ -112,7 +112,7 @@ const SkillArea = ({ subskill }: { subskill: SubskillScore }) => {
 
   return (
     <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 bg-slate-200 px-3 py-4 sm:grid-cols-[10rem_1fr_5rem] sm:px-2 sm:py-5">
-      <span id={labelId} className="order-1 text-[15px] text-slate-950 sm:text-[17px]">
+      <span id={labelId} className="order-1 text-body text-slate-950 sm:text-lg">
         {subskill.subskill_name}
       </span>
       <div
@@ -125,7 +125,7 @@ const SkillArea = ({ subskill }: { subskill: SubskillScore }) => {
       >
         <div className="h-full rounded-lg bg-teal-700" style={{ width: `${score}%` }} />
       </div>
-      <span className="order-2 text-right text-[17px] font-semibold text-slate-950 sm:order-3 sm:text-[20px]">
+      <span className="order-2 text-right text-lg font-semibold text-slate-950 sm:order-3 sm:text-xl">
         {score}%
       </span>
     </li>
@@ -137,12 +137,12 @@ const NamedList = ({ title, items }: { title: string; items: readonly string[] }
 
   return (
     <div className="flex flex-col gap-4">
-      <h3 id={headingId} className="text-[18px] font-semibold text-slate-950 sm:text-[20px]">
+      <h3 id={headingId} className="text-lg font-semibold text-slate-950 sm:text-xl">
         {title}
       </h3>
       <ul
         aria-labelledby={headingId}
-        className="flex list-disc flex-col gap-1 pl-6 text-[16px] font-semibold text-slate-950 sm:text-[20px]"
+        className="flex list-disc flex-col gap-1 pl-6 text-base font-semibold text-slate-950 sm:text-xl"
       >
         {items.map((item) => (
           <li key={item}>{item}</li>
@@ -167,22 +167,22 @@ const SkillReport = ({ result }: { result: ResultDetail }) => {
   return (
     <section aria-labelledby={headingId} className="flex w-full max-w-[1100px] flex-col gap-6">
       <div className="flex flex-col gap-6 bg-white p-5 sm:max-w-[900px] sm:p-12">
-        <h2 id={headingId} className="text-[24px] font-bold text-slate-950 sm:text-[32px]">
+        <h2 id={headingId} className="text-2xl font-bold text-slate-950 sm:text-4xl">
           CareerLine AI Skill Report
         </h2>
-        <div className="grid gap-3 text-[17px] font-semibold text-slate-950 sm:grid-cols-2 sm:text-[22px]">
+        <div className="grid gap-3 text-lg font-semibold text-slate-950 sm:grid-cols-2 sm:text-2xl">
           <p>Skill: {result.skill_name}</p>
           <p>Date: {formatDate(result.completed_at)}</p>
           <p>Assessed level: {level}</p>
           {result.claimed_level && <p>Your claimed level: {LEVEL_LABELS[result.claimed_level]}</p>}
         </div>
         {result.claim_check && (
-          <p className="text-[15px] text-slate-600">{CLAIM_TEXT[result.claim_check]}</p>
+          <p className="text-body text-slate-600">{CLAIM_TEXT[result.claim_check]}</p>
         )}
 
         {result.subskills.length > 0 && (
           <div className="flex flex-col gap-4">
-            <h3 className="text-[17px] font-semibold text-slate-950">Skill Areas</h3>
+            <h3 className="text-lg font-semibold text-slate-950">Skill Areas</h3>
             <ul className="flex flex-col gap-3">
               {result.subskills.map((subskill) => (
                 <SkillArea key={subskill.subskill_id} subskill={subskill} />
@@ -251,7 +251,7 @@ const NextSteps = ({
       aria-labelledby={headingId}
       className="flex w-full max-w-[1100px] flex-col gap-6 rounded-3xl bg-amber-100 p-5 sm:p-10"
     >
-      <h2 id={headingId} className="text-[24px] font-bold text-slate-950 sm:text-[28px]">
+      <h2 id={headingId} className="text-2xl font-bold text-slate-950 sm:text-3xl">
         What to do next
       </h2>
       {learningPathId !== null && learningPathId !== undefined && (
@@ -262,8 +262,8 @@ const NextSteps = ({
       <ul className="flex flex-col gap-8">
         {recommendations.map((item) => (
           <li key={item.subskill_name} className="flex flex-col gap-3">
-            <h3 className="text-[18px] font-semibold text-slate-900">{item.subskill_name}</h3>
-            <p className="max-w-[75ch] text-[16px] leading-[1.6] text-slate-700">{item.text}</p>
+            <h3 className="text-lg font-semibold text-slate-900">{item.subskill_name}</h3>
+            <p className="max-w-[75ch] text-base leading-[1.6] text-slate-700">{item.text}</p>
             {item.programme_id !== null && item.programme_id !== undefined && (
               <MatchedProgramme programmeId={item.programme_id} resultId={resultId} />
             )}
@@ -279,10 +279,10 @@ const ResultView = ({ result }: { result: ResultDetail }) => (
     <Arcs />
 
     <div className="relative flex w-full flex-col items-center gap-10">
-      <h1 className="font-heading text-center text-[28px] font-bold text-slate-950">
+      <h1 className="font-heading text-center text-3xl font-bold text-slate-950">
         Your results are ready.
       </h1>
-      <p className="flex size-[180px] items-center justify-center rounded-full bg-teal-400 text-[36px] font-bold text-teal-900">
+      <p className="flex size-[180px] items-center justify-center rounded-full bg-teal-400 text-5xl font-bold text-teal-900">
         <span className="sr-only">Overall score </span>
         <span>{formatPercent(result.percentage_score)}</span>
       </p>

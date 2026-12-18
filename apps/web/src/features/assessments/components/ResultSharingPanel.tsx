@@ -68,7 +68,7 @@ const Sharing = ({ sharing, target }: { sharing: ResultSharing; target: SharingT
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[15px] text-slate-600">
+      <p className="text-body text-slate-600">
         Result number <strong className="text-slate-800">{sharing.result_number}</strong>. Anyone
         with the link can check it is genuine once you make it public.
       </p>
@@ -111,7 +111,7 @@ const Sharing = ({ sharing, target }: { sharing: ResultSharing; target: SharingT
         </Button>
       </div>
       {sharing.is_public && (
-        <p className="text-[13px] break-all text-slate-500">{sharing.verify_url}</p>
+        <p className="text-caption break-all text-slate-500">{sharing.verify_url}</p>
       )}
       <ConfirmDialog
         open={confirming}

@@ -71,17 +71,17 @@ const BeginnerHome = () => (
   <>
     <div className="flex overflow-hidden rounded-2xl bg-gray-200 md:rounded-l-none">
       <div className="flex flex-1 flex-col items-start gap-5 px-5 py-7 sm:px-7 sm:py-8">
-        <h2 className="text-[20px] leading-[1.4] font-semibold text-slate-800 sm:text-[24px]">
+        <h2 className="text-xl leading-[1.4] font-semibold text-slate-800 sm:text-2xl">
           <span className="block">Not sure where to start?</span>
           <span className="block">Find your path in just 10 minutes.</span>
         </h2>
-        <p className="max-w-[640px] text-[14px] leading-[1.5] text-slate-500">
+        <p className="max-w-[640px] text-sm leading-[1.5] text-slate-500">
           An AI-powered career clarity test. Answer a few questions to uncover your strengths,
           matching roles and learning path tailored just for you.
         </p>
         <Link
           to="/assessment/start"
-          className="inline-flex h-14 w-full items-center justify-center rounded-2xl bg-indigo-600 px-8 text-[18px] text-white transition-colors hover:bg-indigo-700 focus-ring sm:w-auto sm:min-w-[372px] sm:text-[22px]"
+          className="inline-flex h-14 w-full items-center justify-center rounded-2xl bg-indigo-600 px-8 text-lg text-white transition-colors hover:bg-indigo-700 focus-ring sm:w-auto sm:min-w-[372px] sm:text-2xl"
         >
           Take Assessment Test
         </Link>
@@ -102,8 +102,8 @@ const BeginnerHome = () => (
           className="flex flex-col items-center gap-4 rounded-xl border border-slate-500 bg-slate-50 px-4 py-5 text-center"
         >
           <Icon size={40} strokeWidth={1.75} aria-hidden="true" className="text-blue-700" />
-          <h2 className="text-[17px] font-medium text-blue-950">{title}</h2>
-          <p className="text-[13px] leading-[1.6] text-slate-900">{description}</p>
+          <h2 className="text-lg font-medium text-blue-950">{title}</h2>
+          <p className="text-caption leading-[1.6] text-slate-900">{description}</p>
         </li>
       ))}
     </ul>
@@ -112,10 +112,10 @@ const BeginnerHome = () => (
 
 const AreaHome = ({ area }: { area: Area }) => (
   <div className="flex flex-col items-start gap-4 rounded-2xl bg-gray-100 p-6 sm:p-8">
-    <h2 className="font-heading text-[22px] leading-[1.25] font-bold text-slate-950 sm:text-[26px]">
+    <h2 className="font-heading text-2xl leading-[1.25] font-bold text-slate-950 sm:text-3xl">
       {area.title}
     </h2>
-    <p className="max-w-[60ch] text-[14px] leading-[1.55] text-slate-600">{area.description}</p>
+    <p className="max-w-[60ch] text-sm leading-[1.55] text-slate-600">{area.description}</p>
     <div className="flex flex-wrap gap-3">
       {area.links.map(({ label, to }, index) => (
         <Link key={to} to={to} className={index === 0 ? PRIMARY_ACTION : SECONDARY_ACTION}>
@@ -155,11 +155,11 @@ export const Dashboard = () => {
   return (
     <div className="flex w-full flex-col gap-8 px-5 py-8 sm:px-8">
       <div>
-        <h1 className="text-[28px] leading-[1.25] font-light text-slate-800 sm:text-[34px]">
+        <h1 className="text-3xl leading-[1.25] font-light text-slate-800 sm:text-4xl">
           {firstName ? `Welcome, ${firstName}!` : 'Welcome!'}
         </h1>
         {userType === 'beginner' && (
-          <p className="mt-4 text-[14px] text-slate-700">
+          <p className="mt-4 text-sm text-slate-700">
             Take your first step to knowing your ideal career path
           </p>
         )}

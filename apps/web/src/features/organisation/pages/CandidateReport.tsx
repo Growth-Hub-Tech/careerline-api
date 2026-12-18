@@ -14,7 +14,7 @@ import { Section } from '@careerline/ui/Section';
 import { StatusLabel } from '@careerline/ui/StatusLabel';
 
 const BACK_LINK =
-  'w-fit text-[14px] font-medium text-indigo-700 underline hover:text-indigo-900 focus-ring';
+  'w-fit text-sm font-medium text-indigo-700 underline hover:text-indigo-900 focus-ring';
 
 const SkillCard = ({ result }: { result: CandidateTestResult }) => {
   const headingId = useId();
@@ -24,11 +24,11 @@ const SkillCard = ({ result }: { result: CandidateTestResult }) => {
       aria-labelledby={headingId}
       className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5"
     >
-      <h3 id={headingId} className="text-[17px] font-bold text-slate-800">
+      <h3 id={headingId} className="text-lg font-bold text-slate-800">
         {result.test_title}
       </h3>
       {result.shared ? (
-        <dl className="grid grid-cols-2 gap-2 text-[14px]">
+        <dl className="grid grid-cols-2 gap-2 text-sm">
           <dt className="text-slate-500">Score</dt>
           <dd className="font-semibold text-slate-900">{formatPercent(result.percentage_score)}</dd>
           <dt className="text-slate-500">Level</dt>
@@ -37,7 +37,7 @@ const SkillCard = ({ result }: { result: CandidateTestResult }) => {
           <dd className="text-slate-900">{formatDate(result.completed_at)}</dd>
         </dl>
       ) : (
-        <p className="text-[14px] text-slate-600">The candidate has not shared this result.</p>
+        <p className="text-sm text-slate-600">The candidate has not shared this result.</p>
       )}
     </article>
   );
@@ -60,15 +60,15 @@ const ReportView = ({ candidate, report, isChecking, onCheckAgain }: ReportViewP
         Back to candidates
       </Link>
       <header className="flex flex-col gap-1">
-        <p className="text-[14px] font-medium text-slate-500">Candidate report</p>
+        <p className="text-sm font-medium text-slate-500">Candidate report</p>
         <h1 className="page-title">{candidate.full_name}</h1>
         {(report?.role_title ?? candidate.role_title) && (
-          <p className="text-[16px] text-slate-600">{report?.role_title ?? candidate.role_title}</p>
+          <p className="text-base text-slate-600">{report?.role_title ?? candidate.role_title}</p>
         )}
       </header>
 
       {!report ? (
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           {candidate.full_name} has not finished the test yet, or has not shared the result.
         </p>
       ) : (
@@ -76,10 +76,8 @@ const ReportView = ({ candidate, report, isChecking, onCheckAgain }: ReportViewP
           <div className="flex flex-wrap items-center gap-6">
             {overall !== null && (
               <p className="flex flex-col">
-                <span className="text-[14px] text-slate-500">Overall score</span>
-                <span className="text-[36px] font-bold text-slate-900">
-                  {formatPercent(overall)}
-                </span>
+                <span className="text-sm text-slate-500">Overall score</span>
+                <span className="text-5xl font-bold text-slate-900">{formatPercent(overall)}</span>
               </p>
             )}
             {report.report_url ? (
@@ -88,7 +86,7 @@ const ReportView = ({ candidate, report, isChecking, onCheckAgain }: ReportViewP
               </a>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <p className="text-[15px] text-slate-600">The PDF is being made.</p>
+                <p className="text-body text-slate-600">The PDF is being made.</p>
                 <Button
                   variant="transparent"
                   border="solid"
@@ -103,17 +101,15 @@ const ReportView = ({ candidate, report, isChecking, onCheckAgain }: ReportViewP
           </div>
 
           <Section plain title="Recommendation">
-            <StatusLabel status={FIT[report.fit].tone} className="w-fit text-[14px]">
+            <StatusLabel status={FIT[report.fit].tone} className="w-fit text-sm">
               {FIT[report.fit].label}
             </StatusLabel>
-            <p className="max-w-[70ch] text-[16px] leading-[1.6] text-slate-800">
-              {report.summary}
-            </p>
+            <p className="max-w-[70ch] text-base leading-[1.6] text-slate-800">{report.summary}</p>
           </Section>
 
           <Section plain title="Skills tested">
             {results.length === 0 ? (
-              <p className="text-[15px] text-slate-600">
+              <p className="text-body text-slate-600">
                 Not enough evidence yet. No shared result to show.
               </p>
             ) : (

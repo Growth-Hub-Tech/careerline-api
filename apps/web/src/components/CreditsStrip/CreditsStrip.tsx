@@ -24,17 +24,17 @@ export const CreditsStrip = ({ returnTo = '/dashboard' }: CreditsStripProps) => 
       <h2 id={headingId} className="sr-only">
         Your credits
       </h2>
-      <p className="inline-flex items-center gap-2 text-[15px] font-medium text-slate-800">
+      <p className="inline-flex items-center gap-2 text-body font-medium text-slate-800">
         <LuWallet size={18} aria-hidden="true" className="text-indigo-700" />
         You have {describeCredits(credits.credits_balance)}
       </p>
       <Link
         to={`/pricing?return=${encodeURIComponent(returnTo)}`}
-        className={`${LINK_CLASS} text-[14px]`}
+        className={`${LINK_CLASS} text-sm`}
       >
         Buy credits
       </Link>
-      <Link to="/credits" className={`${LINK_CLASS} text-[14px]`}>
+      <Link to="/credits" className={`${LINK_CLASS} text-sm`}>
         View history
       </Link>
     </section>

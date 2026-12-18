@@ -27,8 +27,8 @@ const KIND_LABELS: Record<LearningPathItem['kind'], string> = {
 const List = ({ title, lines }: { title: string; lines: readonly string[] }) =>
   lines.length === 0 ? null : (
     <div className="flex flex-col gap-1">
-      <h4 className="text-[14px] font-semibold text-slate-800">{title}</h4>
-      <ul className="list-disc pl-5 text-[14px] leading-[1.6] text-slate-700">
+      <h4 className="text-sm font-semibold text-slate-800">{title}</h4>
+      <ul className="list-disc pl-5 text-sm leading-[1.6] text-slate-700">
         {lines.map((line) => (
           <li key={line}>{line}</li>
         ))}
@@ -42,15 +42,15 @@ const Item = ({ path, item }: { path: LearningPath; item: LearningPathItem }) =>
   return (
     <li className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-[17px] font-semibold text-slate-900">{item.subskill_name}</h3>
-        <span className="text-[13px] text-slate-600">
+        <h3 className="text-lg font-semibold text-slate-900">{item.subskill_name}</h3>
+        <span className="text-caption text-slate-600">
           {KIND_LABELS[item.kind]} · {item.score_at_start}% on the test
         </span>
       </div>
       <List title="Learning objectives" lines={item.objectives} />
       <List title="Topics to study" lines={item.topics} />
       <List title="Practical exercises" lines={item.exercises} />
-      <div className="flex flex-col gap-1 text-[14px] text-slate-700">
+      <div className="flex flex-col gap-1 text-sm text-slate-700">
         <p>
           <span className="font-semibold text-slate-800">Project: </span>
           {item.project}
@@ -95,7 +95,7 @@ const Target = ({ path }: { path: LearningPath }) => {
 const Reassessment = ({ path }: { path: LearningPath }) => {
   if (path.reassessment_score !== null && path.score_change !== null) {
     return (
-      <p className="text-[15px] text-slate-700">
+      <p className="text-body text-slate-700">
         Retested: {path.score_at_start}% → {path.reassessment_score}% (
         {formatPoints(path.score_change)}).{' '}
         {path.reassessment_result_id !== null && (
@@ -117,7 +117,7 @@ const Reassessment = ({ path }: { path: LearningPath }) => {
       >
         Retake the test
       </Link>
-      <span className="text-[14px] text-slate-600">
+      <span className="text-sm text-slate-600">
         {path.ready_to_reassess
           ? 'You are ready to measure your progress.'
           : `Suggested after ${formatDate(path.reassess_after)}, or once every item is done.`}
@@ -131,12 +131,12 @@ const PathView = ({ path }: { path: LearningPath }) => (
     <header className="flex flex-col gap-2">
       <Link
         to="/learning"
-        className="w-fit rounded-md text-[14px] text-indigo-700 underline-offset-2 hover:underline focus-ring"
+        className="w-fit rounded-md text-sm text-indigo-700 underline-offset-2 hover:underline focus-ring"
       >
         All learning paths
       </Link>
       <h1 className="page-title">{path.skill_name} learning path</h1>
-      <p className="text-[15px] text-slate-700">
+      <p className="text-body text-slate-700">
         {STATUS_LABELS[path.status]} · from your test on {formatDate(path.created_at)} (
         {path.score_at_start}%, {LEVEL_LABELS[path.current_level]}) towards{' '}
         {LEVEL_LABELS[path.target_level]}.

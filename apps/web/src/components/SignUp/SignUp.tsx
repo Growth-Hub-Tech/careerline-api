@@ -72,7 +72,7 @@ export const SignUp = () => {
                 )}
               </span>
               <span className="flex flex-col">
-                <span className="text-[15px] font-semibold text-slate-900">{title}</span>
+                <span className="text-body font-semibold text-slate-900">{title}</span>
                 <span className="text-sm text-slate-600">{description}</span>
               </span>
             </label>

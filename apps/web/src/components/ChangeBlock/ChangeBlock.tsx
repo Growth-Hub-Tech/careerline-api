@@ -26,23 +26,23 @@ export const ChangeBlock = ({ skillId, skillName, attemptId }: ChangeBlockProps)
       aria-labelledby={headingId}
       className="flex w-full max-w-[680px] flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-5"
     >
-      <h2 id={headingId} className="text-[17px] font-semibold text-slate-900">
+      <h2 id={headingId} className="text-lg font-semibold text-slate-900">
         Change since your last test
       </h2>
       {current && previous ? (
         <>
-          <p className="text-[24px] font-bold text-slate-900">
+          <p className="text-2xl font-bold text-slate-900">
             {formatPoints(current.score - previous.score)}{' '}
-            <span className="text-[15px] font-normal text-slate-600">
+            <span className="text-body font-normal text-slate-600">
               since your last test on {formatDate(previous.recorded_at)}
             </span>
           </p>
-          <p className="text-[15px] text-slate-700">
+          <p className="text-body text-slate-700">
             {LEVEL_LABELS[previous.level]} → {LEVEL_LABELS[current.level]}
           </p>
         </>
       ) : (
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           This is your first {skillName} test, so there is nothing to compare yet.
         </p>
       )}

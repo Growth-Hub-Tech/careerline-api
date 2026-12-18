@@ -28,7 +28,7 @@ export const IntegrityMonitor = ({ policy, eventsPath, initialEvents }: Integrit
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[13px] text-slate-600">
+      <p className="text-caption text-slate-600">
         Monitoring is on. Recorded for review: {recordedOf(policy).join(', ')}.
       </p>
       {warning && (

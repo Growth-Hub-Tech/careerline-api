@@ -14,13 +14,13 @@ const PathCard = ({ path }: { path: LearningPathSummary }) => (
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <Link
         to={`/learning/${path.path_id}`}
-        className="rounded-md text-[17px] font-semibold text-indigo-700 underline-offset-2 hover:underline focus-ring"
+        className="rounded-md text-lg font-semibold text-indigo-700 underline-offset-2 hover:underline focus-ring"
       >
         {path.skill_name}
       </Link>
-      <span className="text-[13px] text-slate-600">{STATUS_LABELS[path.status]}</span>
+      <span className="text-caption text-slate-600">{STATUS_LABELS[path.status]}</span>
     </div>
-    <p className="text-[14px] text-slate-700">
+    <p className="text-sm text-slate-700">
       {LEVEL_LABELS[path.current_level]} → {LEVEL_LABELS[path.target_level]} · started{' '}
       {formatDate(path.created_at)}
     </p>
@@ -39,7 +39,7 @@ const PathList = ({ paths }: { paths: readonly LearningPathSummary[] }) => (
   <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
     <header className="flex flex-col gap-2">
       <h1 className="page-title">Learning</h1>
-      <p className="text-[15px] text-slate-600">
+      <p className="text-body text-slate-600">
         Each path comes from the weaknesses one of your tests found. Work through it, then test
         again to see your progress.
       </p>

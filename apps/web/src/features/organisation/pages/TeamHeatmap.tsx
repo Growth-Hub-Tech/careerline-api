@@ -33,13 +33,13 @@ const Cell = ({ cell, skill }: { cell: HeatmapCell | undefined; skill: string })
   <td className="px-2 py-3 text-center sm:px-4">
     {cell && cell.average_score !== null ? (
       <span
-        className={`inline-flex h-14 w-full max-w-30 min-w-20 items-center justify-center rounded-lg text-[20px] font-semibold ${COLOURS[scoreBand(cell.average_score)]}`}
+        className={`inline-flex h-14 w-full max-w-30 min-w-20 items-center justify-center rounded-lg text-xl font-semibold ${COLOURS[scoreBand(cell.average_score)]}`}
       >
         {score(cell)}
         <span className="sr-only"> in {skill}</span>
       </span>
     ) : (
-      <span className="inline-flex h-14 w-full max-w-30 min-w-20 items-center justify-center rounded-lg bg-slate-100 text-[13px] text-slate-500">
+      <span className="inline-flex h-14 w-full max-w-30 min-w-20 items-center justify-center rounded-lg bg-slate-100 text-caption text-slate-500">
         Not tested
       </span>
     )}
@@ -48,13 +48,13 @@ const Cell = ({ cell, skill }: { cell: HeatmapCell | undefined; skill: string })
 
 const Grid = ({ heatmap }: { heatmap: Heatmap }) => (
   <div className="relative w-full overflow-x-auto">
-    <table className="w-full border-collapse text-[14px]">
+    <table className="w-full border-collapse text-sm">
       <caption className="sr-only">Scores by employee and skill</caption>
       <thead>
         <tr>
           <th
             scope="col"
-            className="py-4 pr-4 text-left text-[18px] font-medium text-slate-950 sm:text-[20px]"
+            className="py-4 pr-4 text-left text-lg font-medium text-slate-950 sm:text-xl"
           >
             Employee
           </th>
@@ -62,7 +62,7 @@ const Grid = ({ heatmap }: { heatmap: Heatmap }) => (
             <th
               key={skill.skill_id}
               scope="col"
-              className="px-2 py-4 text-center text-[16px] font-medium text-slate-950 sm:px-4 sm:text-[20px]"
+              className="px-2 py-4 text-center text-base font-medium text-slate-950 sm:px-4 sm:text-xl"
             >
               {skill.skill_name}
             </th>
@@ -74,7 +74,7 @@ const Grid = ({ heatmap }: { heatmap: Heatmap }) => (
           <tr key={row.key}>
             <th
               scope="row"
-              className="py-3 pr-4 text-left text-[17px] font-medium text-slate-950 sm:text-[19px]"
+              className="py-3 pr-4 text-left text-lg font-medium text-slate-950 sm:text-lg"
             >
               <Link
                 to={`/team/members/${row.key}`}
@@ -98,8 +98,8 @@ const Grid = ({ heatmap }: { heatmap: Heatmap }) => (
 );
 
 const Key = () => (
-  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-slate-700">
-    <p className="rounded-lg bg-indigo-200 px-3 py-2 text-[15px] font-semibold text-slate-700">
+  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-caption text-slate-700">
+    <p className="rounded-lg bg-indigo-200 px-3 py-2 text-body font-semibold text-slate-700">
       KEY:
     </p>
     <ul className="flex flex-wrap gap-x-5 gap-y-2">
@@ -162,7 +162,7 @@ const HeatmapView = ({ audits, members, department, onDepartment }: HeatmapViewP
         {(data) => {
           const shown = onlyDepartment(data, members, department);
           return shown.rows.length === 0 ? (
-            <p className="text-[15px] text-slate-600">
+            <p className="text-body text-slate-600">
               No results yet. Start an audit to fill the heatmap.
             </p>
           ) : (
@@ -195,10 +195,10 @@ export const TeamHeatmap = () => {
   return (
     <div className="flex w-full max-w-[1280px] flex-col gap-8 px-5 py-10 sm:px-12 lg:px-[90px]">
       <header className="flex flex-col gap-4">
-        <h1 className="text-[30px] leading-[1.2] font-semibold text-slate-950 sm:text-[38px]">
+        <h1 className="text-3xl leading-[1.2] font-semibold text-slate-950 sm:text-5xl">
           Capability Heatmap{department === ALL ? '' : ` - ${department}`}
         </h1>
-        <p className="max-w-[80ch] text-[16px] text-slate-950">
+        <p className="max-w-[80ch] text-base text-slate-950">
           Individual employee scores based on the skills their roles need, measured against the
           global standard for their roles.
         </p>

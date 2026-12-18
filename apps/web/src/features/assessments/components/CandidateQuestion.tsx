@@ -102,10 +102,10 @@ export const CandidateQuestion = ({
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-[16px] font-medium whitespace-pre-line text-slate-800">
+      <legend className="text-base font-medium whitespace-pre-line text-slate-800">
         {question.position}. {question.prompt}
         {many && (
-          <span className="block text-[13px] font-normal text-slate-500">
+          <span className="block text-caption font-normal text-slate-500">
             Choose every correct answer
           </span>
         )}
@@ -134,7 +134,7 @@ export const CandidateQuestion = ({
                   )
                 }
               />
-              <span className="text-[15px] text-slate-700">{option}</span>
+              <span className="text-body text-slate-700">{option}</span>
             </label>
           );
         })}

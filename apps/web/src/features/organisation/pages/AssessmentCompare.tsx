@@ -28,7 +28,7 @@ const Comparison = ({ results }: { readonly results: CandidateResult[] }) => {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-[15px]">
+      <table className="w-full min-w-[560px] text-body">
         <caption className="sr-only">Results side by side</caption>
         <thead>
           <tr>
@@ -67,12 +67,12 @@ export const AssessmentCompare = () => {
 
   return (
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
-      <Link to={`/assessments/${assessmentId}`} className={`w-fit text-[14px] ${LINK_CLASS}`}>
+      <Link to={`/assessments/${assessmentId}`} className={`w-fit text-sm ${LINK_CLASS}`}>
         Back to the assessment
       </Link>
       <div className="flex flex-col gap-2">
         <h1 className="page-title">Compare results</h1>
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           The same version&apos;s questions, side by side. The claimed level is what the candidate
           said before starting; it is never scored.
         </p>

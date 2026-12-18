@@ -26,9 +26,9 @@ const Detail = ({ assessment }: { readonly assessment: OrgAssessmentDetail }) =>
         <div className="flex flex-col gap-2">
           <h1 className="page-title">{assessment.name}</h1>
           {assessment.description && (
-            <p className="text-[15px] text-slate-600">{assessment.description}</p>
+            <p className="text-body text-slate-600">{assessment.description}</p>
           )}
-          <p className="text-[14px] text-slate-600">
+          <p className="text-sm text-slate-600">
             {assessment.invited} invited · {assessment.completed} completed
             {assessment.archived && ' · Archived'}
           </p>
@@ -105,7 +105,7 @@ export const AssessmentDetail = () => {
 
   return (
     <div className="flex w-full max-w-[1000px] flex-col gap-8 px-5 py-10 sm:px-20">
-      <Link to="/assessments" className={`w-fit text-[14px] ${LINK_CLASS}`}>
+      <Link to="/assessments" className={`w-fit text-sm ${LINK_CLASS}`}>
         Back to assessments
       </Link>
       <QueryState query={query} loadingTitle="Loading the assessment" redirectOnNotFound>

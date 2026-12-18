@@ -17,23 +17,23 @@ interface LegalPageProps {
 const LegalPage = ({ title, intro, sections }: LegalPageProps) => (
   <article className="mx-auto flex w-full max-w-[760px] flex-col gap-8 px-5 py-14 sm:px-8">
     <header className="flex flex-col gap-3">
-      <h1 className="font-heading text-[36px] leading-[1.15] font-bold text-slate-950">{title}</h1>
-      <p className="text-[14px] text-slate-500">Last updated {formatDate(LEGAL_UPDATED)}</p>
-      <p className="text-[17px] leading-[1.6] text-slate-700">{intro}</p>
+      <h1 className="font-heading text-5xl leading-[1.15] font-bold text-slate-950">{title}</h1>
+      <p className="text-sm text-slate-500">Last updated {formatDate(LEGAL_UPDATED)}</p>
+      <p className="text-lg leading-[1.6] text-slate-700">{intro}</p>
     </header>
 
     {sections.map((section) => (
       <section key={section.title} className="flex flex-col gap-3">
-        <h2 className="font-heading text-[22px] font-bold text-slate-950">{section.title}</h2>
+        <h2 className="font-heading text-2xl font-bold text-slate-950">{section.title}</h2>
         {section.paragraphs.map((paragraph) => (
-          <p key={paragraph} className="text-[16px] leading-[1.65] text-slate-700">
+          <p key={paragraph} className="text-base leading-[1.65] text-slate-700">
             {paragraph}
           </p>
         ))}
       </section>
     ))}
 
-    <p className="text-[16px] text-slate-700">
+    <p className="text-base text-slate-700">
       Questions?{' '}
       <a href="/contact" className={LINK_CLASS}>
         Contact us

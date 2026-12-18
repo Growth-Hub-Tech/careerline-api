@@ -72,8 +72,8 @@ const Facts = ({ version }: { readonly version: AssessmentVersion }) => {
     <dl className="grid gap-x-6 gap-y-3 rounded-lg border border-slate-200 p-5 sm:grid-cols-2">
       {facts.map(([term, value]) => (
         <div key={term} className="flex flex-col gap-1">
-          <dt className="text-[13px] text-slate-600">{term}</dt>
-          <dd className="text-[15px] text-slate-950">{value}</dd>
+          <dt className="text-caption text-slate-600">{term}</dt>
+          <dd className="text-body text-slate-950">{value}</dd>
         </div>
       ))}
     </dl>
@@ -87,7 +87,7 @@ const WrittenKey = ({ question }: { readonly question: AssessmentQuestion }) => 
   const fields = question.fields ?? [];
   if (accepted.length === 0 && rubric.length === 0) return null;
   return (
-    <div className="flex flex-col gap-2 rounded-md bg-slate-50 px-3 py-2 text-[14px] text-slate-800">
+    <div className="flex flex-col gap-2 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-800">
       {accepted.length > 0 && <p>Accepted answers: {accepted.join(' · ')}</p>}
       {fields.length > 0 && <p>Fields: {fields.map((field) => field.label).join(' · ')}</p>}
       {question.language && <p>Language: {question.language}</p>}
@@ -124,14 +124,14 @@ const QuestionCard = ({ version, question, editable, onEdit }: QuestionCardProps
 
   return (
     <li className="flex flex-col gap-3 rounded-lg border border-slate-200 p-5">
-      <div className="flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
+      <div className="flex flex-wrap items-center gap-2 text-caption text-slate-600">
         <span className="font-medium text-slate-950">Question {question.position}</span>
         <span>· {skill?.skill_name ?? 'Skill'}</span>
         <span>· {DIFFICULTIES[question.difficulty]}</span>
         <span>· {QUESTION_FORMATS[question.format]}</span>
         <span>· {question.source === 'ai' ? 'Written by AI' : 'Written by your team'}</span>
       </div>
-      <p className="text-[16px] whitespace-pre-line text-slate-950">{question.prompt}</p>
+      <p className="text-base whitespace-pre-line text-slate-950">{question.prompt}</p>
       <WrittenKey question={question} />
       <ul className="flex flex-col gap-2">
         {question.options.map((option, index) => {
@@ -139,7 +139,7 @@ const QuestionCard = ({ version, question, editable, onEdit }: QuestionCardProps
           return (
             <li
               key={`${index}-${option}`}
-              className={`flex items-start gap-2 rounded-md px-3 py-2 text-[15px] ${
+              className={`flex items-start gap-2 rounded-md px-3 py-2 text-body ${
                 right ? 'bg-green-50 text-green-900' : 'bg-slate-50 text-slate-800'
               }`}
             >
@@ -154,7 +154,7 @@ const QuestionCard = ({ version, question, editable, onEdit }: QuestionCardProps
         })}
       </ul>
       {question.explanation && (
-        <p className="text-[14px] text-slate-600">Why: {question.explanation}</p>
+        <p className="text-sm text-slate-600">Why: {question.explanation}</p>
       )}
       {editable && (
         <div className="flex flex-wrap gap-2">
@@ -215,11 +215,9 @@ export const VersionPanel = ({ assessment, versionId, onVersionCreated }: Versio
         return (
           <div className="flex flex-col gap-6">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-[20px] font-semibold text-slate-950">
-                Version {version.version_no}
-              </h2>
+              <h2 className="text-xl font-semibold text-slate-950">Version {version.version_no}</h2>
               <StatusLabel status={status.tone}>{status.label}</StatusLabel>
-              <span className="text-[14px] text-slate-600">
+              <span className="text-sm text-slate-600">
                 {version.question_count} questions · {version.attempts} attempts
               </span>
             </div>
@@ -326,7 +324,7 @@ export const VersionPanel = ({ assessment, versionId, onVersionCreated }: Versio
             )}
 
             {version.questions.length === 0 ? (
-              <p className="text-[15px] text-slate-600">
+              <p className="text-body text-slate-600">
                 No questions yet.{' '}
                 {editable && 'Let the AI write them from the settings above, or add your own.'}
               </p>

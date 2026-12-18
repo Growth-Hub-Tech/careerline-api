@@ -78,8 +78,8 @@ export const Dashboard = () => {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] font-bold text-fg">Dashboard</h1>
-        <p className="max-w-[70ch] text-[15px] text-fg-muted">
+        <h1 className="font-heading text-3xl font-bold text-fg">Dashboard</h1>
+        <p className="max-w-[70ch] text-body text-fg-muted">
           The platform at a glance. Figures marked “now” ignore the dates; the rest count the period
           (the last 30 days unless you pick dates).
         </p>
@@ -107,7 +107,7 @@ export const Dashboard = () => {
       <QueryState query={dashboard} loadingTitle="Loading the dashboard">
         {(data) => (
           <>
-            <p className="text-[14px] text-fg-muted">
+            <p className="text-sm text-fg-muted">
               {formatDate(data.since)} to {formatDate(data.until)}
             </p>
             <Totals totals={data.totals} />

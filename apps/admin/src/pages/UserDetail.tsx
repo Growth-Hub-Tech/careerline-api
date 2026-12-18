@@ -72,17 +72,17 @@ export const UserDetail = () => {
         {(data) => (
           <>
             <header className="flex flex-col gap-2">
-              <h1 className="flex flex-wrap items-center gap-3 font-heading text-[28px] font-bold text-fg">
+              <h1 className="flex flex-wrap items-center gap-3 font-heading text-3xl font-bold text-fg">
                 {data.full_name}
                 <AccountState state={data.state} />
               </h1>
-              <p className="text-[15px] break-all text-fg-muted">
+              <p className="text-body break-all text-fg-muted">
                 {data.email}
                 {data.phone_number ? ` · ${data.phone_number}` : ''} · {data.account_kind}
                 {data.created_at ? ` · joined ${formatDate(data.created_at)}` : ''}
               </p>
               {data.organisation && (
-                <p className="text-[15px] text-fg-muted">
+                <p className="text-body text-fg-muted">
                   {data.organisation.role} at{' '}
                   <Link
                     to={`/organisations/${data.organisation.organisation_id}`}
@@ -99,7 +99,7 @@ export const UserDetail = () => {
               run={(action) => run(action, data.learner_id)}
             />
             <Section title="Learning and credits">
-              <p className="text-[15px] text-fg">
+              <p className="text-body text-fg">
                 {data.learning_paths} learning paths ({data.learning_paths_completed} completed) ·{' '}
                 {data.credits} credits
               </p>

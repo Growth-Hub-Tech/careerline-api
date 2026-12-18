@@ -94,11 +94,11 @@ export const OrganisationDetail = () => {
         {(data) => (
           <>
             <header className="flex flex-col gap-2">
-              <h1 className="flex flex-wrap items-center gap-3 font-heading text-[28px] font-bold text-fg">
+              <h1 className="flex flex-wrap items-center gap-3 font-heading text-3xl font-bold text-fg">
                 {data.name}
                 <AccountState state={data.state} />
               </h1>
-              <p className="text-[15px] break-all text-fg-muted">
+              <p className="text-body break-all text-fg-muted">
                 {[data.industry, data.size, data.country, data.website, data.contact_email]
                   .filter(Boolean)
                   .join(' · ')}

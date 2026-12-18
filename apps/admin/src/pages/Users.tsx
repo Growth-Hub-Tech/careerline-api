@@ -37,8 +37,8 @@ export const Users = () => {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] font-bold text-fg">People</h1>
-        <p className="max-w-[70ch] text-[15px] text-fg-muted">
+        <h1 className="font-heading text-3xl font-bold text-fg">People</h1>
+        <p className="max-w-[70ch] text-body text-fg-muted">
           Every account, newest first. Open one to see its results, payments and credits, or to
           suspend or delete it.
         </p>

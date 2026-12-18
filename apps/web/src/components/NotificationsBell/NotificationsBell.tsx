@@ -11,12 +11,12 @@ const Notice = ({ notice, onOpen }: { notice: AppNotification; onOpen: () => voi
   return (
     <li className="flex flex-col gap-1 border-b border-slate-100 px-4 py-3 last:border-b-0">
       <p
-        className={`text-[14px] ${notice.seen_at ? 'text-slate-600' : 'font-semibold text-slate-950'}`}
+        className={`text-sm ${notice.seen_at ? 'text-slate-600' : 'font-semibold text-slate-950'}`}
       >
         {notice.title}
       </p>
-      {notice.body && <p className="text-[13px] text-slate-600">{notice.body}</p>}
-      <div className="flex flex-wrap items-center gap-3 text-[13px]">
+      {notice.body && <p className="text-caption text-slate-600">{notice.body}</p>}
+      <div className="flex flex-wrap items-center gap-3 text-caption">
         <span className="text-slate-500">{formatDate(notice.created_at)}</span>
         {notice.invitation_id !== null && (
           <Link
@@ -75,7 +75,7 @@ export const NotificationsBell = () => {
         {unseen > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white"
+            className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-semibold text-white"
           >
             {unseen}
           </span>
@@ -86,13 +86,13 @@ export const NotificationsBell = () => {
           id={panelId}
           className="absolute right-0 z-30 mt-2 w-[min(360px,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-white shadow-lg"
         >
-          <p className="border-b border-slate-100 px-4 py-3 text-[14px] font-semibold text-slate-950">
+          <p className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-950">
             Notifications
           </p>
           {notices.isError ? (
-            <p className="px-4 py-3 text-[14px] text-red-700">Notifications could not load.</p>
+            <p className="px-4 py-3 text-sm text-red-700">Notifications could not load.</p>
           ) : (notices.data ?? []).length === 0 ? (
-            <p className="px-4 py-3 text-[14px] text-slate-600">Nothing new.</p>
+            <p className="px-4 py-3 text-sm text-slate-600">Nothing new.</p>
           ) : (
             <ul className="max-h-[60vh] overflow-y-auto">
               {(notices.data ?? []).map((notice) => (

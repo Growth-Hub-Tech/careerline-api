@@ -54,7 +54,7 @@ export const ReferralLinks = () => {
 
   return (
     <Section title="Invite someone to CareerLine">
-      <p className="text-[15px] text-slate-600">
+      <p className="text-body text-slate-600">
         Share a link. When someone makes an account with it, you’ll see it here. Each link works
         once.
       </p>

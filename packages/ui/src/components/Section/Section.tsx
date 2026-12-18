@@ -14,7 +14,7 @@ export const Section = ({ title, children, plain = false }: SectionProps) => {
 
   return (
     <section aria-labelledby={headingId} className={`flex flex-col gap-4 ${box}`}>
-      <h2 id={headingId} className="font-heading text-[20px] font-bold text-slate-950 dark:text-fg">
+      <h2 id={headingId} className="font-heading text-xl font-bold text-slate-950 dark:text-fg">
         {title}
       </h2>
       {children}

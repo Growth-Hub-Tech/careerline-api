@@ -42,7 +42,7 @@ const COLUMNS: TableColumn<CandidateInvitation>[] = [
     render: (row) => (
       <span className="flex flex-col">
         <span className="font-medium">{row.full_name}</span>
-        <span className="text-[13px] text-slate-600">{row.email}</span>
+        <span className="text-caption text-slate-600">{row.email}</span>
       </span>
     ),
   },
@@ -68,7 +68,7 @@ const COLUMNS: TableColumn<CandidateInvitation>[] = [
     key: 'dates',
     header: 'Invited · accepted',
     render: (row) => (
-      <span className="flex flex-col text-[13px]">
+      <span className="flex flex-col text-caption">
         <span>{formatDate(row.invited_at)}</span>
         <span className="text-slate-600">
           {row.accepted_at ? formatDate(row.accepted_at) : 'Not accepted'}
@@ -80,7 +80,7 @@ const COLUMNS: TableColumn<CandidateInvitation>[] = [
     key: 'times',
     header: 'Started · submitted',
     render: (row) => (
-      <span className="flex flex-col text-[13px]">
+      <span className="flex flex-col text-caption">
         <span>{row.started_at ? formatDate(row.started_at, { withTime: true }) : '—'}</span>
         <span className="text-slate-600">
           {row.submitted_at ? formatDate(row.submitted_at, { withTime: true }) : '—'}
@@ -100,7 +100,7 @@ const COLUMNS: TableColumn<CandidateInvitation>[] = [
         <span className="flex flex-col items-end">
           <span>{formatPercent(row.score)}</span>
           {row.assessed_level && (
-            <span className="text-[13px] text-slate-600">{LEVEL_LABELS[row.assessed_level]}</span>
+            <span className="text-caption text-slate-600">{LEVEL_LABELS[row.assessed_level]}</span>
           )}
         </span>
       ),
@@ -147,7 +147,7 @@ export const AssessmentCandidates = () => {
     <div className="flex w-full flex-col gap-6 px-5 py-10 sm:px-10">
       <div className="flex flex-col gap-1">
         <h1 className="page-title">Candidates</h1>
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           Everyone you invited to an assessment. Monitoring flags are evidence for review, not
           proof.
         </p>
@@ -196,10 +196,10 @@ export const AssessmentCandidates = () => {
               columns={COLUMNS}
               rows={page.items}
               getRowKey={(row) => String(row.invitation_id)}
-              empty={<p className="p-4 text-[15px] text-slate-600">No candidates match.</p>}
+              empty={<p className="p-4 text-body text-slate-600">No candidates match.</p>}
             />
             {page.total > CANDIDATES_PAGE_SIZE && (
-              <div className="flex items-center gap-3 text-[14px] text-slate-600">
+              <div className="flex items-center gap-3 text-sm text-slate-600">
                 <Button
                   variant="secondary"
                   fullWidth={false}

@@ -140,7 +140,7 @@ const BatchProgress = ({ assessmentId, batchId }: { assessmentId: number; batchI
         {data.sent} invitations created, {data.skipped} skipped. Each person sees theirs in the app;
         copy a link below to share it another way.
       </Alert>
-      <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto text-[14px]">
+      <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto text-sm">
         {data.rows.map((row) => (
           <li key={row.row} className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{row.email}</span>
@@ -312,7 +312,7 @@ const InvitationActions = ({
           Cancel
         </Button>
       )}
-      {error && <span className="text-[13px] text-red-700">{describeError(error)}</span>}
+      {error && <span className="text-caption text-red-700">{describeError(error)}</span>}
     </div>
   );
 };
@@ -340,7 +340,7 @@ const columns = (canManage: boolean, assessmentId: number): TableColumn<Invitati
     render: (row) => (
       <span className="flex flex-col">
         <span className="font-medium">{row.full_name}</span>
-        <span className="text-[13px] text-slate-600">{row.email}</span>
+        <span className="text-caption text-slate-600">{row.email}</span>
       </span>
     ),
   },
@@ -359,10 +359,10 @@ const columns = (canManage: boolean, assessmentId: number): TableColumn<Invitati
           </StatusLabel>
         )}
         {row.last_notice && (
-          <span className="text-[13px] text-slate-600">{noticeProgress(row.last_notice)}</span>
+          <span className="text-caption text-slate-600">{noticeProgress(row.last_notice)}</span>
         )}
         {row.accommodation_status && (
-          <span className="text-[13px] text-slate-600">
+          <span className="text-caption text-slate-600">
             {ACCOMMODATION[row.accommodation_status]}
           </span>
         )}
@@ -415,7 +415,7 @@ export const InvitationsPanel = ({ assessment }: { readonly assessment: OrgAsses
             columns={columns(canManage, assessment.assessment_id)}
             rows={page.items}
             getRowKey={(row) => String(row.invitation_id)}
-            empty={<p className="p-4 text-[15px] text-slate-600">No one has been invited yet.</p>}
+            empty={<p className="p-4 text-body text-slate-600">No one has been invited yet.</p>}
           />
         )}
       </QueryState>

@@ -30,7 +30,7 @@ const SectionArt = ({ section }: { section: IntakeQuestion['section'] }) => {
     <div className="rounded-3xl bg-white p-6">
       <div className="flex aspect-[512/352] flex-col items-center justify-center gap-4 rounded-3xl bg-indigo-100 text-indigo-600">
         <Icon size={96} strokeWidth={1.25} aria-hidden="true" />
-        <p className="text-[16px] font-medium text-indigo-800">{title}</p>
+        <p className="text-base font-medium text-indigo-800">{title}</p>
       </div>
     </div>
   );

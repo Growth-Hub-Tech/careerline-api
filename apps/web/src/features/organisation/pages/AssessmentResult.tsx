@@ -42,7 +42,7 @@ const WrittenAnswer = ({ question }: { readonly question: Answered }) => {
   const evaluation = question.evaluation;
   const text = writtenText(question.response);
   return (
-    <div className="flex flex-col gap-2 pl-6 text-[14px]">
+    <div className="flex flex-col gap-2 pl-6 text-sm">
       <p
         className={`rounded-md bg-slate-50 px-3 py-2 whitespace-pre-wrap text-slate-800 ${
           question.format === 'code' ? 'font-mono' : ''
@@ -106,7 +106,7 @@ const ReportReview = ({
   return (
     <div className="flex flex-col gap-3 border-t border-slate-200 pt-4">
       {report.review && (
-        <p className="text-[14px] text-slate-700">
+        <p className="text-sm text-slate-700">
           Reviewed {formatDate(report.review.reviewed_at)}: {report.review.note}
         </p>
       )}
@@ -148,7 +148,7 @@ const AiReport = ({ result, assessmentId }: ResultProps) => {
   if (!report) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           An AI summary of this result, built only from the scores and answers below. It is written
           once the result is scored, when your organisation&apos;s AI allowance allows. It
           describes; it never recommends hiring or rejecting anyone, and never changes the result.
@@ -166,11 +166,11 @@ const AiReport = ({ result, assessmentId }: ResultProps) => {
   const insights = (title: string, items: Insights) =>
     items.length > 0 && (
       <div className="flex flex-col gap-2">
-        <h3 className="text-[15px] font-semibold text-slate-950">{title}</h3>
-        <ul className="flex list-disc flex-col gap-2 pl-5 text-[15px]">
+        <h3 className="text-body font-semibold text-slate-950">{title}</h3>
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-body">
           {items.map((item) => (
             <li key={item.text}>
-              {item.text} <span className="text-[13px] text-slate-600">({item.evidence})</span>
+              {item.text} <span className="text-caption text-slate-600">({item.evidence})</span>
             </li>
           ))}
         </ul>
@@ -180,12 +180,12 @@ const AiReport = ({ result, assessmentId }: ResultProps) => {
   return (
     <div className="flex flex-col gap-4">
       <StatusLabel status="info">AI-generated · check it against the scores</StatusLabel>
-      <p className="text-[15px] text-slate-950">{report.summary}</p>
+      <p className="text-body text-slate-950">{report.summary}</p>
       {insights('Strengths', report.strengths)}
       {insights('Weaknesses', report.weaknesses ?? [])}
       {insights('Areas to develop', report.development_areas)}
       {insights('Learning recommendations', report.recommendations ?? [])}
-      <p className="text-[13px] text-slate-600">
+      <p className="text-caption text-slate-600">
         Written {formatDate(report.generated_at)} by {report.model}
       </p>
       <ReportReview
@@ -202,7 +202,7 @@ const Result = ({ result, assessmentId }: ResultProps) => (
   <>
     <div className="flex flex-col gap-2">
       <h1 className="page-title">{result.full_name}</h1>
-      <p className="text-[15px] text-slate-600">
+      <p className="text-body text-slate-600">
         {result.email} · {result.assessment_name} version {result.version_no}
       </p>
     </div>
@@ -224,8 +224,8 @@ const Result = ({ result, assessmentId }: ResultProps) => (
         ['Level shown', result.assessed_level ? LEVEL_LABELS[result.assessed_level] : '—'],
       ].map(([label, value]) => (
         <div key={label} className="rounded-lg border border-slate-200 p-4">
-          <p className="text-[13px] text-slate-600">{label}</p>
-          <p className="text-[18px] font-semibold text-slate-950">{value}</p>
+          <p className="text-caption text-slate-600">{label}</p>
+          <p className="text-lg font-semibold text-slate-950">{value}</p>
         </div>
       ))}
     </div>
@@ -237,7 +237,7 @@ const Result = ({ result, assessmentId }: ResultProps) => (
     )}
 
     <Section title="By skill">
-      <ul className="flex flex-col gap-2 text-[15px]">
+      <ul className="flex flex-col gap-2 text-body">
         {result.skills.map((skill) => (
           <li key={skill.skill_id} className="flex justify-between gap-4">
             <span>{skill.skill_name}</span>
@@ -248,7 +248,7 @@ const Result = ({ result, assessmentId }: ResultProps) => (
         ))}
       </ul>
       {(result.strengths.length > 0 || result.gaps.length > 0) && (
-        <p className="mt-4 text-[14px] text-slate-600">
+        <p className="mt-4 text-sm text-slate-600">
           {result.strengths.length > 0 && `Strong in ${result.strengths.join(', ')}. `}
           {result.gaps.length > 0 && `Needs work in ${result.gaps.join(', ')}.`}
         </p>
@@ -256,7 +256,7 @@ const Result = ({ result, assessmentId }: ResultProps) => (
     </Section>
 
     <Section title="By difficulty">
-      <ul className="flex flex-col gap-2 text-[15px]">
+      <ul className="flex flex-col gap-2 text-body">
         {Object.entries(result.difficulty).map(([level, score]) => (
           <li key={level} className="flex justify-between gap-4">
             <span>{DIFFICULTIES[level as keyof typeof DIFFICULTIES] ?? level}</span>
@@ -287,7 +287,7 @@ const Result = ({ result, assessmentId }: ResultProps) => (
       <ol className="flex flex-col gap-4">
         {result.questions.map((question) => (
           <li key={question.question_id} className="flex flex-col gap-2">
-            <p className="flex items-start gap-2 text-[15px] font-medium text-slate-950">
+            <p className="flex items-start gap-2 text-body font-medium text-slate-950">
               {question.evaluation?.status === 'pending' ||
               question.evaluation?.status === 'failed' ? (
                 <span className="w-4 shrink-0" />
@@ -299,7 +299,7 @@ const Result = ({ result, assessmentId }: ResultProps) => (
               {question.position}. {question.prompt}
             </p>
             {question.options.length > 0 ? (
-              <ul className="flex flex-col gap-1 pl-6 text-[14px]">
+              <ul className="flex flex-col gap-1 pl-6 text-sm">
                 {question.options.map((option, index) => (
                   <li key={`${index}-${option}`} className="text-slate-800">
                     {option}
@@ -325,7 +325,7 @@ export const AssessmentResult = () => {
 
   return (
     <div className="flex w-full max-w-[1000px] flex-col gap-8 px-5 py-10 sm:px-20">
-      <Link to={`/assessments/${assessmentId}`} className={`w-fit text-[14px] ${LINK_CLASS}`}>
+      <Link to={`/assessments/${assessmentId}`} className={`w-fit text-sm ${LINK_CLASS}`}>
         Back to the assessment
       </Link>
       <QueryState query={query} loadingTitle="Loading the result" redirectOnNotFound>

@@ -17,7 +17,7 @@ const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 const linkBase =
-  'flex items-center gap-1 rounded-md text-[15px] font-medium transition-colors focus-ring';
+  'flex items-center gap-1 rounded-md text-body font-medium transition-colors focus-ring';
 
 interface SiteHeaderProps {
   /** The page's path, to mark its link as current */

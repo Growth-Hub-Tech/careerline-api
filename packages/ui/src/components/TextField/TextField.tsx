@@ -25,7 +25,7 @@ export const TextField = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-[14px] font-medium text-slate-800 dark:text-fg">
+      <label htmlFor={inputId} className="text-sm font-medium text-slate-800 dark:text-fg">
         {label}
       </label>
       <div className="relative">
@@ -34,7 +34,7 @@ export const TextField = ({
           type={isPassword && isShown ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={hasMessage ? messageId : undefined}
-          className={`h-11 w-full rounded-lg border bg-white p-2 text-[16px] text-slate-950 transition-colors placeholder:text-slate-400 focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-slate-400 read-only:border-transparent read-only:bg-gray-50 read-only:text-slate-500 read-only:focus:ring-0 dark:bg-surface dark:text-fg dark:read-only:bg-surface-muted dark:read-only:text-fg-muted ${
+          className={`h-11 w-full rounded-lg border bg-white p-2 text-base text-slate-950 transition-colors placeholder:text-slate-400 focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-slate-400 read-only:border-transparent read-only:bg-gray-50 read-only:text-slate-500 read-only:focus:ring-0 dark:bg-surface dark:text-fg dark:read-only:bg-surface-muted dark:read-only:text-fg-muted ${
             isPassword ? 'pr-11' : ''
           } ${
             error
@@ -61,11 +61,11 @@ export const TextField = ({
         )}
       </div>
       {error ? (
-        <p id={messageId} role="alert" className="text-[13px] text-red-600 dark:text-red-400">
+        <p id={messageId} role="alert" className="text-caption text-red-600 dark:text-red-400">
           {error}
         </p>
       ) : hint ? (
-        <p id={messageId} className="text-[13px] text-slate-500 dark:text-fg-muted">
+        <p id={messageId} className="text-caption text-slate-500 dark:text-fg-muted">
           {hint}
         </p>
       ) : null}

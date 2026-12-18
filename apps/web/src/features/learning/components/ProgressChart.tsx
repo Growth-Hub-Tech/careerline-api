@@ -16,10 +16,10 @@ export const ProgressChart = ({ skillId }: { skillId: number }) => {
 
   return (
     <section aria-labelledby="progress-heading" className="flex flex-col gap-3">
-      <h2 id="progress-heading" className="text-[20px] font-bold text-slate-800">
+      <h2 id="progress-heading" className="text-xl font-bold text-slate-800">
         Your progress in {data.skill_name}
       </h2>
-      <p className="text-[15px] text-slate-700">
+      <p className="text-body text-slate-700">
         {data.trend && data.score_change !== null
           ? `${TREND_TEXT[data.trend]} ${formatPoints(data.score_change)} since your first test.`
           : 'Test again after working through the path to see how you have improved.'}

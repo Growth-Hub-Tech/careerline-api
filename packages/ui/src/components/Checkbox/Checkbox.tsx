@@ -25,17 +25,17 @@ export const Checkbox = ({ label, error, hint, id, className = '', ...rest }: Ch
         />
         <label
           htmlFor={inputId}
-          className="cursor-pointer text-[14px] font-medium text-slate-700 has-[+*]:cursor-pointer dark:text-fg"
+          className="cursor-pointer text-sm font-medium text-slate-700 has-[+*]:cursor-pointer dark:text-fg"
         >
           {label}
         </label>
       </div>
       {error ? (
-        <p id={messageId} role="alert" className="pl-6 text-[13px] text-red-600">
+        <p id={messageId} role="alert" className="pl-6 text-caption text-red-600">
           {error}
         </p>
       ) : hint ? (
-        <p id={messageId} className="pl-6 text-[13px] text-slate-500 dark:text-fg-muted">
+        <p id={messageId} className="pl-6 text-caption text-slate-500 dark:text-fg-muted">
           {hint}
         </p>
       ) : null}

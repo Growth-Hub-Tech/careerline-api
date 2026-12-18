@@ -129,7 +129,7 @@ export const AccommodationDialog = ({
     <Dialog open={open} onClose={onClose} title={`Accommodation for ${candidate}`}>
       <QueryState query={query} loadingTitle="Loading the request">
         {(accommodation) => (
-          <div className="flex flex-col gap-4 text-[15px] text-slate-700">
+          <div className="flex flex-col gap-4 text-body text-slate-700">
             <p>
               {REASONS[accommodation.reason_category]} · asked{' '}
               {formatDate(accommodation.requested_at)}

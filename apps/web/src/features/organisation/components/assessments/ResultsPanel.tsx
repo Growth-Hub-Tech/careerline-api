@@ -137,7 +137,7 @@ export const ResultsPanel = ({ assessment }: { readonly assessment: OrgAssessmen
           {versionId !== null && picked.length >= MIN_COMPARED && (
             <Link
               to={`/assessments/${assessment.assessment_id}/compare?ids=${picked.join(',')}`}
-              className={`self-center text-[15px] ${LINK_CLASS}`}
+              className={`self-center text-body ${LINK_CLASS}`}
             >
               Compare {picked.length} results
             </Link>
@@ -147,7 +147,7 @@ export const ResultsPanel = ({ assessment }: { readonly assessment: OrgAssessmen
           </Button>
         </div>
       </div>
-      <p className="text-[14px] text-slate-600">
+      <p className="text-sm text-slate-600">
         {versionId === null
           ? `Pick a version to compare ${MIN_COMPARED} to ${MAX_COMPARED} of its finished results.`
           : `Tick ${MIN_COMPARED} to ${MAX_COMPARED} finished results to compare them.`}
@@ -164,7 +164,7 @@ export const ResultsPanel = ({ assessment }: { readonly assessment: OrgAssessmen
             }
             rows={page.items}
             getRowKey={(row) => String(row.attempt_id)}
-            empty={<p className="p-4 text-[15px] text-slate-600">No one has started yet.</p>}
+            empty={<p className="p-4 text-body text-slate-600">No one has started yet.</p>}
           />
         )}
       </QueryState>

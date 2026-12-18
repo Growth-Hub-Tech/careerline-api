@@ -62,7 +62,7 @@ const NAVIGATION: readonly SideNavGroup[] = [
 ];
 
 const ICON_BUTTON =
-  'focus-ring inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[14px] font-medium text-fg hover:bg-surface-muted';
+  'focus-ring inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted';
 
 export const AdminLayout = () => {
   const navId = useId();
@@ -100,7 +100,7 @@ export const AdminLayout = () => {
                 <LuMoon size={18} aria-hidden />
               )}
             </button>
-            <span className="hidden text-[14px] text-fg-muted sm:inline">{admin?.email}</span>
+            <span className="hidden text-sm text-fg-muted sm:inline">{admin?.email}</span>
             <button
               type="button"
               onClick={() => signOut.mutate()}

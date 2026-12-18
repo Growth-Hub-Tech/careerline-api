@@ -43,7 +43,7 @@ export const SignIn = () => {
   return (
     <SplitAuthLayout>
       <AuthTitle>Welcome back</AuthTitle>
-      <p className="mt-3 text-[16px] text-slate-700">Sign in with your email and password.</p>
+      <p className="mt-3 text-base text-slate-700">Sign in with your email and password.</p>
       {location.state?.passwordReset && (
         <Alert variant="success" className="mt-4">
           Your password was changed. Sign in with your new password.
@@ -84,7 +84,7 @@ export const SignIn = () => {
         <div className="mt-6 flex justify-end">
           <Link
             to={AUTH_PATHS.forgotPassword}
-            className="rounded text-[14px] font-semibold text-indigo-700 hover:text-indigo-900 focus-ring"
+            className="rounded text-sm font-semibold text-indigo-700 hover:text-indigo-900 focus-ring"
           >
             Forgot password
           </Link>

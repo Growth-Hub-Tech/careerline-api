@@ -12,7 +12,7 @@ interface LinkGroup {
 }
 
 const LINK_CLASS =
-  'inline-block py-0.5 text-[13px] break-words text-[#4b5568] transition-colors hover:text-[#6C5CCF] sm:text-[12px]';
+  'inline-block py-0.5 text-caption break-words text-[#4b5568] transition-colors hover:text-[#6C5CCF] sm:text-xs';
 
 const LINK_GROUPS: readonly LinkGroup[] = [
   {
@@ -69,12 +69,12 @@ export const SiteFooter = () => (
             decoding="async"
             className="h-9 w-auto object-contain sm:h-10"
           />
-          <p className="mt-3 text-[12px] text-[#2f3347]">Discover. Assess. Develop.</p>
+          <p className="mt-3 text-xs text-[#2f3347]">Discover. Assess. Develop.</p>
         </div>
 
         {LINK_GROUPS.map(({ heading, to, links }) => (
           <div key={heading} className="min-w-0">
-            <h3 className="font-heading text-[15px] font-bold text-[#1f2230]">
+            <h3 className="font-heading text-body font-bold text-[#1f2230]">
               {to ? (
                 <a href={to} className="transition-colors hover:text-[#6C5CCF]">
                   {heading}
@@ -100,7 +100,7 @@ export const SiteFooter = () => (
         ))}
       </div>
 
-      <div className="mt-10 flex flex-col gap-2 text-[12px] text-[#2f3347] sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-10 flex flex-col gap-2 text-xs text-[#2f3347] sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {new Date().getFullYear()} CareerLine AI. All rights reserved. Precision career
           intelligence &amp; skill benchmarking.

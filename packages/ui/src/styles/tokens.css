@@ -1,9 +1,32 @@
 /* CareerLine design tokens and utilities, shared by every frontend.
-   Apps load them after Tailwind: @import 'tailwindcss'; @import '@careerline/ui/styles.css'; */
+   Apps load, in this order:
+     @import '@careerline/ui/fonts.css'; @import 'tailwindcss'; @import '@careerline/ui/styles.css';
+   Breakpoints are Tailwind's (sm 640, md 768, lg 1024, xl 1280, 2xl 1536). */
+
+/* The shared components' classes, relative to this file */
+@source '..';
 
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Sentient', ui-serif, Georgia, serif;
+
+  /* The only type scale: no one-off pixel sizes. Line height comes from leading-* where needed. */
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-caption: 13px;
+  --text-sm: 14px;
+  --text-body: 15px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 28px;
+  --text-4xl: 32px;
+  --text-5xl: 36px;
+  --text-6xl: 44px;
+  --text-7xl: 48px;
+  --text-8xl: 64px;
+  --text-9xl: 72px;
 
   --color-indigo-50: #f1f3fc;
   --color-indigo-100: #e5e8fa;
@@ -89,7 +112,7 @@
 
 @utility page-title {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: var(--text-4xl);
   line-height: 1.25;
   font-weight: 700;
   color: var(--color-slate-950);
