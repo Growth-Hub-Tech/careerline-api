@@ -103,7 +103,7 @@ async def _call(method: str, path: str, json: dict[str, Any] | None = None) -> d
     headers = {"Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"}
     try:
         async with httpx.AsyncClient(
-            base_url=PAYSTACK_BASE_URL,
+            base_url=settings.PAYSTACK_BASE_URL or PAYSTACK_BASE_URL,
             timeout=PAYSTACK_TIMEOUT_SECONDS,
             transport=TRANSPORT,
         ) as client:

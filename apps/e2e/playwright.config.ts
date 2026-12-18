@@ -11,6 +11,8 @@ export default defineConfig({
     baseURL: process.env.E2E_WEB_URL,
     actionTimeout: 15_000,
     trace: 'retain-on-failure',
+    // The fake Paystack checkout (fake-services.ts) uses run.sh's throwaway certificate
+    ignoreHTTPSErrors: true,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

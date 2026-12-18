@@ -1,17 +1,15 @@
 import { expect, test } from '@playwright/test';
-import { emailFor, freeTests, signIn, signUp } from './support';
+import { FAKE_AI_OBJECTIVE } from '../fake-answers.ts';
+import { chooseTestYourSkills, emailFor, freeTests, signIn, signUp } from './support';
 
-test('a person signs up, takes a test, follows the learning path and shares a verifiable result', async ({
+test('a person signs up, takes a test, follows the AI learning path and shares a verifiable result', async ({
   browser,
   page,
   context,
 }) => {
   const email = emailFor('learner');
   await signUp(page, { email, fullName: 'Ada Learner' });
-  await page.goto('/get-started');
-  await page.getByText('Test your skills').click();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page).toHaveURL(/\/tests$/);
+  await chooseTestYourSkills(page);
 
   const [freeTest] = await freeTests(page);
   expect(freeTest, 'the seed has a free test').toBeDefined();
@@ -35,6 +33,11 @@ test('a person signs up, takes a test, follows the learning path and shares a ve
   await expect(learningPath).toBeVisible();
   await learningPath.click();
   await expect(page).toHaveURL(/\/learning\/\d+/);
+  // The AI's study plan replaces the plain one in a background job after the test
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText(FAKE_AI_OBJECTIVE).first()).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
   await page.goBack();
 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { api, emailFor, fillSignUp, freeTests, signUp, unique } from './support';
+import { FAKE_AI_SUMMARY } from '../fake-answers.ts';
+import { api, emailFor, fillSignUp, freeTests, payOnFakePaystack, signUp, unique } from './support';
+
+const AI_STARTER_CREDITS = 50;
+
+interface AiCredits {
+  readonly credits: { readonly ai: number };
+}
 
 interface Assessment {
   readonly assessment_id: number;
@@ -43,7 +50,7 @@ const publishAssessment = async (page: Page, organisationId: number) => {
   return created.assessment_id;
 };
 
-test('an organisation invites a candidate who consents, takes the assessment and is seen only by that organisation', async ({
+test('an organisation invites a candidate, reads the AI summary, buys AI credits and is the only one to see the result', async ({
   browser,
   page,
 }) => {
@@ -94,6 +101,25 @@ test('an organisation invites a candidate who consents, takes the assessment and
   await page.goto(`/assessments/${assessmentId}`);
   await page.getByRole('tab', { name: 'Results' }).click();
   await expect(page.getByText('Bola Candidate').first()).toBeVisible();
+
+  // A background job writes the AI summary once the result is scored
+  await page.getByRole('link', { name: 'Bola Candidate' }).click();
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText(FAKE_AI_SUMMARY)).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+
+  const billing = `/organisations/${me.organisation_id}/billing`;
+  const aiCredits = async () => (await api<AiCredits>(page, 'GET', billing)).credits.ai;
+  const before = await aiCredits();
+  await page.goto('/organisation/billing');
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'AI Starter' })
+    .getByRole('button', { name: 'Buy' })
+    .click();
+  await payOnFakePaystack(page);
+  expect(await aiCredits()).toBe(before + AI_STARTER_CREDITS);
 
   await rivalPage.getByLabel('Organisation name').fill(unique('E2E Rival'));
   await rivalPage.getByRole('button', { name: 'Continue', exact: true }).click();

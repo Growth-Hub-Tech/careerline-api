@@ -73,8 +73,27 @@ interface Test {
   readonly price_credits: number;
 }
 
+/** The seeded tests in the catalogue. */
+export const catalogueTests = async (page: Page) =>
+  (await api<{ items: Test[] }>(page, 'GET', '/tests?limit=100')).items;
+
 /** The seeded tests anyone can take for free. */
 export const freeTests = async (page: Page) =>
-  (await api<{ items: Test[] }>(page, 'GET', '/tests?limit=100')).items.filter(
-    (test) => test.price_credits === 0,
-  );
+  (await catalogueTests(page)).filter((test) => test.price_credits === 0);
+
+/** An individual picks "Test your skills" first, or the tests stay closed to them. */
+export const chooseTestYourSkills = async (page: Page) => {
+  await page.goto('/get-started');
+  await page.getByText('Test your skills').click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/tests$/);
+};
+
+/** From an open buy dialog: on to the fake Paystack (fake-services.ts), pay, and back. */
+export const payOnFakePaystack = async (page: Page) => {
+  await page.getByRole('button', { name: /^Pay / }).click();
+  await expect(page.getByRole('heading', { name: 'Fake Paystack' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pay now' }).click();
+  await expect(page).toHaveURL(/\/payments\/callback\?reference=/);
+  await expect(page.getByRole('heading', { name: 'Payment received' })).toBeVisible();
+};
