@@ -40,6 +40,7 @@ import { AUTH_PATHS } from '../components/Auth/roles';
 import { GetStarted } from '../components/GetStarted';
 import { organisationRoutes } from '../features/organisation';
 import { assessmentAttemptRoutes, verifyRoutes } from '../features/assessments';
+import { learningRoutes } from '../features/learning';
 
 // The four areas (routes/access.ts says who may open each page; the API enforces the same itself):
 // public pages, signed-out pages, and signed-in pages for any account, individual accounts or
@@ -79,6 +80,7 @@ export const getRoutes = (): RouteObject[] => [
                 { path: '/reports', element: <Reports /> },
                 { path: '/reports/:reportId', element: <Report /> },
               ]),
+              ...learningRoutes,
               // Organisation members
               ...organisationRoutes,
             ],

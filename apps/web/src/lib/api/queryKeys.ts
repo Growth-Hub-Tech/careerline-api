@@ -92,6 +92,13 @@ export const queryKeys = {
     report: (resultId: number) => ['results', resultId, 'report'] as const,
   },
 
+  learning: {
+    all: ['learning'] as const,
+    paths: ['learning', 'paths'] as const,
+    path: (pathId: number) => ['learning', 'paths', pathId] as const,
+    progress: (skillId: number) => ['learning', 'progress', skillId] as const,
+  },
+
   recruiter: {
     candidates: ['recruiter', 'candidates'] as const,
     candidate: (candidateId: number) => ['recruiter', 'candidates', candidateId] as const,

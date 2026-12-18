@@ -43,6 +43,8 @@ from app.assessments.scoring_repo import (
     assign_learner_level,
 )
 from app.assessments.scoring_service import generate_recommendations
+from app.learning import paths as learning_paths
+from app.learning.planning import Weakness
 from app.core.exceptions import (
     BadRequestError,
     ConflictError,
@@ -329,13 +331,26 @@ async def _finish(
         level=scored.level,
         ended_by=ended_by,
     )
-    return await generate_recommendations(
+    recommendations = await generate_recommendations(
         db,
         attempt.attempt_id,
         attempt.learner_id,
         subskills=scored.subskills,
         weak_subskill_ids=scored.weaknesses,
     )
+    await learning_paths.after_test(
+        db,
+        learner_id=attempt.learner_id,
+        skill_id=attempt.skill_id,
+        attempt_id=attempt.attempt_id,
+        level=LevelName(scored.level),
+        score=scored.percent_right,
+        weaknesses=[
+            Weakness(r["subskill_id"], r["subskill_name"], float(r["percentage_score"]))
+            for r in (recommendations or {}).get("recommendations", [])
+        ],
+    )
+    return recommendations
 
 
 def _is_expired(attempt: TestAttempt) -> bool:

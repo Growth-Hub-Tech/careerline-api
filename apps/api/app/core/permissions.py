@@ -124,6 +124,11 @@ POLICIES: dict[str, Policy] = {
     "GET /recommendations/levels/{learner_id}": INDIVIDUAL_SELF,
     "GET /recommendations/pathway/me/{skill_id}": INDIVIDUAL,
     "GET /recommendations/pathway/{learner_id}/{skill_id}": INDIVIDUAL_SELF,
+    "GET /learning/paths": INDIVIDUAL,
+    "GET /learning/paths/{path_id}": INDIVIDUAL,
+    "PATCH /learning/paths/{path_id}": INDIVIDUAL,
+    "PATCH /learning/paths/{path_id}/items/{item_id}": INDIVIDUAL,
+    "GET /learning/progress": INDIVIDUAL,
     # Catalogue (public)
     "GET /skills/": PUBLIC,
     "GET /skills/{skill_id}/subskills": PUBLIC,

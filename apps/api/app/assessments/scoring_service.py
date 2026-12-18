@@ -8,12 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assessments.adaptive_engine import SubskillResult
 from app.core.logging import get_logger
-from app.repositories.recommendation_repo import get_subskill_names, save_recommendations
-from app.services.ai_recommendations import (
+from app.learning.ai_advice import (
     ai_enabled,
     fallback_recommendation,
     queue_ai_recommendations,
 )
+from app.learning.recommendation_repo import get_subskill_names, save_recommendations
 
 logger = get_logger(__name__)
 

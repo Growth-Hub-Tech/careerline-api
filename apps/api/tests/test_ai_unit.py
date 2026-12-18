@@ -177,9 +177,44 @@ def test_a_summary_that_decides_invents_or_cites_context_is_refused(answer):
         candidate_summary.check(candidate_summary.Output.model_validate(answer), data)
 
 
-def test_learning_path_keeps_five_clean_concepts():
-    data = learning_path.Input(skill_name="P", subskill_name="L", level_name="MID", score=40)
-    out = learning_path.check(
-        learning_path.Output(concepts=[" a ", "", "b", "c", "d", "e", "f"]), data
+def _plan_input(**kwargs):
+    defaults = dict(
+        skill_name="P",
+        subskill_name="L",
+        level_name="MID",
+        target_level_name="ADVANCED",
+        score=40,
+        foundation=False,
     )
-    assert out.concepts == ["a", "b", "c", "d", "e"]
+    return learning_path.Input(**(defaults | kwargs))
+
+
+def test_learning_path_keeps_five_clean_lines_of_each_list():
+    out = learning_path.check(
+        learning_path.Output(
+            objectives=[" a ", "", "b", "c", "d", "e", "f"],
+            topics=["t"],
+            exercises=["x"],
+            project=" p ",
+            checkpoint="c",
+        ),
+        _plan_input(),
+    )
+    assert out.objectives == ["a", "b", "c", "d", "e"]
+    assert out.project == "p"
+
+
+def test_learning_path_refuses_a_plan_with_only_blank_lines():
+    with pytest.raises(ValueError):
+        learning_path.check(
+            learning_path.Output(
+                objectives=["  "], topics=["t"], exercises=["x"], project="p", checkpoint="c"
+            ),
+            _plan_input(),
+        )
+
+
+def test_learning_path_prompt_names_the_weakness_and_the_foundations():
+    prompt = learning_path.render(_plan_input(subskill_name="Lists", foundation=True))
+    assert "% on Lists in a P" in prompt
+    assert "missing the foundations" in prompt

@@ -119,7 +119,7 @@ RULES = (
                 "app/api/routes/attempts.py",
                 "app/api/routes/learners.py",
                 "app/organisations/recruiting.py",
-                "app/repositories/recommendation_repo.py",
+                "app/learning/recommendation_repo.py",
                 "app/services/explanations.py",
                 "app/services/privacy.py",
                 "app/services/programmes.py",

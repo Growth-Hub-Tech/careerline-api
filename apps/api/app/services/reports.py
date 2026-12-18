@@ -30,6 +30,7 @@ from app.core.config import settings
 from app.core.exceptions import ExpiredError, NotFoundError
 from app.core.logging import get_logger
 from app.jobs.registry import job
+from app.learning import paths as learning_paths
 from app.models.history import SkillHistory
 from app.models.models import (
     AttemptStatus,
@@ -190,6 +191,7 @@ async def result_detail(db: AsyncSession, result_id: int, learner_id: int) -> Re
         score_delta=float(result.score) - previous.percentage_score if previous else None,
         claimed_level=claimed,
         claim_check=_claim_check(claimed, result.level),
+        learning_path_id=await learning_paths.path_id_for_result(db, attempt.attempt_id),
     )
 
 

@@ -70,6 +70,11 @@ class ResultDetail(ResultSummary):
         description="The assessed level (level) against the claimed one: the claim is never "
         "taken as the level",
     )
+    learning_path_id: int | None = Field(
+        default=None,
+        description="The learning path built from this result (GET /learning/paths/{id}); null "
+        "when the test found no weakness",
+    )
 
 
 class Report(BaseModel):

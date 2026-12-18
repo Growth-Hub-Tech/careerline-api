@@ -1248,6 +1248,90 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/learning/paths': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Learning Paths
+     * @description My learning paths: active ones first, then the newest.
+     */
+    get: operations['my_learning_paths_api_v1_learning_paths_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/learning/paths/{path_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Learning Path
+     * @description 404: no learning path of yours with this id.
+     */
+    get: operations['my_learning_path_api_v1_learning_paths__path_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Learning Path
+     * @description Change the level the path aims for.
+     */
+    patch: operations['update_learning_path_api_v1_learning_paths__path_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/learning/paths/{path_id}/items/{item_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Learning Path Item
+     * @description Mark an item done (or not done). Marking it done again keeps the first time.
+     */
+    patch: operations['update_learning_path_item_api_v1_learning_paths__path_id__items__item_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/learning/progress': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Learning Progress
+     * @description A skill over time: every finished test (level and score) and every learning path, oldest first. 404: no skill with this id.
+     */
+    get: operations['my_learning_progress_api_v1_learning_progress_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/notifications': {
     parameters: {
       query?: never;
@@ -4093,6 +4177,30 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[LearningPath] */
+    ApiResponse_LearningPath_: {
+      data?: components['schemas']['LearningPath'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[LearningProgress] */
+    ApiResponse_LearningProgress_: {
+      data?: components['schemas']['LearningProgress'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[MonitoringNotice] */
     ApiResponse_MonitoringNotice_: {
       data?: components['schemas']['MonitoringNotice'] | null;
@@ -4681,6 +4789,19 @@ export interface components {
     ApiResponse_list_CreditPack__: {
       /** Data */
       data?: components['schemas']['CreditPack'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[LearningPathSummary]] */
+    ApiResponse_list_LearningPathSummary__: {
+      /** Data */
+      data?: components['schemas']['LearningPathSummary'][] | null;
       /** Message */
       message?: string | null;
       /**
@@ -6781,6 +6902,205 @@ export interface components {
       /** Items */
       items: components['schemas']['JobTitleItem'][];
     };
+    /** LearningPath */
+    LearningPath: {
+      /** Completed At */
+      completed_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      current_level: components['schemas']['LevelName'];
+      /** Items */
+      items: components['schemas']['LearningPathItem'][];
+      /** Items Done */
+      items_done: number;
+      /** Items Total */
+      items_total: number;
+      /** Path Id */
+      path_id: number;
+      /**
+       * Ready To Reassess
+       * @description true once reassess_after has passed or every item is done
+       */
+      ready_to_reassess: boolean;
+      /**
+       * Reassess After
+       * Format: date-time
+       */
+      reassess_after: string;
+      /** Reassessment Result Id */
+      reassessment_result_id: number | null;
+      /** Reassessment Score */
+      reassessment_score: number | null;
+      /** Score At Start */
+      score_at_start: number;
+      /**
+       * Score Change
+       * @description reassessment_score - score_at_start
+       */
+      score_change: number | null;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /**
+       * Source Result Id
+       * @description The result the path was built from
+       */
+      source_result_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'active' | 'completed' | 'superseded';
+      target_level: components['schemas']['LevelName'];
+      /**
+       * Test Id
+       * @description The test to take again (200 + skill_id)
+       */
+      test_id: number;
+    };
+    /**
+     * LearningPathItem
+     * @description One weakness the test found, and what to do about it.
+     */
+    LearningPathItem: {
+      /** Checkpoint */
+      checkpoint: string;
+      /** Done */
+      done: boolean;
+      /** Done At */
+      done_at: string | null;
+      /** Exercises */
+      exercises: string[];
+      /** Item Id */
+      item_id: number;
+      /**
+       * Kind
+       * @description foundation: the basics are missing, so it comes first; gap: weak, but past the basics
+       * @enum {string}
+       */
+      kind: 'foundation' | 'gap';
+      /** Objectives */
+      objectives: string[];
+      /**
+       * Priority
+       * @description 1 first
+       */
+      priority: number;
+      /** Project */
+      project: string;
+      /**
+       * Score At Start
+       * @description The subskill's % on the test
+       */
+      score_at_start: number;
+      /**
+       * Source
+       * @description ai once the AI's plan replaced the plain one
+       * @enum {string}
+       */
+      source: 'plain' | 'ai';
+      /** Subskill Id */
+      subskill_id: number;
+      /** Subskill Name */
+      subskill_name: string;
+      /** Topics */
+      topics: string[];
+    };
+    /** LearningPathItemUpdate */
+    LearningPathItemUpdate: {
+      /** Done */
+      done: boolean;
+    };
+    /** LearningPathSummary */
+    LearningPathSummary: {
+      /** Completed At */
+      completed_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      current_level: components['schemas']['LevelName'];
+      /** Items Done */
+      items_done: number;
+      /** Items Total */
+      items_total: number;
+      /** Path Id */
+      path_id: number;
+      /**
+       * Ready To Reassess
+       * @description true once reassess_after has passed or every item is done
+       */
+      ready_to_reassess: boolean;
+      /**
+       * Reassess After
+       * Format: date-time
+       */
+      reassess_after: string;
+      /** Reassessment Result Id */
+      reassessment_result_id: number | null;
+      /** Reassessment Score */
+      reassessment_score: number | null;
+      /** Score At Start */
+      score_at_start: number;
+      /**
+       * Score Change
+       * @description reassessment_score - score_at_start
+       */
+      score_change: number | null;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /**
+       * Source Result Id
+       * @description The result the path was built from
+       */
+      source_result_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'active' | 'completed' | 'superseded';
+      target_level: components['schemas']['LevelName'];
+      /**
+       * Test Id
+       * @description The test to take again (200 + skill_id)
+       */
+      test_id: number;
+    };
+    /** LearningPathUpdate */
+    LearningPathUpdate: {
+      target_level: components['schemas']['LevelName'];
+    };
+    /**
+     * LearningProgress
+     * @description A skill over time: every finished test and every learning path, oldest first.
+     */
+    LearningProgress: {
+      /** Paths */
+      paths: components['schemas']['ProgressPath'][];
+      /** Results */
+      results: components['schemas']['ProgressPoint'][];
+      /**
+       * Score Change
+       * @description The latest score minus the first; null with one
+       */
+      score_change: number | null;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /**
+       * Trend
+       * @description From score_change; null until there are two results
+       */
+      trend: ('improving' | 'steady' | 'declining') | null;
+    };
     /**
      * LevelName
      * @enum {string}
@@ -7482,6 +7802,40 @@ export interface components {
        */
       provider_type: 'incubate' | 'partner';
     };
+    /** ProgressPath */
+    ProgressPath: {
+      /** Completed At */
+      completed_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Items Done */
+      items_done: number;
+      /** Items Total */
+      items_total: number;
+      /** Path Id */
+      path_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'active' | 'completed' | 'superseded';
+    };
+    /** ProgressPoint */
+    ProgressPoint: {
+      /**
+       * Completed At
+       * Format: date-time
+       */
+      completed_at: string;
+      level: components['schemas']['LevelName'];
+      /** Percentage Score */
+      percentage_score: number;
+      /** Result Id */
+      result_id: number;
+    };
     /** ProviderReportedBalance */
     ProviderReportedBalance: {
       /** Available */
@@ -7733,6 +8087,11 @@ export interface components {
       confidence_label: 'low' | 'medium' | 'high';
       /** Gaps */
       gaps: string[];
+      /**
+       * Learning Path Id
+       * @description The learning path built from this result (GET /learning/paths/{id}); null when the test found no weakness
+       */
+      learning_path_id?: number | null;
       level: components['schemas']['LevelName'];
       /** Percentage Score */
       percentage_score: number;
@@ -12438,6 +12797,285 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiResponse_Any_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  my_learning_paths_api_v1_learning_paths_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_LearningPathSummary__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  my_learning_path_api_v1_learning_paths__path_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        path_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_LearningPath_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_learning_path_api_v1_learning_paths__path_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        path_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LearningPathUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_LearningPath_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_learning_path_item_api_v1_learning_paths__path_id__items__item_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        path_id: number;
+        item_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LearningPathItemUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_LearningPath_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  my_learning_progress_api_v1_learning_progress_get: {
+    parameters: {
+      query: {
+        skill_id: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_LearningProgress_'];
         };
       };
       /** @description Not logged in: missing, invalid or expired token */

@@ -2,7 +2,7 @@ import { useId, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Alert } from '@careerline/ui/Alert';
-import { Button, SECONDARY_ACTION } from '@careerline/ui/Button';
+import { Button, PRIMARY_ACTION, SECONDARY_ACTION } from '@careerline/ui/Button';
 import { ChangeBlock } from '../components/ChangeBlock';
 import { DecisionNote } from '@careerline/ui/DecisionNote';
 import { ProgrammeCard } from '../components/ProgrammeCard';
@@ -237,9 +237,11 @@ const MatchedProgramme = ({ programmeId, resultId }: { programmeId: number; resu
 const NextSteps = ({
   recommendations,
   resultId,
+  learningPathId,
 }: {
   recommendations: readonly ResultRecommendation[];
   resultId: number;
+  learningPathId: number | null | undefined;
 }) => {
   const headingId = useId();
   if (recommendations.length === 0) return null;
@@ -252,6 +254,11 @@ const NextSteps = ({
       <h2 id={headingId} className="text-[24px] font-bold text-slate-950 sm:text-[28px]">
         What to do next
       </h2>
+      {learningPathId !== null && learningPathId !== undefined && (
+        <Link to={`/learning/${learningPathId}`} className={`${PRIMARY_ACTION} w-fit`}>
+          Open your learning path
+        </Link>
+      )}
       <ul className="flex flex-col gap-8">
         {recommendations.map((item) => (
           <li key={item.subskill_name} className="flex flex-col gap-3">
@@ -299,7 +306,11 @@ const ResultView = ({ result }: { result: ResultDetail }) => (
       </div>
     </div>
 
-    <NextSteps recommendations={result.recommendations} resultId={result.result_id} />
+    <NextSteps
+      recommendations={result.recommendations}
+      resultId={result.result_id}
+      learningPathId={result.learning_path_id}
+    />
 
     <SkillReport result={result} />
 

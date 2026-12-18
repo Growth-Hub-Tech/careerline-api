@@ -37,7 +37,15 @@ def fake_ai(monkeypatch):
         subskill = re.search(r"% on (.+?) in a ", request.prompt).group(1)
         calls.append(subskill)
         time.sleep(0.2)  # pretend the AI is slow
-        return json.dumps({"concepts": [f"AI advice for {subskill}"]})
+        return json.dumps(
+            {
+                "objectives": [f"Objective for {subskill}"],
+                "topics": [f"AI advice for {subskill}"],
+                "exercises": [f"Exercise for {subskill}"],
+                "project": f"Project for {subskill}",
+                "checkpoint": f"Checkpoint for {subskill}",
+            }
+        )
 
     install_fake_ai(monkeypatch, slow_ai)
     return calls

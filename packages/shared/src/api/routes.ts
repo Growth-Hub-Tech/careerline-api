@@ -48,6 +48,12 @@ export const API_ROUTES = {
     intake: '/beginner-path/intake',
     recommendations: '/beginner-path/recommendations',
   },
+  learning: {
+    paths: '/learning/paths',
+    path: (pathId: number) => `/learning/paths/${pathId}`,
+    item: (pathId: number, itemId: number) => `/learning/paths/${pathId}/items/${itemId}`,
+    progress: '/learning/progress',
+  },
   programmes: {
     list: '/programmes',
     detail: (programmeId: number) => `/programmes/${programmeId}`,

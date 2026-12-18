@@ -58,6 +58,8 @@ export const PAGE_ACCESS: Readonly<Record<string, readonly UserType[]>> = {
   '/tests/:testId': PROFESSIONALS,
   '/reports': PROFESSIONALS,
   '/reports/:reportId': PROFESSIONALS,
+  '/learning': PROFESSIONALS,
+  '/learning/:pathId': PROFESSIONALS,
 
   // Organisation members
   '/candidates': RECRUITERS,

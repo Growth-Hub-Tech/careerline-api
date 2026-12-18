@@ -3019,6 +3019,72 @@
         "title": "ApiResponse[JobTitleList]",
         "type": "object"
       },
+      "ApiResponse_LearningPath_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningPath"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[LearningPath]",
+        "type": "object"
+      },
+      "ApiResponse_LearningProgress_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[LearningProgress]",
+        "type": "object"
+      },
       "ApiResponse_MonitoringNotice_": {
         "properties": {
           "data": {
@@ -4670,6 +4736,43 @@
           }
         },
         "title": "ApiResponse[list[CreditPack]]",
+        "type": "object"
+      },
+      "ApiResponse_list_LearningPathSummary__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LearningPathSummary"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "success": {
+            "const": true,
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[LearningPathSummary]]",
         "type": "object"
       },
       "ApiResponse_list_NotificationOut__": {
@@ -10329,6 +10432,487 @@
         "title": "JobTitleList",
         "type": "object"
       },
+      "LearningPath": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_level": {
+            "$ref": "#/components/schemas/LevelName"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LearningPathItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "items_done": {
+            "title": "Items Done",
+            "type": "integer"
+          },
+          "items_total": {
+            "title": "Items Total",
+            "type": "integer"
+          },
+          "path_id": {
+            "title": "Path Id",
+            "type": "integer"
+          },
+          "ready_to_reassess": {
+            "description": "true once reassess_after has passed or every item is done",
+            "title": "Ready To Reassess",
+            "type": "boolean"
+          },
+          "reassess_after": {
+            "format": "date-time",
+            "title": "Reassess After",
+            "type": "string"
+          },
+          "reassessment_result_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reassessment Result Id"
+          },
+          "reassessment_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reassessment Score"
+          },
+          "score_at_start": {
+            "title": "Score At Start",
+            "type": "integer"
+          },
+          "score_change": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "reassessment_score - score_at_start",
+            "title": "Score Change"
+          },
+          "skill_id": {
+            "title": "Skill Id",
+            "type": "integer"
+          },
+          "skill_name": {
+            "title": "Skill Name",
+            "type": "string"
+          },
+          "source_result_id": {
+            "description": "The result the path was built from",
+            "title": "Source Result Id",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "completed",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_level": {
+            "$ref": "#/components/schemas/LevelName"
+          },
+          "test_id": {
+            "description": "The test to take again (200 + skill_id)",
+            "title": "Test Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path_id",
+          "skill_id",
+          "skill_name",
+          "test_id",
+          "source_result_id",
+          "current_level",
+          "target_level",
+          "score_at_start",
+          "status",
+          "items_total",
+          "items_done",
+          "reassess_after",
+          "ready_to_reassess",
+          "reassessment_result_id",
+          "reassessment_score",
+          "score_change",
+          "created_at",
+          "completed_at",
+          "items"
+        ],
+        "title": "LearningPath",
+        "type": "object"
+      },
+      "LearningPathItem": {
+        "description": "One weakness the test found, and what to do about it.",
+        "properties": {
+          "checkpoint": {
+            "title": "Checkpoint",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "exercises": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "foundation: the basics are missing, so it comes first; gap: weak, but past the basics",
+            "enum": [
+              "foundation",
+              "gap"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
+          "priority": {
+            "description": "1 first",
+            "title": "Priority",
+            "type": "integer"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "score_at_start": {
+            "description": "The subskill's % on the test",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score At Start",
+            "type": "integer"
+          },
+          "source": {
+            "description": "ai once the AI's plan replaced the plain one",
+            "enum": [
+              "plain",
+              "ai"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "subskill_id": {
+            "title": "Subskill Id",
+            "type": "integer"
+          },
+          "subskill_name": {
+            "title": "Subskill Name",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_id",
+          "subskill_id",
+          "subskill_name",
+          "priority",
+          "kind",
+          "score_at_start",
+          "objectives",
+          "topics",
+          "exercises",
+          "project",
+          "checkpoint",
+          "source",
+          "done",
+          "done_at"
+        ],
+        "title": "LearningPathItem",
+        "type": "object"
+      },
+      "LearningPathItemUpdate": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ],
+        "title": "LearningPathItemUpdate",
+        "type": "object"
+      },
+      "LearningPathSummary": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_level": {
+            "$ref": "#/components/schemas/LevelName"
+          },
+          "items_done": {
+            "title": "Items Done",
+            "type": "integer"
+          },
+          "items_total": {
+            "title": "Items Total",
+            "type": "integer"
+          },
+          "path_id": {
+            "title": "Path Id",
+            "type": "integer"
+          },
+          "ready_to_reassess": {
+            "description": "true once reassess_after has passed or every item is done",
+            "title": "Ready To Reassess",
+            "type": "boolean"
+          },
+          "reassess_after": {
+            "format": "date-time",
+            "title": "Reassess After",
+            "type": "string"
+          },
+          "reassessment_result_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reassessment Result Id"
+          },
+          "reassessment_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reassessment Score"
+          },
+          "score_at_start": {
+            "title": "Score At Start",
+            "type": "integer"
+          },
+          "score_change": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "reassessment_score - score_at_start",
+            "title": "Score Change"
+          },
+          "skill_id": {
+            "title": "Skill Id",
+            "type": "integer"
+          },
+          "skill_name": {
+            "title": "Skill Name",
+            "type": "string"
+          },
+          "source_result_id": {
+            "description": "The result the path was built from",
+            "title": "Source Result Id",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "completed",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_level": {
+            "$ref": "#/components/schemas/LevelName"
+          },
+          "test_id": {
+            "description": "The test to take again (200 + skill_id)",
+            "title": "Test Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path_id",
+          "skill_id",
+          "skill_name",
+          "test_id",
+          "source_result_id",
+          "current_level",
+          "target_level",
+          "score_at_start",
+          "status",
+          "items_total",
+          "items_done",
+          "reassess_after",
+          "ready_to_reassess",
+          "reassessment_result_id",
+          "reassessment_score",
+          "score_change",
+          "created_at",
+          "completed_at"
+        ],
+        "title": "LearningPathSummary",
+        "type": "object"
+      },
+      "LearningPathUpdate": {
+        "properties": {
+          "target_level": {
+            "$ref": "#/components/schemas/LevelName"
+          }
+        },
+        "required": [
+          "target_level"
+        ],
+        "title": "LearningPathUpdate",
+        "type": "object"
+      },
+      "LearningProgress": {
+        "description": "A skill over time: every finished test and every learning path, oldest first.",
+        "properties": {
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressPath"
+            },
+            "title": "Paths",
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressPoint"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "score_change": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest score minus the first; null with one",
+            "title": "Score Change"
+          },
+          "skill_id": {
+            "title": "Skill Id",
+            "type": "integer"
+          },
+          "skill_name": {
+            "title": "Skill Name",
+            "type": "string"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "enum": [
+                  "improving",
+                  "steady",
+                  "declining"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From score_change; null until there are two results",
+            "title": "Trend"
+          }
+        },
+        "required": [
+          "skill_id",
+          "skill_name",
+          "results",
+          "paths",
+          "score_change",
+          "trend"
+        ],
+        "title": "LearningProgress",
+        "type": "object"
+      },
       "LevelName": {
         "enum": [
           "BEGINNER",
@@ -12338,6 +12922,86 @@
         "title": "ProgrammeSummary",
         "type": "object"
       },
+      "ProgressPath": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "items_done": {
+            "title": "Items Done",
+            "type": "integer"
+          },
+          "items_total": {
+            "title": "Items Total",
+            "type": "integer"
+          },
+          "path_id": {
+            "title": "Path Id",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "completed",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path_id",
+          "status",
+          "created_at",
+          "completed_at",
+          "items_total",
+          "items_done"
+        ],
+        "title": "ProgressPath",
+        "type": "object"
+      },
+      "ProgressPoint": {
+        "properties": {
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/LevelName"
+          },
+          "percentage_score": {
+            "title": "Percentage Score",
+            "type": "integer"
+          },
+          "result_id": {
+            "title": "Result Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "result_id",
+          "level",
+          "percentage_score",
+          "completed_at"
+        ],
+        "title": "ProgressPoint",
+        "type": "object"
+      },
       "ProviderReportedBalance": {
         "properties": {
           "available": {
@@ -12951,6 +13615,18 @@
             },
             "title": "Gaps",
             "type": "array"
+          },
+          "learning_path_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The learning path built from this result (GET /learning/paths/{id}); null when the test found no weakness",
+            "title": "Learning Path Id"
           },
           "level": {
             "$ref": "#/components/schemas/LevelName"
@@ -20225,6 +20901,393 @@
         "summary": "Get Learner Profile",
         "tags": [
           "Learners"
+        ]
+      }
+    },
+    "/api/v1/learning/paths": {
+      "get": {
+        "description": "My learning paths: active ones first, then the newest.",
+        "operationId": "my_learning_paths_api_v1_learning_paths_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_LearningPathSummary__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "My Learning Paths",
+        "tags": [
+          "Learning"
+        ]
+      }
+    },
+    "/api/v1/learning/paths/{path_id}": {
+      "get": {
+        "description": "404: no learning path of yours with this id.",
+        "operationId": "my_learning_path_api_v1_learning_paths__path_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "path_id",
+            "required": true,
+            "schema": {
+              "title": "Path Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LearningPath_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "My Learning Path",
+        "tags": [
+          "Learning"
+        ]
+      },
+      "patch": {
+        "description": "Change the level the path aims for.",
+        "operationId": "update_learning_path_api_v1_learning_paths__path_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "path_id",
+            "required": true,
+            "schema": {
+              "title": "Path Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningPathUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LearningPath_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Learning Path",
+        "tags": [
+          "Learning"
+        ]
+      }
+    },
+    "/api/v1/learning/paths/{path_id}/items/{item_id}": {
+      "patch": {
+        "description": "Mark an item done (or not done). Marking it done again keeps the first time.",
+        "operationId": "update_learning_path_item_api_v1_learning_paths__path_id__items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "path_id",
+            "required": true,
+            "schema": {
+              "title": "Path Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningPathItemUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LearningPath_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Learning Path Item",
+        "tags": [
+          "Learning"
+        ]
+      }
+    },
+    "/api/v1/learning/progress": {
+      "get": {
+        "description": "A skill over time: every finished test (level and score) and every learning path, oldest first. 404: no skill with this id.",
+        "operationId": "my_learning_progress_api_v1_learning_progress_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "skill_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Skill Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LearningProgress_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not logged in: missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed: e.g. this belongs to another person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error: the request body or parameters are invalid (see details)"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "My Learning Progress",
+        "tags": [
+          "Learning"
         ]
       }
     },

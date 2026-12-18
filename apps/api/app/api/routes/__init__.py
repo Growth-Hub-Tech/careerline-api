@@ -10,6 +10,7 @@ from app.api.routes import (
     features,
     invitations,
     learners,
+    learning,
     notifications,
     org_assessments,
     organisation_users,
@@ -51,6 +52,7 @@ api_router.include_router(payments.router)
 api_router.include_router(subscriptions.router)
 api_router.include_router(privacy.router)
 api_router.include_router(recommendations.router)
+api_router.include_router(learning.router)
 api_router.include_router(accounts.router)
 api_router.include_router(organisation_users.router)
 api_router.include_router(organisations.router)
