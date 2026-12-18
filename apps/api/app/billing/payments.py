@@ -262,8 +262,13 @@ async def settle(
 ) -> Payment | None:
     """Apply what the provider says about a payment, once. Returns the payment (None if
     unknown)."""
+    # populate_existing: a caller may hold this payment from before the lock; read it again under
+    # the lock, or a webhook that settled it meanwhile looks pending and it is paid twice
     payment = await db.scalar(
-        select(Payment).where(Payment.reference == reference).with_for_update()
+        select(Payment)
+        .where(Payment.reference == reference)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if payment is None:
         logger.warning("payment_unknown_reference", reference=reference, source=source)
