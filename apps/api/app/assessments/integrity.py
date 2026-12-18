@@ -8,9 +8,9 @@ screenshots, other devices or the operating system, so this is never called proc
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assessments import sharing
@@ -355,3 +355,19 @@ async def review(
         integrity_status=attempt.integrity_status,
     )
     return await report(db, "org", attempt)
+
+
+# Monitoring events are kept a year after they happen, long enough for an organisation to review
+# an attempt and for a candidate to contest the review; the public privacy policy says so.
+MONITORING_EVENT_RETENTION = timedelta(days=365)
+
+
+async def delete_expired_events(db: AsyncSession, now: datetime) -> int:
+    """Deletes monitoring events older than MONITORING_EVENT_RETENTION. The attempt keeps its
+    integrity status and review outcome; only the event trail goes."""
+    result = await db.execute(
+        delete(AttemptIntegrityEvent).where(
+            AttemptIntegrityEvent.server_ts < now - MONITORING_EVENT_RETENTION
+        )
+    )
+    return int(result.rowcount)  # type: ignore[attr-defined]

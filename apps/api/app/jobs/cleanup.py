@@ -1,7 +1,8 @@
 """Daily housekeeping: delete what is no longer needed after 30 days, and queue the question
 bank's statistics (app/question_bank/stats.py).
 
-Finished background jobs (succeeded or dead) and expired sign-in sessions. Each run schedules
+Finished background jobs (succeeded or dead) and expired sign-in sessions, and assessment
+monitoring events past their retention (app/assessments/integrity.py). Each run schedules
 the next day's in the same transaction as its deletes. Every process that runs jobs schedules
 today's when it starts, so a restart also restarts a chain that stopped; the dedupe key makes
 that a no-op otherwise.
@@ -13,6 +14,7 @@ from typing import Any
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.assessments import integrity
 from app.billing import reconciliation
 from app.core.logging import get_logger
 from app.db.session import AsyncSessionLocal
@@ -63,13 +65,15 @@ async def cleanup(session: AsyncSession, payload: dict[str, Any]) -> None:
     except (KeyError, ValueError) as exc:
         raise PermanentJobError(f"cleanup needs a date, got {payload!r}") from exc
 
-    cutoff = datetime.now(UTC) - KEEP
+    now = datetime.now(UTC)
+    cutoff = now - KEEP
     jobs = await session.execute(
         delete(BackgroundJob).where(
             BackgroundJob.status.in_(("succeeded", "dead")), BackgroundJob.finished_at < cutoff
         )
     )
     sessions = await session.execute(delete(AuthSession).where(AuthSession.expires_at < cutoff))
+    monitoring_events = await integrity.delete_expired_events(session, now)
 
     # The next day after this one (or after today, when this run is late: no catch-up runs)
     following = max(day, _today()) + timedelta(days=1)
@@ -82,5 +86,6 @@ async def cleanup(session: AsyncSession, payload: dict[str, Any]) -> None:
         "cleanup_done",
         jobs=jobs.rowcount,  # type: ignore[attr-defined]
         sessions=sessions.rowcount,  # type: ignore[attr-defined]
+        monitoring_events=monitoring_events,
         next_run=following.isoformat(),
     )
