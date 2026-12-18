@@ -8,6 +8,7 @@ import re
 
 from sqlalchemy import text
 
+from app.ai.errors import ProviderError
 from app.api import API_PREFIX
 from app.jobs.runner import JobRunner
 from app.organisations import consents
@@ -255,6 +256,31 @@ async def test_generating_with_ai_writes_the_draft(client, db, monkeypatch):
         text("SELECT count(*) FROM assessment_questions WHERE question_version_id IS NOT NULL")
     ).scalar()
     assert linked == 3
+
+
+async def test_when_the_ai_is_down_generation_fails_visibly_and_can_be_asked_again(
+    client, db, monkeypatch
+):
+    _flag_on(db)
+    org = _org(db, "Acme", "rita")
+    created = await _create(client, org, _skills(db))
+    base = f"{_base(org)}/{created['assessment_id']}/versions/{created['latest_version']['version_id']}"
+
+    def down(request):
+        raise ProviderError("connection", "network down")
+
+    install_fake_ai(monkeypatch, down)
+    assert (await client.post(f"{base}/generate", headers=org["headers"])).status_code == 202
+    runner = JobRunner(worker_id="test")
+    while await runner.run_once():
+        pass
+
+    version = (await client.get(base, headers=org["headers"])).json()["data"]
+    assert version["generation_status"] == "failed" and version["generation_error"]
+    assert version["questions"] == []
+    assert db.execute(text("SELECT count(*) FROM questions")).scalar() == 0
+    again = await client.post(f"{base}/generate", headers=org["headers"])
+    assert again.status_code == 202, again.text
 
 
 async def test_invite_accept_with_consents_take_and_see_results(client, db):
