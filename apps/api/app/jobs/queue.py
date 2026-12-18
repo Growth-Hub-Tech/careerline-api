@@ -14,8 +14,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.jobs import BackgroundJob
+from app.schemas.admin_management import DeadJob, JobsHealth
 
 MAX_ERROR_LENGTH = 2000
 JOB_MAX_ATTEMPTS = 5  # then the job is dead-lettered (status "dead")
@@ -172,3 +175,41 @@ async def mark_failed(
     if result.rowcount != 1:  # type: ignore[attr-defined]
         return None  # another worker holds it now; it decides
     return "dead" if dead else "queued"
+
+
+RECENT_DEAD_LIMIT = 10
+
+
+async def health(db: AsyncSession) -> JobsHealth:
+    """Jobs by status, the oldest one waiting to run, and the latest dead ones."""
+    counts = dict(
+        (
+            await db.execute(
+                select(BackgroundJob.status, func.count()).group_by(BackgroundJob.status)
+            )
+        )
+        .tuples()
+        .all()
+    )
+    oldest = await db.scalar(
+        select(func.min(BackgroundJob.run_after)).where(BackgroundJob.status == "queued")
+    )
+    dead = await db.scalars(
+        select(BackgroundJob)
+        .where(BackgroundJob.status == "dead")
+        .order_by(BackgroundJob.finished_at.desc().nulls_last(), BackgroundJob.id.desc())
+        .limit(RECENT_DEAD_LIMIT)
+    )
+    return JobsHealth(
+        queued=int(counts.get("queued", 0)),
+        running=int(counts.get("running", 0)),
+        succeeded=int(counts.get("succeeded", 0)),
+        dead=int(counts.get("dead", 0)),
+        oldest_queued_at=oldest,
+        recent_dead=[
+            DeadJob(
+                id=job.id, kind=job.kind, last_error=job.last_error, finished_at=job.finished_at
+            )
+            for job in dead
+        ],
+    )

@@ -109,6 +109,8 @@ class Learner(Base):
     account_kind: Mapped[str] = mapped_column(
         String(20), nullable=False, server_default="individual"
     )
+    # Set by a platform admin: sign-in and every session are refused until it is cleared
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[DateTime] = mapped_column(
         DateTime, server_default=func.now(), onupdate=func.now()

@@ -322,7 +322,7 @@ async def check_with_provider(db: AsyncSession, payment: Payment, source: str) -
 # ---------- reading ----------
 
 
-async def _invoice_numbers(db: AsyncSession, payment_ids: list[int]) -> dict[int, str]:
+async def invoice_numbers(db: AsyncSession, payment_ids: list[int]) -> dict[int, str]:
     if not payment_ids:
         return {}
     rows = await db.execute(
@@ -341,7 +341,7 @@ async def own_payment(db: AsyncSession, reference: str, learner_id: int) -> Paym
 async def get_payment(db: AsyncSession, reference: str, learner_id: int) -> PaymentOut:
     payment = await own_payment(db, reference, learner_id)
     payment = await check_with_provider(db, payment, source="verify")
-    numbers = await _invoice_numbers(db, [payment.id])
+    numbers = await invoice_numbers(db, [payment.id])
     return payment_out(payment, numbers.get(payment.id))
 
 
@@ -352,7 +352,7 @@ async def _page(db: AsyncSession, query, limit: int, offset: int) -> Page[Paymen
             query.order_by(Payment.created_at.desc(), Payment.id.desc()).limit(limit).offset(offset)
         )
     )
-    numbers = await _invoice_numbers(db, [p.id for p in payments])
+    numbers = await invoice_numbers(db, [p.id for p in payments])
     return Page[PaymentOut](
         items=[payment_out(p, numbers.get(p.id)) for p in payments],
         total=total,

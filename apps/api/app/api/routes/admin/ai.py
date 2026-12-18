@@ -29,6 +29,8 @@ from app.schemas.admin_ai import (
     AIUsageReport,
     AIUsageRow,
 )
+from app.schemas.admin_management import AIFailure, AIProviderCheck, AIProviderStatus
+from app.schemas.common import Page
 
 router = APIRouter(prefix="/admin/ai", tags=["Admin"], route_class=EnvelopeRoute)
 DB = Depends(get_db, scope="function")
@@ -174,3 +176,45 @@ async def usage_report(
 )
 async def get_balance(db: AsyncSession = DB):
     return await ai_admin.balance(db)
+
+
+@router.get(
+    "/providers",
+    response_model=list[AIProviderStatus],
+    responses=errors(401, 403),
+    description="The AI providers this server can use. Keys live only in the server's "
+    "environment: whether one is set is shown, never the key.",
+)
+async def list_providers(db: AsyncSession = DB):
+    return await ai_admin.providers(db)
+
+
+@router.post(
+    "/providers/{key}/validate",
+    response_model=AIProviderCheck,
+    responses=errors(401, 403, 404),
+    description="One tiny live call with the server's key and the default model, to check the "
+    "provider works. Recorded in the audit log.",
+)
+async def validate_provider(
+    request: Request,
+    key: str = Path(pattern=r"^[a-z][a-z0-9_]{0,39}$"),
+    current: CurrentAdmin = ADMIN,
+    db: AsyncSession = DB,
+):
+    return await ai_admin.validate_provider(db, _actor(current, request), key)
+
+
+@router.get(
+    "/failures",
+    response_model=Page[AIFailure],
+    responses=errors(401, 403),
+    description="AI calls that gave no usable answer, newest first.",
+)
+async def list_failures(
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = DB,
+):
+    items, total = await ai_admin.failures(db, limit, offset)
+    return Page[AIFailure](items=items, total=total, limit=limit, offset=offset)

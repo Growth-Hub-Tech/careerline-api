@@ -24,10 +24,12 @@ async def admin(browser, seeded):  # noqa: F811
 
 
 async def test_every_ai_route_needs_a_ready_admin(client, browser, seeded):  # noqa: F811
-    for path in ("config", "tasks", "prices", "budgets", "alerts", "usage", "balance"):
+    paths = ("config", "tasks", "prices", "budgets", "alerts", "usage", "balance", "providers")
+    for path in (*paths, "failures"):
         assert (await client.get(f"{AI}/{path}")).status_code == 401, path
-    # keys are no longer saved in the admin area
-    assert (await client.get(f"{AI}/providers")).status_code == 404
+    # providers are read-only: the admin area has no route that takes a key
+    for method in ("POST", "PUT"):
+        assert (await client.request(method, f"{AI}/providers")).status_code == 405, method
 
 
 async def test_the_config_shows_only_whether_the_server_has_a_key(admin, db, monkeypatch):

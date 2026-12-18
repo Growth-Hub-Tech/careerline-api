@@ -203,6 +203,19 @@ async def end_after_refund(db: AsyncSession, payment: Payment) -> None:
     await db.flush()
 
 
+async def end_organisation_plan(db: AsyncSession, organisation_id: int) -> bool:
+    """End the organisation's live plan now (the organisation is being deleted): no renewal
+    and no further credits. False when it had none."""
+    row = await live_organisation_plan(db, organisation_id)
+    if row is None:
+        return False
+    row.status = "cancelled"
+    row.cancelled_at = row.updated_at = _now()
+    await db.flush()
+    logger.info("subscription_ended_by_deletion", subscription_id=row.id)
+    return True
+
+
 # ---------- buying ----------
 
 

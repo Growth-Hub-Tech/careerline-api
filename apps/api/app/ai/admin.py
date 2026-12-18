@@ -6,7 +6,9 @@ stores one. Every change is written to the audit log with what it was before and
 """
 
 import asyncio
-from datetime import UTC, datetime, timedelta
+import time
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -14,11 +16,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai import config, guard, usage
-from app.ai.errors import AIConfigError, AIUnavailableError
+from app.ai.errors import AIConfigError, AIUnavailableError, ProviderError
+from app.ai.providers.base import ChatRequest
 from app.ai.tasks import TASKS
 from app.core.config import settings
 from app.core.exceptions import NotFoundError
-from app.models.ai import AIAlert, AIBudget, AIConfig, AIModelPrice, AITaskSetting
+from app.models.ai import AIAlert, AIBudget, AIConfig, AIModelPrice, AITaskSetting, AIUsage
 from app.platform import audit_log
 from app.schemas.admin_ai import (
     AIBalance,
@@ -33,6 +36,7 @@ from app.schemas.admin_ai import (
     InternalBudgetView,
     ProviderReportedBalance,
 )
+from app.schemas.admin_management import AIFailure, AIHealth, AIProviderCheck, AIProviderStatus
 
 
 class Actor:
@@ -345,3 +349,145 @@ async def balance(db: AsyncSession) -> AIBalance:
             projected_month_usd=projected,
         ),
     )
+
+
+# ---------- providers, failures and health (Phase 16) ----------
+
+VALIDATE_TIMEOUT_SECONDS = 15.0
+VALIDATE_MAX_TOKENS = 5
+HEALTH_WINDOW = timedelta(hours=24)
+
+
+async def _last(db: AsyncSession, provider: str, ok: bool) -> AIUsage | None:
+    status = AIUsage.status == "ok" if ok else AIUsage.status != "ok"
+    return await db.scalar(
+        select(AIUsage)
+        .where(AIUsage.provider == provider, status)
+        .order_by(AIUsage.created_at.desc())
+        .limit(1)
+    )
+
+
+async def providers(db: AsyncSession) -> list[AIProviderStatus]:
+    """The providers this server can use: today only OpenAI, with the key from its environment.
+    The key itself is never returned."""
+    row = await db.get(AIConfig, 1)
+    success = await _last(db, config.PROVIDER_NAME, ok=True)
+    failure = await _last(db, config.PROVIDER_NAME, ok=False)
+    return [
+        AIProviderStatus(
+            key=config.PROVIDER_NAME,
+            configured=bool(settings.OPENAI_API_KEY),
+            default_model=(row.default_model if row else None) or config.DEFAULT_MODEL,
+            fallback_model=row.fallback_model if row else None,
+            last_success_at=success.created_at if success else None,
+            last_failure_at=failure.created_at if failure else None,
+            last_error_code=failure.error_code if failure else None,
+        )
+    ]
+
+
+async def validate_provider(db: AsyncSession, actor: Actor, key: str) -> AIProviderCheck:
+    """One tiny live call with the server's key and the default model; the outcome (never the
+    key) is audited."""
+    if key != config.PROVIDER_NAME:
+        raise NotFoundError(f"No AI provider called {key}")
+    row = await db.get(AIConfig, 1)
+    model = (row.default_model if row else None) or config.DEFAULT_MODEL
+    started = time.monotonic()
+    error: str | None = None
+    try:
+        provider = config.provider()
+        await asyncio.to_thread(
+            provider.chat,
+            ChatRequest(
+                model=model,
+                system="Reply with the word OK.",
+                prompt="OK",
+                max_tokens=VALIDATE_MAX_TOKENS,
+                temperature=None,
+                timeout=VALIDATE_TIMEOUT_SECONDS,
+                json=False,
+            ),
+        )
+    except AIUnavailableError as exc:
+        error = str(exc)
+    except ProviderError as exc:
+        error = f"The provider refused the call ({exc.kind})"
+    check = AIProviderCheck(
+        key=key,
+        ok=error is None,
+        model=model,
+        latency_ms=None if error else int((time.monotonic() - started) * 1000),
+        error=error,
+        checked_at=_now(),
+    )
+    await _audit(
+        db, actor, "ai.provider_validated", "ai_provider", key, {"ok": check.ok, "error": error}
+    )
+    return check
+
+
+def failure_out(row: AIUsage) -> AIFailure:
+    return AIFailure(
+        id=row.id,
+        created_at=row.created_at,
+        task_key=row.task_key,
+        feature=row.feature,
+        provider=row.provider,
+        model=row.model,
+        status=row.status,
+        error_code=row.error_code,
+        organisation_id=row.organisation_id,
+    )
+
+
+async def failures(db: AsyncSession, limit: int, offset: int) -> tuple[list[AIFailure], int]:
+    """AI calls that gave no usable answer, newest first."""
+    failed = AIUsage.status != "ok"
+    total = await db.scalar(select(func.count()).select_from(AIUsage).where(failed))
+    rows = await db.scalars(
+        select(AIUsage)
+        .where(failed)
+        .order_by(AIUsage.created_at.desc(), AIUsage.id.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    return [failure_out(row) for row in rows], int(total or 0)
+
+
+async def health(db: AsyncSession) -> AIHealth:
+    success = await _last(db, config.PROVIDER_NAME, ok=True)
+    failure = await _last(db, config.PROVIDER_NAME, ok=False)
+    recent = await db.scalar(
+        select(func.count()).where(
+            AIUsage.status != "ok", AIUsage.created_at >= _now() - HEALTH_WINDOW
+        )
+    )
+    return AIHealth(
+        configured=bool(settings.OPENAI_API_KEY),
+        last_success_at=success.created_at if success else None,
+        last_failure_at=failure.created_at if failure else None,
+        failures_24h=int(recent or 0),
+    )
+
+
+@dataclass
+class UsageStats:
+    requests: int = 0
+    failed: int = 0
+    tokens: int = 0
+    cost_usd: Decimal = Decimal(0)
+    cost_by_day: dict[date, Decimal] = field(default_factory=dict)
+
+
+async def usage_stats(db: AsyncSession, since: datetime, until: datetime) -> UsageStats:
+    """AI calls, tokens and estimated cost in [since, until), and cost per day."""
+    out = UsageStats()
+    for row in await usage.totals(db, "day", since, until, limit=1000):
+        out.requests += int(row["calls"])
+        out.failed += int(row["failed"])
+        out.tokens += int(row["total_tokens"])
+        out.cost_usd += Decimal(row["cost_usd"])
+        out.cost_by_day[row["key"].date()] = Decimal(row["cost_usd"])
+    return out

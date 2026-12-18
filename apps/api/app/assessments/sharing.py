@@ -531,3 +531,22 @@ async def org_image(db: AsyncSession, attempt_id: int, learner_id: int) -> tuple
         revoked=row.revoked_at is not None,
     )
     return render(card), _filename(row)
+
+
+async def revoke_organisation_results(db: AsyncSession, organisation_id: int) -> int:
+    """Withdraw every verifiable link to this organisation's assessment results (its account is
+    being deleted). Anyone who checks a number sees it was withdrawn by CareerLine."""
+    rows = await db.scalars(
+        select(SharedResult)
+        .join(AssessmentAttempt, AssessmentAttempt.id == SharedResult.assessment_attempt_id)
+        .join(AssessmentVersion, AssessmentVersion.id == AssessmentAttempt.version_id)
+        .join(Assessment, Assessment.id == AssessmentVersion.assessment_id)
+        .where(Assessment.organisation_id == organisation_id, SharedResult.revoked_at.is_(None))
+        .with_for_update(of=SharedResult)
+    )
+    revoked = 0
+    for row in rows:
+        _revoke(row, "admin")
+        revoked += 1
+    await db.flush()
+    return revoked

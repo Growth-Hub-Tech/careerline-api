@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.accounts import referrals
 from app.accounts.session_service import revoke_all_sessions, start_session
 from app.core import rate_limit
-from app.core.exceptions import AppError, BadRequestError, UnauthorizedError
+from app.core.exceptions import AppError, BadRequestError, ForbiddenError, UnauthorizedError
 from app.core.logging import get_logger
 from app.core.security import (
     burn_password_check,
@@ -23,6 +23,11 @@ from app.schemas.auth import RegisterRequest
 from app.schemas.common import PASSWORD_MAX_LENGTH
 
 logger = get_logger(__name__)
+
+
+class AccountSuspendedError(ForbiddenError):
+    code = "account_suspended"
+
 
 # CareerLine sends no email, so every account resets its password with this PIN
 RESET_PIN = "1234"
@@ -161,6 +166,10 @@ async def login(
         raise UnauthorizedError(INVALID_LOGIN)
 
     await rate_limit.clear(db, limits[0][0])
+    if learner.suspended_at is not None:
+        raise AccountSuspendedError(
+            "This account is suspended. Contact CareerLine support to restore it."
+        )
     if needs_rehash(learner.hashed_password):
         learner.hashed_password = await asyncio.to_thread(hash_password, password)
         logger.info("password_rehashed", learner_id=learner.learner_id)

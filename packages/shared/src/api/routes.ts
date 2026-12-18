@@ -22,6 +22,20 @@ export const API_ROUTES = {
     featureFlags: '/admin/feature-flags',
     featureFlag: (key: string) => `/admin/feature-flags/${segment(key)}`,
     auditLog: '/admin/audit-log',
+    dashboard: '/admin/dashboard',
+    monitoring: '/admin/monitoring',
+    users: '/admin/users',
+    user: (learnerId: number) => `/admin/users/${learnerId}`,
+    suspendUser: (learnerId: number) => `/admin/users/${learnerId}/suspend`,
+    unsuspendUser: (learnerId: number) => `/admin/users/${learnerId}/unsuspend`,
+    organisations: '/admin/organisations',
+    organisation: (organisationId: number) => `/admin/organisations/${organisationId}`,
+    suspendOrganisation: (organisationId: number) =>
+      `/admin/organisations/${organisationId}/suspend`,
+    unsuspendOrganisation: (organisationId: number) =>
+      `/admin/organisations/${organisationId}/unsuspend`,
+    payments: '/admin/billing/payments',
+    refund: (reference: string) => `/admin/billing/payments/${segment(reference)}/refund`,
     ai: {
       config: '/admin/ai/config',
       tasks: '/admin/ai/tasks',
@@ -32,6 +46,9 @@ export const API_ROUTES = {
       alerts: '/admin/ai/alerts',
       usage: '/admin/ai/usage',
       balance: '/admin/ai/balance',
+      providers: '/admin/ai/providers',
+      validate: (key: string) => `/admin/ai/providers/${segment(key)}/validate`,
+      failures: '/admin/ai/failures',
     },
     questionBank: {
       formats: '/admin/question-bank/formats',

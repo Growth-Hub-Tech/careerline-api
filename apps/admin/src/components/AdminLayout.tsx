@@ -2,14 +2,20 @@ import { useId, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Outlet } from 'react-router-dom';
 import {
+  LuActivity,
+  LuBuilding2,
   LuChartColumn,
+  LuCreditCard,
   LuFlag,
+  LuLayoutDashboard,
   LuLibrary,
   LuLogOut,
   LuMoon,
+  LuPlugZap,
   LuScrollText,
   LuSlidersHorizontal,
   LuSun,
+  LuUsers,
 } from 'react-icons/lu';
 import { API_ROUTES } from '@careerline/shared';
 import { SideNav, type SideNavGroup } from '@careerline/ui/SideNav';
@@ -19,6 +25,21 @@ import { queryClient } from '../lib/queryClient';
 import { useTheme } from '../lib/theme';
 
 const NAVIGATION: readonly SideNavGroup[] = [
+  {
+    label: 'Overview',
+    items: [
+      { to: '/dashboard', label: 'Dashboard', icon: <LuLayoutDashboard size={18} /> },
+      { to: '/monitoring', label: 'Monitoring', icon: <LuActivity size={18} /> },
+    ],
+  },
+  {
+    label: 'Accounts',
+    items: [
+      { to: '/users', label: 'People', icon: <LuUsers size={18} /> },
+      { to: '/organisations', label: 'Organisations', icon: <LuBuilding2 size={18} /> },
+      { to: '/billing', label: 'Payments', icon: <LuCreditCard size={18} /> },
+    ],
+  },
   {
     label: 'Platform',
     items: [
@@ -31,6 +52,7 @@ const NAVIGATION: readonly SideNavGroup[] = [
     items: [
       { to: '/ai/settings', label: 'Settings', icon: <LuSlidersHorizontal size={18} /> },
       { to: '/ai/usage', label: 'Usage and budgets', icon: <LuChartColumn size={18} /> },
+      { to: '/ai/providers', label: 'Providers', icon: <LuPlugZap size={18} /> },
     ],
   },
   {

@@ -4,6 +4,15 @@ import {
   ApiError,
   createHttpClient,
   type AdminAccount,
+  type AdminDashboard,
+  type AdminMonitoring,
+  type AdminOrganisationDetail,
+  type AdminOrganisationPage,
+  type AdminPaymentPage,
+  type AdminUserDetail,
+  type AdminUserPage,
+  type AIFailurePage,
+  type AIProviderStatus,
   type AdminFeatureFlag,
   type AIAlert,
   type AIBalance,
@@ -31,7 +40,25 @@ export const adminKeys = {
   ai: ['admin', 'ai'] as const,
   // Every question bank answer: an edit or approval changes lists, counts and the detail
   bank: ['admin', 'question-bank'] as const,
+  dashboard: (range: DateRange) => ['admin', 'dashboard', range] as const,
+  monitoring: ['admin', 'monitoring'] as const,
+  // People, organisations and payments: a suspension, deletion or refund can change any of them
+  accounts: ['admin', 'accounts'] as const,
 };
+
+export interface DateRange {
+  readonly since?: string;
+  readonly until?: string;
+}
+
+// A searchable, paged list (people, organisations, payments)
+export interface ListFilters {
+  readonly offset: number;
+  readonly q?: string;
+  readonly status?: string;
+}
+
+export const LIST_PAGE_SIZE = 50;
 
 export interface BankFilters {
   readonly offset: number;
@@ -54,7 +81,7 @@ const http = createHttpClient({
   onUnauthorized: () => queryClient.setQueryData(adminKeys.me, null),
 });
 
-export const { get: apiGet, post: apiPost, put: apiPut, patch: apiPatch } = http;
+export const { get: apiGet, post: apiPost, put: apiPut, patch: apiPatch, delete: apiDelete } = http;
 
 export interface AuditLogFilters {
   readonly offset: number;
@@ -187,6 +214,85 @@ export const adminQueries = {
             action: filters.action || undefined,
             actor_kind: filters.actorKind,
           },
+        }),
+    }),
+
+  dashboard: (range: DateRange) =>
+    queryOptions({
+      queryKey: adminKeys.dashboard(range),
+      queryFn: ({ signal }) =>
+        apiGet<AdminDashboard>(API_ROUTES.admin.dashboard, { signal, query: { ...range } }),
+    }),
+
+  monitoring: () =>
+    queryOptions({
+      queryKey: adminKeys.monitoring,
+      queryFn: ({ signal }) => apiGet<AdminMonitoring>(API_ROUTES.admin.monitoring, { signal }),
+    }),
+
+  users: (filters: ListFilters) =>
+    queryOptions({
+      queryKey: [...adminKeys.accounts, 'users', filters],
+      queryFn: ({ signal }) =>
+        apiGet<AdminUserPage>(API_ROUTES.admin.users, {
+          signal,
+          query: { limit: LIST_PAGE_SIZE, offset: filters.offset, q: filters.q },
+        }),
+    }),
+
+  user: (learnerId: number) =>
+    queryOptions({
+      queryKey: [...adminKeys.accounts, 'user', learnerId],
+      queryFn: ({ signal }) =>
+        apiGet<AdminUserDetail>(API_ROUTES.admin.user(learnerId), { signal }),
+    }),
+
+  organisations: (filters: ListFilters) =>
+    queryOptions({
+      queryKey: [...adminKeys.accounts, 'organisations', filters],
+      queryFn: ({ signal }) =>
+        apiGet<AdminOrganisationPage>(API_ROUTES.admin.organisations, {
+          signal,
+          query: { limit: LIST_PAGE_SIZE, offset: filters.offset, q: filters.q },
+        }),
+    }),
+
+  organisation: (organisationId: number) =>
+    queryOptions({
+      queryKey: [...adminKeys.accounts, 'organisation', organisationId],
+      queryFn: ({ signal }) =>
+        apiGet<AdminOrganisationDetail>(API_ROUTES.admin.organisation(organisationId), { signal }),
+    }),
+
+  payments: (filters: ListFilters) =>
+    queryOptions({
+      queryKey: [...adminKeys.accounts, 'payments', filters],
+      queryFn: ({ signal }) =>
+        apiGet<AdminPaymentPage>(API_ROUTES.admin.payments, {
+          signal,
+          query: {
+            limit: LIST_PAGE_SIZE,
+            offset: filters.offset,
+            q: filters.q,
+            status: filters.status,
+          },
+        }),
+    }),
+
+  aiProviders: () =>
+    queryOptions({
+      queryKey: [...adminKeys.ai, 'providers'],
+      queryFn: ({ signal }) =>
+        apiGet<AIProviderStatus[]>(API_ROUTES.admin.ai.providers, { signal }),
+    }),
+
+  aiFailures: (offset: number) =>
+    queryOptions({
+      queryKey: [...adminKeys.ai, 'failures', offset],
+      queryFn: ({ signal }) =>
+        apiGet<AIFailurePage>(API_ROUTES.admin.ai.failures, {
+          signal,
+          query: { limit: LIST_PAGE_SIZE, offset },
         }),
     }),
 };

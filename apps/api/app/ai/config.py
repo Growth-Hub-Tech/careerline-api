@@ -39,7 +39,8 @@ class Route:
     max_output_tokens: int | None
 
 
-def _provider() -> AIProvider:
+def provider() -> AIProvider:
+    """The server's provider (AIUnavailableError when its key is not set)."""
     if not settings.OPENAI_API_KEY:
         raise AIUnavailableError("AI is not set up on this server")
     return factory.build(name=PROVIDER_NAME, api_key=settings.OPENAI_API_KEY)
@@ -53,11 +54,11 @@ async def resolve(db: AsyncSession, task_key: str) -> Route:
         raise AIUnavailableError("This AI feature is switched off")
     model = (task.model if task else None) or (config.default_model if config else None)
     model = model or DEFAULT_MODEL
-    provider = _provider()
+    server_provider = provider()
     fallback_model = config.fallback_model if config else None
     return Route(
-        primary=Target(provider, PROVIDER_NAME, model),
-        fallback=Target(provider, PROVIDER_NAME, fallback_model)
+        primary=Target(server_provider, PROVIDER_NAME, model),
+        fallback=Target(server_provider, PROVIDER_NAME, fallback_model)
         if fallback_model and fallback_model != model
         else None,
         temperature=float(task.temperature) if task and task.temperature is not None else None,
@@ -68,4 +69,4 @@ async def resolve(db: AsyncSession, task_key: str) -> Route:
 async def resolve_embeddings(db: AsyncSession) -> Target:
     config = await db.get(AIConfig, 1)
     model = (config.embedding_model if config else None) or DEFAULT_EMBEDDING_MODEL
-    return Target(_provider(), PROVIDER_NAME, model)
+    return Target(provider(), PROVIDER_NAME, model)

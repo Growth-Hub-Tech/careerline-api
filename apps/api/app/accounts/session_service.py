@@ -59,7 +59,7 @@ async def find_active_session(
     if row is None:
         return None
     session, learner = row
-    if learner.learner_status == LearnerStatus.INACTIVE:
+    if learner.learner_status == LearnerStatus.INACTIVE or learner.suspended_at is not None:
         return None
     return CurrentSession(session=session, learner=learner)
 
