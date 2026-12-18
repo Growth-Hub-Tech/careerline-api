@@ -14,5 +14,9 @@ export default defineConfig({
     // The fake Paystack checkout (fake-services.ts) uses run.sh's throwaway certificate
     ignoreHTTPSErrors: true,
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    // Candidates and learners often use a phone; admin is staff work at a desk
+    { name: 'phone', use: { ...devices['Pixel 7'] }, testIgnore: /admin\.spec/ },
+  ],
 });

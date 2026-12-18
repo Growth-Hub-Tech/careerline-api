@@ -1,42 +1,54 @@
 import { expect, test } from '@playwright/test';
 import {
+  buyStarterPack,
+  cancelOnFakePaystack,
   catalogueTests,
   chooseTestYourSkills,
   emailFor,
+  expectCredits,
   payOnFakePaystack,
   signUp,
+  STARTER_CREDITS,
 } from './support';
 
-const STARTER_CREDITS = 5;
-
-test('a person buys credits on Paystack and a paid test spends them', async ({ page }) => {
+test('a person without enough credits buys them from the test and comes back to start it', async ({
+  page,
+}) => {
   await signUp(page, { email: emailFor('buyer'), fullName: 'Bayo Buyer' });
   await chooseTestYourSkills(page);
+  const paidTest = (await catalogueTests(page)).find(
+    (test) => test.price_credits > 0 && test.price_credits <= STARTER_CREDITS,
+  );
+  if (!paidTest) throw new Error('the seed has no test the Starter pack pays for');
 
-  await page.goto('/pricing');
-  await page
-    .getByRole('article', { name: 'Starter', exact: true })
-    .getByRole('button', { name: 'Buy' })
-    .click();
+  await page.goto(`/tests/${paidTest.test_id}`);
+  await expect(page.getByRole('heading', { name: 'Payment needed' })).toBeVisible();
+  await page.getByRole('link', { name: 'Buy credits' }).click();
+  await buyStarterPack(page);
   await payOnFakePaystack(page);
   await expect(
     page.getByText(`${STARTER_CREDITS} credits were added to your account.`),
   ).toBeVisible();
 
-  await page.goto('/credits');
-  await expect(page.getByText(`You have ${STARTER_CREDITS} credits.`)).toBeVisible();
-
-  const paidTest = (await catalogueTests(page)).find(
-    (test) => test.price_credits > 0 && test.price_credits <= STARTER_CREDITS,
-  );
-  if (!paidTest) throw new Error('the seed has no test the Starter pack pays for');
-  await page.goto(`/tests/${paidTest.test_id}`);
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(new RegExp(`/tests/${paidTest.test_id}$`));
   await page.getByRole('button', { name: 'Start test' }).click();
   await expect(page.getByText(/^Question 1 of \d+$/)).toBeVisible();
+  await expectCredits(page, STARTER_CREDITS - paidTest.price_credits);
+});
 
-  const left = STARTER_CREDITS - paidTest.price_credits;
-  await page.goto('/credits');
-  await expect(
-    page.getByText(`You have ${left} ${left === 1 ? 'credit' : 'credits'}.`),
-  ).toBeVisible();
+test('a cancelled payment adds no credits, and paying again does', async ({ page }) => {
+  await signUp(page, { email: emailFor('canceller'), fullName: 'Chidi Canceller' });
+  await chooseTestYourSkills(page);
+
+  await page.goto('/pricing');
+  await buyStarterPack(page);
+  await cancelOnFakePaystack(page);
+  await expect(page.getByRole('heading', { name: 'Payment received' })).toHaveCount(0);
+  await expectCredits(page, 0);
+
+  await page.goto('/pricing');
+  await buyStarterPack(page);
+  await payOnFakePaystack(page);
+  await expectCredits(page, STARTER_CREDITS);
 });

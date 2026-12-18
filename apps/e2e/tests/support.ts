@@ -89,11 +89,33 @@ export const chooseTestYourSkills = async (page: Page) => {
   await expect(page).toHaveURL(/\/tests$/);
 };
 
-/** From an open buy dialog: on to the fake Paystack (fake-services.ts), pay, and back. */
-export const payOnFakePaystack = async (page: Page) => {
+/** From an open buy dialog: on to the fake Paystack (fake-services.ts), press a button, and back. */
+const leaveFakePaystack = async (page: Page, button: 'Pay now' | 'Cancel payment') => {
   await page.getByRole('button', { name: /^Pay / }).click();
   await expect(page.getByRole('heading', { name: 'Fake Paystack' })).toBeVisible();
-  await page.getByRole('button', { name: 'Pay now' }).click();
+  await page.getByRole('button', { name: button }).click();
   await expect(page).toHaveURL(/\/payments\/callback\?reference=/);
+};
+
+export const payOnFakePaystack = async (page: Page) => {
+  await leaveFakePaystack(page, 'Pay now');
   await expect(page.getByRole('heading', { name: 'Payment received' })).toBeVisible();
+};
+
+export const cancelOnFakePaystack = (page: Page) => leaveFakePaystack(page, 'Cancel payment');
+
+/** Opens the pricing page's Starter pack: 5 credits. */
+export const STARTER_CREDITS = 5;
+export const buyStarterPack = async (page: Page) => {
+  await page
+    .getByRole('article', { name: 'Starter', exact: true })
+    .getByRole('button', { name: 'Buy' })
+    .click();
+};
+
+export const expectCredits = async (page: Page, credits: number) => {
+  await page.goto('/credits');
+  await expect(
+    page.getByText(`You have ${credits} ${credits === 1 ? 'credit' : 'credits'}.`),
+  ).toBeVisible();
 };

@@ -4,9 +4,10 @@
  * OPENAI_BASE_URL=<here>/v1 (read by the OpenAI SDK).
  *
  * Paystack: initialize returns a checkout page here, over HTTPS with run.sh's throwaway
- * certificate because the API only sends people to an https:// checkout; paying on it sends the signed charge.success
- * webhook to the API, then returns the person to callback_url as Paystack does. verify answers
- * from what was paid. OpenAI: chat completions answer each task (the json_schema name) with a
+ * certificate because the API only sends people to an https:// checkout. Paying on it sends the
+ * signed charge.success webhook to the API, then returns the person to callback_url as Paystack
+ * does; cancelling returns them with no webhook. verify answers from what was paid, "abandoned"
+ * when nothing was. OpenAI: chat completions answer each task (the json_schema name) with a
  * fixed, valid answer; any other task is refused so a new AI call in a journey fails loudly.
  */
 import { createHmac } from 'node:crypto';
@@ -92,7 +93,15 @@ const checkoutPage = (checkout: Checkout, response: ServerResponse) => {
   response.writeHead(200, { 'content-type': 'text/html' });
   response.end(`<!doctype html><title>Fake Paystack</title><h1>Fake Paystack</h1>
 <p>${checkout.currency} ${checkout.amount / 100}</p>
-<form method="post" action="/paystack/checkout/${checkout.reference}/pay"><button>Pay now</button></form>`);
+<form method="post" action="/paystack/checkout/${checkout.reference}/pay"><button>Pay now</button></form>
+<form method="post" action="/paystack/checkout/${checkout.reference}/cancel"><button>Cancel payment</button></form>`);
+};
+
+const sendBack = (checkout: Checkout, response: ServerResponse) => {
+  const back = new URL(checkout.callbackUrl);
+  back.searchParams.set('reference', checkout.reference);
+  response.writeHead(303, { location: back.toString() });
+  response.end();
 };
 
 /** Paystack's order: the webhook reaches the API, then the person is sent back. */
@@ -109,10 +118,7 @@ const pay = async (checkout: Checkout, response: ServerResponse) => {
     send(response, 502, { error: `The API answered the webhook with ${webhook.status}` });
     return;
   }
-  const back = new URL(checkout.callbackUrl);
-  back.searchParams.set('reference', checkout.reference);
-  response.writeHead(303, { location: back.toString() });
-  response.end();
+  sendBack(checkout, response);
 };
 
 const chat = async (request: IncomingMessage, response: ServerResponse) => {
@@ -167,6 +173,8 @@ const route = async (request: IncomingMessage, response: ServerResponse) => {
   }
   if (checkout && request.method === 'POST' && pathname.endsWith('/pay'))
     return pay(checkout, response);
+  if (checkout && request.method === 'POST' && pathname.endsWith('/cancel'))
+    return sendBack(checkout, response);
   if (request.method === 'POST' && pathname === '/v1/chat/completions')
     return chat(request, response);
   send(response, 404, {
