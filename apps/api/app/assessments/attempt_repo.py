@@ -1,13 +1,9 @@
-import random
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
-from app.models.models import (
-    Option,
-    ProficiencyLevel,
-)
+from app.models.models import ProficiencyLevel
+from app.question_bank import option_ids
 
 logger = get_logger(__name__)
 
@@ -21,17 +17,12 @@ async def get_level_id_by_name(db: AsyncSession, level_name: str):
     return level.level_id if level else None
 
 
-# Fetch options for a question without revealing correct answer
-# (order shuffled per attempt, but stable if the same attempt is loaded again)
-async def get_options_for_question(
-    db: AsyncSession, question_id: int, attempt_id: int | None = None
-):
-    result = await db.execute(
-        select(Option.option_id, Option.option_text)
-        .where(Option.question_id == question_id)
-        .order_by(Option.option_id)
-    )
-    options = result.all()
-    options_list = [{"option_id": o.option_id, "option_text": o.option_text} for o in options]
-    random.Random(f"{attempt_id}-{question_id}").shuffle(options_list)
-    return options_list
+def attempt_key(attempt_id: int) -> str:
+    """Names an adaptive test attempt for its opaque option ids (app/question_bank/option_ids)."""
+    return f"test:{attempt_id}"
+
+
+# A question's options without the answer: opaque per-attempt ids, in a per-attempt order
+async def get_options_for_question(db: AsyncSession, question_id: int, attempt_id: int):
+    served = await option_ids.served_options(db, attempt_key(attempt_id), question_id)
+    return [{"option_id": o.public_id, "option_text": o.text} for o in served]

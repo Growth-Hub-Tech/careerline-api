@@ -60,7 +60,7 @@ class Audit(Base):
     # the job roles it tests, in the order they were asked for
     role_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=False)
     created_by: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("learner.learner_id", ondelete="SET NULL"), nullable=True, index=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -69,7 +69,7 @@ class Audit(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # a re-test of that audit (the same people, the same tests)
     baseline_audit_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("audits.id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("audits.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
 
@@ -80,7 +80,7 @@ class AuditMember(Base):
         Integer, ForeignKey("audits.id", ondelete="CASCADE"), primary_key=True
     )
     team_member_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("team_members.id", ondelete="CASCADE"), primary_key=True
+        Integer, ForeignKey("team_members.id", ondelete="CASCADE"), primary_key=True, index=True
     )
     # the member's role when the audit was made (the roster may change later)
     role_id: Mapped[int] = mapped_column(

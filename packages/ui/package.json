@@ -6,6 +6,7 @@
   "description": "Design tokens and generic React components shared by every CareerLine frontend (consumed as TypeScript source)",
   "exports": {
     "./styles.css": "./src/styles/tokens.css",
+    "./fonts.css": "./src/styles/fonts.css",
     "./assets/*": "./src/assets/*",
     "./*": "./src/components/*/index.ts"
   },

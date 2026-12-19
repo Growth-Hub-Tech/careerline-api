@@ -38,6 +38,8 @@ class Organisation(Base):
     country: Mapped[str | None] = mapped_column(String(80), nullable=True)
     # Set by a platform admin: every organisation route answers 403 organisation_suspended
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Set when a platform admin deletes it: anonymised and closed (app/organisations/deletion.py)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # How many people the team roster may hold. An organisation plan sets it
     seats_total: Mapped[int] = mapped_column(
         Integer, nullable=False, default=DEFAULT_SEATS, server_default=str(DEFAULT_SEATS)

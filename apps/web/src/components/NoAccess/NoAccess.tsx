@@ -14,7 +14,7 @@ export const NoAccess = () => (
     <Link to="/sign-in" className={SECONDARY_ACTION}>
       Sign in with another account
     </Link>
-    <p className="w-full text-center text-[12px] text-slate-500 sm:order-last">
+    <p className="w-full text-center text-xs text-slate-500 sm:order-last">
       Need access?{' '}
       <Link to="/contact" className="font-medium text-indigo-800 hover:underline">
         Contact us

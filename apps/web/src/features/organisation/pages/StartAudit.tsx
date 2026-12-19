@@ -6,7 +6,7 @@ import { Button, SECONDARY_ACTION } from '@careerline/ui/Button';
 import { QueryState } from '@careerline/ui/PageState';
 import { StatusLabel } from '@careerline/ui/StatusLabel';
 import type { AssessmentSummary, Organisation, Role, TeamMember } from '../../../lib/api';
-import { describeError } from '@careerline/shared';
+import { ErrorWithBilling } from '../components/ErrorWithBilling';
 import { catalogQueries, combineResults, roleQueries } from '../../../lib/api/queries';
 import { organisationQueries, useStartAudit } from '../api/organisation';
 import { MEMBER_STATUS } from '../lib/labels';
@@ -62,7 +62,7 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
         aria-pressed={isAssigned}
         aria-label={`${isAssigned ? 'Assigned' : 'Assign test'}: ${person.full_name}`}
         onClick={() => toggle(person.member_id)}
-        className={`cursor-pointer rounded-full border px-3 py-0.5 text-[16px] whitespace-nowrap transition-colors focus-ring ${
+        className={`cursor-pointer rounded-full border px-3 py-0.5 text-base whitespace-nowrap transition-colors focus-ring ${
           isAssigned
             ? 'border-teal-700 bg-teal-700 text-white hover:bg-teal-800'
             : 'border-slate-500 bg-white text-slate-600 hover:border-teal-700 hover:text-teal-800'
@@ -75,7 +75,7 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
 
   return (
     <div className="flex flex-col gap-5">
-      {startAudit.isError && <Alert variant="error">{describeError(startAudit.error)}</Alert>}
+      {startAudit.isError && <ErrorWithBilling error={startAudit.error} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
@@ -97,7 +97,7 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
           >
             Previous
           </Button>
-          <p className="min-w-48 rounded-lg border border-teal-300 px-4 py-2.5 text-center text-[16px] text-slate-800">
+          <p className="min-w-48 rounded-lg border border-teal-300 px-4 py-2.5 text-center text-base text-slate-800">
             {page} of {pages}
           </p>
           <Button
@@ -113,7 +113,7 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
       </div>
 
       <div className="relative overflow-x-auto border border-dashed border-teal-700">
-        <table className="w-full min-w-[760px] border-collapse text-left text-[16px]">
+        <table className="w-full min-w-[760px] border-collapse text-left text-base">
           <caption className="sr-only">Staff, their roles and tests</caption>
           <thead className="bg-teal-100 text-teal-800">
             <tr>
@@ -169,7 +169,7 @@ const Review = ({ organisation, members, roles, tests }: ReviewProps) => {
       <Button
         variant="teal"
         fullWidth={false}
-        className="h-[68px] self-end px-14 text-[20px]"
+        className="h-[68px] self-end px-14 text-xl"
         disabled={assigned.size === 0 || !hasSeats}
         isLoading={startAudit.isPending || startAudit.isSuccess}
         onClick={send}
@@ -194,10 +194,10 @@ export const StartAudit = () => {
   return (
     <div className="flex w-full max-w-[1440px] flex-col gap-8 px-5 py-10 sm:px-12 lg:px-20">
       <header className="flex flex-col gap-2">
-        <h1 className="text-[24px] leading-[1.25] font-semibold text-teal-900">
+        <h1 className="text-2xl leading-[1.25] font-semibold text-teal-900">
           Kindly review each staff member’s role and assessment
         </h1>
-        <p className="max-w-[90ch] text-[13px] text-slate-500">
+        <p className="max-w-[90ch] text-caption text-slate-500">
           CareerLine AI has matched each person to the test for their role. Confirm who should take
           it, then send the tests. Each person needs a CareerLine account with the email on your
           staff list, and finds their test under Tasks when they sign in.
@@ -207,7 +207,7 @@ export const StartAudit = () => {
         {([organisation, members, tests]) =>
           members.length === 0 ? (
             <div className="flex flex-col gap-4">
-              <p className="text-[15px] text-slate-600">
+              <p className="text-body text-slate-600">
                 Upload your staff list before you start an audit.
               </p>
               <Link to="/team/import" className={`${SECONDARY_ACTION} w-fit`}>

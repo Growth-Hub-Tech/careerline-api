@@ -35,7 +35,7 @@ export const Button = ({
     type={type}
     disabled={disabled || isLoading}
     aria-busy={isLoading || undefined}
-    className={`inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-[16px] font-medium transition-colors focus-ring disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${border === 'solid' ? 'border border-slate-200 dark:border-line' : ''} ${fullWidth ? 'w-full' : ''} ${className}`}
+    className={`inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-base font-medium transition-colors focus-ring disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${border === 'solid' ? 'border border-slate-200 dark:border-line' : ''} ${fullWidth ? 'w-full' : ''} ${className}`}
     {...rest}
   >
     {isLoading && (

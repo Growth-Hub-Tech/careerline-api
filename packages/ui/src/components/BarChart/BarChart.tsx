@@ -22,7 +22,7 @@ export const BarChart = ({
 }: BarChartProps) => {
   if (data.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-card border border-dashed border-line text-[13px] text-fg-muted">
+      <div className="flex h-40 items-center justify-center rounded-card border border-dashed border-line text-caption text-fg-muted">
         No data for this period
       </div>
     );
@@ -38,7 +38,7 @@ export const BarChart = ({
           return (
             <li
               key={`${index}-${datum.label}`}
-              className="group grid grid-cols-[minmax(0,34%)_1fr] items-center gap-3 text-[13px]"
+              className="group grid grid-cols-[minmax(0,34%)_1fr] items-center gap-3 text-caption"
             >
               <span className="truncate text-fg-muted" title={datum.label}>
                 {datum.label}

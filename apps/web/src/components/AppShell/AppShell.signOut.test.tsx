@@ -12,6 +12,7 @@ const setup = () => {
         user={{ name: 'Skye Favour', role: 'Beginner' }}
         navigation={NAV_BY_TYPE.beginner}
         onSignOut={onSignOut}
+        notifications={null}
       >
         <p>Page</p>
       </AppShell>

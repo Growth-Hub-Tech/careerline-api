@@ -6,7 +6,8 @@ type Handler = (body: unknown) => {
 };
 
 export const fakeApi = (handlers: Record<string, Handler>) => {
-  const calls: { method: string; path: string; body: unknown }[] = [];
+  const calls: { method: string; path: string; query: Record<string, string>; body: unknown }[] =
+    [];
   vi.stubGlobal(
     'fetch',
     vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
@@ -14,7 +15,7 @@ export const fakeApi = (handlers: Record<string, Handler>) => {
       const method = init?.method ?? 'GET';
       const path = url.pathname.replace('/api/v1', '');
       const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
-      calls.push({ method, path, body });
+      calls.push({ method, path, query: Object.fromEntries(url.searchParams), body });
       const handler = handlers[`${method} ${path}`];
       const reply = handler
         ? handler(body)

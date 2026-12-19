@@ -5,32 +5,28 @@ Nothing is written to the database. The script produces two files to review:
     rebalanced_updates.sql  - UPDATE statements; run it only after reviewing:
                               psql "$DATABASE_URL" -f rebalanced_updates.sql
 
-Usage (reads DATABASE_URL and OPENAI_API_KEY from .env):
+Usage (reads DATABASE_URL from .env; the AI goes through app/ai like every other AI call, so
+it uses the provider and model set for the distractor_rewrite task, and is recorded and
+counted against the AI budgets):
     python scripts/check_questions.py --review-file review.csv --skill 3
     python scripts/rebalance_distractors.py review.csv --limit 50
 
-Use the same rules (DISTRACTOR_RULES below) in any prompt that GENERATES new
-questions, so the bias doesn't come back.
+Use the same rules (app/ai/tasks/distractor_rewrite.DISTRACTOR_RULES) in any prompt that
+GENERATES new questions, so the bias doesn't come back.
 """
 
 import argparse
+import asyncio
 import csv
-import json
 import os
 import sys
+from pathlib import Path
 
 import psycopg2
 from dotenv import load_dotenv
 
-DISTRACTOR_RULES = """Rules for the wrong options (distractors):
-- Exactly 3 wrong options. Each must be clearly WRONG to an expert, but plausible to a beginner.
-- Each wrong option must be about the SAME LENGTH as the correct option
-  (within 20% of its character count) and use the same style, detail and grammar.
-- The correct option must NOT be the longest or the most detailed / most "textbook" sounding.
-- No "all of the above", "none of the above", jokes, or obviously silly options.
-- Do not repeat words from the question only in the correct option (no give-away keywords)."""
-
-SYSTEM = "You write high-quality multiple-choice distractors for technical skill assessments. Reply with JSON only."
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
 
 
 def db_url():
@@ -43,30 +39,16 @@ def db_url():
     return url
 
 
-def make_client():
-    from openai import OpenAI
+async def ask_model(question, correct, wrong):
+    from app.ai import gateway
+    from app.ai.context import AIContext
 
-    if not os.getenv("OPENAI_API_KEY"):
-        sys.exit("OPENAI_API_KEY is not set (see .env.example)")
-    return OpenAI(timeout=60)
-
-
-def ask_model(client, question, correct, wrong, model):
-    prompt = (
-        f"Question: {question}\n"
-        f"Correct answer ({len(correct)} characters): {correct}\n"
-        f"Current wrong options (too short / too obvious): {json.dumps(wrong)}\n\n"
-        f"{DISTRACTOR_RULES}\n\n"
-        'Return JSON exactly like: {"wrong_options": ["...", "...", "..."]}'
+    result = await gateway.run_task(
+        "distractor_rewrite",
+        {"question": question, "correct": correct, "wrong": wrong},
+        AIContext(feature="rebalance_distractors_script"),
     )
-    resp = client.chat.completions.create(
-        model=model,
-        response_format={"type": "json_object"},
-        temperature=0.4,
-        messages=[{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}],
-    )
-    data = json.loads(resp.choices[0].message.content)
-    return [str(x).strip() for x in data.get("wrong_options", [])]
+    return result.output.wrong_options
 
 
 def acceptable(correct, new_wrong, n_needed):
@@ -96,7 +78,6 @@ def main():
     ap.add_argument(
         "--limit", type=int, default=25, help="how many questions to rewrite (worst first)"
     )
-    ap.add_argument("--model", default="gpt-4o")
     ap.add_argument("--out-csv", default="rebalanced_review.csv")
     ap.add_argument("--out-sql", default="rebalanced_updates.sql")
     args = ap.parse_args()
@@ -106,8 +87,8 @@ def main():
 
     conn = psycopg2.connect(db_url())
     cur = conn.cursor()
-    client = make_client()
     review, updates, skipped = [], [], []
+    loop = asyncio.new_event_loop()
 
     for qid in ids:
         cur.execute("SELECT question_text FROM questions WHERE question_id = %s", (qid,))
@@ -127,10 +108,10 @@ def main():
         new_wrong = []
         for _ in range(2):  # one retry if the model ignores the length rule
             try:
-                new_wrong = ask_model(
-                    client, row[0], correct[0][1], [w[1] for w in wrong], args.model
+                new_wrong = loop.run_until_complete(
+                    ask_model(row[0], correct[0][1], [w[1] for w in wrong])
                 )
-            except Exception as e:  # network / JSON problems: skip this question
+            except Exception as e:  # AI unavailable, refused or over budget: skip it
                 print(f"  question {qid}: model call failed: {e}")
                 new_wrong = []
             if acceptable(correct[0][1], new_wrong, len(wrong)):
@@ -155,6 +136,7 @@ def main():
             )
         print(f"  question {qid}: rewritten")
     conn.close()
+    loop.close()
 
     with open(args.out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(

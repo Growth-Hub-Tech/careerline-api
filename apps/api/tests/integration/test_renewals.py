@@ -19,10 +19,10 @@ import pytest
 from sqlalchemy import text
 
 from app.api import API_PREFIX
+from app.billing import subscriptions as subscription_service
+from app.billing.providers import paystack
 from app.core.config import settings
-from app.integrations import paystack
 from app.jobs.runner import JobRunner
-from app.services import subscriptions as subscription_service
 from tests.integration.test_payments import (  # noqa: F401 (packs: a fixture)
     SECRET,
     FakePaystack,

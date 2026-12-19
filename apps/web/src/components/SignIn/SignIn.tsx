@@ -1,24 +1,17 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { describeAuthError } from '@careerline/shared';
 import { applyFieldErrors } from '../../lib/forms/applyFieldErrors';
-import { userNeedsType, useSignIn, useUserStore } from '../../lib/user';
+import { useSignIn, useUserStore } from '../../lib/user';
 import { signInSchema, type SignInValues } from '@careerline/validation';
 import { Alert } from '@careerline/ui/Alert';
 import { AUTH_PATHS, AuthTitle, DashedLink, SplitAuthLayout, TextField } from '../Auth';
 import { Button } from '@careerline/ui/Button';
 
 export const SignIn = () => {
-  const navigate = useNavigate();
-  const location = useLocation() as {
-    state: {
-      from?: { pathname: string; search?: string; hash?: string };
-      passwordReset?: boolean;
-    } | null;
-  };
-  const from = location.state?.from;
+  const location = useLocation() as { state: { passwordReset?: boolean } | null };
   const signIn = useSignIn();
   const [formError, setFormError] = useState<string>();
   const [hadExpired] = useState(() => useUserStore.getState().expired);
@@ -37,15 +30,9 @@ export const SignIn = () => {
     setFormError(undefined);
 
     try {
+      // Once signed in, RedirectSignedIn sends them on (Get started, the page they came from, or
+      // the dashboard)
       await signIn.mutateAsync(values);
-      const { user } = useUserStore.getState();
-      const next =
-        user && userNeedsType(user)
-          ? AUTH_PATHS.getStarted
-          : from
-            ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
-            : '/dashboard';
-      navigate(next, { replace: true });
     } catch (error) {
       if (!applyFieldErrors(error, ['email', 'password'], setError)) {
         setFormError(describeAuthError(error));
@@ -56,7 +43,7 @@ export const SignIn = () => {
   return (
     <SplitAuthLayout>
       <AuthTitle>Welcome back</AuthTitle>
-      <p className="mt-3 text-[16px] text-slate-700">Sign in with your email and password.</p>
+      <p className="mt-3 text-base text-slate-700">Sign in with your email and password.</p>
       {location.state?.passwordReset && (
         <Alert variant="success" className="mt-4">
           Your password was changed. Sign in with your new password.
@@ -97,7 +84,7 @@ export const SignIn = () => {
         <div className="mt-6 flex justify-end">
           <Link
             to={AUTH_PATHS.forgotPassword}
-            className="rounded text-[14px] font-semibold text-indigo-700 hover:text-indigo-900 focus-ring"
+            className="rounded text-sm font-semibold text-indigo-700 hover:text-indigo-900 focus-ring"
           >
             Forgot password
           </Link>

@@ -8,9 +8,10 @@ describe('page access', () => {
     expect(accessFor('/users')).not.toContain('recruiter');
   });
 
-  it('opens unlisted addresses to every user type', () => {
-    expect(accessFor('/anything-else')).toEqual(USER_TYPES);
+  it('opens public pages to every user type and unlisted addresses to nobody', () => {
+    expect(accessFor('/pricing')).toEqual(USER_TYPES);
     expect(accessFor('/dashboard')).toEqual(USER_TYPES);
+    expect(accessFor('/anything-else')).toEqual([]);
   });
 
   it('keeps the assessment and programmes for beginners', () => {

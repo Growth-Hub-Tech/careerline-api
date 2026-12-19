@@ -55,7 +55,7 @@ export const ProgressBar = ({
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       {showRow ? (
-        <div className="flex items-center justify-between gap-3 text-[14px]">
+        <div className="flex items-center justify-between gap-3 text-sm">
           {labelElement}
           {showValue && (
             <span aria-hidden="true" className="text-slate-600 tabular-nums">

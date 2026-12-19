@@ -16,7 +16,7 @@ const MAX_CHECKS = 10;
 
 const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="mx-auto flex w-full max-w-[560px] flex-col gap-4 rounded-2xl bg-white p-6 sm:p-8">
-    <h1 className="font-heading text-[26px] leading-[1.25] font-bold text-slate-950">{title}</h1>
+    <h1 className="font-heading text-3xl leading-[1.25] font-bold text-slate-950">{title}</h1>
     {children}
   </div>
 );
@@ -51,7 +51,7 @@ const PaymentStatus = ({ reference }: { reference: string }) => {
     const added = payment.credits_added;
     content = (
       <Panel title="Payment received">
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           {added > 0
             ? `${describeCredits(added)} ${added === 1 ? 'was' : 'were'} added to your account.`
             : 'Thank you. Your plan is now active.'}
@@ -64,7 +64,7 @@ const PaymentStatus = ({ reference }: { reference: string }) => {
   } else if (payment && payment.status !== 'pending') {
     content = (
       <Panel title="Payment not completed">
-        <p className="text-[15px] text-slate-600">You have not been charged. You can try again.</p>
+        <p className="text-body text-slate-600">You have not been charged. You can try again.</p>
         <Link
           to={`/pricing?return=${encodeURIComponent(returnTo)}`}
           className={`${PRIMARY_ACTION} w-fit`}
@@ -78,7 +78,7 @@ const PaymentStatus = ({ reference }: { reference: string }) => {
   } else {
     content = (
       <Panel title="Your payment is not confirmed yet">
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           Your payment is safe. Paystack can take a few minutes to confirm it, and your credits will
           be added as soon as it does.
         </p>

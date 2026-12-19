@@ -3,31 +3,49 @@ export interface LegalSection {
   readonly paragraphs: readonly string[];
 }
 
-export const LEGAL_UPDATED = '2026-11-04';
+export const LEGAL_UPDATED = '2026-12-18';
 
+// Retention periods here are checked against the code by apps/api/tests/test_privacy_policy.py
 export const PRIVACY_SECTIONS: readonly LegalSection[] = [
+  {
+    title: 'Who we are and the law we follow',
+    paragraphs: [
+      'CareerLine AI controls the personal data described here. We handle it under the Nigeria Data Protection Act 2023 and, where it applies to you, the GDPR.',
+      'Our lawful bases are the contract with you (running your tests and account), your consent (sharing and monitoring, which you can withdraw), and our legal duties (keeping financial records).',
+    ],
+  },
   {
     title: 'What we collect',
     paragraphs: [
       'Your account details: name, email address and phone number.',
-      'Your answers to the beginner questionnaire and to skill tests, and the results we work out from them.',
+      'Your answers to the beginner questionnaire, skill tests and organisation assessments, and the results we work out from them.',
       'Records of what you buy. Payments are handled by Paystack; we never see or store your card details.',
-      'Basic technical records, such as when you signed in, to keep the service secure.',
+      'Basic technical records, such as when you signed in and a protected form of your IP address, to keep the service secure.',
+      'CareerLine sends no email: notices and invitations appear in the app.',
     ],
   },
   {
-    title: 'Why we use it',
+    title: 'Candidates and organisation assessments',
     paragraphs: [
-      'To run your tests, work out your results and write your reports.',
-      'To recommend career paths and programmes that fit your results.',
-      'To contact you about your account when we need to. Marketing emails are only sent if you turn them on.',
+      'When an organisation invites you to an assessment, you see what it records and give your consent before you start. We keep the consent with its version and time.',
+      'The organisation sees your answers, score and timings for its assessment, and nothing else from your account.',
+      'If you cannot meet a requirement, such as fullscreen or a camera check, you can ask the organisation for an accommodation before you start.',
+    ],
+  },
+  {
+    title: 'Monitoring and camera access',
+    paragraphs: [
+      'While you take a monitored test, we record when you leave its tab or window, leave fullscreen, or copy, cut or paste, with your browser, operating system and screen size. You see a notice when this happens.',
+      'A camera check only asks your browser whether a camera is available. Nothing is captured, recorded or sent from your camera or microphone.',
+      'Monitoring records are evidence for a person to review, never an automatic decision. We delete them 365 days after they are recorded; the attempt keeps its review outcome.',
     ],
   },
   {
     title: 'Who can see your results',
     paragraphs: [
       'You can always see your own results.',
-      'A recruiter or organisation sees a result only when you accept their test invitation and agree to share that result with them.',
+      'A recruiter or organisation sees a result only when you accept their invitation and agree to share it with them.',
+      'A public result link shows only what the sharing page lists, and only after you turn it on. Turning it off withdraws the link for good.',
       'Recruiters can find your profile only if you turn on sharing with recruiters in your privacy centre. You can take that back at any time.',
       'We do not sell your data.',
     ],
@@ -35,15 +53,32 @@ export const PRIVACY_SECTIONS: readonly LegalSection[] = [
   {
     title: 'How long we keep it',
     paragraphs: [
-      'We keep your data while you have an account.',
-      'When you ask us to delete your account, we wait 30 days so you can change your mind, then erase your data.',
+      'We keep your account data while you have an account.',
+      'A copy of your data that you download is deleted after 7 days.',
+      'Records of expired sign-ins are deleted 30 days after they end.',
+      'Assessment monitoring records are deleted after 365 days.',
+      'Payments, invoices and credit records are kept as financial records for as long as the law requires.',
     ],
   },
   {
-    title: 'Your choices',
+    title: 'Deleting your account',
     paragraphs: [
-      'In your privacy centre you can download a copy of your data, change who can see your results, turn emails on or off, and delete your account.',
-      'For anything else about your data, contact us and we will reply.',
+      'When you ask us to delete your account, we wait 30 days so you can change your mind, then erase your data.',
+      "We erase your name, email, phone, consents and questionnaire answers. Test scores stay without anything that points back to you, so other people's comparisons do not change. Payment records stay, without your card.",
+    ],
+  },
+  {
+    title: 'When an organisation is deleted',
+    paragraphs: [
+      'Its name, profile, candidate list and staff roster are replaced with placeholders, its open invitations are withdrawn and its public result links stop working.',
+      'People keep their own accounts, and candidates keep their attempts and results. Payments and invoices are kept as financial records.',
+    ],
+  },
+  {
+    title: 'Your rights',
+    paragraphs: [
+      'In your privacy centre you can download a copy of your data, change who can see your results, withdraw consents and delete your account. You can correct your details in your settings.',
+      'For anything else about your data, contact us and we will reply. You can also complain to the Nigeria Data Protection Commission.',
     ],
   },
 ];

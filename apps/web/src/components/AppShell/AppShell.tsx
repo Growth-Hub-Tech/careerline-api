@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { LuBell, LuLogOut, LuMenu, LuX } from 'react-icons/lu';
+import { LuLogOut, LuMenu, LuX } from 'react-icons/lu';
 import logo from '@careerline/ui/assets/careerline.png';
 import { MAIN_ID, SkipLink } from '@careerline/ui/SkipLink';
 import type { NavEntry, UserNavigation } from './navigation';
@@ -28,7 +28,7 @@ const NavItem = ({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => voi
         end={entry.end}
         onClick={onNavigate}
         className={({ isActive }) =>
-          `flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+          `flex h-11 items-center gap-3 rounded-lg px-3 text-body font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
             isActive
               ? 'bg-white/15 text-white'
               : 'text-indigo-100 hover:bg-white/10 hover:text-white'
@@ -46,10 +46,18 @@ interface AppShellProps {
   readonly user: ShellUser;
   readonly navigation: UserNavigation;
   readonly onSignOut: () => void;
+  /** The top bar's notifications control */
+  readonly notifications: ReactNode;
   readonly children: ReactNode;
 }
 
-export const AppShell = ({ user, navigation, onSignOut, children }: AppShellProps) => {
+export const AppShell = ({
+  user,
+  navigation,
+  onSignOut,
+  notifications,
+  children,
+}: AppShellProps) => {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -86,32 +94,26 @@ export const AppShell = ({ user, navigation, onSignOut, children }: AppShellProp
         </div>
 
         <div className="flex items-center gap-4 sm:gap-6">
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="cursor-pointer rounded-full p-2 text-slate-700 transition-colors hover:bg-gray-50 focus-ring"
-          >
-            <LuBell size={20} aria-hidden="true" />
-          </button>
+          {notifications}
 
           <div className="flex items-center gap-3">
             <span
               data-testid="user-avatar"
               aria-hidden="true"
-              className="flex size-10 items-center justify-center rounded-full bg-indigo-100 text-[14px] font-semibold text-indigo-800"
+              className="flex size-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-800"
             >
               {getInitials(user.name)}
             </span>
             <div className="hidden leading-tight sm:block">
-              <p className="text-[14px] font-medium text-slate-950">{user.name}</p>
-              <p className="text-[12px] text-slate-500">{user.role}</p>
+              <p className="text-sm font-medium text-slate-950">{user.name}</p>
+              <p className="text-xs text-slate-500">{user.role}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onSignOut}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-[14px] font-medium text-slate-700 transition-colors hover:bg-gray-50 focus-ring"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-gray-50 focus-ring"
           >
             <LuLogOut size={18} aria-hidden="true" />
             <span className="sr-only sm:not-sr-only">Sign out</span>

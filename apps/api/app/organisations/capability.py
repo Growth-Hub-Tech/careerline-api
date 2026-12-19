@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.billing import entitlements
 from app.core.exceptions import BadRequestError, NotFoundError
 from app.models.audits import AuditMember, OrganisationTarget, TeamMember
 from app.models.history import SkillHistory
@@ -36,6 +37,8 @@ from app.schemas.organisations import (
     TargetsUpdate,
 )
 
+# The plan entitlement the heatmap needs, when a plan on sale includes it
+CAPABILITY_HEATMAP = "capability_heatmap"
 DEFAULT_TARGET = LevelName.MID.value
 
 
@@ -170,6 +173,7 @@ def _band(results: list[SkillHistory], target: str) -> tuple[LevelName | None, s
 async def heatmap(
     db: AsyncSession, organisation_id: int, group_by: str, audit_id: int | None
 ) -> Heatmap:
+    await entitlements.require_feature(db, organisation_id, CAPABILITY_HEATMAP)
     # the people in scope, each with their role (then)
     if audit_id is not None:
         audit = await _own_audit(db, organisation_id, audit_id)

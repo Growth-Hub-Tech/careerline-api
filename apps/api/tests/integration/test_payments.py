@@ -13,9 +13,9 @@ import pytest
 from sqlalchemy import text
 
 from app.api import API_PREFIX
+from app.billing.providers import paystack
 from app.core.config import settings
 from app.db.seed import load
-from app.integrations import paystack
 from tests.integration.conftest import assert_error_envelope
 
 API = API_PREFIX
@@ -143,18 +143,21 @@ async def test_credit_packs_are_real_and_public(client, packs):
             "name": "Starter",
             "credits": 5,
             "price": {"amount": 500000, "currency": "NGN"},
+            "kind": "assessment",
         },
         {
             "pack_id": 2,
             "name": "Standard",
             "credits": 12,
             "price": {"amount": 1000000, "currency": "NGN"},
+            "kind": "assessment",
         },
         {
             "pack_id": 3,
             "name": "Team",
             "credits": 60,
             "price": {"amount": 4500000, "currency": "NGN"},
+            "kind": "assessment",
         },
     ]
 

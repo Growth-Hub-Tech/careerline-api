@@ -62,7 +62,7 @@ export const Alert = ({
     >
       <Icon size={20} aria-hidden="true" className={`mt-0.5 shrink-0 ${iconClass}`} />
 
-      <div className="min-w-0 flex-1 text-[14px] leading-[1.55]">
+      <div className="min-w-0 flex-1 text-sm leading-[1.55]">
         {title && <p className="font-semibold">{title}</p>}
         <div>{children}</div>
       </div>

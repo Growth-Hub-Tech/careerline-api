@@ -1,16 +1,10 @@
 import { useState } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { ApiError, describeAuthError } from '@careerline/shared';
 import { applyFieldErrors } from '../../lib/forms/applyFieldErrors';
-import {
-  readPendingEmail,
-  readPendingSignUp,
-  useRegister,
-  userNeedsType,
-  useUserStore,
-} from '../../lib/user';
+import { readPendingEmail, readPendingSignUp, useRegister } from '../../lib/user';
 import {
   EMPTY_ORGANISATION_PROFILE,
   completeOrganisationSignUpSchema,
@@ -28,9 +22,8 @@ type Values = CompleteProfileValues & { organisation?: OrganisationProfileValues
 
 export const CompleteProfile = () => {
   const [email] = useState(() => readPendingEmail() ?? '');
-  const [{ accountType, referralCode }] = useState(readPendingSignUp);
+  const [{ accountType, referralCode, invitationToken }] = useState(readPendingSignUp);
   const forOrganisation = accountType === 'organisation';
-  const navigate = useNavigate();
   const registerAccount = useRegister();
   const [formError, setFormError] = useState<string>();
 
@@ -64,12 +57,10 @@ export const CompleteProfile = () => {
         password,
         organisation: organisation ? toOrganisationProfile(organisation) : undefined,
         referralCode,
+        invitationToken,
       });
-      // An organisation's owner already has a type; anyone else picks one next
-      const user = useUserStore.getState().user;
-      navigate(user && userNeedsType(user) ? AUTH_PATHS.getStarted : '/dashboard', {
-        replace: true,
-      });
+      // Now signed in, RedirectSignedIn sends them on: an organisation's owner to the dashboard
+      // (their role is their type), anyone else to Get started
     } catch (error) {
       if (error instanceof ApiError && error.code === 'organisation_name_taken') {
         setError('organisation.name', {

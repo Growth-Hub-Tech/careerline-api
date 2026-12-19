@@ -3,6 +3,7 @@ export * from './api/readError';
 export * from './api/http';
 export * from './api/describeError';
 export * from './api/fetchAll';
+export * from './api/idempotency';
 export * from './api/routes';
 export * from './api/types';
 export * from './format';

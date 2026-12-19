@@ -16,7 +16,7 @@ export const ChartTable = ({
   data,
   format,
 }: ChartTableProps) => (
-  <details className="mt-2 text-[13px]">
+  <details className="mt-2 text-caption">
     <summary className="focus-ring w-fit cursor-pointer rounded text-fg-muted hover:text-fg">
       Show as table
     </summary>

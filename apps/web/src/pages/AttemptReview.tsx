@@ -22,19 +22,19 @@ const Question = ({ item }: { item: ReviewItem }) => {
       className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id={headingId} className="max-w-[60ch] text-[18px] font-semibold text-slate-900">
+        <h2 id={headingId} className="max-w-[60ch] text-lg font-semibold text-slate-900">
           Question {item.position}: {item.question_text}
         </h2>
         <StatusLabel status={item.is_correct ? 'success' : 'error'}>
           {item.is_correct ? 'Right' : 'Wrong'}
         </StatusLabel>
       </div>
-      <p className="text-[13px] text-slate-500">{item.subskill_name}</p>
+      <p className="text-caption text-slate-500">{item.subskill_name}</p>
       <ul className="flex flex-col gap-2">
         {item.options.map((option) => (
           <li
             key={option.option_id}
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 text-[15px] ${
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 text-body ${
               option.is_correct
                 ? 'border-teal-600 bg-teal-50'
                 : option.chosen
@@ -43,7 +43,7 @@ const Question = ({ item }: { item: ReviewItem }) => {
             }`}
           >
             <span className="text-slate-800">{option.option_text}</span>
-            <span className="flex gap-3 text-[13px] font-medium">
+            <span className="flex gap-3 text-caption font-medium">
               {option.chosen && (
                 <span className="inline-flex items-center gap-1 text-slate-700">
                   {!option.is_correct && <LuX size={14} aria-hidden="true" />}
@@ -61,12 +61,12 @@ const Question = ({ item }: { item: ReviewItem }) => {
         ))}
       </ul>
       {item.selected_option_id === null && (
-        <p className="text-[14px] text-slate-600">Not answered before the time ran out.</p>
+        <p className="text-sm text-slate-600">Not answered before the time ran out.</p>
       )}
       <div className="flex flex-col gap-1 rounded-lg bg-gray-50 px-4 py-3">
-        <p className="text-[15px] leading-[1.6] text-slate-700">{item.explanation}</p>
+        <p className="text-body leading-[1.6] text-slate-700">{item.explanation}</p>
         {item.explanation_source === 'ai' && (
-          <p className="text-[12px] text-slate-500">Explained by CareerLine AI</p>
+          <p className="text-xs text-slate-500">Explained by CareerLine AI</p>
         )}
       </div>
     </article>
@@ -89,7 +89,7 @@ const ReviewDetails = ({ attemptId }: { attemptId: number }) => {
     if (hasStatus(query.error, 404)) return <Navigate to="/page-not-found" replace />;
     if (hasStatus(query.error, 409)) {
       return (
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           You can review your answers once the test is finished.
         </p>
       );
@@ -102,11 +102,11 @@ const ReviewDetails = ({ attemptId }: { attemptId: number }) => {
 
   return (
     <>
-      <p className="text-[16px] font-medium text-slate-800">
+      <p className="text-base font-medium text-slate-800">
         {right} of {items.length} right
       </p>
       {isWriting && (
-        <p role="status" className="text-[14px] text-slate-600">
+        <p role="status" className="text-sm text-slate-600">
           Writing fuller explanations. They appear here in a few seconds.
         </p>
       )}
@@ -131,7 +131,7 @@ export const AttemptReview = () => {
     <div className="flex w-full max-w-[900px] flex-col gap-6 px-5 py-10 sm:px-20">
       <Link
         to="/reports"
-        className="w-fit text-[14px] font-medium text-indigo-700 underline hover:text-indigo-900"
+        className="w-fit text-sm font-medium text-indigo-700 underline hover:text-indigo-900"
       >
         Back to reports
       </Link>

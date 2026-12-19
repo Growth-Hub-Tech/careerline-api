@@ -3,7 +3,18 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, Index, Integer, String, text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
@@ -59,3 +70,40 @@ class AuditLog(Base):
     details: Mapped[dict[str, Any]] = mapped_column(
         "metadata", JSONB, nullable=False, server_default=text("'{}'::jsonb")
     )
+
+
+NOTIFICATION_KINDS = ("invitation", "reminder", "deadline_changed", "revoked", "result_ready")
+
+
+class Notification(Base):
+    """An in-app notice to a person, by email (they may not have an account yet). CareerLine
+    sends no email: delivered is the first time their app fetched it, seen when they marked it
+    seen, opened when they opened its invitation link. Only app/platform/notifications writes."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('invitation', 'reminder', 'deadline_changed', 'revoked', 'result_ready')",
+            name="ck_notifications_kind",
+        ),
+        Index("ix_notifications_recipient", "recipient_email", "created_at"),
+        Index("ix_notifications_invitation", "invitation_id", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    recipient_email: Mapped[str] = mapped_column(String(320), nullable=False)
+    kind: Mapped[str] = mapped_column(String(30), nullable=False)
+    channel: Mapped[str] = mapped_column(String(20), nullable=False, server_default="in_app")
+    invitation_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("invitations.id", ondelete="CASCADE"), nullable=True
+    )
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    body: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # one notice per key (a reminder per invitation and offset)
+    dedupe_key: Mapped[str | None] = mapped_column(String(120), nullable=True, unique=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

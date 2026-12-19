@@ -46,6 +46,21 @@ export const useSignOut = () => {
   };
 };
 
+// Signing out to open a signed-out page (Get started -> organisation sign-up). It waits for the
+// API, so the cookie is gone, then loads the page afresh: an in-app navigation would race the
+// signed-in pages' own redirect to sign-in.
+export const useSignOutAndOpen = () =>
+  useMutation({
+    mutationFn: async (to: string) => {
+      await signOutOfApi().catch(() => undefined);
+      return to;
+    },
+    onSuccess: (to) => {
+      useUserStore.getState().signOut();
+      window.location.assign(to);
+    },
+  });
+
 // Ending every session must reach the API, so it waits for it and can fail
 export const useSignOutEverywhere = () => {
   const navigate = useNavigate();

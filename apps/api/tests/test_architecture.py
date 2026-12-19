@@ -51,23 +51,33 @@ RULES = (
         "the OpenAI SDK",
         _module("openai"),
         owner="app/ai/providers/",
-        allowed=frozenset(
-            {"app/integrations/openai_client.py", "scripts/rebalance_distractors.py"}
-        ),
+        allowed=frozenset(),
         text=("api.openai.com",),
     ),
     Rule(
+        "the AI providers (every call goes through app/ai/gateway)",
+        _module("app.ai.providers"),
+        owner="app/ai/",
+        allowed=frozenset(),
+    ),
+    Rule(
+        "the AI tables (providers, settings, prices, budgets, usage)",
+        _module("app.models.ai"),
+        owner="app/ai/",
+        allowed=frozenset(),
+    ),
+    Rule(
         "the Paystack client",
-        _module("app.integrations.paystack"),
+        _module("app.billing.providers.paystack"),
         owner="app/billing/providers/",
-        allowed=frozenset(
-            {
-                "app/integrations/paystack.py",
-                "app/services/payments.py",
-                "app/services/subscriptions.py",
-            }
-        ),
+        allowed=frozenset(),
         text=("api.paystack.co",),
+    ),
+    Rule(
+        "the billing tables (payments, credits, plans, invoices, refunds)",
+        _module("app.models.payments", "app.models.subscriptions"),
+        owner="app/billing/",
+        allowed=frozenset({"app/services/privacy.py"}),
     ),
     Rule(
         "the organisation tables",
@@ -81,12 +91,17 @@ RULES = (
         owner="app/question_bank/",
         allowed=frozenset(
             {
-                "app/assessments/attempt_repo.py",
                 "app/assessments/test_taking_service.py",
                 "app/services/explanations.py",
                 "app/services/privacy.py",
             }
         ),
+    ),
+    Rule(
+        "the question bank tables (competencies, versions, statistics, embeddings)",
+        _module("app.models.question_bank"),
+        owner="app/question_bank/",
+        allowed=frozenset(),
     ),
     Rule(
         "the attempt tables",
@@ -104,13 +119,19 @@ RULES = (
                 "app/api/routes/attempts.py",
                 "app/api/routes/learners.py",
                 "app/organisations/recruiting.py",
-                "app/repositories/recommendation_repo.py",
+                "app/learning/recommendation_repo.py",
                 "app/services/explanations.py",
                 "app/services/privacy.py",
                 "app/services/programmes.py",
                 "app/services/reports.py",
             }
         ),
+    ),
+    Rule(
+        "the organisation assessment tables (versions, questions, attempts, shared results)",
+        _module("app.models.assessments"),
+        owner="app/assessments/",
+        allowed=frozenset(),
     ),
     Rule(
         "the platform tables (feature flags, audit log)",
@@ -184,7 +205,10 @@ def test_the_allowed_list_has_no_stale_entries(rule: Rule):
 def test_the_rules_see_both_kinds_of_import():
     assert _module("openai")(("openai", "OpenAI"))
     assert _module("openai")(("openai.types", None))
-    assert not _module("openai")(("app.integrations", "openai_client"))
-    assert _module("app.integrations.paystack")(("app.integrations", "paystack"))
+    assert not _module("openai")(("app.ai.providers", "openai"))
+    assert _module("app.ai.providers")(("app.ai.providers", "openai"))
+    assert _module("app.ai.providers")(("app.ai.providers.openai", "OpenAIProvider"))
+    assert _module("app.billing.providers.paystack")(("app.billing.providers", "paystack"))
+    assert not _module("app.billing.providers.paystack")(("app.billing.providers", "get_provider"))
     assert _names("app.models.models", "Question")(("app.models.models", "Question"))
     assert not _names("app.models.models", "Question")(("app.models.models", "Skill"))

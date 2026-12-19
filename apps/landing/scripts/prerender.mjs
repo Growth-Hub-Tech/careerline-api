@@ -1,6 +1,12 @@
 /* global console, process */
-// Writes one static HTML file per landing page (dist/index.html, dist/help.html, ...) from the
-// client build's template and the server build's render(). Netlify serves /help from help.html.
+// Writes one static HTML file per landing page from the client build's template and the server
+// build's render(), under dist/_landing/pages/ (index.html, help.html, ...). The app's site serves
+// them on its own address (apps/web/netlify.toml proxies /help to /_landing/pages/help), so the
+// signed-in check sees the app's browser storage. Netlify serves /help from help.html.
+//
+// For one release the pages are also written at the root (dist/index.html, dist/help.html), so
+// the previous app release, which redirects visitors here, keeps working while both sites deploy.
+// Then the root copies go and this site redirects every visitor to the app's address.
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,8 +15,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const assets = join(dist, '_landing');
 
-// The landing site's address, for canonical links
-const site = (process.env.VITE_SITE_URL ?? 'https://career-line.netlify.app').replace(/\/$/, '');
+// The address the pages are served on (the app's), for canonical links
+const site = (process.env.VITE_SITE_URL ?? 'https://app-careerline.netlify.app').replace(/\/$/, '');
 // Netlify deploy previews (CONTEXT is set by Netlify) are never indexed
 const noindex = Boolean(process.env.CONTEXT) && process.env.CONTEXT !== 'production';
 
@@ -37,10 +43,11 @@ for (const page of server.PAGES) {
   const html = template
     .replace('<!--head-->', head)
     .replace('<!--app-->', server.render(page.path));
-  const file =
-    page.path === '/' ? join(dist, 'index.html') : join(dist, `${page.path.slice(1)}.html`);
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, html);
+  const name = page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`;
+  for (const file of [join(assets, 'pages', name), join(dist, name)]) {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, html);
+  }
   console.log(`prerendered ${page.path}`);
 }
 

@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_learner, get_db
+from app.billing import catalogue, credits, invoices, webhooks
+from app.billing import payments as payment_service
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Learner
 from app.schemas.common import Page
@@ -10,10 +12,10 @@ from app.schemas.payments import (
     CheckoutRequest,
     CreditPack,
     Credits,
+    Invoice,
     Payment,
     WebhookReceipt,
 )
-from app.services import payments as payment_service
 
 # PAYMENTS: Paystack checkout for credit packs, the signed webhook,
 # my payments and my credits
@@ -23,7 +25,7 @@ router = APIRouter(tags=["Payments"], route_class=EnvelopeRoute)
 # CREDIT PACKS: what credits cost. Public.
 @router.get("/payments/credit-packs", response_model=list[CreditPack])
 async def list_credit_packs(db: AsyncSession = Depends(get_db, scope="function")):
-    return await payment_service.list_credit_packs(db)
+    return await catalogue.list_credit_packs(db)
 
 
 # CHECKOUT: start a Paystack payment for a credit pack or a subscription plan
@@ -74,6 +76,23 @@ async def get_payment(
     return await payment_service.get_payment(db, reference, current_learner.learner_id)
 
 
+# ONE PAYMENT'S INVOICE: once it is paid
+@router.get(
+    "/payments/{reference}/invoice",
+    response_model=Invoice,
+    responses=errors(401, 404),
+    description="The invoice of one of your paid (or refunded) payments. 404: not yours, or not "
+    "paid.",
+)
+async def get_payment_invoice(
+    reference: str,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    current_learner: Learner = Depends(get_current_learner),
+):
+    payment = await payment_service.own_payment(db, reference, current_learner.learner_id)
+    return await invoices.invoice_for(db, payment)
+
+
 # PAYSTACK WEBHOOK: Paystack calls this; the x-paystack-signature header is checked
 @router.post(
     "/payments/webhooks/paystack",
@@ -85,7 +104,7 @@ async def get_payment(
 )
 async def paystack_webhook(request: Request, db: AsyncSession = Depends(get_db, scope="function")):
     body = await request.body()
-    await payment_service.handle_webhook(db, body, request.headers.get("x-paystack-signature"))
+    await webhooks.handle_webhook(db, body, request.headers.get("x-paystack-signature"))
     return WebhookReceipt(received=True)
 
 
@@ -95,4 +114,4 @@ async def get_my_credits(
     db: AsyncSession = Depends(get_db, scope="function"),
     current_learner: Learner = Depends(get_current_learner),
 ):
-    return await payment_service.my_credits(db, current_learner.learner_id)
+    return await credits.my_credits(db, current_learner.learner_id)

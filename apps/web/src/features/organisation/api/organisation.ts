@@ -15,6 +15,7 @@ import type {
   HeatmapGrouping,
   Organisation,
   OrganisationRole,
+  OrganisationBilling,
   OrganisationUpdate,
   OrganisationUser,
   OrganisationUserList,
@@ -36,10 +37,22 @@ const meQuery = () =>
 
 // The signed-in user belongs to one organisation: every query below finds its id through the
 // cached organisation record, so pages never fetch or pass it
-const organisationId = async () => (await queryClient.ensureQueryData(meQuery())).organisation_id;
+export const organisationId = async () =>
+  (await queryClient.ensureQueryData(meQuery())).organisation_id;
 
 export const organisationQueries = {
   me: meQuery,
+
+  // Credits, plan, the latest credit changes and payments (the latest 20)
+  billing: () =>
+    queryOptions({
+      queryKey: queryKeys.organisation.billing,
+      queryFn: async ({ signal }) =>
+        apiGet<OrganisationBilling>(API_ROUTES.billing.organisation(await organisationId()), {
+          query: { limit: 20, offset: 0 },
+          signal,
+        }),
+    }),
 
   users: () =>
     queryOptions({

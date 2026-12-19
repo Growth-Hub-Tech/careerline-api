@@ -94,7 +94,10 @@ class ProgrammeClick(Base):
     )
     source: Mapped[str] = mapped_column(String(20), nullable=False)
     result_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id", ondelete="SET NULL"), nullable=True
+        Integer,
+        ForeignKey("test_attempt.attempt_id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
     clicked_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

@@ -35,7 +35,7 @@ export const Tooltip = ({ content, children, placement = 'top' }: TooltipProps) 
         role="tooltip"
         id={id}
         hidden={!open}
-        className={`pointer-events-none absolute left-1/2 z-40 w-max max-w-64 -translate-x-1/2 rounded-lg bg-slate-950 px-2.5 py-1.5 text-[12px] leading-snug text-white shadow-popover dark:bg-slate-100 dark:text-slate-950 ${
+        className={`pointer-events-none absolute left-1/2 z-40 w-max max-w-64 -translate-x-1/2 rounded-lg bg-slate-950 px-2.5 py-1.5 text-xs leading-snug text-white shadow-popover dark:bg-slate-100 dark:text-slate-950 ${
           placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
         }`}
       >

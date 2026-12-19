@@ -49,7 +49,7 @@ const ResultsSharing = ({ granted, update }: ConsentProps) => {
 
   return (
     <Section title="Who can see your results">
-      <p className="text-[15px] text-slate-700">
+      <p className="text-body text-slate-700">
         {shared
           ? 'Recruiters on CareerLine can see your profile and your test results.'
           : 'Only you can see your results.'}
@@ -172,11 +172,11 @@ const DataDownload = () => {
 
   return (
     <Section title="Download your data">
-      <p className="text-[15px] text-slate-700">
+      <p className="text-body text-slate-700">
         Get a copy of everything CareerLine holds about you: your account, answers and results.
       </p>
       {preparing && (
-        <p role="status" className="text-[14px] text-slate-600">
+        <p role="status" className="text-sm text-slate-600">
           We are preparing your file. This can take a minute.
         </p>
       )}
@@ -186,14 +186,14 @@ const DataDownload = () => {
             Download your file
           </a>
           {file.expires_at && (
-            <p className="text-[14px] text-slate-600">
+            <p className="text-sm text-slate-600">
               The link works until {formatDate(file.expires_at)}.
             </p>
           )}
         </div>
       )}
       {file?.status === 'expired' && (
-        <p className="text-[14px] text-slate-600">
+        <p className="text-sm text-slate-600">
           That download link has expired. Ask for a new copy.
         </p>
       )}
@@ -247,7 +247,7 @@ const DeleteAccount = ({ deletion }: { deletion: AccountDeletion | null }) => {
   if (deletion?.status === 'scheduled') {
     return (
       <Section title="Delete your account">
-        <p className="text-[15px] text-slate-700">
+        <p className="text-body text-slate-700">
           Your account will be deleted on {formatDate(deletion.scheduled_for)}.
         </p>
         {cancelDeletion.isError && (
@@ -270,7 +270,7 @@ const DeleteAccount = ({ deletion }: { deletion: AccountDeletion | null }) => {
       {cancelDeletion.isSuccess && (
         <Alert variant="success">Your account will not be deleted.</Alert>
       )}
-      <p className="text-[15px] text-slate-700">
+      <p className="text-body text-slate-700">
         We wait 30 days before deleting anything, so you can change your mind. After that, your
         account, answers and results are erased.
       </p>
@@ -368,7 +368,7 @@ export const PrivacyCentre = () => {
     <div className="flex w-full max-w-[860px] flex-col gap-6 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Privacy centre</h1>
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           Choose who sees your results, what we may email you about, and what happens to your data.
         </p>
       </header>

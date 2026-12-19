@@ -98,10 +98,10 @@ const AssignForm = ({ tests, candidates }: AssignFormProps) => {
       className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6"
     >
       <div className="flex flex-col gap-1">
-        <h2 id={headingId} className="text-[20px] font-bold text-slate-800">
+        <h2 id={headingId} className="text-xl font-bold text-slate-800">
           Send a test
         </h2>
-        <p className="text-[14px] text-slate-600">
+        <p className="text-sm text-slate-600">
           {candidates.length} of {SHORTLIST_LIMIT} candidates on your shortlist. A candidate needs a
           CareerLine account with this email, and finds the test under Tasks.
         </p>
@@ -164,7 +164,7 @@ const SentTests = ({ invitations, onCancel }: SentTestsProps) => {
       render: (row) => (
         <span className="flex flex-col">
           <span className="font-medium">{row.full_name}</span>
-          <span className="text-[13px] text-slate-500">{row.email}</span>
+          <span className="text-caption text-slate-500">{row.email}</span>
         </span>
       ),
     },
@@ -214,7 +214,7 @@ const SentTests = ({ invitations, onCancel }: SentTestsProps) => {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id={headingId} className="text-[20px] font-bold text-slate-800">
+        <h2 id={headingId} className="text-xl font-bold text-slate-800">
           Tests sent
         </h2>
         {invitations.length > 0 && (
@@ -229,7 +229,7 @@ const SentTests = ({ invitations, onCancel }: SentTestsProps) => {
         )}
       </div>
       {invitations.length === 0 ? (
-        <p className="text-[15px] text-slate-600">No tests sent yet.</p>
+        <p className="text-body text-slate-600">No tests sent yet.</p>
       ) : (
         <Table
           caption="Tests sent"
@@ -313,7 +313,7 @@ export const Candidates = () => {
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Candidates</h1>
-        <p className="max-w-[60ch] text-[15px] text-slate-600">
+        <p className="max-w-[60ch] text-body text-slate-600">
           Send a role-specific test to a candidate and follow it until their report is ready.
         </p>
       </header>

@@ -11,7 +11,7 @@ TURBO := pnpm exec turbo
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev dev-all dev-api dev-web dev-landing dev-admin build lint typecheck \
-	format format-check test migrate seed admin-seed openapi api-compat db-up db-down clean deploy-api deploy-web \
+	format format-check test e2e migrate seed admin-seed openapi api-compat db-up db-down clean deploy-api deploy-web \
 	deploy-landing deploy-admin
 
 help: ## List the commands
@@ -60,6 +60,9 @@ format-check: ## Check formatting without changing files (as CI does)
 
 test: ## Run every test suite (the API's integration tests need TEST_DATABASE_URL: see make db-up)
 	$(TURBO) run test
+
+e2e: ## Run the browser journeys locally on a throwaway database (not in CI; ARGS= goes to Playwright)
+	apps/e2e/run.sh $(ARGS)
 
 migrate: ## Migrate the database in DATABASE_URL to the latest version
 	cd $(API) && scripts/py alembic upgrade head

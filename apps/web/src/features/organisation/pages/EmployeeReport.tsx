@@ -78,16 +78,16 @@ const Points = ({ title, items, empty, tone }: PointsProps) => {
     >
       <h2
         id={headingId}
-        className={`text-[24px] font-semibold ${tone === 'strength' ? 'text-teal-600' : 'text-terracotta-600'}`}
+        className={`text-2xl font-semibold ${tone === 'strength' ? 'text-teal-600' : 'text-terracotta-600'}`}
       >
         {title}
       </h2>
       {items.length === 0 ? (
-        <p className="text-[16px] text-slate-600">{empty}</p>
+        <p className="text-base text-slate-600">{empty}</p>
       ) : (
         <ul className="flex flex-col gap-5">
           {items.map((item) => (
-            <li key={item} className="flex items-start gap-4 text-[16px] text-slate-800">
+            <li key={item} className="flex items-start gap-4 text-base text-slate-800">
               <Icon
                 size={20}
                 aria-hidden="true"
@@ -103,7 +103,7 @@ const Points = ({ title, items, empty, tone }: PointsProps) => {
 };
 
 const InfoLine = ({ label, children }: { label: string; children: ReactNode }) => (
-  <p className="text-[16px] text-white">
+  <p className="text-base text-white">
     {label}: {children}
   </p>
 );
@@ -137,7 +137,7 @@ const MemberReport = ({ person, cells, targets }: MemberReportProps) => {
           <div className="flex w-full max-w-[1280px] flex-col gap-12 px-5 py-10 sm:px-12 lg:px-20">
             <Link
               to="/team/heatmap"
-              className="w-fit text-[14px] font-medium text-indigo-700 underline hover:text-indigo-900"
+              className="w-fit text-sm font-medium text-indigo-700 underline hover:text-indigo-900"
             >
               Back to the heatmap
             </Link>
@@ -145,12 +145,12 @@ const MemberReport = ({ person, cells, targets }: MemberReportProps) => {
             <div className="grid gap-6 md:grid-cols-[240px_1fr] xl:grid-cols-[240px_1fr_300px] xl:gap-14">
               <span
                 aria-hidden="true"
-                className="hidden size-[240px] items-center justify-center rounded-[64px] bg-terracotta-300 text-[72px] font-semibold text-terracotta-900 md:flex"
+                className="hidden size-[240px] items-center justify-center rounded-[64px] bg-terracotta-300 text-9xl font-semibold text-terracotta-900 md:flex"
               >
                 {initialsOf(person.full_name)}
               </span>
               <div className="flex flex-col justify-center gap-4 rounded-2xl bg-teal-600 px-6 py-8 sm:px-10">
-                <h1 className="text-[24px] font-semibold text-white">Name: {person.full_name}</h1>
+                <h1 className="text-2xl font-semibold text-white">Name: {person.full_name}</h1>
                 <InfoLine label="Department">{person.department || 'Not set'}</InfoLine>
                 <InfoLine label="Role">{person.role_title}</InfoLine>
                 <InfoLine label="Email">{person.email}</InfoLine>
@@ -159,15 +159,13 @@ const MemberReport = ({ person, cells, targets }: MemberReportProps) => {
                 </StatusLabel>
               </div>
               <div className="flex flex-col items-center justify-center gap-8 rounded-2xl bg-teal-600 px-6 py-8 md:col-span-2 xl:col-span-1">
-                <p className="text-[16px] font-semibold tracking-wide text-white uppercase">
+                <p className="text-base font-semibold tracking-wide text-white uppercase">
                   Overall score
                 </p>
-                <p className="text-[64px] leading-none font-bold text-white">
+                <p className="text-8xl leading-none font-bold text-white">
                   {summary.overall === null ? '—' : formatPercent(summary.overall)}
                 </p>
-                {summary.overall === null && (
-                  <p className="text-[14px] text-white">Not tested yet</p>
-                )}
+                {summary.overall === null && <p className="text-sm text-white">Not tested yet</p>}
               </div>
             </div>
 
@@ -187,16 +185,14 @@ const MemberReport = ({ person, cells, targets }: MemberReportProps) => {
             </div>
 
             <section className="flex flex-col gap-6 rounded-3xl bg-amber-200 px-6 py-10 sm:px-[70px]">
-              <h2 className="text-[28px] font-semibold text-slate-800 sm:text-[34px]">
-                Recommendation
-              </h2>
-              <p className="text-[16px] leading-[1.6] text-slate-700">
+              <h2 className="text-3xl font-semibold text-slate-800 sm:text-4xl">Recommendation</h2>
+              <p className="text-base leading-[1.6] text-slate-700">
                 {recommendationFor(firstName, summary.gaps, programmes[0])}
               </p>
             </section>
 
             <section className="flex flex-col gap-4">
-              <h2 className="text-[20px] font-bold text-slate-800">Skill by skill</h2>
+              <h2 className="text-xl font-bold text-slate-800">Skill by skill</h2>
               {title && (
                 <div className="flex flex-col gap-2 sm:max-w-[360px]">
                   <Select
@@ -206,13 +202,13 @@ const MemberReport = ({ person, cells, targets }: MemberReportProps) => {
                     value={title.name}
                     onChange={(event) => setTitleName(event.target.value)}
                   />
-                  <p className="text-[13px] text-slate-600">{title.description}</p>
+                  <p className="text-caption text-slate-600">{title.description}</p>
                 </div>
               )}
               <div className="w-full overflow-x-auto rounded-lg border border-slate-200 bg-white">
-                <table className="w-full border-collapse text-[14px]">
+                <table className="w-full border-collapse text-sm">
                   <caption className="sr-only">Skills against standards</caption>
-                  <thead className="bg-gray-50 text-left text-[13px] text-slate-700">
+                  <thead className="bg-gray-50 text-left text-caption text-slate-700">
                     <tr>
                       <th scope="col" className="px-4 py-3 font-semibold">
                         Skill
@@ -250,9 +246,7 @@ const MemberReport = ({ person, cells, targets }: MemberReportProps) => {
 
             {programmes.length > 0 && (
               <section className="flex flex-col gap-4">
-                <h2 className="text-[20px] font-bold text-slate-800">
-                  Programmes that close the gaps
-                </h2>
+                <h2 className="text-xl font-bold text-slate-800">Programmes that close the gaps</h2>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {programmes.map((programme) => (
                     <ProgrammeCard

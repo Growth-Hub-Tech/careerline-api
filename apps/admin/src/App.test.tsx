@@ -53,7 +53,6 @@ describe('the admin app', () => {
         changed = true;
         return { data: { ...ADMIN, must_change_password: false } };
       },
-      'GET /admin/feature-flags': () => ({ data: [FLAG] }),
     });
     open('/');
 
@@ -72,7 +71,7 @@ describe('the admin app', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Save password' }));
 
-    expect(await screen.findByRole('heading', { name: 'Feature flags' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
     expect(calls.find((call) => call.path === '/admin/me/password')?.body).toEqual({
       current_password: 'temporary-pass',
       new_password: 'a long and unusual phrase',

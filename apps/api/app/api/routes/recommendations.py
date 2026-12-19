@@ -5,8 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_learner, get_db, require_same_learner
 from app.core.exceptions import NotFoundError
 from app.core.responses import EnvelopeRoute, errors, ok
+from app.learning.recommendation_repo import get_learning_pathway
 from app.models.models import Learner, LearnerLevel, ProficiencyLevel, Skill
-from app.repositories.recommendation_repo import get_learning_pathway
 
 # Create a router for recommendation endpoints
 router = APIRouter(prefix="/recommendations", tags=["Recommendations"], route_class=EnvelopeRoute)

@@ -46,34 +46,32 @@ export const TestimonialCard = ({
 
   return (
     <figure className="border border-white/40 bg-slate-950/25 p-6 text-white backdrop-blur-xl">
-      <p className="mb-3 text-[13px] font-medium tracking-wide text-white/80 uppercase">
+      <p className="mb-3 text-caption font-medium tracking-wide text-white/80 uppercase">
         Example profile
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <figcaption className="text-[28px] leading-tight font-semibold xl:text-[34px]">
-          {name}
-        </figcaption>
+        <figcaption className="text-3xl leading-tight font-semibold xl:text-4xl">{name}</figcaption>
         <div className="flex items-center gap-3">
           <div className="flex gap-1 text-amber-400" aria-hidden="true">
             {Array.from({ length: 5 }, (_, i) => (
               <LuStar key={i} size={18} fill="currentColor" strokeWidth={0} />
             ))}
           </div>
-          <span className="text-[18px] font-medium">
+          <span className="text-lg font-medium">
             <span className="sr-only">Rated </span>
             {rating.toFixed(1)}
           </span>
         </div>
       </div>
 
-      <p className="mt-4 text-[18px] font-semibold">{role}</p>
-      <p className="mt-1 text-[16px] text-white/90">{company}</p>
+      <p className="mt-4 text-lg font-semibold">{role}</p>
+      <p className="mt-1 text-base text-white/90">{company}</p>
 
       <ul className="mt-8 flex flex-wrap gap-x-4 gap-y-3">
         {skills.map(({ label, tone }) => (
           <li
             key={label}
-            className={`inline-flex items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-[15px] font-medium xl:text-[16px] ${TONES[tone]}`}
+            className={`inline-flex items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-body font-medium xl:text-base ${TONES[tone]}`}
           >
             <LuBadgeCheck size={18} aria-hidden="true" />
             {label}

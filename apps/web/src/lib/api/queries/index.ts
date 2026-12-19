@@ -6,3 +6,4 @@ export * from './combine';
 export * from './payments';
 export * from './platform';
 export * from './privacy';
+export * from './notifications';

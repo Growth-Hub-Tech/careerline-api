@@ -22,7 +22,7 @@ export const Textarea = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={textareaId} className="text-[14px] font-medium text-slate-800">
+      <label htmlFor={textareaId} className="text-sm font-medium text-slate-800">
         {label}
       </label>
       <textarea
@@ -30,7 +30,7 @@ export const Textarea = ({
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={hasMessage ? messageId : undefined}
-        className={`w-full resize-y rounded-lg border bg-white p-2 text-[16px] text-slate-950 transition-colors placeholder:text-slate-400 focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-slate-400 ${
+        className={`w-full resize-y rounded-lg border bg-white p-2 text-base text-slate-950 transition-colors placeholder:text-slate-400 focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-slate-400 ${
           error
             ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
             : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-100'
@@ -38,11 +38,11 @@ export const Textarea = ({
         {...rest}
       />
       {error ? (
-        <p id={messageId} role="alert" className="text-[13px] text-red-600">
+        <p id={messageId} role="alert" className="text-caption text-red-600">
           {error}
         </p>
       ) : hint ? (
-        <p id={messageId} className="text-[13px] text-slate-500">
+        <p id={messageId} className="text-caption text-slate-500">
           {hint}
         </p>
       ) : null}

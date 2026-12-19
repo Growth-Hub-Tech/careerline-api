@@ -4,10 +4,12 @@ import { queryClient, STALE_TIME } from '../queryClient';
 import { queryKeys } from '../queryKeys';
 import { API_ROUTES } from '@careerline/shared';
 import type {
+  Catalogue,
   Checkout,
   CheckoutRequest,
   CreditPack,
   Credits,
+  Invoice,
   Payment,
   PaymentPage,
   Plan,
@@ -68,6 +70,28 @@ export const paymentQueries = {
       staleTime: STALE_TIME.reference,
     }),
 
+  // Every pack (assessment and AI), plan and usage price: what an organisation's billing page sells
+  catalogue: () =>
+    queryOptions({
+      queryKey: queryKeys.payments.catalogue,
+      queryFn: ({ signal }) => apiGet<Catalogue>(API_ROUTES.billing.catalogue, { signal }),
+      staleTime: STALE_TIME.reference,
+    }),
+
+  // A paid payment's invoice: an organisation's (organisationId) or the person's own
+  invoice: (reference: string, organisationId?: number) =>
+    queryOptions({
+      queryKey: [...queryKeys.payments.invoice(reference), organisationId ?? null] as const,
+      queryFn: ({ signal }) =>
+        apiGet<Invoice>(
+          organisationId === undefined
+            ? API_ROUTES.payments.invoice(reference)
+            : API_ROUTES.billing.invoice(organisationId, reference),
+          { signal },
+        ),
+      staleTime: STALE_TIME.record,
+    }),
+
   subscription: () =>
     queryOptions({
       queryKey: queryKeys.payments.subscription,
@@ -81,6 +105,15 @@ export const useCheckout = () =>
   useMutation({
     mutationFn: (request: CheckoutRequest) =>
       apiPost<Checkout>(API_ROUTES.payments.checkout, request),
+  });
+
+// For the organisation's wallet: a credit pack or an organisation plan
+export const useOrganisationCheckout = (organisationId: number | undefined) =>
+  useMutation({
+    mutationFn: (request: CheckoutRequest) => {
+      if (organisationId === undefined) throw new Error('The organisation is still loading');
+      return apiPost<Checkout>(API_ROUTES.billing.checkout(organisationId), request);
+    },
   });
 
 export const useSubscribe = () =>

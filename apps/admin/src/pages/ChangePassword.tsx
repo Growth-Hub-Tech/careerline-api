@@ -54,7 +54,7 @@ export const ChangePassword = () => {
   return (
     <AuthCard title={admin?.must_change_password ? 'Choose your password' : 'Change your password'}>
       {admin?.must_change_password && (
-        <p className="text-[14px] text-fg-muted">
+        <p className="text-sm text-fg-muted">
           You signed in with a temporary password. Choose your own to continue.
         </p>
       )}

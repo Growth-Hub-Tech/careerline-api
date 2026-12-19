@@ -1,7 +1,7 @@
 import { ApiError } from './ApiError';
 import { NETWORK_MESSAGE, readError } from './readError';
 
-type QueryValue = string | number | boolean | undefined;
+type QueryValue = string | number | boolean | undefined | readonly (string | number)[];
 
 type QueryParams = Readonly<Record<string, QueryValue>>;
 
@@ -12,6 +12,8 @@ interface HttpOptions {
   // false marks a request that needs no session (signing in, the contact form), so its 401 is
   // not a session that ended
   readonly auth?: boolean;
+  // true: the request outlives the page (a last report sent while the tab closes)
+  readonly keepalive?: boolean;
 }
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -31,7 +33,9 @@ const buildUrl = (baseUrl: string, path: string, query: QueryParams | undefined)
   const params = new URLSearchParams();
 
   Object.entries(query ?? {}).forEach(([key, value]) => {
-    if (value !== undefined) params.append(key, String(value));
+    // a list repeats its key (?id=1&id=2), as the API reads list parameters
+    if (Array.isArray(value)) value.forEach((item) => params.append(key, String(item)));
+    else if (value !== undefined) params.append(key, String(value));
   });
 
   const search = params.toString();
@@ -62,7 +66,7 @@ export const createHttpClient = ({
     body: unknown,
     options: HttpOptions = {},
   ): Promise<T> => {
-    const { query, headers: extra, signal, auth = true } = options;
+    const { query, headers: extra, signal, auth = true, keepalive } = options;
     const headers = new Headers({ Accept: 'application/json', ...extra });
 
     let payload: BodyInit | undefined;
@@ -100,6 +104,7 @@ export const createHttpClient = ({
           body: payload,
           credentials: 'include',
           signal: controller.signal,
+          ...(keepalive ? { keepalive } : {}),
         });
       } catch (error) {
         throw settle(error);

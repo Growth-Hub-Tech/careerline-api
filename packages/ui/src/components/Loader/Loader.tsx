@@ -46,14 +46,14 @@ const PAGE_STYLES: Record<PageLoaderVariant, PageLoaderStyle> = {
   light: {
     wrapper: 'text-indigo-600 dark:text-indigo-400',
     ring: 'lg',
-    title: 'font-heading text-[18px] leading-[1.3] font-bold text-slate-950 dark:text-fg',
-    description: 'text-[14px] leading-[1.55] text-slate-600 dark:text-fg-muted',
+    title: 'font-heading text-lg leading-[1.3] font-bold text-slate-950 dark:text-fg',
+    description: 'text-sm leading-[1.55] text-slate-600 dark:text-fg-muted',
   },
   brand: {
     wrapper: 'bg-indigo-600 text-amber-500',
     ring: 'xl',
-    title: 'text-[24px] leading-[1.3] font-bold text-white',
-    description: 'text-[16px] leading-[1.6] text-white/80',
+    title: 'text-2xl leading-[1.3] font-bold text-white',
+    description: 'text-base leading-[1.6] text-white/80',
   },
 };
 

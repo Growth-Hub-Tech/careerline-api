@@ -8,11 +8,15 @@ interface Role {
   readonly description: string;
   readonly icon: IconType;
   readonly iconClass: string;
-  /** Where Continue on the role picker goes when no role-specific area exists yet. */
+}
+
+interface IndividualRole extends Role {
+  /** Where Continue on the role picker goes. */
   readonly nextPath: string;
 }
 
-export const ROLES: readonly Role[] = [
+/** What an individual account chooses between on Get started. */
+export const ROLES: readonly IndividualRole[] = [
   {
     key: 'beginner',
     title: 'Discover your career path',
@@ -29,13 +33,16 @@ export const ROLES: readonly Role[] = [
     iconClass: 'bg-amber-100 text-amber-800',
     nextPath: '/tests',
   },
+];
+
+/** Shown on Get started too, but they need an organisation account (created at sign-up). */
+export const ORGANISATION_ROLES: readonly Role[] = [
   {
     key: 'recruiter',
     title: 'Validate talent',
     description: "Verify a candidate's real skill level before you make an offer.",
     icon: LuSearchCheck,
     iconClass: 'bg-indigo-100 text-indigo-900',
-    nextPath: '/dashboard',
   },
   {
     key: 'organization',
@@ -43,7 +50,6 @@ export const ROLES: readonly Role[] = [
     description: 'Test your staff against the Global Standard for their roles and titles.',
     icon: LuBadgeCheck,
     iconClass: 'bg-teal-100 text-teal-800',
-    nextPath: '/dashboard',
   },
 ];
 

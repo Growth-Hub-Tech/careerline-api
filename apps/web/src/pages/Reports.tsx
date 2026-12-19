@@ -17,7 +17,7 @@ const SkillLevels = () => {
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-[20px] font-bold text-slate-800">
+      <h2 id={headingId} className="text-xl font-bold text-slate-800">
         Your skill levels
       </h2>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -26,11 +26,11 @@ const SkillLevels = () => {
             key={skill.skill_id}
             className="flex flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-5"
           >
-            <span className="text-[15px] font-semibold text-slate-900">{skill.skill_name}</span>
-            <span className="text-[14px] text-slate-700">
+            <span className="text-body font-semibold text-slate-900">{skill.skill_name}</span>
+            <span className="text-sm text-slate-700">
               {LEVEL_LABELS[skill.level]} · {Math.round(skill.percentage_score)}%
             </span>
-            <span className="text-[13px] text-slate-500">
+            <span className="text-caption text-slate-500">
               Confirmed {formatDate(skill.confirmed_at)}
             </span>
           </li>
@@ -70,9 +70,7 @@ const ResultList = ({ results }: { results: readonly ResultSummary[] }) => (
   <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
     <header className="flex flex-col gap-2">
       <h1 className="page-title">Reports</h1>
-      <p className="text-[15px] text-slate-600">
-        Every skill test you have finished, newest first.
-      </p>
+      <p className="text-body text-slate-600">Every skill test you have finished, newest first.</p>
     </header>
 
     <SkillLevels />
@@ -84,7 +82,7 @@ const ResultList = ({ results }: { results: readonly ResultSummary[] }) => (
         action={
           <Link
             to="/tests"
-            className="inline-flex h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 text-[15px] font-medium text-white transition-colors hover:bg-indigo-700 focus-ring"
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 text-body font-medium text-white transition-colors hover:bg-indigo-700 focus-ring"
           >
             Choose a test
           </Link>

@@ -62,6 +62,234 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/ai/alerts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Alerts */
+    get: operations['list_alerts_api_v1_admin_ai_alerts_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/balance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Balance
+     * @description provider_reported is the provider's own figure, only when its API exposes one (OpenAI's does not). internal is CareerLine's estimate from its own usage records.
+     */
+    get: operations['get_balance_api_v1_admin_ai_balance_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/budgets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Budgets */
+    get: operations['list_budgets_api_v1_admin_ai_budgets_get'];
+    put?: never;
+    /** Create Budget */
+    post: operations['create_budget_api_v1_admin_ai_budgets_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/budgets/{budget_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Budget */
+    patch: operations['update_budget_api_v1_admin_ai_budgets__budget_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/ai/config': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Config */
+    get: operations['get_config_api_v1_admin_ai_config_get'];
+    /** Update Config */
+    put: operations['update_config_api_v1_admin_ai_config_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/failures': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Failures
+     * @description AI calls that gave no usable answer, newest first.
+     */
+    get: operations['list_failures_api_v1_admin_ai_failures_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/prices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Prices */
+    get: operations['list_prices_api_v1_admin_ai_prices_get'];
+    put?: never;
+    /**
+     * Add Price
+     * @description A model's price from now on. Earlier usage keeps the cost it was recorded with.
+     */
+    post: operations['add_price_api_v1_admin_ai_prices_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/providers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Providers
+     * @description The AI providers this server can use. Keys live only in the server's environment: whether one is set is shown, never the key.
+     */
+    get: operations['list_providers_api_v1_admin_ai_providers_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/providers/{key}/validate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Validate Provider
+     * @description One tiny live call with the server's key and the default model, to check the provider works. Recorded in the audit log.
+     */
+    post: operations['validate_provider_api_v1_admin_ai_providers__key__validate_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/tasks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Tasks */
+    get: operations['list_tasks_api_v1_admin_ai_tasks_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/tasks/{task_key}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Update Task
+     * @description Empty fields use the platform's settings. enabled false switches the task off.
+     */
+    put: operations['update_task_api_v1_admin_ai_tasks__task_key__put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ai/usage': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Usage Report
+     * @description Totals per provider, model, organisation, learner, assessment, task, feature or day, between since (default 30 days ago) and until (default now). Costs are estimates from CareerLine's price records.
+     */
+    get: operations['usage_report_api_v1_admin_ai_usage_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/audit-log': {
     parameters: {
       query?: never;
@@ -110,6 +338,63 @@ export interface paths {
     put?: never;
     /** Logout */
     post: operations['logout_api_v1_admin_auth_logout_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/billing/payments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Payments */
+    get: operations['list_payments_api_v1_admin_billing_payments_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/billing/payments/{reference}/refund': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Refund Payment
+     * @description Asks the payment provider to give the whole payment back. The payment becomes refunded, and its credits are taken back, only when the provider confirms the refund by webhook. A payment is refunded once.
+     */
+    post: operations['refund_payment_api_v1_admin_billing_payments__reference__refund_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/dashboard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Dashboard
+     * @description Platform figures for [since, until] (dates, both included; the last 30 days by default, at most 366), with one point per day for the charts.
+     */
+    get: operations['get_dashboard_api_v1_admin_dashboard_get'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -190,6 +475,426 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/monitoring': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Monitoring
+     * @description The database, the job queue, AI and payments right now.
+     */
+    get: operations['get_monitoring_api_v1_admin_monitoring_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/organisations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Organisations */
+    get: operations['list_organisations_api_v1_admin_organisations_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/organisations/{organisation_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Organisation */
+    get: operations['get_organisation_api_v1_admin_organisations__organisation_id__get'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete Organisation
+     * @description Anonymise and close, in one transaction: memberships end, invitations not yet accepted are withdrawn (their credits returned), assessments close and their public result links are withdrawn, the plan ends, and the name, profile, candidates and staff roster are replaced with placeholders. Candidates keep their results; payments and the ledger are kept.
+     */
+    delete: operations['delete_organisation_api_v1_admin_organisations__organisation_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/organisations/{organisation_id}/suspend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suspend Organisation
+     * @description Every route of the organisation answers 403 organisation_suspended until lifted.
+     */
+    post: operations['suspend_organisation_api_v1_admin_organisations__organisation_id__suspend_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/organisations/{organisation_id}/unsuspend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Unsuspend Organisation */
+    post: operations['unsuspend_organisation_api_v1_admin_organisations__organisation_id__unsuspend_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/formats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Formats */
+    get: operations['list_formats_api_v1_admin_question_bank_formats_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/questions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Questions */
+    get: operations['list_questions_api_v1_admin_question_bank_questions_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/questions/{question_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Question */
+    get: operations['get_question_api_v1_admin_question_bank_questions__question_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Question
+     * @description Saves the changes as a new version; attempts keep the version they served.
+     */
+    patch: operations['update_question_api_v1_admin_question_bank_questions__question_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/questions/{question_id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve Question */
+    post: operations['approve_question_api_v1_admin_question_bank_questions__question_id__approve_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/questions/{question_id}/retire': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retire Question */
+    post: operations['retire_question_api_v1_admin_question_bank_questions__question_id__retire_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/skills': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Skills */
+    get: operations['list_skills_api_v1_admin_question_bank_skills_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/question-bank/skills/{skill_id}/fill': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Fill Skill
+     * @description Queues AI-written questions for the skill. They arrive as DRAFT: approve each before it is served.
+     */
+    post: operations['fill_skill_api_v1_admin_question_bank_skills__skill_id__fill_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Users */
+    get: operations['list_users_api_v1_admin_users_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{learner_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get User */
+    get: operations['get_user_api_v1_admin_users__learner_id__get'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete User
+     * @description Erases the account now, as a person's own deletion does after its grace period: personal data is removed and the account anonymised; payments are kept.
+     */
+    delete: operations['delete_user_api_v1_admin_users__learner_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{learner_id}/suspend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suspend User
+     * @description Ends the person's sessions at once and refuses sign-in until lifted.
+     */
+    post: operations['suspend_user_api_v1_admin_users__learner_id__suspend_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{learner_id}/unsuspend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Unsuspend User */
+    post: operations['unsuspend_user_api_v1_admin_users__learner_id__unsuspend_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/assessment-attempts/{attempt_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Attempt
+     * @description The questions (never the answers), the answers saved so far and the time left. Once the time is up the attempt is submitted with the answers saved.
+     */
+    get: operations['get_attempt_api_v1_assessment_attempts__attempt_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/assessment-attempts/{attempt_id}/answers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Save Answer
+     * @description Saves (or, with selected [] or an empty response, clears) one answer: option indexes for a choice question, a response for a written one. 409: already submitted; 409 invalid_answer: the answer does not fit the question (more than one option for a question that takes one, a written answer to a choice question, too long).
+     */
+    put: operations['save_answer_api_v1_assessment_attempts__attempt_id__answers_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/assessment-attempts/{attempt_id}/image.png': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Download Assessment Result Image
+     * @description The result as a 1200x630 PNG, with its number and verification address.
+     */
+    get: operations['download_assessment_result_image_api_v1_assessment_attempts__attempt_id__image_png_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/assessment-attempts/{attempt_id}/integrity-events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Integrity Events
+     * @description Monitoring events the browser saw (up to 20 at a time), in order. The server counts them against the attempt's policy and answers whether to show a warning, with the message. Evidence for review, not proof; a flag is for a person to review and nothing is disqualified automatically. Only while the attempt is in progress (409 attempt_not_in_progress) and only after monitoring was consented to (409 monitoring_not_consented); an event type the policy does not monitor is a 422 event_not_monitored. meta keeps only browser, browser_version, os, device_type, viewport and fullscreen_supported. At most 30 calls a minute per attempt.
+     */
+    post: operations['record_integrity_events_api_v1_assessment_attempts__attempt_id__integrity_events_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/assessment-attempts/{attempt_id}/sharing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Sharing
+     * @description The candidate's result number (issued when the result was scored). Private until is_public is on; can_be_public false: the organisation does not allow sharing. 409: no score yet.
+     */
+    get: operations['get_sharing_api_v1_assessment_attempts__attempt_id__sharing_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Sharing
+     * @description is_public on: anyone with the number can verify it (409 sharing_not_allowed: the assessment does not allow it; 409 result_revoked: it was withdrawn). Turning a public result off withdraws it for good. show_score off: verification shows the level only.
+     */
+    patch: operations['update_sharing_api_v1_assessment_attempts__attempt_id__sharing_patch'];
+    trace?: never;
+  };
+  '/api/v1/assessment-attempts/{attempt_id}/submit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Submit Attempt
+     * @description Submits and scores it (submitting twice is fine: the second gets the first result). With written answers, evaluation_status is pending_evaluation and the score follows once they are graded.
+     */
+    post: operations['submit_attempt_api_v1_assessment_attempts__attempt_id__submit_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/attempts/learner/{learner_id}': {
     parameters: {
       query?: never;
@@ -227,6 +932,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/attempts/monitoring': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Monitoring Notice
+     * @description What a skill test records while it runs, to show before it starts. Send consent_version back as monitoring_consent_version on POST /attempts/start.
+     */
+    get: operations['monitoring_notice_api_v1_attempts_monitoring_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/attempts/start': {
     parameters: {
       query?: never;
@@ -238,7 +963,7 @@ export interface paths {
     put?: never;
     /**
      * Start Test Attempt
-     * @description Starts the adaptive test of a skill and returns its first question, or resumes the test already in progress for that skill (resumed: true, the same question). The person's level (last result in the skill, else years of experience, else JUNIOR) sets the first question's level, total_questions and expires_at: BEGINNER 12 questions at 60s each, JUNIOR 14 at 53s, MID 16 at 47s, ADVANCED 18 at 40s. Harder after a right answer and easier after a wrong one. declared_level is retired and ignored. 409 skill_not_ready: the skill cannot be tested yet. A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 payment_required without enough credits (see GET /tests/{test_id}/access).
+     * @description Starts the adaptive test of a skill and returns its first question, or resumes the test already in progress for that skill (resumed: true, the same question). The person's level (last result in the skill, else declared_level, else years of experience, else JUNIOR) sets the first question's level, total_questions and expires_at: BEGINNER 12 questions at 60s each, JUNIOR 14 at 53s, MID 16 at 47s, ADVANCED 18 at 40s. Harder after a right answer and easier after a wrong one. declared_level: the level the person claims (BEGINNER, JUNIOR, MID or ADVANCED); it is kept and shown next to the assessed level, and starts a first test in the skill at that level, but never scores: the level awarded comes from the answers alone (an unknown value is ignored). 409 skill_not_ready: the skill cannot be tested yet. A paid test (price_credits in GET /tests) takes its credits when a new test starts; 402 payment_required without enough credits (see GET /tests/{test_id}/access).
      */
     post: operations['start_test_attempt_api_v1_attempts_start_post'];
     delete?: never;
@@ -319,6 +1044,26 @@ export interface paths {
     head?: never;
     /** Cancel Attempt */
     patch: operations['cancel_attempt_api_v1_attempts__attempt_id__cancel_patch'];
+    trace?: never;
+  };
+  '/api/v1/attempts/{attempt_id}/integrity-events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Integrity Events
+     * @description Monitoring events the browser saw (up to 20 at a time), in order. The server counts them against the attempt's policy and answers whether to show a warning, with the message. Evidence for review, not proof; a flag is for a person to review and nothing is disqualified automatically. Only while the attempt is in progress (409 attempt_not_in_progress) and only after monitoring was consented to (409 monitoring_not_consented); an event type the policy does not monitor is a 422 event_not_monitored. meta keeps only browser, browser_version, os, device_type, viewport and fullscreen_supported. At most 30 calls a minute per attempt.
+     */
+    post: operations['record_integrity_events_api_v1_attempts__attempt_id__integrity_events_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/api/v1/attempts/{attempt_id}/question': {
@@ -459,6 +1204,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/billing/catalogue': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Catalogue
+     * @description Every credit pack (assessment and AI), plan and usage price on sale. Public. The only prices to show: checkout charges these, never a price the browser sends.
+     */
+    get: operations['get_catalogue_api_v1_billing_catalogue_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/credits': {
     parameters: {
       query?: never;
@@ -565,9 +1330,29 @@ export interface paths {
     put?: never;
     /**
      * Accept Invitation
-     * @description Starts the invited test (free: the organisation invited them) and returns its attempt_id; take it with /attempts/{attempt_id}/... Only the invited account may accept (another one is a 403). Accepting twice is fine; a revoked or completed invitation is a 409; expired is a 410.
+     * @description Starts the invited test (free: the organisation invited them) and returns its attempt_id; take it with /attempts/{attempt_id}/... Only the invited account may accept (another one is a 403). Accepting twice is fine; a revoked or completed invitation is a 409; expired is a 410. Send back the consents_required the invitation lists (kind and version): each is recorded with the time, a hash of the IP address and the browser. An organisation assessment needs all of them (422 consent_required otherwise) and returns assessment_attempt_id: take it with /assessment-attempts/{id}. 409 not_available: outside the assessment's availability.
      */
     post: operations['accept_invitation_api_v1_invitations_token__token__accept_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/invitations/token/{token}/accommodation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Request Accommodation
+     * @description The invited candidate asks the organisation for an accommodation (for example no camera, no fullscreen, more time) before starting. It can be changed while it waits. 409: the assessment has started or ended, or the request was already decided.
+     */
+    post: operations['request_accommodation_api_v1_invitations_token__token__accommodation_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -585,6 +1370,74 @@ export interface paths {
     get: operations['get_sent_invitation_api_v1_invitations__invitation_id__get'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change Deadline
+     * @description Sets a new deadline (the link stays the same) and notifies the invitee in the app. 409 invitation_closed once the attempt is submitted, or the invitation was revoked or disqualified; 409 for a deadline in the past.
+     */
+    patch: operations['change_deadline_api_v1_invitations__invitation_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/invitations/{invitation_id}/accommodation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Accommodation
+     * @description The candidate's accommodation request. 404: none was made.
+     */
+    get: operations['get_accommodation_api_v1_invitations__invitation_id__accommodation_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Decide Accommodation
+     * @description Grants (with granted_overrides: camera_waived, fullscreen_waived, extra_minutes) or declines the request. Applies when the candidate starts; 409 once they have started.
+     */
+    patch: operations['decide_accommodation_api_v1_invitations__invitation_id__accommodation_patch'];
+    trace?: never;
+  };
+  '/api/v1/invitations/{invitation_id}/remind': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remind
+     * @description An in-app reminder to the invitee; the link and deadline stay. 409 invitation_closed once submitted, revoked, disqualified or expired.
+     */
+    post: operations['remind_api_v1_invitations__invitation_id__remind_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/invitations/{invitation_id}/resend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resend Invitation
+     * @description A new link for a waiting or expired invitation: the old link stops working and expires_at starts again (never past an assessment's deadline). Share the new invite_url. 409: accepted, completed or revoked.
+     */
+    post: operations['resend_invitation_api_v1_invitations__invitation_id__resend_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -702,6 +1555,130 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/learning/paths': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Learning Paths
+     * @description My learning paths: active ones first, then the newest.
+     */
+    get: operations['my_learning_paths_api_v1_learning_paths_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/learning/paths/{path_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Learning Path
+     * @description 404: no learning path of yours with this id.
+     */
+    get: operations['my_learning_path_api_v1_learning_paths__path_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Learning Path
+     * @description Change the level the path aims for.
+     */
+    patch: operations['update_learning_path_api_v1_learning_paths__path_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/learning/paths/{path_id}/items/{item_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Learning Path Item
+     * @description Mark an item done (or not done). Marking it done again keeps the first time.
+     */
+    patch: operations['update_learning_path_item_api_v1_learning_paths__path_id__items__item_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/learning/progress': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Learning Progress
+     * @description A skill over time: every finished test (level and score) and every learning path, oldest first. 404: no skill with this id.
+     */
+    get: operations['my_learning_progress_api_v1_learning_progress_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Notifications
+     * @description The newest 50 notices to your email, newest first. Fetching them marks them delivered.
+     */
+    get: operations['list_notifications_api_v1_notifications_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications/{notification_id}/seen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mark Seen
+     * @description Marks one notice seen. 404: not yours.
+     */
+    post: operations['mark_seen_api_v1_notifications__notification_id__seen_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/organisations/me': {
     parameters: {
       query?: never;
@@ -740,6 +1717,504 @@ export interface paths {
      * @description Owners and admins. Send only the fields to change. 409 organisation_name_taken: another organisation has this name (ignoring case and spacing).
      */
     patch: operations['update_organisation_api_v1_organisations__organisation_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Assessments */
+    get: operations['list_assessments_api_v1_organisations__organisation_id__assessments_get'];
+    put?: never;
+    /**
+     * Create Assessment
+     * @description Creates the assessment with version 1 as a draft (no questions yet: generate them or add them). 404: an unknown skill.
+     */
+    post: operations['create_assessment_api_v1_organisations__organisation_id__assessments_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Assessment */
+    get: operations['get_assessment_api_v1_organisations__organisation_id__assessments__assessment_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Assessment
+     * @description Name and description only (they do not change what candidates answer).
+     */
+    patch: operations['update_assessment_api_v1_organisations__organisation_id__assessments__assessment_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Archive Assessment
+     * @description Hides it from the list and stops new invitations. Results stay.
+     */
+    post: operations['archive_assessment_api_v1_organisations__organisation_id__assessments__assessment_id__archive_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitation-batches/{batch_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Invitation Batch */
+    get: operations['get_invitation_batch_api_v1_organisations__organisation_id__assessments__assessment_id__invitation_batches__batch_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Invitations */
+    get: operations['list_invitations_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_get'];
+    put?: never;
+    /**
+     * Invite
+     * @description Invites one person to the published version; nothing is emailed: share invite_url. The email needs no account yet (they register with it to accept). 409 not_published, already_invited, or the deadline has passed.
+     */
+    post: operations['invite_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitations/bulk': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Invite Many
+     * @description Up to 500 people at once. Each row is sent or skipped (repeated or already invited); the sent rows carry their invite_url.
+     */
+    post: operations['invite_many_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_bulk_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/invitations/bulk-jobs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Queue Invitations
+     * @description Up to 500 people, sent by the job queue: follow it at GET .../invitation-batches/{batch_id}. Repeated or already-invited emails are skipped, so a retry invites nobody twice. 409 not_published, or the deadline has passed.
+     */
+    post: operations['queue_invitations_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_bulk_jobs_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Restore Assessment */
+    post: operations['restore_assessment_api_v1_organisations__organisation_id__assessments__assessment_id__restore_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Results
+     * @description Every attempt, to compare candidates. Pass version_id to compare only people who answered the same questions.
+     */
+    get: operations['list_results_api_v1_organisations__organisation_id__assessments__assessment_id__results_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results.csv': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Export Results */
+    get: operations['export_results_api_v1_organisations__organisation_id__assessments__assessment_id__results_csv_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/compare': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Compare Results
+     * @description 2 to 4 results side by side, in the order asked: score, assessed level, and each skill's demonstrated and claimed level. 409 different_versions: only results of one version compare.
+     */
+    get: operations['compare_results_api_v1_organisations__organisation_id__assessments__assessment_id__results_compare_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Result
+     * @description One candidate's result: scores per skill and difficulty, each answer, and the AI report once made.
+     */
+    get: operations['get_result_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/ai-report': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Make Ai Report
+     * @description Writes (again) the AI interpretation of a finished result. It cites the result's evidence and never recommends a hiring decision; 502 ai_output_rejected: the AI's answer broke those rules and was not kept.
+     */
+    post: operations['make_ai_report_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__ai_report_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/integrity-review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Review Integrity
+     * @description A person's decision on a finished attempt's monitoring events (evidence for review, not proof): cleared, or upheld (flagged; disqualified when the version's policy action is disqualify). It can be revised; the latest decision stands.
+     */
+    post: operations['review_integrity_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__integrity_review_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/results/{attempt_id}/report-review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Review Report
+     * @description A team member's note on the AI report, kept with it (who and when). Writing a new report clears the note. 409: the result has no report yet.
+     */
+    post: operations['review_report_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__report_review_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Version
+     * @description The version with every question and its answer key (the organisation only).
+     */
+    get: operations['get_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve Version
+     * @description Fixes the draft after review. 409 incomplete_version: it needs exactly question_count questions and one or more per skill.
+     */
+    post: operations['approve_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__approve_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/clone': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Clone Version
+     * @description Copies the version (settings and questions) into a new draft. 409 draft_exists: the assessment already has a draft (details.version_id).
+     */
+    post: operations['clone_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__clone_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/generate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Generate Questions
+     * @description Starts writing the draft's questions with AI (replacing its questions). Poll the version until generation_status is idle (generation_error then says if some are missing) or failed. 409 version_locked: only a draft changes; clone the version into a new draft to edit it.
+     */
+    post: operations['generate_questions_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__generate_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preview Version
+     * @description The version as a candidate will see it: the questions and how to answer them, never the answer key, rubric or explanation.
+     */
+    get: operations['preview_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__preview_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publish Version
+     * @description Makes an approved version the one invitations are sent for; the version published before is retired (its invitations and results stay).
+     */
+    post: operations['publish_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__publish_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/questions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add Question
+     * @description Adds a question written by hand. 409 version_locked: only a draft changes; clone the version into a new draft to edit it.
+     */
+    post: operations['add_question_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__questions_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/questions/{question_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Update Question
+     * @description 409 version_locked: only a draft changes; clone the version into a new draft to edit it.
+     */
+    put: operations['update_question_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__questions__question_id__put'];
+    post?: never;
+    /**
+     * Delete Question
+     * @description 409 version_locked: only a draft changes; clone the version into a new draft to edit it.
+     */
+    delete: operations['delete_question_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__questions__question_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/questions/{question_id}/regenerate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Regenerate Question
+     * @description Replaces one question with a new AI question of the same skill, format and difficulty. 503 ai_unavailable: try again. 409 version_locked: only a draft changes; clone the version into a new draft to edit it.
+     */
+    post: operations['regenerate_question_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__questions__question_id__regenerate_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/assessments/{assessment_id}/versions/{version_id}/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Update Settings
+     * @description 409 version_locked: only a draft changes; clone the version into a new draft to edit it.
+     */
+    put: operations['update_settings_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__settings_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/api/v1/organisations/{organisation_id}/audits': {
@@ -840,6 +2315,86 @@ export interface paths {
      * @description Owners and admins. 409: already started.
      */
     post: operations['start_draft_audit_api_v1_organisations__organisation_id__audits__audit_id__start_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/billing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Organisation Billing
+     * @description The organisation's credits (assessment and AI), live plan, what it unlocks, the latest 50 credit changes and its payments (paged).
+     */
+    get: operations['get_organisation_billing_api_v1_organisations__organisation_id__billing_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/billing/checkout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start Organisation Checkout
+     * @description Buy credits (a credit pack, assessment or AI) or an organisation plan for the organisation's wallet; then as POST /payments/checkout. The credits are added only once the payment provider confirms the payment.
+     */
+    post: operations['start_organisation_checkout_api_v1_organisations__organisation_id__billing_checkout_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/billing/payments/{reference}/invoice': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Organisation Invoice
+     * @description The invoice of one of the organisation's paid payments.
+     */
+    get: operations['get_organisation_invoice_api_v1_organisations__organisation_id__billing_payments__reference__invoice_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/organisations/{organisation_id}/candidate-invitations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Candidate Invitations
+     * @description Everyone this organisation invited to an assessment (never another's), one row per invitation: stage, times, score, assessed level, monitoring flag and last notice. q searches name and email; stage, assessment_id and sort narrow it. Looks through the newest 5000 invitations.
+     */
+    get: operations['list_candidate_invitations_api_v1_organisations__organisation_id__candidate_invitations_get'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1048,6 +2603,26 @@ export interface paths {
      * @description A pending payment is checked with Paystack first, so this shows paid as soon as Paystack has the money (even before its webhook arrives). Someone else's payment is 404.
      */
     get: operations['get_payment_api_v1_payments__reference__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/payments/{reference}/invoice': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Payment Invoice
+     * @description The invoice of one of your paid (or refunded) payments. 404: not yours, or not paid.
+     */
+    get: operations['get_payment_invoice_api_v1_payments__reference__invoice_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1283,6 +2858,47 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/public/results/{result_number}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Verify Result
+     * @deprecated
+     * @description Checks a shared skill-test result. 404 not_found: no public result has this number (also when its owner keeps it private). At most 60 checks a minute per address. Deprecated: use /public/results/{result_number}/verify, which covers every result.
+     */
+    get: operations['verify_result_api_v1_public_results__result_number__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/results/{result_number}/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Verify Result Number
+     * @description Checks any result number: status valid (public now, with the signature check), revoked (withdrawn by its owner or disqualified; no details) or not_found (no such number, or one never made public, so a private result is never confirmed). Never shows answers, reports or device details. At most 60 checks a minute per address.
+     */
+    get: operations['verify_result_number_api_v1_public_results__result_number__verify_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/recommendations/levels/me': {
     parameters: {
       query?: never;
@@ -1493,6 +3109,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/results/{result_id}/image.png': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Download Result Image
+     * @description The result as a 1200x630 PNG, with its number and verification address.
+     */
+    get: operations['download_result_image_api_v1_results__result_id__image_png_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/results/{result_id}/report': {
     parameters: {
       query?: never;
@@ -1515,6 +3151,30 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/results/{result_id}/sharing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Result Sharing
+     * @description Gives the result its number on the first call. Private until is_public is on.
+     */
+    get: operations['get_result_sharing_api_v1_results__result_id__sharing_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Result Sharing
+     * @description is_public on: anyone with verify_url (or the number) can check the result. show_score off: they see the level only.
+     */
+    patch: operations['update_result_sharing_api_v1_results__result_id__sharing_patch'];
     trace?: never;
   };
   '/api/v1/roles': {
@@ -1777,6 +3437,442 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AIAlertOut */
+    AIAlertOut: {
+      /** Budget Id */
+      budget_id: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Id */
+      id: number;
+      /** Percent */
+      percent: number;
+      /**
+       * Period Start
+       * Format: date-time
+       */
+      period_start: string;
+      /** Spent Tokens */
+      spent_tokens: number | null;
+      /** Spent Usd */
+      spent_usd: string | null;
+    };
+    /** AIBalance */
+    AIBalance: {
+      internal: components['schemas']['InternalBudgetView'];
+      /** Provider */
+      provider: string | null;
+      provider_reported: components['schemas']['ProviderReportedBalance'];
+    };
+    /** AIBudgetCreate */
+    AIBudgetCreate: {
+      /** Alert Percents */
+      alert_percents?: number[];
+      /**
+       * Hard Stop
+       * @default true
+       */
+      hard_stop: boolean;
+      /** Limit Tokens */
+      limit_tokens?: number | null;
+      /** Limit Usd */
+      limit_usd?: number | string | null;
+      /**
+       * Period
+       * @enum {string}
+       */
+      period: 'day' | 'month';
+      /**
+       * Scope
+       * @enum {string}
+       */
+      scope: 'platform' | 'organisation' | 'user' | 'task';
+      /**
+       * Scope Ref
+       * @description The organisation id, learner id or task key
+       */
+      scope_ref?: string | null;
+    };
+    /** AIBudgetOut */
+    AIBudgetOut: {
+      /** Active */
+      active: boolean;
+      /** Alert Percents */
+      alert_percents: number[];
+      /** Hard Stop */
+      hard_stop: boolean;
+      /** Id */
+      id: number;
+      /** Limit Tokens */
+      limit_tokens: number | null;
+      /** Limit Usd */
+      limit_usd: string | null;
+      /** Percent Used */
+      percent_used: number;
+      /**
+       * Period
+       * @enum {string}
+       */
+      period: 'day' | 'month';
+      /**
+       * Period Start
+       * Format: date-time
+       */
+      period_start: string;
+      /**
+       * Scope
+       * @enum {string}
+       */
+      scope: 'platform' | 'organisation' | 'user' | 'task';
+      /** Scope Ref */
+      scope_ref: string | null;
+      /** Spent Tokens */
+      spent_tokens: number;
+      /**
+       * Spent Usd
+       * @description Estimated from CareerLine's usage records, this period
+       */
+      spent_usd: string;
+    };
+    /** AIBudgetUpdate */
+    AIBudgetUpdate: {
+      /** Active */
+      active?: boolean | null;
+      /** Alert Percents */
+      alert_percents?: number[] | null;
+      /** Hard Stop */
+      hard_stop?: boolean | null;
+      /** Limit Tokens */
+      limit_tokens?: number | null;
+      /** Limit Usd */
+      limit_usd?: number | string | null;
+    };
+    /** AIConfigOut */
+    AIConfigOut: {
+      /** Default Model */
+      default_model: string | null;
+      /** Embedding Model */
+      embedding_model: string | null;
+      /**
+       * Environment Key Set
+       * @description Whether OPENAI_API_KEY is set on the server; AI answers only when it is
+       */
+      environment_key_set: boolean;
+      /**
+       * Fallback Model
+       * @description Tried when the default model fails
+       */
+      fallback_model: string | null;
+      /** Updated At */
+      updated_at: string | null;
+    };
+    /** AIConfigUpdate */
+    AIConfigUpdate: {
+      /** Default Model */
+      default_model?: string | null;
+      /** Embedding Model */
+      embedding_model?: string | null;
+      /** Fallback Model */
+      fallback_model?: string | null;
+    };
+    /** AIFailure */
+    AIFailure: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Error Code */
+      error_code: string | null;
+      /** Feature */
+      feature: string | null;
+      /** Id */
+      id: number;
+      /** Model */
+      model: string | null;
+      /** Organisation Id */
+      organisation_id: number | null;
+      /** Provider */
+      provider: string | null;
+      /** Status */
+      status: string;
+      /** Task Key */
+      task_key: string;
+    };
+    /** AIHealth */
+    AIHealth: {
+      /** Configured */
+      configured: boolean;
+      /** Failures 24H */
+      failures_24h: number;
+      /** Last Failure At */
+      last_failure_at: string | null;
+      /** Last Success At */
+      last_success_at: string | null;
+    };
+    /** AIInsight */
+    AIInsight: {
+      /**
+       * Evidence
+       * @description what in the result it rests on
+       */
+      evidence: string;
+      /** Text */
+      text: string;
+    };
+    /** AIPriceCreate */
+    AIPriceCreate: {
+      /** Input Per Mtok */
+      input_per_mtok: number | string;
+      /** Model */
+      model: string;
+      /** Output Per Mtok */
+      output_per_mtok: number | string;
+    };
+    /** AIPriceOut */
+    AIPriceOut: {
+      /**
+       * Effective From
+       * Format: date-time
+       */
+      effective_from: string;
+      /** Id */
+      id: number;
+      /**
+       * Input Per Mtok
+       * @description US dollars per million input tokens
+       */
+      input_per_mtok: string;
+      /** Model */
+      model: string;
+      /** Output Per Mtok */
+      output_per_mtok: string;
+    };
+    /** AIProviderCheck */
+    AIProviderCheck: {
+      /**
+       * Checked At
+       * Format: date-time
+       */
+      checked_at: string;
+      /** Error */
+      error: string | null;
+      /** Key */
+      key: string;
+      /** Latency Ms */
+      latency_ms: number | null;
+      /** Model */
+      model: string;
+      /** Ok */
+      ok: boolean;
+    };
+    /** AIProviderStatus */
+    AIProviderStatus: {
+      /**
+       * Configured
+       * @description Its API key is set in the server's environment
+       */
+      configured: boolean;
+      /** Default Model */
+      default_model: string;
+      /** Fallback Model */
+      fallback_model: string | null;
+      /** Key */
+      key: string;
+      /** Last Error Code */
+      last_error_code: string | null;
+      /** Last Failure At */
+      last_failure_at: string | null;
+      /** Last Success At */
+      last_success_at: string | null;
+    };
+    /**
+     * AIReport
+     * @description An AI interpretation of one result. Advisory only: it never says hire or reject, and it
+     *     never changes the result's status, score or stage.
+     */
+    AIReport: {
+      /**
+       * Ai Generated
+       * @default true
+       * @constant
+       */
+      ai_generated: true;
+      /** Development Areas */
+      development_areas: components['schemas']['AIInsight'][];
+      /**
+       * Generated At
+       * Format: date-time
+       */
+      generated_at: string;
+      /** Model */
+      model: string;
+      /**
+       * Recommendations
+       * @description learning steps for the candidate, not decisions
+       */
+      recommendations?: components['schemas']['AIInsight'][];
+      /** @description A team member's note on this report; a new report clears it */
+      review?: components['schemas']['ReportReview'] | null;
+      /** Strengths */
+      strengths: components['schemas']['AIInsight'][];
+      /** Summary */
+      summary: string;
+      /** Weaknesses */
+      weaknesses?: components['schemas']['AIInsight'][];
+    };
+    /** AITaskOut */
+    AITaskOut: {
+      /** Effective Model */
+      effective_model: string | null;
+      /**
+       * Effective Provider
+       * @description Who would answer now; None: nobody
+       */
+      effective_provider: string | null;
+      /** Enabled */
+      enabled: boolean;
+      /** Max Output Tokens */
+      max_output_tokens: number | null;
+      /** Model */
+      model: string | null;
+      /** Prompt Version */
+      prompt_version: string;
+      /** Task Key */
+      task_key: string;
+      /** Temperature */
+      temperature: string | null;
+    };
+    /** AITaskUpdate */
+    AITaskUpdate: {
+      /**
+       * Enabled
+       * @default true
+       */
+      enabled: boolean;
+      /** Max Output Tokens */
+      max_output_tokens?: number | null;
+      /** Model */
+      model?: string | null;
+      /** Temperature */
+      temperature?: number | string | null;
+    };
+    /** AIUsageReport */
+    AIUsageReport: {
+      /** Group By */
+      group_by: string;
+      /** Rows */
+      rows: components['schemas']['AIUsageRow'][];
+      /**
+       * Since
+       * Format: date-time
+       */
+      since: string;
+      /**
+       * Until
+       * Format: date-time
+       */
+      until: string;
+    };
+    /** AIUsageRow */
+    AIUsageRow: {
+      /** Avg Latency Ms */
+      avg_latency_ms: number | null;
+      /** Calls */
+      calls: number;
+      /**
+       * Cost Usd
+       * @description Estimated from CareerLine's price records
+       */
+      cost_usd: string;
+      /** Failed */
+      failed: number;
+      /** Input Tokens */
+      input_tokens: number;
+      /**
+       * Key
+       * @description The group's value (a provider, model, id, task or day)
+       */
+      key: unknown;
+      /** Output Tokens */
+      output_tokens: number;
+      /** Total Tokens */
+      total_tokens: number;
+      /**
+       * Unpriced
+       * @description Answered calls whose model has no price on record
+       */
+      unpriced: number;
+    };
+    /** Accommodation */
+    Accommodation: {
+      /** Decided At */
+      decided_at: string | null;
+      granted_overrides: components['schemas']['AccommodationOverrides'];
+      /** Invitation Id */
+      invitation_id: number;
+      /** Note */
+      note: string | null;
+      /**
+       * Reason Category
+       * @enum {string}
+       */
+      reason_category: 'disability' | 'no_camera' | 'device_limitation' | 'other';
+      /**
+       * Requested At
+       * Format: date-time
+       */
+      requested_at: string;
+      /** Response Note */
+      response_note: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'requested' | 'granted' | 'declined';
+    };
+    /** AccommodationDecision */
+    AccommodationDecision: {
+      granted_overrides?: components['schemas']['AccommodationOverrides'];
+      /** Response Note */
+      response_note?: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'granted' | 'declined';
+    };
+    /** AccommodationOverrides */
+    AccommodationOverrides: {
+      /**
+       * Camera Waived
+       * @default false
+       */
+      camera_waived: boolean;
+      /**
+       * Extra Minutes
+       * @default 0
+       */
+      extra_minutes: number;
+      /**
+       * Fullscreen Waived
+       * @default false
+       */
+      fullscreen_waived: boolean;
+    };
+    /** AccommodationRequest */
+    AccommodationRequest: {
+      /** Note */
+      note?: string | null;
+      /**
+       * Reason Category
+       * @enum {string}
+       */
+      reason_category: 'disability' | 'no_camera' | 'device_limitation' | 'other';
+    };
     /** Account */
     Account: {
       /** Account Id */
@@ -1925,6 +4021,76 @@ export interface components {
       /** Password */
       password: string;
     };
+    /** AdminOrganisation */
+    AdminOrganisation: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Deleted At */
+      deleted_at: string | null;
+      /** Members */
+      members: number;
+      /** Name */
+      name: string;
+      /** Organisation Id */
+      organisation_id: number;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'active' | 'suspended' | 'deleted';
+      /** Suspended At */
+      suspended_at: string | null;
+    };
+    /** AdminOrganisationDetail */
+    AdminOrganisationDetail: {
+      /** Assessments */
+      assessments: number;
+      /**
+       * Attempts Submitted
+       * @description Finished candidate attempts (results)
+       */
+      attempts_submitted: number;
+      /** Candidates */
+      candidates: number;
+      /** Contact Email */
+      contact_email: string | null;
+      /** Country */
+      country: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      credits: components['schemas']['OrganisationCredits'];
+      /** Deleted At */
+      deleted_at: string | null;
+      /** Industry */
+      industry: string | null;
+      invitations: components['schemas']['InvitationCounts'];
+      /** Members */
+      members: number;
+      /** Name */
+      name: string;
+      /** Organisation Id */
+      organisation_id: number;
+      plan: components['schemas']['Subscription'] | null;
+      /** Size */
+      size: string | null;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'active' | 'suspended' | 'deleted';
+      /** Suspended At */
+      suspended_at: string | null;
+      /** Users */
+      users: components['schemas']['OrganisationUser'][];
+      /** Website */
+      website: string | null;
+    };
     /** AdminPasswordChange */
     AdminPasswordChange: {
       /** Current Password */
@@ -1934,6 +4100,148 @@ export interface components {
        * @description At least 12 characters, not a well-known password and not the email
        */
       new_password: string;
+    };
+    /** AdminPayment */
+    AdminPayment: {
+      amount: components['schemas']['Money'];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Credits Added */
+      credits_added: number;
+      /** Description */
+      description: string;
+      /**
+       * Failure Reason
+       * @description Why a failed payment failed
+       */
+      failure_reason?: string | null;
+      /**
+       * Invoice Number
+       * @description Set once paid: GET /payments/{reference}/invoice
+       */
+      invoice_number?: string | null;
+      /** Item Id */
+      item_id: number;
+      /**
+       * Item Type
+       * @enum {string}
+       */
+      item_type: 'credit_pack' | 'subscription_plan';
+      /** Learner Email */
+      learner_email: string;
+      /** Learner Id */
+      learner_id: number;
+      /**
+       * Organisation Id
+       * @description Bought for this organisation's wallet; null: your own
+       */
+      organisation_id?: number | null;
+      /** Paid At */
+      paid_at: string | null;
+      /** Reference */
+      reference: string;
+      /** Refund Status */
+      refund_status: ('pending' | 'processed' | 'failed') | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'pending' | 'paid' | 'failed' | 'abandoned' | 'refunded';
+    };
+    /** AdminUser */
+    AdminUser: {
+      /** Account Kind */
+      account_kind: string;
+      /** Created At */
+      created_at: string | null;
+      /** Email */
+      email: string;
+      /** Full Name */
+      full_name: string;
+      /** Learner Id */
+      learner_id: number;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'active' | 'suspended' | 'deleted';
+      /** Suspended At */
+      suspended_at: string | null;
+    };
+    /** AdminUserDetail */
+    AdminUserDetail: {
+      /** Account Kind */
+      account_kind: string;
+      /** Created At */
+      created_at: string | null;
+      /**
+       * Credits
+       * @description The person's own assessment credits
+       */
+      credits: number;
+      /** Email */
+      email: string;
+      /** Full Name */
+      full_name: string;
+      /** Learner Id */
+      learner_id: number;
+      /** Learning Paths */
+      learning_paths: number;
+      /** Learning Paths Completed */
+      learning_paths_completed: number;
+      organisation: components['schemas']['AdminUserOrganisation'] | null;
+      /**
+       * Payments
+       * @description The latest 20
+       */
+      payments: components['schemas']['Payment'][];
+      /** Phone Number */
+      phone_number: string | null;
+      /**
+       * Results
+       * @description The latest 20 finished skill tests
+       */
+      results: components['schemas']['ResultSummary'][];
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'active' | 'suspended' | 'deleted';
+      /** Suspended At */
+      suspended_at: string | null;
+    };
+    /** AdminUserOrganisation */
+    AdminUserOrganisation: {
+      /** Name */
+      name: string;
+      /** Organisation Id */
+      organisation_id: number;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'owner' | 'admin' | 'recruiter' | 'viewer';
+    };
+    /**
+     * AnswerEvaluation
+     * @description How a written answer was graded. The AI judged each rubric criterion; the points come
+     *     from the rubric. Evidence for review, not a final verdict.
+     */
+    AnswerEvaluation: {
+      /** Criteria */
+      criteria?: components['schemas']['CriterionJudgement'][];
+      /** Feedback */
+      feedback?: string | null;
+      /** Method */
+      method?: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'graded' | 'pending' | 'failed';
     };
     /** AnswerItem */
     AnswerItem: {
@@ -1948,6 +4256,183 @@ export interface components {
       question_id: number;
       /** Selected Option Id */
       selected_option_id: number;
+    };
+    /** AnswerSave */
+    AnswerSave: {
+      /** Question Id */
+      question_id: number;
+      /**
+       * Response
+       * @description Written formats: {text} (short_text, long_text, scenario), {fields} (structured) or {code} (code); an empty one clears it
+       */
+      response?: {
+        [key: string]: unknown;
+      } | null;
+      /**
+       * Selected
+       * @description option indexes; [] clears it
+       */
+      selected?: number[];
+    };
+    /** AnsweredQuestion */
+    AnsweredQuestion: {
+      /** Correct */
+      correct: number[];
+      /**
+       * Difficulty
+       * @enum {string}
+       */
+      difficulty: 'easy' | 'medium' | 'hard';
+      /** @description Written formats: how the answer was graded */
+      evaluation?: components['schemas']['AnswerEvaluation'] | null;
+      /**
+       * Format
+       * @default single_choice
+       * @enum {string}
+       */
+      format:
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code';
+      /** Is Correct */
+      is_correct: boolean;
+      /** Options */
+      options: string[];
+      /**
+       * Points Share
+       * @description Share of the question's points earned, 0-1 (None while pending)
+       */
+      points_share?: number | null;
+      /** Position */
+      position: number;
+      /** Prompt */
+      prompt: string;
+      /** Question Id */
+      question_id: number;
+      /**
+       * Response
+       * @description Written formats: the answer
+       */
+      response?: {
+        [key: string]: unknown;
+      } | null;
+      /** Selected */
+      selected: number[];
+      /** Skill Id */
+      skill_id: number;
+    };
+    /** ApiResponse[AIBalance] */
+    ApiResponse_AIBalance_: {
+      data?: components['schemas']['AIBalance'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AIBudgetOut] */
+    ApiResponse_AIBudgetOut_: {
+      data?: components['schemas']['AIBudgetOut'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AIConfigOut] */
+    ApiResponse_AIConfigOut_: {
+      data?: components['schemas']['AIConfigOut'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AIPriceOut] */
+    ApiResponse_AIPriceOut_: {
+      data?: components['schemas']['AIPriceOut'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AIProviderCheck] */
+    ApiResponse_AIProviderCheck_: {
+      data?: components['schemas']['AIProviderCheck'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AIReport] */
+    ApiResponse_AIReport_: {
+      data?: components['schemas']['AIReport'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AITaskOut] */
+    ApiResponse_AITaskOut_: {
+      data?: components['schemas']['AITaskOut'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AIUsageReport] */
+    ApiResponse_AIUsageReport_: {
+      data?: components['schemas']['AIUsageReport'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Accommodation] */
+    ApiResponse_Accommodation_: {
+      data?: components['schemas']['Accommodation'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
     };
     /** ApiResponse[AccountDeletion] */
     ApiResponse_AccountDeletion_: {
@@ -2009,6 +4494,42 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[AdminOrganisationDetail] */
+    ApiResponse_AdminOrganisationDetail_: {
+      data?: components['schemas']['AdminOrganisationDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AdminUserDetail] */
+    ApiResponse_AdminUserDetail_: {
+      data?: components['schemas']['AdminUserDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AdminUser] */
+    ApiResponse_AdminUser_: {
+      data?: components['schemas']['AdminUser'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Any] */
     ApiResponse_Any_: {
       /** Data */
@@ -2034,9 +4555,33 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[AssessmentAttemptState] */
+    ApiResponse_AssessmentAttemptState_: {
+      data?: components['schemas']['AssessmentAttemptState'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[AssessmentDetail] */
     ApiResponse_AssessmentDetail_: {
       data?: components['schemas']['AssessmentDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[AssessmentPreview] */
+    ApiResponse_AssessmentPreview_: {
+      data?: components['schemas']['AssessmentPreview'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2094,9 +4639,45 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[BankFillQueued] */
+    ApiResponse_BankFillQueued_: {
+      data?: components['schemas']['BankFillQueued'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[BankQuestionDetail] */
+    ApiResponse_BankQuestionDetail_: {
+      data?: components['schemas']['BankQuestionDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[BeginnerPath] */
     ApiResponse_BeginnerPath_: {
       data?: components['schemas']['BeginnerPath'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[BulkInvitationResult] */
+    ApiResponse_BulkInvitationResult_: {
+      data?: components['schemas']['BulkInvitationResult'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2118,9 +4699,33 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[CandidateResultDetail] */
+    ApiResponse_CandidateResultDetail_: {
+      data?: components['schemas']['CandidateResultDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Candidate] */
     ApiResponse_Candidate_: {
       data?: components['schemas']['Candidate'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Catalogue] */
+    ApiResponse_Catalogue_: {
+      data?: components['schemas']['Catalogue'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2157,6 +4762,18 @@ export interface components {
     /** ApiResponse[Credits] */
     ApiResponse_Credits_: {
       data?: components['schemas']['Credits'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Dashboard] */
+    ApiResponse_Dashboard_: {
+      data?: components['schemas']['Dashboard'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2214,6 +4831,42 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[IntegrityDecision] */
+    ApiResponse_IntegrityDecision_: {
+      data?: components['schemas']['IntegrityDecision'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[IntegrityReport] */
+    ApiResponse_IntegrityReport_: {
+      data?: components['schemas']['IntegrityReport'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[InvitationBatchOut] */
+    ApiResponse_InvitationBatchOut_: {
+      data?: components['schemas']['InvitationBatchOut'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[InvitationPublic] */
     ApiResponse_InvitationPublic_: {
       data?: components['schemas']['InvitationPublic'] | null;
@@ -2238,9 +4891,117 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[Invoice] */
+    ApiResponse_Invoice_: {
+      data?: components['schemas']['Invoice'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[JobTitleList] */
     ApiResponse_JobTitleList_: {
       data?: components['schemas']['JobTitleList'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[LearningPath] */
+    ApiResponse_LearningPath_: {
+      data?: components['schemas']['LearningPath'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[LearningProgress] */
+    ApiResponse_LearningProgress_: {
+      data?: components['schemas']['LearningProgress'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[MonitoringNotice] */
+    ApiResponse_MonitoringNotice_: {
+      data?: components['schemas']['MonitoringNotice'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Monitoring] */
+    ApiResponse_Monitoring_: {
+      data?: components['schemas']['Monitoring'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[NotificationOut] */
+    ApiResponse_NotificationOut_: {
+      data?: components['schemas']['NotificationOut'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[OrgAssessmentDetail] */
+    ApiResponse_OrgAssessmentDetail_: {
+      data?: components['schemas']['OrgAssessmentDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[OrganisationBilling] */
+    ApiResponse_OrganisationBilling_: {
+      data?: components['schemas']['OrganisationBilling'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[OrganisationDeletion] */
+    ApiResponse_OrganisationDeletion_: {
+      data?: components['schemas']['OrganisationDeletion'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2286,6 +5047,54 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[Page[AIFailure]] */
+    ApiResponse_Page_AIFailure__: {
+      data?: components['schemas']['Page_AIFailure_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Page[AdminOrganisation]] */
+    ApiResponse_Page_AdminOrganisation__: {
+      data?: components['schemas']['Page_AdminOrganisation_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Page[AdminPayment]] */
+    ApiResponse_Page_AdminPayment__: {
+      data?: components['schemas']['Page_AdminPayment_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Page[AdminUser]] */
+    ApiResponse_Page_AdminUser__: {
+      data?: components['schemas']['Page_AdminUser_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Page[AssessmentSummary]] */
     ApiResponse_Page_AssessmentSummary__: {
       data?: components['schemas']['Page_AssessmentSummary_'] | null;
@@ -2322,6 +5131,42 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[Page[BankQuestionRow]] */
+    ApiResponse_Page_BankQuestionRow__: {
+      data?: components['schemas']['Page_BankQuestionRow_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Page[CandidateInvitation]] */
+    ApiResponse_Page_CandidateInvitation__: {
+      data?: components['schemas']['Page_CandidateInvitation_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Page[CandidateResult]] */
+    ApiResponse_Page_CandidateResult__: {
+      data?: components['schemas']['Page_CandidateResult_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Page[Candidate]] */
     ApiResponse_Page_Candidate__: {
       data?: components['schemas']['Page_Candidate_'] | null;
@@ -2349,6 +5194,18 @@ export interface components {
     /** ApiResponse[Page[Invitation]] */
     ApiResponse_Page_Invitation__: {
       data?: components['schemas']['Page_Invitation_'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[Page[OrgAssessmentSummary]] */
+    ApiResponse_Page_OrgAssessmentSummary__: {
+      data?: components['schemas']['Page_OrgAssessmentSummary_'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2478,6 +5335,18 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[RefundStarted] */
+    ApiResponse_RefundStarted_: {
+      data?: components['schemas']['RefundStarted'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[Report] */
     ApiResponse_Report_: {
       data?: components['schemas']['Report'] | null;
@@ -2493,6 +5362,30 @@ export interface components {
     /** ApiResponse[ResultDetail] */
     ApiResponse_ResultDetail_: {
       data?: components['schemas']['ResultDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[ResultSharing] */
+    ApiResponse_ResultSharing_: {
+      data?: components['schemas']['ResultSharing'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[ResultVerification] */
+    ApiResponse_ResultVerification_: {
+      data?: components['schemas']['ResultVerification'] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2586,9 +5479,98 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[VerifiedResult] */
+    ApiResponse_VerifiedResult_: {
+      data?: components['schemas']['VerifiedResult'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[VersionDetail] */
+    ApiResponse_VersionDetail_: {
+      data?: components['schemas']['VersionDetail'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[WebhookReceipt] */
     ApiResponse_WebhookReceipt_: {
       data?: components['schemas']['WebhookReceipt'] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[AIAlertOut]] */
+    ApiResponse_list_AIAlertOut__: {
+      /** Data */
+      data?: components['schemas']['AIAlertOut'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[AIBudgetOut]] */
+    ApiResponse_list_AIBudgetOut__: {
+      /** Data */
+      data?: components['schemas']['AIBudgetOut'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[AIPriceOut]] */
+    ApiResponse_list_AIPriceOut__: {
+      /** Data */
+      data?: components['schemas']['AIPriceOut'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[AIProviderStatus]] */
+    ApiResponse_list_AIProviderStatus__: {
+      /** Data */
+      data?: components['schemas']['AIProviderStatus'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[AITaskOut]] */
+    ApiResponse_list_AITaskOut__: {
+      /** Data */
+      data?: components['schemas']['AITaskOut'][] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2611,10 +5593,75 @@ export interface components {
        */
       success: true;
     };
+    /** ApiResponse[list[BankFormatOut]] */
+    ApiResponse_list_BankFormatOut__: {
+      /** Data */
+      data?: components['schemas']['BankFormatOut'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[BankSkillRow]] */
+    ApiResponse_list_BankSkillRow__: {
+      /** Data */
+      data?: components['schemas']['BankSkillRow'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[CandidateResult]] */
+    ApiResponse_list_CandidateResult__: {
+      /** Data */
+      data?: components['schemas']['CandidateResult'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
     /** ApiResponse[list[CreditPack]] */
     ApiResponse_list_CreditPack__: {
       /** Data */
       data?: components['schemas']['CreditPack'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[LearningPathSummary]] */
+    ApiResponse_list_LearningPathSummary__: {
+      /** Data */
+      data?: components['schemas']['LearningPathSummary'][] | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Success
+       * @default true
+       * @constant
+       */
+      success: true;
+    };
+    /** ApiResponse[list[NotificationOut]] */
+    ApiResponse_list_NotificationOut__: {
+      /** Data */
+      data?: components['schemas']['NotificationOut'][] | null;
       /** Message */
       message?: string | null;
       /**
@@ -2669,6 +5716,76 @@ export interface components {
       /** Test Id */
       test_id: number;
     };
+    /** AssessmentAttemptState */
+    AssessmentAttemptState: {
+      /**
+       * Answers
+       * @description question_id -> chosen option indexes
+       */
+      answers: {
+        [key: string]: number[];
+      };
+      /** Assessment Name */
+      assessment_name: string;
+      /** Attempt Id */
+      attempt_id: number;
+      /** Ended By */
+      ended_by: ('finished' | 'time_up') | null;
+      /**
+       * Evaluation Status
+       * @description pending_evaluation: written answers are still being graded; the score follows
+       */
+      evaluation_status?: ('scored' | 'pending_evaluation' | 'failed') | null;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** @description What this attempt records (null: not monitored). Report events with POST .../integrity-events */
+      monitoring?: components['schemas']['MonitoringPolicy'] | null;
+      /** Organisation Name */
+      organisation_name: string;
+      /** Passed */
+      passed?: boolean | null;
+      /** Questions */
+      questions: components['schemas']['AttemptQuestion'][];
+      /**
+       * Responses
+       * @description question_id -> a written answer ({text}, {fields} or {code})
+       */
+      responses?: {
+        [key: string]: {
+          [key: string]: unknown;
+        };
+      };
+      /** Score */
+      score?: number | null;
+      /**
+       * Server Now
+       * @description The server's clock, to correct the countdown
+       */
+      server_now?: string | null;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'in_progress' | 'submitted';
+      /** Submitted At */
+      submitted_at: string | null;
+    };
+    /** AssessmentCreate */
+    AssessmentCreate: {
+      /** Description */
+      description?: string | null;
+      /** Name */
+      name: string;
+      settings: components['schemas']['AssessmentSettings'];
+    };
     /** AssessmentDetail */
     AssessmentDetail: {
       /** Description */
@@ -2707,6 +5824,120 @@ export interface components {
       /** What You Get */
       what_you_get: string[];
     };
+    /** AssessmentInvitationCreate */
+    AssessmentInvitationCreate: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /**
+       * Expires In Days
+       * @default 7
+       */
+      expires_in_days: number;
+      /** Full Name */
+      full_name: string;
+      /** Message */
+      message?: string | null;
+    };
+    /** AssessmentInvite */
+    AssessmentInvite: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /** Full Name */
+      full_name: string;
+    };
+    /**
+     * AssessmentPreview
+     * @description A version as a candidate will see it: never the answer key or rubric.
+     */
+    AssessmentPreview: {
+      /** Assessment Name */
+      assessment_name: string;
+      /** Questions */
+      questions: components['schemas']['AttemptQuestion'][];
+      /** Time Limit Minutes */
+      time_limit_minutes: number;
+      /** Version Id */
+      version_id: number;
+      /** Version No */
+      version_no: number;
+    };
+    /**
+     * AssessmentSettings
+     * @description What a version asks. Every field is fixed once the version is approved.
+     */
+    AssessmentSettings: {
+      /**
+       * Allow Public Sharing
+       * @description The candidate may make their result number public for anyone to verify (answers and reports are never public)
+       * @default false
+       */
+      allow_public_sharing: boolean;
+      /**
+       * Assessment Type
+       * @default skills_check
+       * @enum {string}
+       */
+      assessment_type: 'screening' | 'skills_check' | 'certification' | 'practice';
+      /** Available From */
+      available_from?: string | null;
+      /** Available Until */
+      available_until?: string | null;
+      difficulty?: components['schemas']['DifficultyMix'];
+      /** @default MID */
+      expected_level: components['schemas']['LevelName'];
+      /**
+       * Instructions
+       * @description Extra guidance for the question writer
+       */
+      instructions?: string | null;
+      /**
+       * Invitation Deadline
+       * @description Invitations expire at this time at the latest
+       */
+      invitation_deadline?: string | null;
+      /** @description What an attempt records (none: the defaults: tab and window switches and clipboard use, a warning from the first, flagged for review after 5). Evidence for review, not proof; browser monitoring is not proctoring. */
+      monitoring?: components['schemas']['MonitoringPolicy'] | null;
+      /**
+       * Passing Score
+       * @description % of questions right
+       * @default 60
+       */
+      passing_score: number;
+      /**
+       * Question Count
+       * @default 20
+       */
+      question_count: number;
+      /** Question Formats */
+      question_formats?: (
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code'
+      )[];
+      /**
+       * Reminder Days Before Deadline
+       * @description In-app reminders this many days before an invitation's deadline (none: no reminders); only a window that opens after the invitation was sent reminds
+       */
+      reminder_days_before_deadline?: number[];
+      /** Skill Ids */
+      skill_ids: number[];
+      /**
+       * Time Limit Minutes
+       * @default 30
+       */
+      time_limit_minutes: number;
+    };
     /** AssessmentSummary */
     AssessmentSummary: {
       /**
@@ -2738,6 +5969,65 @@ export interface components {
       test_id: number;
       /** Title */
       title: string;
+    };
+    /**
+     * AssessmentUpdate
+     * @description Name and description only: they do not change what candidates answer.
+     */
+    AssessmentUpdate: {
+      /** Description */
+      description?: string | null;
+      /** Name */
+      name?: string | null;
+    };
+    /**
+     * AttemptQuestion
+     * @description What the candidate sees: never the answer key.
+     */
+    AttemptQuestion: {
+      /**
+       * Choose
+       * @description Choice formats: how many options to pick
+       */
+      choose?: ('one' | 'one_or_more') | null;
+      /**
+       * Fields
+       * @description structured: the fields to fill in
+       */
+      fields?: components['schemas']['StructuredFieldIn'][] | null;
+      /**
+       * Format
+       * @enum {string}
+       */
+      format:
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code';
+      /**
+       * Language
+       * @description code: the language to write in
+       */
+      language?: string | null;
+      /**
+       * Max Length
+       * @description Written formats: most characters
+       */
+      max_length?: number | null;
+      /** Options */
+      options: string[];
+      /** Position */
+      position: number;
+      /** Prompt */
+      prompt: string;
+      /** Question Id */
+      question_id: number;
+      /** Skill Id */
+      skill_id: number;
     };
     /**
      * AttemptResult
@@ -2818,6 +6108,8 @@ export interface components {
       attempt_id: number;
       /** Expires At */
       expires_at: string | null;
+      /** @description What this attempt records (null: not monitored). Report events with POST .../integrity-events */
+      monitoring?: components['schemas']['MonitoringPolicy'] | null;
       question?: components['schemas']['ServedQuestion'] | null;
       /**
        * Recommendations
@@ -2832,6 +6124,11 @@ export interface components {
        * @default false
        */
       resumed: boolean;
+      /**
+       * Server Now
+       * @description The server's clock, to correct the countdown
+       */
+      server_now?: string | null;
       /** Skill Id */
       skill_id: number;
       /**
@@ -2977,6 +6274,250 @@ export interface components {
        */
       status: 'draft' | 'in_progress' | 'completed';
     };
+    /** BankFillQueued */
+    BankFillQueued: {
+      /** Count */
+      count: number;
+      /** Job Id */
+      job_id: number;
+      /** Skill Id */
+      skill_id: number;
+      /**
+       * Status
+       * @default queued
+       * @constant
+       */
+      status: 'queued';
+    };
+    /** BankFillRequest */
+    BankFillRequest: {
+      /** Count */
+      count: number;
+      /** Formats */
+      formats: string[];
+      /** Instructions */
+      instructions?: string | null;
+      /** Levels */
+      levels: components['schemas']['LevelName'][];
+    };
+    /** BankFormatOut */
+    BankFormatOut: {
+      /** Enabled */
+      enabled: boolean;
+      /** Key */
+      key: string;
+      /** Label */
+      label: string;
+      /**
+       * Objective
+       * @description Scored without AI at submit
+       */
+      objective: boolean;
+      /**
+       * Strategy
+       * @description How answers are scored
+       */
+      strategy: string;
+    };
+    /** BankOptionOut */
+    BankOptionOut: {
+      /** Is Correct */
+      is_correct: boolean;
+      /** Option Id */
+      option_id: number;
+      /** Text */
+      text: string;
+    };
+    /** BankQuestionDetail */
+    BankQuestionDetail: {
+      /** Answer Key */
+      answer_key: {
+        [key: string]: unknown;
+      } | null;
+      /** Current Version */
+      current_version: number;
+      difficulty: components['schemas']['LevelName'];
+      /** Explanation */
+      explanation: string | null;
+      /** Format */
+      format: string;
+      /** Generation Meta */
+      generation_meta: {
+        [key: string]: unknown;
+      } | null;
+      /** Learning Objective */
+      learning_objective: string | null;
+      /** Options */
+      options: components['schemas']['BankOptionOut'][];
+      /**
+       * Organisation Id
+       * @description Set: private to that organisation
+       */
+      organisation_id: number | null;
+      /** Prompt */
+      prompt: string;
+      /** Quality Issues */
+      quality_issues: string[];
+      /** Question Id */
+      question_id: number;
+      /** Response Schema */
+      response_schema: {
+        [key: string]: unknown;
+      } | null;
+      /** Rubric */
+      rubric: {
+        [key: string]: unknown;
+      } | null;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /** Source */
+      source: string;
+      /** @description Of the current version */
+      stats: components['schemas']['BankStatsOut'] | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'ACTIVE' | 'NEEDS_REVIEW' | 'RETIRED' | 'DRAFT';
+      /** Subskill Id */
+      subskill_id: number;
+      /** Subskill Name */
+      subskill_name: string;
+      /** Versions */
+      versions: components['schemas']['BankVersionOut'][];
+    };
+    /** BankQuestionRow */
+    BankQuestionRow: {
+      /** Current Version */
+      current_version: number;
+      difficulty: components['schemas']['LevelName'];
+      /** Format */
+      format: string;
+      /**
+       * Organisation Id
+       * @description Set: private to that organisation
+       */
+      organisation_id: number | null;
+      /** Prompt */
+      prompt: string;
+      /** Quality Issues */
+      quality_issues: string[];
+      /** Question Id */
+      question_id: number;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /** Source */
+      source: string;
+      /** @description Of the current version */
+      stats: components['schemas']['BankStatsOut'] | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'ACTIVE' | 'NEEDS_REVIEW' | 'RETIRED' | 'DRAFT';
+      /** Subskill Id */
+      subskill_id: number;
+      /** Subskill Name */
+      subskill_name: string;
+    };
+    /**
+     * BankQuestionUpdate
+     * @description Changes to a question; each saved change adds a version. Choice questions keep their
+     *     number of options (old answers point at them): write a new question to change it.
+     */
+    BankQuestionUpdate: {
+      /** Accepted */
+      accepted?: string[] | null;
+      /** Correct */
+      correct?: number[] | null;
+      difficulty?: components['schemas']['LevelName'] | null;
+      /** Explanation */
+      explanation?: string | null;
+      /** Fields */
+      fields?: components['schemas']['StructuredField'][] | null;
+      /** Language */
+      language?: string | null;
+      /** Learning Objective */
+      learning_objective?: string | null;
+      /** Options */
+      options?: string[] | null;
+      /** Partial Credit */
+      partial_credit?: boolean | null;
+      /** Prompt */
+      prompt?: string | null;
+      /** Rubric */
+      rubric?: components['schemas']['RubricCriterion'][] | null;
+    };
+    /** BankSkillRow */
+    BankSkillRow: {
+      /**
+       * By Format
+       * @description Active questions per format
+       */
+      by_format: {
+        [key: string]: number;
+      };
+      /** By Status */
+      by_status: {
+        [key: string]: number;
+      };
+      /**
+       * Short Levels
+       * @description Active questions each short level needs
+       */
+      short_levels: {
+        [key: string]: number;
+      };
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /**
+       * Testable
+       * @description Enough active questions at every level for the test
+       */
+      testable: boolean;
+    };
+    /** BankStatsOut */
+    BankStatsOut: {
+      /** Answered */
+      answered: number;
+      /** Avg Seconds */
+      avg_seconds: number | null;
+      /** Calibrated At */
+      calibrated_at: string | null;
+      /**
+       * Calibrated Difficulty
+       * @description What the answers suggest (from 30 answers on); the author's label stays
+       */
+      calibrated_difficulty: string | null;
+      /** Correct */
+      correct: number;
+      /** Exposures */
+      exposures: number;
+      /** P Value */
+      p_value: number | null;
+      /** Point Biserial */
+      point_biserial: number | null;
+    };
+    /** BankVersionOut */
+    BankVersionOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Created By */
+      created_by: string | null;
+      /** Digest */
+      digest: string;
+      /** Version No */
+      version_no: number;
+    };
     /**
      * BeginnerPath
      * @description The career paths of one intake. No intake yet: intake_id and submitted_at are null and
@@ -3058,6 +6599,48 @@ export interface components {
       /** Username */
       username: string;
     };
+    /** BulkInvitationCreate */
+    BulkInvitationCreate: {
+      /**
+       * Expires In Days
+       * @default 7
+       */
+      expires_in_days: number;
+      /** Invitations */
+      invitations: components['schemas']['AssessmentInvite'][];
+      /** Message */
+      message?: string | null;
+    };
+    /** BulkInvitationResult */
+    BulkInvitationResult: {
+      /** Rows */
+      rows: components['schemas']['BulkInvitationRow'][];
+      /** Sent */
+      sent: number;
+      /** Skipped */
+      skipped: number;
+    };
+    /** BulkInvitationRow */
+    BulkInvitationRow: {
+      /** Email */
+      email: string;
+      /** Invitation Id */
+      invitation_id?: number | null;
+      /** Invite Url */
+      invite_url?: string | null;
+      /** Reason */
+      reason?: string | null;
+      /**
+       * Row
+       * @description 1 for the first person sent
+       */
+      row: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'sent' | 'skipped';
+    };
     /** Candidate */
     Candidate: {
       /**
@@ -3098,6 +6681,67 @@ export interface components {
       role_id?: number | null;
     };
     /**
+     * CandidateInvitation
+     * @description One person an organisation invited to an assessment, with how far they got.
+     */
+    CandidateInvitation: {
+      /** Accepted At */
+      accepted_at: string | null;
+      /** Assessed Level */
+      assessed_level: ('BEGINNER' | 'JUNIOR' | 'MID' | 'ADVANCED') | null;
+      /** Assessment Id */
+      assessment_id: number;
+      /** Assessment Name */
+      assessment_name: string;
+      /** Attempt Id */
+      attempt_id: number | null;
+      /** Duration Seconds */
+      duration_seconds: number | null;
+      /** Email */
+      email: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Integrity Status
+       * @description Monitoring flags (evidence for review, not proof)
+       */
+      integrity_status: ('clear' | 'warned' | 'flagged' | 'disqualified') | null;
+      /** Invitation Id */
+      invitation_id: number;
+      /**
+       * Invited At
+       * Format: date-time
+       */
+      invited_at: string;
+      last_notice: components['schemas']['NoticeSummary'] | null;
+      /** Result Available */
+      result_available: boolean;
+      /** Score */
+      score: number | null;
+      /**
+       * Stage
+       * @enum {string}
+       */
+      stage:
+        | 'invited'
+        | 'accepted'
+        | 'in_progress'
+        | 'submitted'
+        | 'completed'
+        | 'expired'
+        | 'revoked'
+        | 'disqualified';
+      /** Started At */
+      started_at: string | null;
+      /** Submitted At */
+      submitted_at: string | null;
+    };
+    /**
      * CandidateReport
      * @description The scored report a recruiter gets once the candidate has finished (PRD 6.3).
      */
@@ -3119,6 +6763,127 @@ export interface components {
       role_title: string | null;
       /** Summary */
       summary: string;
+    };
+    /** CandidateResult */
+    CandidateResult: {
+      /** @description The level the score reaches on the score bands (null: no score) */
+      assessed_level?: components['schemas']['LevelName'] | null;
+      /** Attempt Id */
+      attempt_id: number;
+      /** Duration Seconds */
+      duration_seconds: number | null;
+      /** Email */
+      email: string;
+      /**
+       * Evaluation Status
+       * @description pending_evaluation: written answers are still being graded (no score yet); failed: one could not be graded, so there is no score
+       */
+      evaluation_status?: ('scored' | 'pending_evaluation' | 'failed') | null;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Integrity Status
+       * @description From the monitoring events (evidence for review, not proof): warned, flagged for review, or disqualified by a reviewer
+       * @default clear
+       * @enum {string}
+       */
+      integrity_status: 'clear' | 'warned' | 'flagged' | 'disqualified';
+      /** Invitation Id */
+      invitation_id: number | null;
+      /** Passed */
+      passed: boolean | null;
+      /** Score */
+      score: number | null;
+      /** Skills */
+      skills: components['schemas']['SkillScore'][];
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'in_progress' | 'submitted';
+      /** Submitted At */
+      submitted_at: string | null;
+      /** Version Id */
+      version_id: number;
+      /** Version No */
+      version_no: number;
+    };
+    /** CandidateResultDetail */
+    CandidateResultDetail: {
+      ai_report: components['schemas']['AIReport'] | null;
+      /** @description The level the score reaches on the score bands (null: no score) */
+      assessed_level?: components['schemas']['LevelName'] | null;
+      /** Assessment Name */
+      assessment_name: string;
+      /** Attempt Id */
+      attempt_id: number;
+      /** Difficulty */
+      difficulty: {
+        [key: string]: components['schemas']['DifficultyScore'];
+      };
+      /** Duration Seconds */
+      duration_seconds: number | null;
+      /** Email */
+      email: string;
+      /**
+       * Evaluation Status
+       * @description pending_evaluation: written answers are still being graded (no score yet); failed: one could not be graded, so there is no score
+       */
+      evaluation_status?: ('scored' | 'pending_evaluation' | 'failed') | null;
+      expected_level: components['schemas']['LevelName'];
+      /** Full Name */
+      full_name: string;
+      /**
+       * Gaps
+       * @description skills under 50%
+       */
+      gaps: string[];
+      integrity?: components['schemas']['IntegrityReport'] | null;
+      /**
+       * Integrity Status
+       * @description From the monitoring events (evidence for review, not proof): warned, flagged for review, or disqualified by a reviewer
+       * @default clear
+       * @enum {string}
+       */
+      integrity_status: 'clear' | 'warned' | 'flagged' | 'disqualified';
+      /** Invitation Id */
+      invitation_id: number | null;
+      /** Passed */
+      passed: boolean | null;
+      /** Passing Score */
+      passing_score: number;
+      /** Questions */
+      questions: components['schemas']['AnsweredQuestion'][];
+      /** Score */
+      score: number | null;
+      /** Skills */
+      skills: components['schemas']['SkillScore'][];
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'in_progress' | 'submitted';
+      /**
+       * Strengths
+       * @description skills at 70% or more
+       */
+      strengths: string[];
+      /** Submitted At */
+      submitted_at: string | null;
+      /** Version Id */
+      version_id: number;
+      /** Version No */
+      version_no: number;
     };
     /** CandidateTestResult */
     CandidateTestResult: {
@@ -3166,6 +6931,21 @@ export interface components {
       /** Title */
       title: string;
     };
+    /**
+     * Catalogue
+     * @description CareerLine's prices: the only source the website shows (and the only one checkout uses).
+     */
+    Catalogue: {
+      /** Credit Packs */
+      credit_packs: components['schemas']['CreditPack'][];
+      /** Plans */
+      plans: components['schemas']['Plan'][];
+      /**
+       * Usage Prices
+       * @description What an organisation's paid actions cost; an action not listed is free
+       */
+      usage_prices: components['schemas']['UsagePrice'][];
+    };
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
       /** Current Password */
@@ -3190,6 +6970,16 @@ export interface components {
       credits_added: number;
       /** Description */
       description: string;
+      /**
+       * Failure Reason
+       * @description Why a failed payment failed
+       */
+      failure_reason?: string | null;
+      /**
+       * Invoice Number
+       * @description Set once paid: GET /payments/{reference}/invoice
+       */
+      invoice_number?: string | null;
       /** Item Id */
       item_id: number;
       /**
@@ -3197,6 +6987,11 @@ export interface components {
        * @enum {string}
        */
       item_type: 'credit_pack' | 'subscription_plan';
+      /**
+       * Organisation Id
+       * @description Bought for this organisation's wallet; null: your own
+       */
+      organisation_id?: number | null;
       /** Paid At */
       paid_at: string | null;
       /** Reference */
@@ -3205,7 +7000,7 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: 'pending' | 'paid' | 'failed' | 'abandoned';
+      status: 'pending' | 'paid' | 'failed' | 'abandoned' | 'refunded';
     };
     /** CheckoutRequest */
     CheckoutRequest: {
@@ -3257,6 +7052,28 @@ export interface components {
         | 'aux_hr_sharing'
         | 'incubate_sharing';
     };
+    /** ConsentGiven */
+    ConsentGiven: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'on_behalf' | 'terms' | 'monitoring';
+      /** Version */
+      version: string;
+    };
+    /** ConsentRequirement */
+    ConsentRequirement: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'on_behalf' | 'terms' | 'monitoring';
+      /** Text */
+      text: string;
+      /** Version */
+      version: string;
+    };
     /** ConsentUpdate */
     ConsentUpdate: {
       /** Items */
@@ -3271,6 +7088,13 @@ export interface components {
     CreditPack: {
       /** Credits */
       credits: number;
+      /**
+       * Kind
+       * @description assessment: tests and invitations; ai: an organisation's AI work (organisations only)
+       * @default assessment
+       * @enum {string}
+       */
+      kind: 'assessment' | 'ai';
       /** Name */
       name: string;
       /** Pack Id */
@@ -3289,12 +7113,33 @@ export interface components {
        */
       created_at: string;
       /**
+       * Kind
+       * @default assessment
+       * @enum {string}
+       */
+      kind: 'assessment' | 'ai';
+      /**
        * Reason
        * @enum {string}
        */
-      reason: 'purchase' | 'test_started' | 'refund' | 'subscription_grant';
+      reason:
+        | 'purchase'
+        | 'test_started'
+        | 'refund'
+        | 'subscription_grant'
+        | 'invitation_sent'
+        | 'invitation_refund'
+        | 'ai_used'
+        | 'ai_refund'
+        | 'payment_refunded'
+        | 'starter_grant';
       /** Transaction Id */
       transaction_id: number;
+      /**
+       * Usage Key
+       * @description The paid action (org_invitation, ai:<task>), if any
+       */
+      usage_key?: string | null;
     };
     /** Credits */
     Credits: {
@@ -3302,6 +7147,122 @@ export interface components {
       credits_balance: number;
       /** Transactions */
       transactions: components['schemas']['CreditTransaction'][];
+    };
+    /** CriterionJudgement */
+    CriterionJudgement: {
+      /** Evidence */
+      evidence?: string | null;
+      /** Id */
+      id: string;
+      /** Met */
+      met: boolean;
+      /** Points */
+      points: number;
+    };
+    /** DailyPoint */
+    DailyPoint: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /** Value */
+      value: number;
+    };
+    /** Dashboard */
+    Dashboard: {
+      /** @description One point per day of the period, zeros included */
+      series: components['schemas']['DashboardSeries'];
+      /**
+       * Since
+       * Format: date
+       */
+      since: string;
+      totals: components['schemas']['DashboardTotals'];
+      /**
+       * Until
+       * Format: date
+       */
+      until: string;
+    };
+    /** DashboardSeries */
+    DashboardSeries: {
+      /** Ai Cost Usd */
+      ai_cost_usd: components['schemas']['DailyPoint'][];
+      /** Attempts Completed */
+      attempts_completed: components['schemas']['DailyPoint'][];
+      /**
+       * Revenue
+       * @description Kobo per day (NGN payments)
+       */
+      revenue: components['schemas']['DailyPoint'][];
+      /** Signups */
+      signups: components['schemas']['DailyPoint'][];
+    };
+    /** DashboardTotals */
+    DashboardTotals: {
+      /**
+       * Active Subscriptions
+       * @description Live plans now
+       */
+      active_subscriptions: number;
+      /**
+       * Ai Cost Usd
+       * @description Estimated from CareerLine's price records
+       */
+      ai_cost_usd: string;
+      /** Ai Failed Requests */
+      ai_failed_requests: number;
+      /**
+       * Ai Remaining This Month Usd
+       * @description The platform's monthly AI budget left (null: no budget set)
+       */
+      ai_remaining_this_month_usd: string | null;
+      /** Ai Requests */
+      ai_requests: number;
+      /** Ai Tokens */
+      ai_tokens: number;
+      /**
+       * Assessments Created
+       * @description Organisation assessments created in the period
+       */
+      assessments_created: number;
+      /**
+       * Attempts Completed
+       * @description Skill tests and organisation assessments finished
+       */
+      attempts_completed: number;
+      /**
+       * Attempts Started
+       * @description Skill tests and organisation assessments started
+       */
+      attempts_started: number;
+      /**
+       * Individuals
+       * @description Active individual accounts now
+       */
+      individuals: number;
+      /**
+       * Organisation Members
+       * @description Accounts that belong to an organisation now
+       */
+      organisation_members: number;
+      /**
+       * Organisations
+       * @description Organisations now (not deleted)
+       */
+      organisations: number;
+      /** Payments Failed */
+      payments_failed: number;
+      /** Payments Succeeded */
+      payments_succeeded: number;
+      /** @description Paid (not refunded) payments in the period, in NGN */
+      revenue: components['schemas']['Money'];
+      /**
+       * Signups
+       * @description New accounts in the period
+       */
+      signups: number;
     };
     /**
      * DataExport
@@ -3324,6 +7285,54 @@ export interface components {
        * @enum {string}
        */
       status: 'queued' | 'ready' | 'expired';
+    };
+    /** DatabaseHealth */
+    DatabaseHealth: {
+      /** Latency Ms */
+      latency_ms: number | null;
+      /** Ok */
+      ok: boolean;
+    };
+    /** DeadJob */
+    DeadJob: {
+      /** Finished At */
+      finished_at: string | null;
+      /** Id */
+      id: number;
+      /** Kind */
+      kind: string;
+      /** Last Error */
+      last_error: string | null;
+    };
+    /**
+     * DifficultyMix
+     * @description Share of questions per difficulty, in %; adds up to 100.
+     */
+    DifficultyMix: {
+      /**
+       * Easy
+       * @default 30
+       */
+      easy: number;
+      /**
+       * Hard
+       * @default 20
+       */
+      hard: number;
+      /**
+       * Medium
+       * @default 50
+       */
+      medium: number;
+    };
+    /** DifficultyScore */
+    DifficultyScore: {
+      /** Correct */
+      correct: number;
+      /** Percentage */
+      percentage: number;
+      /** Total */
+      total: number;
     };
     /** ErrorDetail */
     ErrorDetail: {
@@ -3455,6 +7464,165 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** IntegrityDecision */
+    IntegrityDecision: {
+      /**
+       * Integrity Status
+       * @enum {string}
+       */
+      integrity_status: 'clear' | 'warned' | 'flagged' | 'disqualified';
+      /** Message */
+      message: string | null;
+      /**
+       * Warning
+       * @description show message to the candidate
+       */
+      warning: boolean;
+      /** Warnings Count */
+      warnings_count: number;
+    };
+    /** IntegrityEventBatch */
+    IntegrityEventBatch: {
+      /** Events */
+      events: components['schemas']['IntegrityEventIn'][];
+      meta?: components['schemas']['IntegrityMeta'];
+    };
+    /** IntegrityEventIn */
+    IntegrityEventIn: {
+      /**
+       * Client Ts
+       * Format: date-time
+       */
+      client_ts: string;
+      /**
+       * Type
+       * @enum {string}
+       */
+      type:
+        | 'visibility_hidden'
+        | 'window_blur'
+        | 'fullscreen_exit'
+        | 'copy'
+        | 'paste'
+        | 'cut'
+        | 'camera_unavailable'
+        | 'camera_check_passed'
+        | 'interruption';
+    };
+    /** IntegrityEventOut */
+    IntegrityEventOut: {
+      /** Affected Status */
+      affected_status: boolean;
+      /**
+       * Client Ts
+       * Format: date-time
+       */
+      client_ts: string;
+      /** Count In Attempt */
+      count_in_attempt: number;
+      meta: components['schemas']['IntegrityMeta'];
+      /**
+       * Server Ts
+       * Format: date-time
+       */
+      server_ts: string;
+      /**
+       * Type
+       * @enum {string}
+       */
+      type:
+        | 'visibility_hidden'
+        | 'window_blur'
+        | 'fullscreen_exit'
+        | 'copy'
+        | 'paste'
+        | 'cut'
+        | 'camera_unavailable'
+        | 'camera_check_passed'
+        | 'interruption';
+      /** Warning Issued */
+      warning_issued: boolean;
+    };
+    /**
+     * IntegrityMeta
+     * @description The only browser details kept (anything else sent is dropped). No fingerprinting.
+     */
+    IntegrityMeta: {
+      /** Browser */
+      browser?: string | null;
+      /** Browser Version */
+      browser_version?: string | null;
+      /** Device Type */
+      device_type?: ('desktop' | 'mobile' | 'tablet') | null;
+      /** Fullscreen Supported */
+      fullscreen_supported?: boolean | null;
+      /** Os */
+      os?: string | null;
+      /** Viewport Height */
+      viewport_height?: number | null;
+      /** Viewport Width */
+      viewport_width?: number | null;
+    };
+    /**
+     * IntegrityReport
+     * @description Evidence for review, not proof of cheating.
+     */
+    IntegrityReport: {
+      /** Consent Version */
+      consent_version: string | null;
+      /** Consented At */
+      consented_at: string | null;
+      /** Events */
+      events: components['schemas']['IntegrityEventOut'][];
+      /**
+       * Integrity Status
+       * @enum {string}
+       */
+      integrity_status: 'clear' | 'warned' | 'flagged' | 'disqualified';
+      /**
+       * Notice
+       * @default Evidence for review, not proof
+       * @constant
+       */
+      notice: 'Evidence for review, not proof';
+      policy: components['schemas']['MonitoringPolicy'] | null;
+      /** Review Note */
+      review_note: string | null;
+      /** Review Outcome */
+      review_outcome: ('cleared' | 'upheld') | null;
+      /** Reviewed At */
+      reviewed_at: string | null;
+      /** Warnings Count */
+      warnings_count: number;
+    };
+    /** IntegrityReviewIn */
+    IntegrityReviewIn: {
+      /** Note */
+      note: string;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: 'cleared' | 'upheld';
+    };
+    /** InternalBudgetView */
+    InternalBudgetView: {
+      /** Note */
+      note: string;
+      /** Platform Monthly Limit Usd */
+      platform_monthly_limit_usd: string | null;
+      /**
+       * Projected Month Usd
+       * @description This month's spend so far, extended to the whole month
+       */
+      projected_month_usd: string;
+      /** Remaining This Month Usd */
+      remaining_this_month_usd: string | null;
+      /** Spent This Month Usd */
+      spent_this_month_usd: string;
+      /** Spent Today Usd */
+      spent_today_usd: string;
+    };
     /**
      * Invitation
      * @description What the sender sees.
@@ -3462,6 +7630,22 @@ export interface components {
     Invitation: {
       /** Accepted At */
       accepted_at: string | null;
+      /**
+       * Accommodation Status
+       * @description The candidate's accommodation request, if any: read and decide it at /invitations/{id}/accommodation
+       */
+      accommodation_status?: ('requested' | 'granted' | 'declined') | null;
+      /** Assessment Attempt Id */
+      assessment_attempt_id?: number | null;
+      /**
+       * Assessment Id
+       * @description Set for an organisation assessment (test_id is then its first skill)
+       */
+      assessment_id?: number | null;
+      /** Assessment Name */
+      assessment_name?: string | null;
+      /** Assessment Version Id */
+      assessment_version_id?: number | null;
       /** Attempt Id */
       attempt_id: number | null;
       /** Candidate Id */
@@ -3489,8 +7673,20 @@ export interface components {
        * @enum {string}
        */
       kind: 'candidate' | 'team_member';
+      /** @description The newest in-app notice about it, and how far it got */
+      last_notice?: components['schemas']['NoticeSummary'] | null;
+      /**
+       * Opened At
+       * @description When the link was first opened
+       */
+      opened_at?: string | null;
       /** Organisation Id */
       organisation_id: number | null;
+      /**
+       * Resent Count
+       * @default 0
+       */
+      resent_count: number;
       /** Result Id */
       result_id: number | null;
       /**
@@ -3498,6 +7694,22 @@ export interface components {
        * Format: date-time
        */
       sent_at: string;
+      /**
+       * Stage
+       * @description submitted: handed in, not scored yet; completed: scored; disqualified: by a reviewer of the monitoring events
+       */
+      stage?:
+        | (
+            | 'invited'
+            | 'accepted'
+            | 'in_progress'
+            | 'submitted'
+            | 'completed'
+            | 'expired'
+            | 'revoked'
+            | 'disqualified'
+          )
+        | null;
       /**
        * Status
        * @enum {string}
@@ -3509,6 +7721,64 @@ export interface components {
       test_title: string;
       /** Token */
       token: string;
+    };
+    /**
+     * InvitationAccept
+     * @description The consents the invitee ticked; an assessment invitation needs every one it lists.
+     */
+    InvitationAccept: {
+      /**
+       * Claimed Levels
+       * @description An organisation assessment: the level the candidate says they have, per skill id (optional, never scored; the report sets it beside the measured level). Skills the assessment does not cover are ignored.
+       */
+      claimed_levels?: {
+        [key: string]: components['schemas']['LevelName'];
+      } | null;
+      /** Consents */
+      consents?: components['schemas']['ConsentGiven'][];
+    };
+    /**
+     * InvitationBatchOut
+     * @description A bulk invitation the job queue sends: queued, then done (or failed, with why).
+     */
+    InvitationBatchOut: {
+      /** Assessment Id */
+      assessment_id: number;
+      /** Batch Id */
+      batch_id: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Error */
+      error: string | null;
+      /** Finished At */
+      finished_at: string | null;
+      /** Rows */
+      rows: components['schemas']['BulkInvitationRow'][];
+      /** Sent */
+      sent: number;
+      /** Skipped */
+      skipped: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'queued' | 'done' | 'failed';
+      /** Total */
+      total: number;
+    };
+    /** InvitationCounts */
+    InvitationCounts: {
+      /** Accepted */
+      accepted: number;
+      /** Completed */
+      completed: number;
+      /** Revoked */
+      revoked: number;
+      /** Sent */
+      sent: number;
     };
     /** InvitationCreate */
     InvitationCreate: {
@@ -3539,15 +7809,43 @@ export interface components {
       /** Test Id */
       test_id: number;
     };
+    /** InvitationDeadline */
+    InvitationDeadline: {
+      /**
+       * Expires At
+       * Format: date-time
+       * @description The new deadline, in the future
+       */
+      expires_at: string;
+    };
     /**
      * InvitationPublic
      * @description What the invitee sees from the link, before and after logging in.
      */
     InvitationPublic: {
+      /** @description The candidate's accommodation request, if any */
+      accommodation?: components['schemas']['Accommodation'] | null;
+      /** @description Set for an organisation assessment */
+      assessment?: components['schemas']['InvitedAssessment'] | null;
+      /**
+       * Assessment Attempt Id
+       * @description Once accepted: take it with /assessment-attempts/{id}
+       */
+      assessment_attempt_id?: number | null;
       /** Attempt Id */
       attempt_id: number | null;
+      /**
+       * Consents Required
+       * @description Send each one back (kind and version) when accepting
+       */
+      consents_required?: components['schemas']['ConsentRequirement'][];
       /** Duration Minutes */
       duration_minutes: number;
+      /**
+       * Email
+       * @description The invited email: sign in or register with exactly this one
+       */
+      email?: string | null;
       /**
        * Expires At
        * Format: date-time
@@ -3555,10 +7853,18 @@ export interface components {
       expires_at: string;
       /** Full Name */
       full_name: string;
+      /**
+       * Has Account
+       * @description Opened by link: whether the invited email has an account (sign in) or not (sign up from this link with that email)
+       */
+      has_account?: boolean | null;
       /** Invited By */
       invited_by: string;
       /** Message */
       message: string | null;
+      /** @description An organisation assessment: what the attempt will record and require (camera check, fullscreen), with a granted accommodation already applied */
+      monitoring?: components['schemas']['MonitoringPolicy'] | null;
+      organisation?: components['schemas']['InvitingOrganisation'] | null;
       /**
        * Status
        * @enum {string}
@@ -3570,6 +7876,89 @@ export interface components {
       test_title: string;
       /** Token */
       token: string;
+    };
+    /** InvitedAssessment */
+    InvitedAssessment: {
+      /** Assessment Id */
+      assessment_id: number;
+      /**
+       * Assessment Type
+       * @enum {string}
+       */
+      assessment_type: 'screening' | 'skills_check' | 'certification' | 'practice';
+      /** Available From */
+      available_from: string | null;
+      /** Available Until */
+      available_until: string | null;
+      /** Description */
+      description: string | null;
+      /** Name */
+      name: string;
+      /** Question Count */
+      question_count: number;
+      /**
+       * Skill Ids
+       * @description In the order of skills: the keys of claimed_levels
+       */
+      skill_ids?: number[];
+      /** Skills */
+      skills: string[];
+      /** Time Limit Minutes */
+      time_limit_minutes: number;
+    };
+    /** InvitingOrganisation */
+    InvitingOrganisation: {
+      /** Country */
+      country: string | null;
+      /** Description */
+      description: string | null;
+      /** Industry */
+      industry: string | null;
+      /** Name */
+      name: string;
+      /** Website */
+      website: string | null;
+    };
+    /**
+     * Invoice
+     * @description A paid payment's invoice. Prices are CareerLine's catalogue prices, never the browser's.
+     */
+    Invoice: {
+      /** Customer Email */
+      customer_email: string;
+      /** Customer Name */
+      customer_name: string;
+      /**
+       * Issued At
+       * Format: date-time
+       */
+      issued_at: string;
+      /** Lines */
+      lines: components['schemas']['InvoiceLine'][];
+      /**
+       * Number
+       * @description e.g. CL-2026-000123
+       */
+      number: string;
+      /** Organisation Name */
+      organisation_name: string | null;
+      /** Reference */
+      reference: string;
+      /**
+       * Status
+       * @description paid, or refunded
+       * @enum {string}
+       */
+      status: 'pending' | 'paid' | 'failed' | 'abandoned' | 'refunded';
+      total: components['schemas']['Money'];
+    };
+    /** InvoiceLine */
+    InvoiceLine: {
+      amount: components['schemas']['Money'];
+      /** Description */
+      description: string;
+      /** Quantity */
+      quantity: number;
     };
     /**
      * JobTitleItem
@@ -3592,6 +7981,220 @@ export interface components {
     JobTitleList: {
       /** Items */
       items: components['schemas']['JobTitleItem'][];
+    };
+    /** JobsHealth */
+    JobsHealth: {
+      /** Dead */
+      dead: number;
+      /** Oldest Queued At */
+      oldest_queued_at: string | null;
+      /** Queued */
+      queued: number;
+      /** Recent Dead */
+      recent_dead: components['schemas']['DeadJob'][];
+      /** Running */
+      running: number;
+      /** Succeeded */
+      succeeded: number;
+    };
+    /** LearningPath */
+    LearningPath: {
+      /** Completed At */
+      completed_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      current_level: components['schemas']['LevelName'];
+      /** Items */
+      items: components['schemas']['LearningPathItem'][];
+      /** Items Done */
+      items_done: number;
+      /** Items Total */
+      items_total: number;
+      /** Path Id */
+      path_id: number;
+      /**
+       * Ready To Reassess
+       * @description true once reassess_after has passed or every item is done
+       */
+      ready_to_reassess: boolean;
+      /**
+       * Reassess After
+       * Format: date-time
+       */
+      reassess_after: string;
+      /** Reassessment Result Id */
+      reassessment_result_id: number | null;
+      /** Reassessment Score */
+      reassessment_score: number | null;
+      /** Score At Start */
+      score_at_start: number;
+      /**
+       * Score Change
+       * @description reassessment_score - score_at_start
+       */
+      score_change: number | null;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /**
+       * Source Result Id
+       * @description The result the path was built from
+       */
+      source_result_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'active' | 'completed' | 'superseded';
+      target_level: components['schemas']['LevelName'];
+      /**
+       * Test Id
+       * @description The test to take again (200 + skill_id)
+       */
+      test_id: number;
+    };
+    /**
+     * LearningPathItem
+     * @description One weakness the test found, and what to do about it.
+     */
+    LearningPathItem: {
+      /** Checkpoint */
+      checkpoint: string;
+      /** Done */
+      done: boolean;
+      /** Done At */
+      done_at: string | null;
+      /** Exercises */
+      exercises: string[];
+      /** Item Id */
+      item_id: number;
+      /**
+       * Kind
+       * @description foundation: the basics are missing, so it comes first; gap: weak, but past the basics
+       * @enum {string}
+       */
+      kind: 'foundation' | 'gap';
+      /** Objectives */
+      objectives: string[];
+      /**
+       * Priority
+       * @description 1 first
+       */
+      priority: number;
+      /** Project */
+      project: string;
+      /**
+       * Score At Start
+       * @description The subskill's % on the test
+       */
+      score_at_start: number;
+      /**
+       * Source
+       * @description ai once the AI's plan replaced the plain one
+       * @enum {string}
+       */
+      source: 'plain' | 'ai';
+      /** Subskill Id */
+      subskill_id: number;
+      /** Subskill Name */
+      subskill_name: string;
+      /** Topics */
+      topics: string[];
+    };
+    /** LearningPathItemUpdate */
+    LearningPathItemUpdate: {
+      /** Done */
+      done: boolean;
+    };
+    /** LearningPathSummary */
+    LearningPathSummary: {
+      /** Completed At */
+      completed_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      current_level: components['schemas']['LevelName'];
+      /** Items Done */
+      items_done: number;
+      /** Items Total */
+      items_total: number;
+      /** Path Id */
+      path_id: number;
+      /**
+       * Ready To Reassess
+       * @description true once reassess_after has passed or every item is done
+       */
+      ready_to_reassess: boolean;
+      /**
+       * Reassess After
+       * Format: date-time
+       */
+      reassess_after: string;
+      /** Reassessment Result Id */
+      reassessment_result_id: number | null;
+      /** Reassessment Score */
+      reassessment_score: number | null;
+      /** Score At Start */
+      score_at_start: number;
+      /**
+       * Score Change
+       * @description reassessment_score - score_at_start
+       */
+      score_change: number | null;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /**
+       * Source Result Id
+       * @description The result the path was built from
+       */
+      source_result_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'active' | 'completed' | 'superseded';
+      target_level: components['schemas']['LevelName'];
+      /**
+       * Test Id
+       * @description The test to take again (200 + skill_id)
+       */
+      test_id: number;
+    };
+    /** LearningPathUpdate */
+    LearningPathUpdate: {
+      target_level: components['schemas']['LevelName'];
+    };
+    /**
+     * LearningProgress
+     * @description A skill over time: every finished test and every learning path, oldest first.
+     */
+    LearningProgress: {
+      /** Paths */
+      paths: components['schemas']['ProgressPath'][];
+      /** Results */
+      results: components['schemas']['ProgressPoint'][];
+      /**
+       * Score Change
+       * @description The latest score minus the first; null with one
+       */
+      score_change: number | null;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /**
+       * Trend
+       * @description From score_change; null until there are two results
+       */
+      trend: ('improving' | 'steady' | 'declining') | null;
     };
     /**
      * LevelName
@@ -3633,6 +8236,173 @@ export interface components {
        */
       currency: 'NGN' | 'USD';
     };
+    /** Monitoring */
+    Monitoring: {
+      ai: components['schemas']['AIHealth'];
+      /**
+       * Checked At
+       * Format: date-time
+       */
+      checked_at: string;
+      database: components['schemas']['DatabaseHealth'];
+      jobs: components['schemas']['JobsHealth'];
+      payments: components['schemas']['PaymentsHealth'];
+      /**
+       * Recent Ai Failures
+       * @description The latest 10
+       */
+      recent_ai_failures: components['schemas']['AIFailure'][];
+    };
+    /**
+     * MonitoringNotice
+     * @description What an individual skill test records, shown before it starts.
+     */
+    MonitoringNotice: {
+      /** Consent Version */
+      consent_version: string;
+      policy: components['schemas']['MonitoringPolicy'];
+      /** Text */
+      text: string;
+    };
+    /**
+     * MonitoringPolicy
+     * @description What an attempt records. Fixed once the version is approved.
+     */
+    MonitoringPolicy: {
+      /**
+       * Camera Check
+       * @description required: the browser checks a camera is available before the start. Nothing is captured, recorded or sent.
+       * @default off
+       * @enum {string}
+       */
+      camera_check: 'off' | 'required';
+      /**
+       * Consent Required
+       * @default true
+       */
+      consent_required: boolean;
+      /**
+       * Fullscreen
+       * @description required: asked for where the browser supports it
+       * @default off
+       * @enum {string}
+       */
+      fullscreen: 'off' | 'required';
+      thresholds?: components['schemas']['Thresholds'];
+      /**
+       * Track Clipboard
+       * @default true
+       */
+      track_clipboard: boolean;
+      /**
+       * Track Visibility
+       * @default true
+       */
+      track_visibility: boolean;
+    };
+    /**
+     * NoticeSummary
+     * @description An invitation's newest notice and how far it got.
+     */
+    NoticeSummary: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Delivered At */
+      delivered_at: string | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'invitation' | 'reminder' | 'deadline_changed' | 'revoked' | 'result_ready';
+      /** Opened At */
+      opened_at: string | null;
+      /** Seen At */
+      seen_at: string | null;
+    };
+    /** NotificationOut */
+    NotificationOut: {
+      /** Body */
+      body: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Delivered At
+       * @description When the person's app first fetched it
+       */
+      delivered_at: string | null;
+      /** Invitation Id */
+      invitation_id: number | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'invitation' | 'reminder' | 'deadline_changed' | 'revoked' | 'result_ready';
+      /** Notification Id */
+      notification_id: number;
+      /**
+       * Opened At
+       * @description When they opened the invitation link
+       */
+      opened_at: string | null;
+      /** Seen At */
+      seen_at: string | null;
+      /** Title */
+      title: string;
+    };
+    /** OrgAssessmentDetail */
+    OrgAssessmentDetail: {
+      /** Archived */
+      archived: boolean;
+      /** Assessment Id */
+      assessment_id: number;
+      /** Completed */
+      completed: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Description */
+      description: string | null;
+      /** Invited */
+      invited: number;
+      latest_version: components['schemas']['VersionSummary'];
+      /** Name */
+      name: string;
+      /** Published Version Id */
+      published_version_id: number | null;
+      /** Versions */
+      versions: components['schemas']['VersionSummary'][];
+    };
+    /** OrgAssessmentSummary */
+    OrgAssessmentSummary: {
+      /** Archived */
+      archived: boolean;
+      /** Assessment Id */
+      assessment_id: number;
+      /** Completed */
+      completed: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Description */
+      description: string | null;
+      /** Invited */
+      invited: number;
+      latest_version: components['schemas']['VersionSummary'];
+      /** Name */
+      name: string;
+      /** Published Version Id */
+      published_version_id: number | null;
+    };
     /** Organisation */
     Organisation: {
       /** Contact Email */
@@ -3660,6 +8430,55 @@ export interface components {
       size: string | null;
       /** Website */
       website?: string | null;
+    };
+    /** OrganisationBilling */
+    OrganisationBilling: {
+      credits: components['schemas']['OrganisationCredits'];
+      /**
+       * Entitlements
+       * @description What its plan unlocks
+       */
+      entitlements: string[];
+      /** Organisation Id */
+      organisation_id: number;
+      payments: components['schemas']['Page_Payment_'];
+      /** @description The organisation's live plan, if any */
+      plan: components['schemas']['Subscription'] | null;
+      /**
+       * Transactions
+       * @description The latest 50 changes
+       */
+      transactions: components['schemas']['CreditTransaction'][];
+    };
+    /** OrganisationCredits */
+    OrganisationCredits: {
+      /**
+       * Ai
+       * @description AI credits: the organisation's AI work (reports, generation)
+       */
+      ai: number;
+      /**
+       * Assessment
+       * @description Assessment credits: 1 per invitation sent, by default
+       */
+      assessment: number;
+    };
+    /** OrganisationDeletion */
+    OrganisationDeletion: {
+      /** Invitation Credits Returned */
+      invitation_credits_returned: number;
+      /** Invitations Revoked */
+      invitations_revoked: number;
+      /** Memberships Ended */
+      memberships_ended: number;
+      /** Organisation Id */
+      organisation_id: number;
+      /** Plan Cancelled */
+      plan_cancelled: boolean;
+      /** Result Links Revoked */
+      result_links_revoked: number;
+      /** Versions Retired */
+      versions_retired: number;
     };
     /**
      * OrganisationProfile
@@ -3751,6 +8570,50 @@ export interface components {
        */
       role: 'owner' | 'admin' | 'recruiter' | 'viewer';
     };
+    /** Page[AIFailure] */
+    Page_AIFailure_: {
+      /** Items */
+      items: components['schemas']['AIFailure'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[AdminOrganisation] */
+    Page_AdminOrganisation_: {
+      /** Items */
+      items: components['schemas']['AdminOrganisation'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[AdminPayment] */
+    Page_AdminPayment_: {
+      /** Items */
+      items: components['schemas']['AdminPayment'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[AdminUser] */
+    Page_AdminUser_: {
+      /** Items */
+      items: components['schemas']['AdminUser'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
     /** Page[AssessmentSummary] */
     Page_AssessmentSummary_: {
       /** Items */
@@ -3784,6 +8647,39 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** Page[BankQuestionRow] */
+    Page_BankQuestionRow_: {
+      /** Items */
+      items: components['schemas']['BankQuestionRow'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[CandidateInvitation] */
+    Page_CandidateInvitation_: {
+      /** Items */
+      items: components['schemas']['CandidateInvitation'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[CandidateResult] */
+    Page_CandidateResult_: {
+      /** Items */
+      items: components['schemas']['CandidateResult'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
     /** Page[Candidate] */
     Page_Candidate_: {
       /** Items */
@@ -3810,6 +8706,17 @@ export interface components {
     Page_Invitation_: {
       /** Items */
       items: components['schemas']['Invitation'][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[OrgAssessmentSummary] */
+    Page_OrgAssessmentSummary_: {
+      /** Items */
+      items: components['schemas']['OrgAssessmentSummary'][];
       /** Limit */
       limit: number;
       /** Offset */
@@ -3896,6 +8803,16 @@ export interface components {
       credits_added: number;
       /** Description */
       description: string;
+      /**
+       * Failure Reason
+       * @description Why a failed payment failed
+       */
+      failure_reason?: string | null;
+      /**
+       * Invoice Number
+       * @description Set once paid: GET /payments/{reference}/invoice
+       */
+      invoice_number?: string | null;
       /** Item Id */
       item_id: number;
       /**
@@ -3903,6 +8820,11 @@ export interface components {
        * @enum {string}
        */
       item_type: 'credit_pack' | 'subscription_plan';
+      /**
+       * Organisation Id
+       * @description Bought for this organisation's wallet; null: your own
+       */
+      organisation_id?: number | null;
       /** Paid At */
       paid_at: string | null;
       /** Reference */
@@ -3911,10 +8833,27 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: 'pending' | 'paid' | 'failed' | 'abandoned';
+      status: 'pending' | 'paid' | 'failed' | 'abandoned' | 'refunded';
+    };
+    /** PaymentsHealth */
+    PaymentsHealth: {
+      /** Configured */
+      configured: boolean;
+      /** Failed 24H */
+      failed_24h: number;
+      /** Last Webhook At */
+      last_webhook_at: string | null;
+      /** Pending Over An Hour */
+      pending_over_an_hour: number;
     };
     /** Plan */
     Plan: {
+      /**
+       * Ai Credits Per Interval
+       * @description AI credits an organisation plan adds to its wallet each period
+       * @default 0
+       */
+      ai_credits_per_interval: number;
       /**
        * Audience
        * @enum {string}
@@ -3922,6 +8861,11 @@ export interface components {
       audience: 'individual' | 'recruiter' | 'organisation';
       /** Credits Per Interval */
       credits_per_interval: number;
+      /**
+       * Entitlements
+       * @description What the plan unlocks, by key (team_audits, capability_heatmap)
+       */
+      entitlements?: string[];
       /** Features */
       features: string[];
       /**
@@ -4100,6 +9044,165 @@ export interface components {
        */
       provider_type: 'incubate' | 'partner';
     };
+    /** ProgressPath */
+    ProgressPath: {
+      /** Completed At */
+      completed_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Items Done */
+      items_done: number;
+      /** Items Total */
+      items_total: number;
+      /** Path Id */
+      path_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'active' | 'completed' | 'superseded';
+    };
+    /** ProgressPoint */
+    ProgressPoint: {
+      /**
+       * Completed At
+       * Format: date-time
+       */
+      completed_at: string;
+      level: components['schemas']['LevelName'];
+      /** Percentage Score */
+      percentage_score: number;
+      /** Result Id */
+      result_id: number;
+    };
+    /** ProviderReportedBalance */
+    ProviderReportedBalance: {
+      /** Available */
+      available: boolean;
+      /** Available Usd */
+      available_usd: number | null;
+      /**
+       * Reason
+       * @description Why there is no figure, when there is none
+       */
+      reason: string | null;
+      /** Source */
+      source: string | null;
+    };
+    /**
+     * QuestionIn
+     * @description A question of a version. Choice formats use options and correct; short_text uses
+     *     accepted; long_text, scenario, structured and code use a rubric (graded by AI against it,
+     *     criterion by criterion; code is read, never run), structured also fields, code a
+     *     language.
+     */
+    QuestionIn: {
+      /**
+       * Accepted
+       * @description short_text: every accepted answer
+       */
+      accepted?: string[];
+      /**
+       * Correct
+       * @description indexes into options
+       */
+      correct?: number[];
+      /**
+       * Difficulty
+       * @enum {string}
+       */
+      difficulty: 'easy' | 'medium' | 'hard';
+      /** Explanation */
+      explanation?: string | null;
+      /** Fields */
+      fields?: components['schemas']['StructuredFieldIn'][];
+      /**
+       * Format
+       * @enum {string}
+       */
+      format:
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code';
+      /** Language */
+      language?: string | null;
+      /** Options */
+      options?: string[];
+      /** Prompt */
+      prompt: string;
+      /** Rubric */
+      rubric?: components['schemas']['RubricCriterionIn'][];
+      /** Skill Id */
+      skill_id: number;
+    };
+    /**
+     * QuestionOut
+     * @description A question with its answer key: only the organisation sees this.
+     */
+    QuestionOut: {
+      /**
+       * Accepted
+       * @description short_text: every accepted answer
+       */
+      accepted?: string[];
+      /**
+       * Correct
+       * @description indexes into options; [] for a written question
+       */
+      correct: number[];
+      /**
+       * Difficulty
+       * @enum {string}
+       */
+      difficulty: 'easy' | 'medium' | 'hard';
+      /** Explanation */
+      explanation?: string | null;
+      /** Fields */
+      fields?: components['schemas']['StructuredFieldIn'][];
+      /**
+       * Format
+       * @enum {string}
+       */
+      format:
+        | 'single_choice'
+        | 'multiple_choice'
+        | 'true_false'
+        | 'short_text'
+        | 'long_text'
+        | 'scenario'
+        | 'structured'
+        | 'code';
+      /** Language */
+      language?: string | null;
+      /**
+       * Options
+       * @description [] for a written question
+       */
+      options: string[];
+      /** Position */
+      position: number;
+      /** Prompt */
+      prompt: string;
+      /** Question Id */
+      question_id: number;
+      /** Rubric */
+      rubric?: components['schemas']['RubricCriterionIn'][];
+      /** Skill Id */
+      skill_id: number;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: 'ai' | 'manual';
+    };
     /** Referral */
     Referral: {
       /** Code */
@@ -4129,6 +9232,29 @@ export interface components {
       /** Invited Email */
       invited_email?: string | null;
     };
+    /** RefundRequest */
+    RefundRequest: {
+      /** Reason */
+      reason: string;
+    };
+    /** RefundStarted */
+    RefundStarted: {
+      amount: components['schemas']['Money'];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Reference */
+      reference: string;
+      /** Refund Id */
+      refund_id: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'pending' | 'processed' | 'failed';
+    };
     /** RegisterRequest */
     RegisterRequest: {
       /**
@@ -4145,6 +9271,11 @@ export interface components {
       email: string;
       /** Full Name */
       full_name: string;
+      /**
+       * Invitation Token
+       * @description Signing up from an invitation link: the email must be the invited one (422 invitation_email_mismatch); 404 for an unknown link.
+       */
+      invitation_token?: string | null;
       /** @description Required for (and only for) an organisation account */
       organisation?: components['schemas']['OrganisationProfile'] | null;
       /** Password */
@@ -4176,10 +9307,34 @@ export interface components {
        */
       status: 'generating' | 'ready' | 'failed';
     };
+    /** ReportReview */
+    ReportReview: {
+      /** Note */
+      note: string;
+      /**
+       * Reviewed At
+       * Format: date-time
+       */
+      reviewed_at: string;
+      /** Reviewer Id */
+      reviewer_id: number;
+    };
+    /** ReportReviewIn */
+    ReportReviewIn: {
+      /** Note */
+      note: string;
+    };
     /** ResultDetail */
     ResultDetail: {
       /** Attempt Id */
       attempt_id: number;
+      /**
+       * Claim Check
+       * @description The assessed level (level) against the claimed one: the claim is never taken as the level
+       */
+      claim_check?: ('matches' | 'above_claim' | 'below_claim') | null;
+      /** @description The level the person claimed before the test (null: none) */
+      claimed_level?: components['schemas']['LevelName'] | null;
       /**
        * Completed At
        * Format: date-time
@@ -4197,6 +9352,11 @@ export interface components {
       confidence_label: 'low' | 'medium' | 'high';
       /** Gaps */
       gaps: string[];
+      /**
+       * Learning Path Id
+       * @description The learning path built from this result (GET /learning/paths/{id}); null when the test found no weakness
+       */
+      learning_path_id?: number | null;
       level: components['schemas']['LevelName'];
       /** Percentage Score */
       percentage_score: number;
@@ -4230,6 +9390,26 @@ export interface components {
        */
       test_id: number;
     };
+    /** ResultIntegrity */
+    ResultIntegrity: {
+      /** Algorithm */
+      algorithm: string;
+      /**
+       * Issued At
+       * Format: date-time
+       */
+      issued_at: string;
+      /**
+       * Scheme
+       * @description v1: a skill test; v2: an organisation assessment
+       */
+      scheme: string;
+      /**
+       * Signature Valid
+       * @description false: the result no longer matches what was issued (do not trust it)
+       */
+      signature_valid: boolean;
+    };
     /** ResultRecommendation */
     ResultRecommendation: {
       /** Programme Id */
@@ -4238,6 +9418,56 @@ export interface components {
       subskill_name: string;
       /** Text */
       text: string;
+    };
+    /**
+     * ResultSharing
+     * @description How one result is shared. Private until is_public is turned on.
+     */
+    ResultSharing: {
+      /**
+       * Can Be Public
+       * @description false: an organisation result whose assessment does not allow sharing
+       * @default true
+       */
+      can_be_public: boolean;
+      /**
+       * Image Url
+       * @description A PNG of the result, for the owner to download
+       */
+      image_url: string;
+      /** Is Public */
+      is_public: boolean;
+      /** Result Id */
+      result_id: number;
+      /**
+       * Result Number
+       * @description e.g. SKL-2026-000042: what employers verify
+       */
+      result_number: string;
+      /**
+       * Revoked At
+       * @description Set once a public result was made private (or disqualified): it can never be public again, and verification answers revoked
+       */
+      revoked_at?: string | null;
+      /** Revoked Reason */
+      revoked_reason?: ('owner_withdrew' | 'disqualified' | 'admin') | null;
+      /**
+       * Show Score
+       * @description Off: the verification page shows the level only
+       */
+      show_score: boolean;
+      /**
+       * Verify Url
+       * @description The public page anyone can open (works once public)
+       */
+      verify_url: string;
+    };
+    /** ResultSharingUpdate */
+    ResultSharingUpdate: {
+      /** Is Public */
+      is_public?: boolean | null;
+      /** Show Score */
+      show_score?: boolean | null;
     };
     /**
      * ResultSummary
@@ -4265,6 +9495,47 @@ export interface components {
        * @description 200 + skill_id, as in GET /roles
        */
       test_id: number;
+    };
+    /**
+     * ResultVerification
+     * @description What anyone with a result number sees. valid: public now; revoked: withdrawn by its
+     *     owner or disqualified (no details); not_found: no such number, or one never made public.
+     */
+    ResultVerification: {
+      assessed_level?: components['schemas']['LevelName'] | null;
+      /** Assessment Title */
+      assessment_title?: string | null;
+      /** Completed At */
+      completed_at?: string | null;
+      /** Holder Name */
+      holder_name?: string | null;
+      integrity?: components['schemas']['ResultIntegrity'] | null;
+      /**
+       * Issued By
+       * @default CareerLine
+       */
+      issued_by: string;
+      /**
+       * Percentage Score
+       * @description null when the owner hides the score
+       */
+      percentage_score?: number | null;
+      /** Result Number */
+      result_number: string;
+      /** Revoked At */
+      revoked_at?: string | null;
+      /** Skills */
+      skills?: string[];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'valid' | 'revoked' | 'not_found';
+      /**
+       * Version No
+       * @description An organisation assessment's
+       */
+      version_no?: number | null;
     };
     /** ReviewItem */
     ReviewItem: {
@@ -4383,6 +9654,24 @@ export interface components {
       /** Members */
       members: components['schemas']['TeamMemberCreate'][];
     };
+    /** RubricCriterion */
+    RubricCriterion: {
+      /** Description */
+      description: string;
+      /** Id */
+      id: string;
+      /** Points */
+      points: number;
+    };
+    /** RubricCriterionIn */
+    RubricCriterionIn: {
+      /** Description */
+      description: string;
+      /** Id */
+      id: string;
+      /** Points */
+      points: number;
+    };
     /** ServedOption */
     ServedOption: {
       /** Option Id */
@@ -4467,16 +9756,58 @@ export interface components {
       /** Skills */
       skills: components['schemas']['SkillLevel'][];
     };
+    /** SkillRef */
+    SkillRef: {
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+    };
+    /** SkillScore */
+    SkillScore: {
+      /** @description The level the candidate said they have (never scored) */
+      claimed_level?: components['schemas']['LevelName'] | null;
+      /** Correct */
+      correct: number;
+      /** @description The level this skill's percentage reaches on the score bands */
+      demonstrated_level?: components['schemas']['LevelName'] | null;
+      /** Percentage */
+      percentage: number;
+      /** Skill Id */
+      skill_id: number;
+      /** Skill Name */
+      skill_name: string;
+      /** Total */
+      total: number;
+    };
     /** StartAttemptRequest */
     StartAttemptRequest: {
       /**
        * Declared Level
-       * @deprecated
-       * @description Retired: ignored. The test finds the level itself.
+       * @description The level the person claims (BEGINNER, JUNIOR, MID or ADVANCED). Kept to compare with the assessed level, and where a first test in the skill starts; the test still finds the level itself.
        */
       declared_level?: string | null;
+      /**
+       * Monitoring Consent Version
+       * @description The consent_version of GET /attempts/monitoring the person agreed to. Without it the attempt is not monitored (its integrity events are refused).
+       */
+      monitoring_consent_version?: string | null;
       /** Skill Id */
       skill_id: number;
+    };
+    /** StructuredField */
+    StructuredField: {
+      /** Label */
+      label: string;
+      /** Name */
+      name: string;
+    };
+    /** StructuredFieldIn */
+    StructuredFieldIn: {
+      /** Label */
+      label: string;
+      /** Name */
+      name: string;
     };
     /** SubmitRequest */
     SubmitRequest: {
@@ -4644,6 +9975,28 @@ export interface components {
       /** Role Id */
       role_id: number;
     };
+    /** Thresholds */
+    Thresholds: {
+      /**
+       * Action
+       * @description flag_for_review: flagged for a person to review. disqualify: also flagged; a reviewer who upholds the flag disqualifies the attempt. Nothing is disqualified automatically. none: events are only recorded.
+       * @default flag_for_review
+       * @enum {string}
+       */
+      action: 'none' | 'flag_for_review' | 'disqualify';
+      /**
+       * Flag After
+       * @description this many suspicious events take the action
+       * @default 5
+       */
+      flag_after: number;
+      /**
+       * Warn From
+       * @description the suspicious event that first warns
+       * @default 1
+       */
+      warn_from: number;
+    };
     /** TokenResponse */
     TokenResponse: {
       /** Access Token */
@@ -4654,6 +10007,125 @@ export interface components {
       learner_id: number;
       /** Token Type */
       token_type: string;
+    };
+    /** UsagePrice */
+    UsagePrice: {
+      /** Credits */
+      credits: number;
+      /** Description */
+      description: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'assessment' | 'ai';
+      /**
+       * Usage Key
+       * @description org_invitation, or ai:<task> (an AI task's key)
+       */
+      usage_key: string;
+    };
+    /**
+     * VerifiedResult
+     * @description What anyone with the result number sees, once its owner made it public.
+     */
+    VerifiedResult: {
+      /**
+       * Completed At
+       * Format: date-time
+       */
+      completed_at: string;
+      /** Holder Name */
+      holder_name: string;
+      /**
+       * Issued By
+       * @default CareerLine
+       */
+      issued_by: string;
+      level: components['schemas']['LevelName'];
+      /**
+       * Percentage Score
+       * @description null when the owner hides the score
+       */
+      percentage_score: number | null;
+      /** Result Number */
+      result_number: string;
+      /**
+       * Signature Valid
+       * @description false: the result no longer matches what was issued (do not trust it)
+       */
+      signature_valid: boolean;
+      /** Skill Name */
+      skill_name: string;
+    };
+    /** VersionDetail */
+    VersionDetail: {
+      /** Approved At */
+      approved_at: string | null;
+      /** Assessment Id */
+      assessment_id: number;
+      /** Attempts */
+      attempts: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Editable
+       * @description Only a draft changes; edit others with clone
+       */
+      editable: boolean;
+      /** Generation Error */
+      generation_error: string | null;
+      /**
+       * Generation Status
+       * @enum {string}
+       */
+      generation_status: 'idle' | 'generating' | 'failed';
+      /** Published At */
+      published_at: string | null;
+      /** Question Count */
+      question_count: number;
+      /** Questions */
+      questions: components['schemas']['QuestionOut'][];
+      settings: components['schemas']['AssessmentSettings'];
+      /** Skills */
+      skills: components['schemas']['SkillRef'][];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'draft' | 'approved' | 'published' | 'retired';
+      /** Version Id */
+      version_id: number;
+      /** Version No */
+      version_no: number;
+    };
+    /** VersionSummary */
+    VersionSummary: {
+      /** Approved At */
+      approved_at: string | null;
+      /** Attempts */
+      attempts: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Published At */
+      published_at: string | null;
+      /** Question Count */
+      question_count: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'draft' | 'approved' | 'published' | 'retired';
+      /** Version Id */
+      version_id: number;
+      /** Version No */
+      version_no: number;
     };
     /** WebhookReceipt */
     WebhookReceipt: {
@@ -4851,6 +10323,763 @@ export interface operations {
       };
     };
   };
+  list_alerts_api_v1_admin_ai_alerts_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_AIAlertOut__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_balance_api_v1_admin_ai_balance_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIBalance_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_budgets_api_v1_admin_ai_budgets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_AIBudgetOut__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  create_budget_api_v1_admin_ai_budgets_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AIBudgetCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIBudgetOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_budget_api_v1_admin_ai_budgets__budget_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        budget_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AIBudgetUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIBudgetOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_config_api_v1_admin_ai_config_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIConfigOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_config_api_v1_admin_ai_config_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AIConfigUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIConfigOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_failures_api_v1_admin_ai_failures_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_AIFailure__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_prices_api_v1_admin_ai_prices_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_AIPriceOut__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  add_price_api_v1_admin_ai_prices_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AIPriceCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIPriceOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_providers_api_v1_admin_ai_providers_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_AIProviderStatus__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  validate_provider_api_v1_admin_ai_providers__key__validate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIProviderCheck_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_tasks_api_v1_admin_ai_tasks_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_AITaskOut__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_task_api_v1_admin_ai_tasks__task_key__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task_key: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AITaskUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AITaskOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  usage_report_api_v1_admin_ai_usage_get: {
+    parameters: {
+      query?: {
+        group_by?:
+          | 'provider'
+          | 'model'
+          | 'organisation'
+          | 'learner'
+          | 'assessment'
+          | 'task'
+          | 'feature'
+          | 'day';
+        since?: string | null;
+        until?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIUsageReport_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   list_audit_log_api_v1_admin_audit_log_get: {
     parameters: {
       query?: {
@@ -4984,6 +11213,198 @@ export interface operations {
       };
       /** @description Not logged in: missing, invalid or expired token */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_payments_api_v1_admin_billing_payments_get: {
+    parameters: {
+      query?: {
+        status?: ('pending' | 'paid' | 'failed' | 'abandoned' | 'refunded') | null;
+        /** @description Part of a reference or email */
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_AdminPayment__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  refund_payment_api_v1_admin_billing_payments__reference__refund_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RefundRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_RefundStarted_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Service unavailable: try again shortly */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_dashboard_api_v1_admin_dashboard_get: {
+    parameters: {
+      query?: {
+        since?: string | null;
+        until?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Dashboard_'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
         headers: {
           [name: string]: unknown;
         };
@@ -5173,6 +11594,1502 @@ export interface operations {
       };
     };
   };
+  get_monitoring_api_v1_admin_monitoring_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Monitoring_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_organisations_api_v1_admin_organisations_get: {
+    parameters: {
+      query?: {
+        /** @description Part of the name */
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_AdminOrganisation__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_organisation_api_v1_admin_organisations__organisation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminOrganisationDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  delete_organisation_api_v1_admin_organisations__organisation_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_OrganisationDeletion_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  suspend_organisation_api_v1_admin_organisations__organisation_id__suspend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminOrganisationDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  unsuspend_organisation_api_v1_admin_organisations__organisation_id__unsuspend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminOrganisationDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_formats_api_v1_admin_question_bank_formats_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_BankFormatOut__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_questions_api_v1_admin_question_bank_questions_get: {
+    parameters: {
+      query?: {
+        skill_id?: number | null;
+        format?: string | null;
+        status?: ('ACTIVE' | 'NEEDS_REVIEW' | 'RETIRED' | 'DRAFT') | null;
+        source?: string | null;
+        /** @description Words in the prompt */
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_BankQuestionRow__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_question_api_v1_admin_question_bank_questions__question_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankQuestionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_question_api_v1_admin_question_bank_questions__question_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BankQuestionUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankQuestionDetail_'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  approve_question_api_v1_admin_question_bank_questions__question_id__approve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankQuestionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  retire_question_api_v1_admin_question_bank_questions__question_id__retire_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankQuestionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_skills_api_v1_admin_question_bank_skills_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_BankSkillRow__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  fill_skill_api_v1_admin_question_bank_skills__skill_id__fill_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        skill_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BankFillRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BankFillQueued_'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_users_api_v1_admin_users_get: {
+    parameters: {
+      query?: {
+        /** @description Part of a name or email */
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_AdminUser__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_user_api_v1_admin_users__learner_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        learner_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminUserDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  delete_user_api_v1_admin_users__learner_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        learner_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminUser_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  suspend_user_api_v1_admin_users__learner_id__suspend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        learner_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminUser_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  unsuspend_user_api_v1_admin_users__learner_id__unsuspend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        learner_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AdminUser_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_attempt_api_v1_assessment_attempts__attempt_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AssessmentAttemptState_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  save_answer_api_v1_assessment_attempts__attempt_id__answers_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422. */
+        'Idempotency-Key'?: string | null;
+      };
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AnswerSave'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AssessmentAttemptState_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  download_assessment_result_image_api_v1_assessment_attempts__attempt_id__image_png_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The image */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'image/png': unknown;
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  record_integrity_events_api_v1_assessment_attempts__attempt_id__integrity_events_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['IntegrityEventBatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_IntegrityDecision_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_sharing_api_v1_assessment_attempts__attempt_id__sharing_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_ResultSharing_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_sharing_api_v1_assessment_attempts__attempt_id__sharing_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResultSharingUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_ResultSharing_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  submit_attempt_api_v1_assessment_attempts__attempt_id__submit_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422. */
+        'Idempotency-Key'?: string | null;
+      };
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AssessmentAttemptState_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_learner_attempts_api_v1_attempts_learner__learner_id__get: {
     parameters: {
       query?: {
@@ -5266,6 +13183,26 @@ export interface operations {
       };
     };
   };
+  monitoring_notice_api_v1_attempts_monitoring_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_MonitoringNotice_'];
+        };
+      };
+    };
+  };
   start_test_attempt_api_v1_attempts_start_post: {
     parameters: {
       query?: never;
@@ -5297,7 +13234,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
-      /** @description Payment required: not enough credits or no active subscription */
+      /** @description Payment required: not enough credits or no active subscription, or an AI spending limit is reached (ai_budget_exceeded) */
       402: {
         headers: {
           [name: string]: unknown;
@@ -5438,7 +13375,10 @@ export interface operations {
   answer_current_question_api_v1_attempts__attempt_id__answer_post: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Optional. A fresh key (8-100 letters, digits or - _ : .) for each new request, and the same key when retrying one: a retry gets the first answer back and is not applied twice. The same key with a different request is a 422. */
+        'Idempotency-Key'?: string | null;
+      };
       path: {
         attempt_id: number;
       };
@@ -5582,6 +13522,77 @@ export interface operations {
       };
       /** @description Validation error: the request body or parameters are invalid (see details) */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  record_integrity_events_api_v1_attempts__attempt_id__integrity_events_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['IntegrityEventBatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_IntegrityDecision_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
         headers: {
           [name: string]: unknown;
         };
@@ -5977,6 +13988,26 @@ export interface operations {
       };
     };
   };
+  get_catalogue_api_v1_billing_catalogue_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Catalogue_'];
+        };
+      };
+    };
+  };
   get_my_credits_api_v1_credits_get: {
     parameters: {
       query?: never;
@@ -6244,7 +14275,11 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['InvitationAccept'] | null;
+      };
+    };
     responses: {
       /** @description Successful Response */
       200: {
@@ -6253,6 +14288,86 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiResponse_InvitationPublic_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Gone or expired: this old route is retired, or the link/offer has expired (see the message) */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  request_accommodation_api_v1_invitations_token__token__accommodation_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AccommodationRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Accommodation_'];
         };
       };
       /** @description Not logged in: missing, invalid or expired token */
@@ -6351,6 +14466,340 @@ export interface operations {
       };
       /** @description Not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  change_deadline_api_v1_invitations__invitation_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvitationDeadline'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invitation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_accommodation_api_v1_invitations__invitation_id__accommodation_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Accommodation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  decide_accommodation_api_v1_invitations__invitation_id__accommodation_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AccommodationDecision'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Accommodation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  remind_api_v1_invitations__invitation_id__remind_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invitation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  resend_invitation_api_v1_invitations__invitation_id__resend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invitation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invitation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -6643,6 +15092,363 @@ export interface operations {
       };
     };
   };
+  my_learning_paths_api_v1_learning_paths_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_LearningPathSummary__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  my_learning_path_api_v1_learning_paths__path_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        path_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_LearningPath_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_learning_path_api_v1_learning_paths__path_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        path_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LearningPathUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_LearningPath_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_learning_path_item_api_v1_learning_paths__path_id__items__item_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        path_id: number;
+        item_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LearningPathItemUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_LearningPath_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  my_learning_progress_api_v1_learning_progress_get: {
+    parameters: {
+      query: {
+        skill_id: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_LearningProgress_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_notifications_api_v1_notifications_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_NotificationOut__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  mark_seen_api_v1_notifications__notification_id__seen_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        notification_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_NotificationOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_my_organisation_api_v1_organisations_me_get: {
     parameters: {
       query?: never;
@@ -6703,6 +15509,2019 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiResponse_Organisation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_assessments_api_v1_organisations__organisation_id__assessments_get: {
+    parameters: {
+      query?: {
+        /** @description true: only the archived ones */
+        archived?: boolean;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_OrgAssessmentSummary__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  create_assessment_api_v1_organisations__organisation_id__assessments_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssessmentCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_OrgAssessmentDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_assessment_api_v1_organisations__organisation_id__assessments__assessment_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_OrgAssessmentDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_assessment_api_v1_organisations__organisation_id__assessments__assessment_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssessmentUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_OrgAssessmentDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  archive_assessment_api_v1_organisations__organisation_id__assessments__assessment_id__archive_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_OrgAssessmentDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_invitation_batch_api_v1_organisations__organisation_id__assessments__assessment_id__invitation_batches__batch_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        batch_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_InvitationBatchOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_invitations_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_get: {
+    parameters: {
+      query?: {
+        status?: ('sent' | 'accepted' | 'completed' | 'expired' | 'revoked') | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_Invitation__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  invite_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssessmentInvitationCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invitation_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  invite_many_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_bulk_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BulkInvitationCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_BulkInvitationResult_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  queue_invitations_api_v1_organisations__organisation_id__assessments__assessment_id__invitations_bulk_jobs_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BulkInvitationCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_InvitationBatchOut_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  restore_assessment_api_v1_organisations__organisation_id__assessments__assessment_id__restore_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_OrgAssessmentDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_results_api_v1_organisations__organisation_id__assessments__assessment_id__results_get: {
+    parameters: {
+      query?: {
+        version_id?: number | null;
+        status?: 'all' | 'in_progress' | 'passed' | 'failed';
+        search?: string | null;
+        sort?: 'score' | 'submitted_at' | 'name';
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_CandidateResult__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  export_results_api_v1_organisations__organisation_id__assessments__assessment_id__results_csv_get: {
+    parameters: {
+      query?: {
+        version_id?: number | null;
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The CSV */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/csv': unknown;
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  compare_results_api_v1_organisations__organisation_id__assessments__assessment_id__results_compare_get: {
+    parameters: {
+      query: {
+        attempt_ids: number[];
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_list_CandidateResult__'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_result_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_CandidateResultDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  make_ai_report_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__ai_report_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_CandidateResultDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Payment required: not enough credits or no active subscription, or an AI spending limit is reached (ai_budget_exceeded) */
+      402: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Bad gateway: an outside service (the AI) gave an answer we could not use; try again */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Service unavailable: try again shortly */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  review_integrity_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__integrity_review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['IntegrityReviewIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_IntegrityReport_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  review_report_api_v1_organisations__organisation_id__assessments__assessment_id__results__attempt_id__report_review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        attempt_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportReviewIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AIReport_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  approve_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__approve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  clone_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__clone_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  generate_questions_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__generate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  preview_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__preview_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_AssessmentPreview_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  publish_version_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__publish_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  add_question_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__questions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['QuestionIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_question_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__questions__question_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['QuestionIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  delete_question_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__questions__question_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  regenerate_question_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__questions__question_id__regenerate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+        question_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Payment required: not enough credits or no active subscription, or an AI spending limit is reached (ai_budget_exceeded) */
+      402: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Service unavailable: try again shortly */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_settings_api_v1_organisations__organisation_id__assessments__assessment_id__versions__version_id__settings_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        assessment_id: number;
+        version_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssessmentSettings'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VersionDetail_'];
         };
       };
       /** @description Not logged in: missing, invalid or expired token */
@@ -7160,6 +17979,291 @@ export interface operations {
       };
     };
   };
+  get_organisation_billing_api_v1_organisations__organisation_id__billing_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_OrganisationBilling_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  start_organisation_checkout_api_v1_organisations__organisation_id__billing_checkout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CheckoutRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Checkout_'];
+        };
+      };
+      /** @description Bad request: invalid input (the message says what is wrong) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict: e.g. this attempt was already submitted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Service unavailable: try again shortly */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_organisation_invoice_api_v1_organisations__organisation_id__billing_payments__reference__invoice_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organisation_id: number;
+        reference: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invoice_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_candidate_invitations_api_v1_organisations__organisation_id__candidate_invitations_get: {
+    parameters: {
+      query?: {
+        q?: string | null;
+        stage?:
+          | (
+              | 'invited'
+              | 'accepted'
+              | 'in_progress'
+              | 'submitted'
+              | 'completed'
+              | 'expired'
+              | 'revoked'
+              | 'disqualified'
+            )
+          | null;
+        assessment_id?: number | null;
+        sort?: 'newest' | 'oldest' | 'name' | 'score';
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        organisation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Page_CandidateInvitation__'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not allowed: e.g. this belongs to another person */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_heatmap_api_v1_organisations__organisation_id__heatmap_get: {
     parameters: {
       query?: {
@@ -7325,7 +18429,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
-      /** @description Payment required: not enough credits or no active subscription */
+      /** @description Payment required: not enough credits or no active subscription, or an AI spending limit is reached (ai_budget_exceeded) */
       402: {
         headers: {
           [name: string]: unknown;
@@ -7996,6 +19100,55 @@ export interface operations {
       };
     };
   };
+  get_payment_invoice_api_v1_payments__reference__invoice_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_Invoice_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_account_deletion_api_v1_privacy_account_deletion_get: {
     parameters: {
       query?: never;
@@ -8597,6 +19750,95 @@ export interface operations {
       };
       /** @description Validation error: the request body or parameters are invalid (see details) */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  verify_result_api_v1_public_results__result_number__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        result_number: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_VerifiedResult_'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  verify_result_number_api_v1_public_results__result_number__verify_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        result_number: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_ResultVerification_'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Too many requests: slow down and retry after the Retry-After seconds */
+      429: {
         headers: {
           [name: string]: unknown;
         };
@@ -9238,6 +20480,55 @@ export interface operations {
       };
     };
   };
+  download_result_image_api_v1_results__result_id__image_png_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        result_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The image */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'image/png': unknown;
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_result_report_api_v1_results__result_id__report_get: {
     parameters: {
       query?: never;
@@ -9305,6 +20596,108 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiResponse_Report_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_result_sharing_api_v1_results__result_id__sharing_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        result_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_ResultSharing_'];
+        };
+      };
+      /** @description Not logged in: missing, invalid or expired token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation error: the request body or parameters are invalid (see details) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_result_sharing_api_v1_results__result_id__sharing_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        result_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResultSharingUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponse_ResultSharing_'];
         };
       };
       /** @description Not logged in: missing, invalid or expired token */

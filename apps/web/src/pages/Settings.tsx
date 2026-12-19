@@ -69,8 +69,8 @@ const Details = ({ account }: { account: Account }) => {
   return (
     <Section title="Your details">
       <div className="flex flex-col gap-2">
-        <p className="text-[14px] font-medium text-slate-800">Email</p>
-        <p className="text-[16px] break-all text-slate-900">{account.email}</p>
+        <p className="text-sm font-medium text-slate-800">Email</p>
+        <p className="text-base break-all text-slate-900">{account.email}</p>
       </div>
       <form onSubmit={save} noValidate className="flex flex-col gap-4">
         {error && <Alert variant="error">{error}</Alert>}
@@ -122,7 +122,7 @@ const ProfileForm = ({ profile }: { profile: Profile }) => {
 
   return (
     <Section title="Your profile">
-      <p className="text-[14px] text-slate-600">
+      <p className="text-sm text-slate-600">
         Your profile shapes your career recommendations and what recruiters see if you let them find
         you. Leave a field empty to clear it.
       </p>
@@ -283,7 +283,7 @@ const SignOutEverywhere = () => {
 
   return (
     <Section title="Devices">
-      <p className="text-[15px] text-slate-600">
+      <p className="text-body text-slate-600">
         Signed in on a shared or lost device? Sign out of every device, including this one.
       </p>
       <Button
@@ -318,7 +318,7 @@ export const Settings = () => {
     <div className="flex w-full max-w-[760px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Settings</h1>
-        <p className="text-[15px] text-slate-600">
+        <p className="text-body text-slate-600">
           {takesTests
             ? 'Your account details, profile and password.'
             : 'Your account details and password.'}
@@ -333,7 +333,7 @@ export const Settings = () => {
             {takesTests && <YourProfile />}
             <ChangePassword />
             <SignOutEverywhere />
-            <p className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+            <p className="flex flex-wrap gap-x-6 gap-y-2 text-body">
               <Link to="/settings/privacy" className={LINK_CLASS}>
                 Privacy centre
               </Link>

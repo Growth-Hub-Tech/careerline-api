@@ -7,6 +7,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from app.api import API_PREFIX
 from app.api.routes import api_router, health
+from app.assessments.engine.sweeper import schedule_sweeper
 from app.core.config import settings
 from app.core.error_handlers import register_error_handlers
 from app.core.launch_checks import production_problems, setting_warnings
@@ -21,6 +22,7 @@ from app.db.migration_check import assert_database_at_head
 from app.db.session import engine
 from app.jobs.cleanup import schedule_todays_cleanup
 from app.jobs.runner import JobRunner
+from app.organisations.reminders import schedule_reminders
 
 logger = get_logger(__name__)
 
@@ -50,6 +52,8 @@ async def lifespan(app: FastAPI):
     jobs_task = None
     if settings.RUN_JOBS_IN_WEB:
         await schedule_todays_cleanup()
+        await schedule_sweeper()
+        await schedule_reminders()
         jobs_task = asyncio.create_task(JobRunner().run_forever(stop_jobs))
         logger.info("jobs_running_in_web_process")
     try:

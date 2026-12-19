@@ -19,6 +19,7 @@ export interface Registration extends Credentials {
   /** An organisation account: the organisation is created with this account as its owner */
   readonly organisation?: OrganisationProfile;
   readonly referralCode?: string;
+  readonly invitationToken?: string;
 }
 
 // The account says who this is on any device (its organisation role). It is read right after
@@ -57,6 +58,7 @@ export const registerAccount = async ({
   password,
   organisation,
   referralCode,
+  invitationToken,
 }: Registration): Promise<Account> => {
   const details: RegisterRequest = {
     full_name: fullName,
@@ -66,6 +68,7 @@ export const registerAccount = async ({
     account_type: organisation ? 'organisation' : 'individual',
     ...(organisation ? { organisation } : {}),
     ...(referralCode ? { referral_code: referralCode } : {}),
+    ...(invitationToken ? { invitation_token: invitationToken } : {}),
   };
   await apiPost<unknown>(API_ROUTES.auth.register, details, { auth: false });
   return accountAfterSignIn();

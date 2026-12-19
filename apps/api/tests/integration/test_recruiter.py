@@ -139,21 +139,25 @@ async def test_an_invitation_adds_the_candidate(client, recruiter, skill, db):
     assert candidate["status"] == "invited" and candidate["email"] == "chidi@example.com"
 
 
-async def test_only_an_email_with_an_account_can_be_invited(client, recruiter, skill, db):
+async def test_a_candidate_needs_no_account_but_a_team_member_does(client, recruiter, skill, db):
+    # a candidate signs up from the link with the invited email (POST /auth/register)
     response = await invite(client, recruiter, skill, email="Nobody@Example.com")
-    error = assert_error_envelope(response, 409, "no_account")
-    assert "nobody@example.com" in error["message"] and "sign up" in error["message"]
-    assert db.execute(text("SELECT count(*) FROM candidates")).scalar() == 0
-    assert db.execute(text("SELECT count(*) FROM invitations")).scalar() == 0
-    added = await add_candidate(client, recruiter, email="nobody@example.com")
+    assert response.status_code == 201, response.text
+    assert response.json()["data"]["email"] == "nobody@example.com"
+    # adding someone to the shortlist still needs their account
+    added = await add_candidate(client, recruiter, email="someone@example.com")
     assert_error_envelope(added, 409, "no_account")
-    assert db.execute(text("SELECT count(*) FROM candidates")).scalar() == 0
-    # an account that was switched off cannot be invited either
+    team = await invite(client, recruiter, skill, email="new@example.com", kind="team_member")
+    error = assert_error_envelope(team, 409, "no_account")
+    assert "new@example.com" in error["message"] and "sign up" in error["message"]
+    # an account that was switched off cannot be invited as a team member either
     db.execute(
         text("UPDATE learner SET learner_status = 'INACTIVE' WHERE email = 'chidi@example.com'")
     )
     db.commit()
-    assert_error_envelope(await invite(client, recruiter, skill), 409, "no_account")
+    assert_error_envelope(
+        await invite(client, recruiter, skill, kind="team_member"), 409, "no_account"
+    )
 
 
 async def test_inviting_a_known_candidate_reuses_them(client, recruiter, skill):

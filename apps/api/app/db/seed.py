@@ -21,7 +21,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import Connection, Table, create_engine, func, literal_column, or_, select, text
+from sqlalchemy import (
+    Connection,
+    Integer,
+    Table,
+    create_engine,
+    func,
+    literal_column,
+    or_,
+    select,
+    text,
+)
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.pool import NullPool
 
@@ -36,11 +46,12 @@ from app.models.models import (
     Skill,
     Subskill,
 )
-from app.models.payments import CreditPack, TestPrice
+from app.models.payments import CreditPack, TestPrice, UsagePrice
 from app.models.programmes import Programme, ProgrammeRole, ProgrammeSkill
 from app.models.roles import JobRole, JobRoleSkill, JobTitle
 from app.models.subscriptions import SubscriptionPlan
 from app.question_bank import question_quality as quality
+from app.question_bank import versions
 
 SEEDS_DIR = Path(__file__).resolve().parents[2] / "seeds"
 BATCH = 1000
@@ -63,6 +74,7 @@ TABLES: dict[str, Table] = {
     "credit_packs": CreditPack.__table__,  # type: ignore[dict-item]
     "test_prices": TestPrice.__table__,  # type: ignore[dict-item]
     "subscription_plans": SubscriptionPlan.__table__,  # type: ignore[dict-item]
+    "usage_prices": UsagePrice.__table__,  # type: ignore[dict-item]
 }
 LEVEL_TABLES = ("proficiency_level", "level_threshold")
 
@@ -194,6 +206,7 @@ def read_seed_rows(limits: quality.Thresholds | None = None) -> dict[str, list[d
                 "is_active": True,
             }
         )
+    rows["usage_prices"] = list(_read("usage_prices.json")["prices"])
     return rows
 
 
@@ -226,6 +239,8 @@ def _move_id_counter_past_max(conn: Connection, table: Table) -> None:
     if len(table.primary_key.columns) != 1:
         return  # a link table (two-column key): no id counter
     (key,) = table.primary_key.columns
+    if not isinstance(key.type, Integer):
+        return  # a text key (usage_prices.usage_key): no id counter
     highest = conn.execute(select(func.max(key))).scalar()
     conn.execute(
         text("SELECT setval(pg_get_serial_sequence(:table, :column), :value, :called)"),
@@ -245,6 +260,8 @@ def load(conn: Connection, tables: tuple[str, ...] = tuple(TABLES)) -> dict[str,
     for name, table in TABLES.items():
         if name not in tables:
             continue
+        if name == "questions":
+            _refuse_ids_taken_by_the_bank(conn, rows["questions"])
         result[name] = _upsert(conn, table, rows[name]) if rows[name] else Counts()
         _move_id_counter_past_max(conn, table)
         if name == "job_role_skills":
@@ -253,13 +270,43 @@ def load(conn: Connection, tables: tuple[str, ...] = tuple(TABLES)) -> dict[str,
             _retire_rows_not_in_files(conn, table, rows[name])
         if name in ("programme_roles", "programme_skills"):
             _drop_links_not_in_files(conn, table, rows[name])
+        if name == "usage_prices":  # a price taken out of the file: that action is free again
+            conn.execute(
+                table.delete().where(
+                    table.c.usage_key.not_in([r["usage_key"] for r in rows["usage_prices"]])
+                )
+            )
         if name == "test_prices":  # a price taken out of the file: that test is free again
             conn.execute(
                 table.delete().where(
                     table.c.skill_id.not_in([r["skill_id"] for r in rows["test_prices"]])
                 )
             )
+    if "questions" in tables or "options" in tables:
+        # a changed seed question gets a new version; attempts keep the one they served
+        added = versions.sync_seed_versions(conn)
+        result["question_versions"] = Counts(in_files=added, inserted=added)
     return result
+
+
+def _refuse_ids_taken_by_the_bank(conn: Connection, rows: list[dict[str, Any]]) -> None:
+    """The bank also writes questions (AI, admin, organisations): a seed file must never
+    overwrite one of those by reusing its id."""
+    ids = [r["question_id"] for r in rows]
+    taken = (
+        conn.execute(
+            select(Question.question_id)
+            .where(Question.question_id.in_(ids), Question.source != "seed")
+            .limit(5)
+        )
+        .scalars()
+        .all()
+    )
+    if taken:
+        raise RuntimeError(
+            f"seed question ids {list(taken)} belong to questions the bank wrote; give the seed "
+            "questions new ids"
+        )
 
 
 def _drop_role_skills_not_in_files(conn: Connection, rows: list[dict[str, Any]]) -> None:

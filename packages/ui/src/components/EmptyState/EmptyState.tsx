@@ -35,11 +35,11 @@ export const EmptyState = ({
           {icon}
         </span>
       )}
-      <Heading className="font-heading text-[18px] leading-[1.3] font-bold text-slate-950">
+      <Heading className="font-heading text-lg leading-[1.3] font-bold text-slate-950">
         {title}
       </Heading>
       {description && (
-        <p className="max-w-[40ch] text-[14px] leading-[1.55] text-slate-600">{description}</p>
+        <p className="max-w-[40ch] text-sm leading-[1.55] text-slate-600">{description}</p>
       )}
       {action && <div className="mt-2">{action}</div>}
     </div>

@@ -40,7 +40,7 @@ export const TopBar = ({
         </svg>
       </button>
     )}
-    <div className="min-w-0 flex-1 truncate text-[15px] font-semibold text-fg">{title}</div>
+    <div className="min-w-0 flex-1 truncate text-body font-semibold text-fg">{title}</div>
     {actions && <div className="flex items-center gap-2">{actions}</div>}
   </header>
 );

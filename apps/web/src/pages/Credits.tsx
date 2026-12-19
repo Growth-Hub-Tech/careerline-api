@@ -7,17 +7,11 @@ import type { CreditTransaction, Credits as CreditsData } from '../lib/api';
 import { paymentQueries } from '../lib/api/queries';
 import { formatDate } from '@careerline/shared';
 import { describeCredits } from '../lib/tests/catalog';
-
-const REASONS: Record<CreditTransaction['reason'], string> = {
-  purchase: 'Bought credits',
-  test_started: 'Started a test',
-  refund: 'Refund',
-  subscription_grant: 'Credits from your plan',
-};
+import { CREDIT_REASONS } from '../lib/payments/labels';
 
 const COLUMNS: readonly TableColumn<CreditTransaction>[] = [
   { key: 'date', header: 'Date', render: (row) => formatDate(row.created_at) },
-  { key: 'reason', header: 'What happened', render: (row) => REASONS[row.reason] },
+  { key: 'reason', header: 'What happened', render: (row) => CREDIT_REASONS[row.reason] },
   {
     key: 'change',
     header: 'Change',
@@ -34,7 +28,7 @@ const CreditHistory = ({ credits }: { credits: CreditsData }) => {
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-3">
         <h1 className="page-title">Credits</h1>
-        <p className="text-[15px] text-slate-600">You have {describeCredits(balance)}.</p>
+        <p className="text-body text-slate-600">You have {describeCredits(balance)}.</p>
         <Link
           to={`/pricing?return=${encodeURIComponent('/credits')}`}
           className={`${PRIMARY_ACTION} w-fit`}
@@ -44,7 +38,7 @@ const CreditHistory = ({ credits }: { credits: CreditsData }) => {
       </header>
 
       {transactions.length === 0 ? (
-        <p className="text-[15px] text-slate-600">No credit activity yet.</p>
+        <p className="text-body text-slate-600">No credit activity yet.</p>
       ) : (
         <Table
           caption="Credit history"

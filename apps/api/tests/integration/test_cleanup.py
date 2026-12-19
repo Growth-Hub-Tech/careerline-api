@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import text
 
+from app.assessments import integrity
 from app.db.session import AsyncSessionLocal
 from app.jobs import cleanup
 from app.jobs.runner import JobRunner
@@ -127,3 +128,27 @@ async def test_a_cleanup_without_a_date_is_dead_not_retried(db):
         text("SELECT status FROM background_jobs WHERE dedupe_key = 'cleanup:broken'")
     ).scalar_one()
     assert status == "dead"
+
+
+def _monitoring_event(db, happened_at) -> int:
+    row = db.execute(
+        text(
+            "INSERT INTO attempt_integrity_events (attempt_kind, attempt_id, event_type, client_ts, "
+            "server_ts, count_in_attempt, warning_issued, affected_status, meta) VALUES "
+            "('org', 1, 'tab_hidden', :t, :t, 1, false, false, '{}') RETURNING id"
+        ),
+        {"t": happened_at},
+    ).scalar_one()
+    db.commit()
+    return row
+
+
+async def test_monitoring_events_go_after_their_retention(db):
+    retention = integrity.MONITORING_EVENT_RETENTION
+    gone = _monitoring_event(db, NOW - retention - timedelta(days=1))
+    kept = _monitoring_event(db, NOW - retention + timedelta(days=1))
+
+    await _run_cleanup(TODAY)
+
+    events = _ids(db, "attempt_integrity_events")
+    assert gone not in events and kept in events

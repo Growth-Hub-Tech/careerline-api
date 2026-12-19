@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.billing import credits
 from app.core.exceptions import ConflictError, NotFoundError
 from app.core.logging import get_logger
 from app.models.models import Learner
@@ -73,6 +74,7 @@ async def create_with_owner(
     )
     owner.account_kind = "organisation"
     await db.flush()
+    await credits.starter_grant(db, organisation.id)
     logger.info("organisation_created", organisation_id=organisation.id, owner_id=owner.learner_id)
     return organisation
 
@@ -92,3 +94,16 @@ async def update_profile(db: AsyncSession, organisation_id: int, changes: dict[s
     for field, value in changes.items():
         setattr(organisation, field, value)
     await _flush_or_taken(db, organisation.name)
+
+
+async def organisation_names(db: AsyncSession, organisation_ids: set[int]) -> dict[int, str]:
+    if not organisation_ids:
+        return {}
+    rows = await db.execute(
+        select(Organisation.id, Organisation.name).where(Organisation.id.in_(organisation_ids))
+    )
+    return {organisation_id: name for organisation_id, name in rows.all()}
+
+
+async def get_organisation(db: AsyncSession, organisation_id: int) -> Organisation | None:
+    return await db.get(Organisation, organisation_id)

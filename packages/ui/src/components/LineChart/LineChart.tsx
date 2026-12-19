@@ -35,7 +35,7 @@ export const LineChart = ({
 
   if (data.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-card border border-dashed border-line text-[13px] text-fg-muted">
+      <div className="flex h-40 items-center justify-center rounded-card border border-dashed border-line text-caption text-fg-muted">
         No data for this period
       </div>
     );
@@ -118,7 +118,7 @@ export const LineChart = ({
                 y={y(value)}
                 dy="0.32em"
                 textAnchor="end"
-                className="fill-fg-muted text-[11px] tabular-nums"
+                className="fill-fg-muted text-xs tabular-nums"
               >
                 {tick(value)}
               </text>
@@ -132,7 +132,7 @@ export const LineChart = ({
                   x={x(index)}
                   y={height - 8}
                   textAnchor={index === 0 && last > 0 ? 'start' : 'middle'}
-                  className="fill-fg-muted text-[11px]"
+                  className="fill-fg-muted text-xs"
                 >
                   {datum.label}
                 </text>
@@ -158,7 +158,7 @@ export const LineChart = ({
             x={x(last) + 10}
             y={y(data[last]?.value ?? 0)}
             dy="0.32em"
-            className="fill-fg text-[12px] font-medium"
+            className="fill-fg text-xs font-medium"
           >
             {lastValue}
           </text>
@@ -184,7 +184,7 @@ export const LineChart = ({
         </svg>
         <div
           aria-live="polite"
-          className={`pointer-events-none absolute top-0 -translate-x-1/2 rounded-lg border border-line bg-surface-raised px-2.5 py-1.5 text-[12px] shadow-popover ${
+          className={`pointer-events-none absolute top-0 -translate-x-1/2 rounded-lg border border-line bg-surface-raised px-2.5 py-1.5 text-xs shadow-popover ${
             current ? '' : 'sr-only'
           }`}
           style={
@@ -195,7 +195,7 @@ export const LineChart = ({
         >
           {current && (
             <>
-              <span className="block text-[13px] font-semibold text-fg">
+              <span className="block text-caption font-semibold text-fg">
                 {format(current.value)}
               </span>
               <span className="block text-fg-muted">{current.label}</span>

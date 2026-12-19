@@ -4,14 +4,23 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.schemas.common import LevelName
+from app.schemas.integrity import MonitoringPolicy
 
 
 class StartAttemptRequest(BaseModel):
     skill_id: int
     declared_level: str | None = Field(
         default=None,
-        deprecated=True,
-        description="Retired: ignored. The test finds the level itself.",
+        max_length=20,
+        description="The level the person claims (BEGINNER, JUNIOR, MID or ADVANCED). Kept to "
+        "compare with the assessed level, and where a first test in the skill starts; the test "
+        "still finds the level itself.",
+    )
+    monitoring_consent_version: str | None = Field(
+        default=None,
+        max_length=20,
+        description="The consent_version of GET /attempts/monitoring the person agreed to. "
+        "Without it the attempt is not monitored (its integrity events are refused).",
     )
 
 
@@ -83,6 +92,14 @@ class AttemptState(BaseModel):
     result: AttemptResult | None = None
     recommendations: dict | None = Field(
         default=None, description="Only in the answer that finishes the test"
+    )
+    server_now: datetime | None = Field(
+        default=None, description="The server's clock, to correct the countdown"
+    )
+    monitoring: MonitoringPolicy | None = Field(
+        default=None,
+        description="What this attempt records (null: not monitored). Report events with "
+        "POST .../integrity-events",
     )
 
 

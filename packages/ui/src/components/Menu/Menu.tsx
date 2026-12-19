@@ -104,7 +104,7 @@ export const Menu = ({
         aria-label={buttonLabel}
         onClick={() => (isOpen ? close(false) : open('first'))}
         onKeyDown={onButtonKeyDown}
-        className={`focus-ring inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[14px] font-medium text-fg hover:bg-surface-muted ${buttonClassName}`}
+        className={`focus-ring inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted ${buttonClassName}`}
       >
         {label}
       </button>
@@ -131,7 +131,7 @@ export const Menu = ({
               disabled={item.disabled}
               aria-disabled={item.disabled}
               onClick={() => choose(item)}
-              className={`focus-ring flex w-full rounded-lg px-3 py-2 text-left text-[14px] hover:bg-surface-muted focus:bg-surface-muted disabled:opacity-50 ${
+              className={`focus-ring flex w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-muted focus:bg-surface-muted disabled:opacity-50 ${
                 item.tone === 'danger' ? 'text-danger' : 'text-fg'
               }`}
             >

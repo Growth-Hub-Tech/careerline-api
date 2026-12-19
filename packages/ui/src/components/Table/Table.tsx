@@ -58,7 +58,7 @@ export const Table = <T extends object>({
     <div
       className={`w-full overflow-x-auto rounded-lg border border-slate-200 bg-white dark:border-line dark:bg-surface ${className}`}
     >
-      <table className="w-full border-collapse text-[14px]">
+      <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-gray-50 dark:bg-surface-muted">
           <tr>
@@ -80,7 +80,7 @@ export const Table = <T extends object>({
                   key={key}
                   scope="col"
                   aria-sort={ariaSort}
-                  className={`px-4 py-3 text-[13px] font-semibold text-slate-700 dark:text-fg-muted ${ALIGN[align]}`}
+                  className={`px-4 py-3 text-caption font-semibold text-slate-700 dark:text-fg-muted ${ALIGN[align]}`}
                 >
                   {sortable ? (
                     <button

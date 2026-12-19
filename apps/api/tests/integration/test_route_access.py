@@ -57,6 +57,10 @@ def people(db) -> dict[str, int]:
             ),
             {"org": org, "learner": ids[name], "role": role},
         )
+    # flagged features are on, so the matrix checks the roles, not the flags
+    db.execute(
+        text("INSERT INTO feature_flags (key, enabled) VALUES ('organisation_assessments', true)")
+    )
     db.commit()
     return ids
 
@@ -96,6 +100,9 @@ def expected(policy: Policy, user: str, path: str) -> str:
         return "401"
     if policy.kind in ("signed_in", "self"):
         return "allowed"
+    if policy.kind in ("individual", "individual_self"):
+        # An individual account only: every organisation member is refused, whatever the role
+        return "allowed" if user == "learner" else "403"
     # An organisation permission: a member whose role grants it; when the path names an
     # organisation, only a member of THAT one (404 for the others, so ids are not confirmed)
     role = {"recruiter": "recruiter", "admin": "admin", "owner": "owner"}.get(user)
@@ -128,7 +135,11 @@ async def test_every_route_against_every_kind_of_user(client, db, people, method
     assert not problems, f"{method} {path} ({policy}):\n" + "\n".join(problems)
 
 
-SELF_ROUTES = [(m, p) for m, p in ROUTES if POLICIES[permissions.policy_key(m, p)].kind == "self"]
+SELF_ROUTES = [
+    (m, p)
+    for m, p in ROUTES
+    if POLICIES[permissions.policy_key(m, p)].kind in ("self", "individual_self")
+]
 
 
 @pytest.mark.parametrize(("method", "path"), SELF_ROUTES, ids=[f"{m} {p}" for m, p in SELF_ROUTES])
@@ -144,6 +155,6 @@ async def test_nobody_reads_another_learners_data_through_the_path(
 
 async def test_another_organisation_is_out_of_reach_even_for_its_owner(client, db, people):
     headers = {"Authorization": f"Bearer {token_for(db, people['other_org_owner'])}"}
-    for path in ("audits", "heatmap", "targets", "members", "users"):
+    for path in ("audits", "heatmap", "targets", "members", "users", "assessments"):
         response = await client.get(f"/api/v1/organisations/{ORG_ID}/{path}", headers=headers)
         assert response.status_code == 404, (path, response.text)

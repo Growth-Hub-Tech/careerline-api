@@ -21,3 +21,6 @@ export const Reports = lazy(() =>
 export const Report = lazy(() =>
   import('../pages/Report').then((page) => ({ default: page.Report })),
 );
+export const Invoice = lazy(() =>
+  import('../pages/Invoice').then((page) => ({ default: page.Invoice })),
+);

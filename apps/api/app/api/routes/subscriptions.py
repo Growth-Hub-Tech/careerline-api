@@ -2,12 +2,13 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_learner, get_db
+from app.billing import catalogue
+from app.billing import payments as payment_service
+from app.billing import subscriptions as subscription_service
 from app.core.responses import EnvelopeRoute, errors
 from app.models.models import Learner
 from app.schemas.payments import Checkout, CheckoutRequest
 from app.schemas.subscriptions import Plan, SubscribeRequest, Subscription
-from app.services import payments as payment_service
-from app.services import subscriptions as subscription_service
 
 # SUBSCRIPTIONS: plans, subscribing through a Paystack checkout, my
 # subscription, cancelling at the end of the period
@@ -17,7 +18,7 @@ router = APIRouter(prefix="/subscriptions", tags=["Subscriptions"], route_class=
 # PLANS: individual, recruiter and organisation plans. Public.
 @router.get("/plans", response_model=list[Plan])
 async def list_plans(db: AsyncSession = Depends(get_db, scope="function")):
-    return await subscription_service.list_plans(db)
+    return await catalogue.list_plans(db)
 
 
 # MY SUBSCRIPTION: data is null when there has never been one

@@ -82,7 +82,7 @@ export const AssessmentProcessing = () => {
             to="/assessment"
             replace
             state={{ submission }}
-            className="rounded-md text-[15px] font-medium text-indigo-800 underline hover:text-indigo-900 focus-ring"
+            className="rounded-md text-body font-medium text-indigo-800 underline hover:text-indigo-900 focus-ring"
           >
             Review your answers
           </Link>

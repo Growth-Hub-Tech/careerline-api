@@ -38,7 +38,7 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => {
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
-      <h2 id={headingId} className="font-heading text-[22px] font-bold text-slate-950">
+      <h2 id={headingId} className="font-heading text-2xl font-bold text-slate-950">
         {title}
       </h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
@@ -65,12 +65,12 @@ const PriceCard = ({
       className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6"
     >
       <div className="flex flex-col gap-1">
-        <h3 id={headingId} className="text-[18px] font-bold text-slate-800">
+        <h3 id={headingId} className="text-lg font-bold text-slate-800">
           {name}
         </h3>
-        <p className="text-[24px] font-bold text-slate-950">{price}</p>
+        <p className="text-2xl font-bold text-slate-950">{price}</p>
       </div>
-      <div className="flex flex-1 flex-col gap-3 text-[14px] text-slate-600">{children}</div>
+      <div className="flex flex-1 flex-col gap-3 text-sm text-slate-600">{children}</div>
       {action}
     </article>
   );
@@ -127,7 +127,7 @@ const PackCard = ({ pack, action }: { pack: CreditPack; action: BuyAction }) => 
 const Enterprise = () => (
   <Group title="Enterprise">
     <div className="flex flex-col gap-4 rounded-2xl bg-indigo-50 p-6 sm:col-span-2 lg:col-span-3">
-      <p className="max-w-[60ch] text-[15px] text-slate-700">
+      <p className="max-w-[60ch] text-body text-slate-700">
         Need more seats, your own role standards or a custom set-up for your organisation? Contact
         us and we will put together a quote.
       </p>
@@ -160,7 +160,7 @@ export const Pricing = () => {
     }
 
     if (audience && audience !== ownAudience) {
-      return <p className="text-[13px] text-slate-500">{ONLY_FOR[audience]}</p>;
+      return <p className="text-caption text-slate-500">{ONLY_FOR[audience]}</p>;
     }
 
     return <Button onClick={() => setBuying(item)}>Buy</Button>;
@@ -181,7 +181,7 @@ export const Pricing = () => {
     return (
       <>
         {groups.length === 0 && (
-          <p className="text-[15px] text-slate-600">Prices will be listed here soon.</p>
+          <p className="text-body text-slate-600">Prices will be listed here soon.</p>
         )}
         {groups.map((group) => (
           <Group key={group.title} title={group.title}>
@@ -201,12 +201,12 @@ export const Pricing = () => {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 py-12 sm:px-6 lg:px-8">
       <header className="flex flex-col gap-3">
-        <h1 className="font-heading text-[32px] leading-[1.2] font-bold text-slate-950">Pricing</h1>
-        <p className="max-w-[60ch] text-[15px] text-slate-600">
+        <h1 className="font-heading text-4xl leading-[1.2] font-bold text-slate-950">Pricing</h1>
+        <p className="max-w-[60ch] text-body text-slate-600">
           Pay for what you need: a plan that renews, or a pack of credits for one-off tests.
         </p>
         {!user && (
-          <p className="text-[15px] text-slate-600">
+          <p className="text-body text-slate-600">
             New to CareerLine AI?{' '}
             <Link to="/sign-up" className="font-semibold text-indigo-600 hover:underline">
               Create an account

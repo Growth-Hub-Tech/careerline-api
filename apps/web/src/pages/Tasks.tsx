@@ -19,7 +19,7 @@ const LOADING = 'Loading your tasks';
 
 const TaskList = ({ tasks, label = 'Your tasks' }: { tasks: readonly Task[]; label?: string }) =>
   tasks.length === 0 ? (
-    <p className="text-[15px] text-slate-600">Nothing to do right now.</p>
+    <p className="text-body text-slate-600">Nothing to do right now.</p>
   ) : (
     <ul aria-label={label} className="flex flex-col gap-3">
       {tasks.map((task) => (
@@ -27,7 +27,7 @@ const TaskList = ({ tasks, label = 'Your tasks' }: { tasks: readonly Task[]; lab
           key={task.id}
           className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
         >
-          <span className="text-[15px] text-slate-800">
+          <span className="text-body text-slate-800">
             {task.waiting && <span className="sr-only">Waiting: </span>}
             {task.text}
           </span>
@@ -56,7 +56,7 @@ const ReceivedInvitations = () => {
         if (tasks.length === 0) return null;
         return (
           <section aria-labelledby={headingId} className="flex flex-col gap-3">
-            <h2 id={headingId} className="text-[20px] font-bold text-slate-800">
+            <h2 id={headingId} className="text-xl font-bold text-slate-800">
               Invitations
             </h2>
             <TaskList tasks={tasks} label="Your invitations" />
@@ -128,7 +128,7 @@ export const Tasks = () => {
     <div className="flex w-full max-w-[900px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Tasks</h1>
-        <p className="text-[15px] text-slate-600">What to do next, worked out from your account.</p>
+        <p className="text-body text-slate-600">What to do next, worked out from your account.</p>
       </header>
       <ReceivedInvitations />
       <UserTasks />

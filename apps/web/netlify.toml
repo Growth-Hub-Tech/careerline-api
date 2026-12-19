@@ -28,61 +28,69 @@
   status = 301
   force = true
 
-# The landing pages (apps/landing) are their own Netlify site, career-line.netlify.app: these
-# paths send the visitor there. Keep them the same as PAGES in apps/landing/src/pages.tsx
-# (apps/landing's tests check it).
+# The landing pages (apps/landing) are built by their own Netlify site, career-line.netlify.app,
+# and served here on the app's address, so their signed-in check sees this site's browser storage
+# and sends a signed-in visitor to their dashboard. Keep these paths the same as PAGES in
+# apps/landing/src/pages.tsx (apps/landing's tests check it).
 [[redirects]]
   from = "/"
-  to = "https://career-line.netlify.app/"
-  status = 302
+  to = "https://career-line.netlify.app/_landing/pages/"
+  status = 200
   force = true
 
 [[redirects]]
   from = "/how-it-works"
-  to = "https://career-line.netlify.app/how-it-works"
-  status = 302
+  to = "https://career-line.netlify.app/_landing/pages/how-it-works"
+  status = 200
   force = true
 
 [[redirects]]
   from = "/for-individuals"
-  to = "https://career-line.netlify.app/for-individuals"
-  status = 302
+  to = "https://career-line.netlify.app/_landing/pages/for-individuals"
+  status = 200
   force = true
 
 [[redirects]]
   from = "/for-organizations"
-  to = "https://career-line.netlify.app/for-organizations"
-  status = 302
+  to = "https://career-line.netlify.app/_landing/pages/for-organizations"
+  status = 200
   force = true
 
 [[redirects]]
   from = "/for-recruiters"
-  to = "https://career-line.netlify.app/for-recruiters"
-  status = 302
+  to = "https://career-line.netlify.app/_landing/pages/for-recruiters"
+  status = 200
   force = true
 
 [[redirects]]
   from = "/help"
-  to = "https://career-line.netlify.app/help"
-  status = 302
+  to = "https://career-line.netlify.app/_landing/pages/help"
+  status = 200
   force = true
 
 [[redirects]]
   from = "/privacy"
-  to = "https://career-line.netlify.app/privacy"
-  status = 302
+  to = "https://career-line.netlify.app/_landing/pages/privacy"
+  status = 200
   force = true
 
 [[redirects]]
   from = "/terms"
-  to = "https://career-line.netlify.app/terms"
-  status = 302
+  to = "https://career-line.netlify.app/_landing/pages/terms"
+  status = 200
   force = true
 
 [[redirects]]
   from = "/contact"
-  to = "https://career-line.netlify.app/contact"
-  status = 302
+  to = "https://career-line.netlify.app/_landing/pages/contact"
+  status = 200
+  force = true
+
+# The landing pages' scripts, styles and images
+[[redirects]]
+  from = "/_landing/*"
+  to = "https://career-line.netlify.app/_landing/:splat"
+  status = 200
   force = true
 
 [[redirects]]

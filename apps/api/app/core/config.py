@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     # Payments: Paystack. The secret key comes only from the environment (sk_test_... on the
     # test server); without it checkout and the webhook answer 503 and nothing is charged.
     PAYSTACK_SECRET_KEY: str = ""
+    # Empty = Paystack itself; only the local e2e points it at a fake Paystack
+    PAYSTACK_BASE_URL: str = ""
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

@@ -1,13 +1,15 @@
 import { queryOptions, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { waitForReport } from '../../tests/report';
 import { apiGet, apiPatch, apiPost } from '..';
-import { fetchAll } from '@careerline/shared';
+import { fetchAll, idempotencyHeaders, retryLostReply } from '@careerline/shared';
 import { queryKeys } from '../queryKeys';
+import { STALE_TIME } from '../queryClient';
 import { API_ROUTES } from '@careerline/shared';
 import type {
   AnswerRequest,
   AttemptReview,
   AttemptState,
+  MonitoringNotice,
   ResultDetail,
   ResultPage,
   ResultReport,
@@ -16,6 +18,15 @@ import type {
 const PAGE_SIZE = 50;
 
 export const attemptQueries = {
+  // What a skill test records, shown before it starts
+  monitoring: () =>
+    queryOptions({
+      queryKey: queryKeys.attempts.monitoring,
+      queryFn: ({ signal }) =>
+        apiGet<MonitoringNotice>(API_ROUTES.attempts.monitoring, { signal, auth: false }),
+      staleTime: STALE_TIME.reference,
+    }),
+
   // The attempt as it stands: the question being asked, or how it ended
   attempt: (attemptId: number) =>
     queryOptions({
@@ -70,8 +81,22 @@ const refreshSpending = (client: QueryClient) =>
 export const useStartAttempt = () => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (skillId: number) =>
-      apiPost<AttemptState>(API_ROUTES.attempts.start, { skill_id: skillId }),
+    // claimedLevel: the level the person says they have; kept beside the result, never scored
+    // monitoringConsent: the notice's consent_version the person agreed to (none: not monitored)
+    mutationFn: ({
+      skillId,
+      claimedLevel,
+      monitoringConsent,
+    }: {
+      skillId: number;
+      claimedLevel?: string;
+      monitoringConsent?: string;
+    }) =>
+      apiPost<AttemptState>(API_ROUTES.attempts.start, {
+        skill_id: skillId,
+        ...(claimedLevel ? { declared_level: claimedLevel } : {}),
+        ...(monitoringConsent ? { monitoring_consent_version: monitoringConsent } : {}),
+      }),
     onSuccess: (attempt) => {
       client.setQueryData(queryKeys.attempts.attempt(attempt.attempt_id), attempt);
       return refreshSpending(client);
@@ -83,8 +108,15 @@ export const useStartAttempt = () => {
 export const useAnswer = (attemptId: number) => {
   const client = useQueryClient();
   return useMutation({
+    // One key per question and option: a retry after a lost reply gets the first answer back
+    // instead of 409 not_current_question
     mutationFn: (answer: AnswerRequest) =>
-      apiPost<AttemptState>(API_ROUTES.attempts.answer(attemptId), answer),
+      apiPost<AttemptState>(API_ROUTES.attempts.answer(attemptId), answer, {
+        headers: idempotencyHeaders(
+          `answer-${attemptId}-${answer.question_id}-${answer.selected_option_id}`,
+        ),
+      }),
+    retry: retryLostReply,
     onSuccess: (attempt) => {
       client.setQueryData(queryKeys.attempts.attempt(attemptId), attempt);
       if (attempt.status === 'in_progress') return undefined;

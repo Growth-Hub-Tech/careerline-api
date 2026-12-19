@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.schemas.common import Money
 
@@ -19,6 +19,13 @@ class Plan(BaseModel):
     credits_per_interval: int
     seats: int | None
     features: list[str]
+    ai_credits_per_interval: int = Field(
+        default=0, description="AI credits an organisation plan adds to its wallet each period"
+    )
+    entitlements: list[str] = Field(
+        default_factory=list,
+        description="What the plan unlocks, by key (team_audits, capability_heatmap)",
+    )
 
 
 class Subscription(BaseModel):

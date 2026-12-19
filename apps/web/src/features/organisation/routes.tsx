@@ -31,6 +31,27 @@ const TeamSummary = lazy(() =>
 const EmployeeReport = lazy(() =>
   import('./pages/EmployeeReport').then((page) => ({ default: page.EmployeeReport })),
 );
+const Assessments = lazy(() =>
+  import('./pages/Assessments').then((page) => ({ default: page.Assessments })),
+);
+const AssessmentNew = lazy(() =>
+  import('./pages/AssessmentNew').then((page) => ({ default: page.AssessmentNew })),
+);
+const AssessmentDetail = lazy(() =>
+  import('./pages/AssessmentDetail').then((page) => ({ default: page.AssessmentDetail })),
+);
+const AssessmentCandidates = lazy(() =>
+  import('./pages/AssessmentCandidates').then((page) => ({ default: page.AssessmentCandidates })),
+);
+const AssessmentResult = lazy(() =>
+  import('./pages/AssessmentResult').then((page) => ({ default: page.AssessmentResult })),
+);
+const AssessmentCompare = lazy(() =>
+  import('./pages/AssessmentCompare').then((page) => ({ default: page.AssessmentCompare })),
+);
+const OrganisationBilling = lazy(() =>
+  import('./pages/OrganisationBilling').then((page) => ({ default: page.OrganisationBilling })),
+);
 const CompanyTargets = lazy(() =>
   import('./pages/CompanyTargets').then((page) => ({ default: page.CompanyTargets })),
 );
@@ -53,4 +74,15 @@ export const organisationRoutes: RouteObject[] = [
     { path: '/team/audits/:auditId', element: <AuditProgress /> },
   ]),
   guard(accessFor('/users'), [{ path: '/users', element: <Users /> }]),
+  guard(accessFor('/organisation/billing'), [
+    { path: '/organisation/billing', element: <OrganisationBilling /> },
+  ]),
+  guard(accessFor('/assessments'), [
+    { path: '/assessments', element: <Assessments /> },
+    { path: '/assessments/new', element: <AssessmentNew /> },
+    { path: '/assessments/candidates', element: <AssessmentCandidates /> },
+    { path: '/assessments/:assessmentId', element: <AssessmentDetail /> },
+    { path: '/assessments/:assessmentId/results/:attemptId', element: <AssessmentResult /> },
+    { path: '/assessments/:assessmentId/compare', element: <AssessmentCompare /> },
+  ]),
 ];

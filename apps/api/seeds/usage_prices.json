@@ -1,0 +1,35 @@
+{
+  "_note": "What an organisation's paid actions cost in credits. An action not listed is free. org_invitation: each invitation to an organisation assessment (given back if revoked or expired before it is accepted). ai:<task>: each organisation AI task (given back when the AI gives no usable answer). Placeholder prices: the team sets the real ones.",
+  "prices": [
+    {
+      "usage_key": "org_invitation",
+      "kind": "assessment",
+      "credits": 1,
+      "description": "An invitation to an organisation assessment"
+    },
+    {
+      "usage_key": "ai:assessment_generation",
+      "kind": "ai",
+      "credits": 2,
+      "description": "Planning an assessment's competencies with AI"
+    },
+    {
+      "usage_key": "ai:question_generation",
+      "kind": "ai",
+      "credits": 1,
+      "description": "Writing assessment questions with AI"
+    },
+    {
+      "usage_key": "ai:answer_evaluation",
+      "kind": "ai",
+      "credits": 1,
+      "description": "Marking a candidate's written answer with AI"
+    },
+    {
+      "usage_key": "ai:candidate_summary",
+      "kind": "ai",
+      "credits": 1,
+      "description": "A candidate's AI report"
+    }
+  ]
+}

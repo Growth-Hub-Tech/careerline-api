@@ -1,7 +1,22 @@
 import { useId, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Outlet } from 'react-router-dom';
-import { LuFlag, LuLogOut, LuMoon, LuScrollText, LuSun } from 'react-icons/lu';
+import {
+  LuActivity,
+  LuBuilding2,
+  LuChartColumn,
+  LuCreditCard,
+  LuFlag,
+  LuLayoutDashboard,
+  LuLibrary,
+  LuLogOut,
+  LuMoon,
+  LuPlugZap,
+  LuScrollText,
+  LuSlidersHorizontal,
+  LuSun,
+  LuUsers,
+} from 'react-icons/lu';
 import { API_ROUTES } from '@careerline/shared';
 import { SideNav, type SideNavGroup } from '@careerline/ui/SideNav';
 import { TopBar } from '@careerline/ui/TopBar';
@@ -11,16 +26,43 @@ import { useTheme } from '../lib/theme';
 
 const NAVIGATION: readonly SideNavGroup[] = [
   {
+    label: 'Overview',
+    items: [
+      { to: '/dashboard', label: 'Dashboard', icon: <LuLayoutDashboard size={18} /> },
+      { to: '/monitoring', label: 'Monitoring', icon: <LuActivity size={18} /> },
+    ],
+  },
+  {
+    label: 'Accounts',
+    items: [
+      { to: '/users', label: 'People', icon: <LuUsers size={18} /> },
+      { to: '/organisations', label: 'Organisations', icon: <LuBuilding2 size={18} /> },
+      { to: '/billing', label: 'Payments', icon: <LuCreditCard size={18} /> },
+    ],
+  },
+  {
     label: 'Platform',
     items: [
       { to: '/feature-flags', label: 'Feature flags', icon: <LuFlag size={18} /> },
       { to: '/audit-log', label: 'Audit log', icon: <LuScrollText size={18} /> },
     ],
   },
+  {
+    label: 'AI',
+    items: [
+      { to: '/ai/settings', label: 'Settings', icon: <LuSlidersHorizontal size={18} /> },
+      { to: '/ai/usage', label: 'Usage and budgets', icon: <LuChartColumn size={18} /> },
+      { to: '/ai/providers', label: 'Providers', icon: <LuPlugZap size={18} /> },
+    ],
+  },
+  {
+    label: 'Assessments',
+    items: [{ to: '/question-bank', label: 'Question bank', icon: <LuLibrary size={18} /> }],
+  },
 ];
 
 const ICON_BUTTON =
-  'focus-ring inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[14px] font-medium text-fg hover:bg-surface-muted';
+  'focus-ring inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted';
 
 export const AdminLayout = () => {
   const navId = useId();
@@ -58,7 +100,7 @@ export const AdminLayout = () => {
                 <LuMoon size={18} aria-hidden />
               )}
             </button>
-            <span className="hidden text-[14px] text-fg-muted sm:inline">{admin?.email}</span>
+            <span className="hidden text-sm text-fg-muted sm:inline">{admin?.email}</span>
             <button
               type="button"
               onClick={() => signOut.mutate()}

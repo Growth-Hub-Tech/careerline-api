@@ -38,6 +38,10 @@ class Permission(StrEnum):
     CANDIDATES_MANAGE = "recruiter.candidates.manage"
     INVITATIONS_READ = "invitations.read"
     INVITATIONS_MANAGE = "invitations.manage"
+    ASSESSMENTS_READ = "organisation.assessments.read"  # assessments, their invitations, results
+    ASSESSMENTS_MANAGE = "organisation.assessments.manage"  # build, publish, invite
+    BILLING_READ = "organisation.billing.read"  # credits, plan, payments, invoices
+    BILLING_MANAGE = "organisation.billing.manage"  # buy credits and plans
 
 
 ROLE_PERMISSIONS: dict[Role, set[Permission]] = {
@@ -49,6 +53,8 @@ ROLE_PERMISSIONS: dict[Role, set[Permission]] = {
         Permission.CANDIDATES_MANAGE,
         Permission.INVITATIONS_READ,
         Permission.INVITATIONS_MANAGE,
+        Permission.ASSESSMENTS_READ,
+        Permission.ASSESSMENTS_MANAGE,
     },
     Role.VIEWER: {permission for permission in Permission if permission.endswith(".read")},
 }

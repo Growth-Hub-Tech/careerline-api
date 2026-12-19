@@ -179,6 +179,11 @@ def score_to_level(score: int, config: EngineConfig) -> str:
     raise ValueError(f"score {score} is outside the bands")
 
 
+def assessed_level(score: float | None) -> str | None:
+    """The level a percentage reaches on the platform's score bands (the skill tests' bands)."""
+    return None if score is None else score_to_level(round(score), EngineConfig())
+
+
 def _confidence_label(confidence: float) -> str:
     if confidence >= 0.8:
         return "high"

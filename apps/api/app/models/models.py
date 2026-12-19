@@ -1,12 +1,26 @@
 import enum
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String, Text, text
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from app.db.base import Base
+from app.models.integrity import INTEGRITY_STATUSES, IntegrityColumns
 
 # Enum types: the Python side of the Postgres enum types
 
@@ -36,6 +50,7 @@ class QuestionStatus(str, enum.Enum):
     ACTIVE = "ACTIVE"  # served in tests
     NEEDS_REVIEW = "NEEDS_REVIEW"  # has a blocking issue; not served
     RETIRED = "RETIRED"  # rejected by the experts; not served
+    DRAFT = "DRAFT"  # written (by the generator or an admin) and waiting for approval
 
 
 class QuestionType(str, enum.Enum):
@@ -94,6 +109,8 @@ class Learner(Base):
     account_kind: Mapped[str] = mapped_column(
         String(20), nullable=False, server_default="individual"
     )
+    # Set by a platform admin: sign-in and every session are refused until it is cleared
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[DateTime] = mapped_column(
         DateTime, server_default=func.now(), onupdate=func.now()
@@ -152,6 +169,30 @@ class Question(Base):
         ARRAY(String(40)), nullable=False, default=list, server_default=text("'{}'")
     )
     created_at: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
+    # The question bank (app/question_bank/): the format registry decides what the other
+    # columns hold. Choice formats keep their options in `options`; the answer key and rubric
+    # are never sent to a candidate. organisation_id set = private to that organisation.
+    format: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="single_choice", server_default="single_choice"
+    )
+    competency_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("competencies.id", ondelete="SET NULL"), nullable=True
+    )
+    learning_objective: Mapped[str | None] = mapped_column(Text, nullable=True)
+    response_schema: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    answer_key: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    rubric: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="seed", server_default="seed"
+    )
+    organisation_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("organisations.id"), nullable=True, index=True
+    )
+    generation_meta: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    current_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default="1"
+    )
 
     # Relationship: one question belongs to one subskill
     subskill: Mapped["Subskill"] = relationship("Subskill", back_populates="questions")
@@ -175,8 +216,20 @@ class Option(Base):
 
 
 # Creating model for TestAttempt....(Model 8)
-class TestAttempt(Base):
+class TestAttempt(IntegrityColumns, Base):
     __tablename__ = "test_attempt"
+    __table_args__ = (
+        CheckConstraint(INTEGRITY_STATUSES, name="ck_test_attempt_integrity_status"),
+        # one adaptive test in progress per person and skill (the start's advisory lock is the
+        # first guard; this is the last)
+        Index(
+            "uq_test_attempt_one_in_progress",
+            "learner_id",
+            "skill_id",
+            unique=True,
+            postgresql_where=text("attempt_status = 'IN_PROGRESS' AND test_format = 'adaptive'"),
+        ),
+    )
 
     attempt_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     learner_id: Mapped[int] = mapped_column(
@@ -208,6 +261,11 @@ class TestAttempt(Base):
     updated_at: Mapped[DateTime] = mapped_column(
         DateTime, server_default=func.now(), onupdate=func.now()
     )
+    # the shared engine (app/assessments/engine): server-timed end, time taken, engine version
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    engine_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    evaluation_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
 
 
 # Creating model for LearnerAnswer....(Model 9)
@@ -216,7 +274,7 @@ class LearnerAnswer(Base):
 
     learner_answer_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     question_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("questions.question_id"), nullable=False
@@ -234,11 +292,11 @@ class LearnerLevel(Base):
 
     learner_level_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     learner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("learner.learner_id"), nullable=True
+        Integer, ForeignKey("learner.learner_id"), nullable=True, index=True
     )
     skill_id: Mapped[int] = mapped_column(Integer, ForeignKey("skills.skill_id"), nullable=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=True
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=True, index=True
     )
     level_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("proficiency_level.level_id"), nullable=True
@@ -252,7 +310,7 @@ class AttemptDifficultyScore(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     difficulty_level: Mapped[LevelName] = mapped_column(
         pg_enum(LevelName, "levelname"), nullable=False
@@ -268,7 +326,7 @@ class AttemptSubskillScore(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     subskill_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("subskills.subskill_id"), nullable=False
@@ -284,10 +342,10 @@ class SubskillRecommendation(Base):
 
     recommendation_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     learner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("learner.learner_id"), nullable=False
+        Integer, ForeignKey("learner.learner_id"), nullable=False, index=True
     )
     priority: Mapped[int] = mapped_column(Integer, nullable=False)
     percentage_score: Mapped[float] = mapped_column(Numeric(5, 2), default=0.00)
@@ -318,10 +376,10 @@ class LearnerProfile(Base):
 
     profile_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     learner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("learner.learner_id"), nullable=False
+        Integer, ForeignKey("learner.learner_id"), nullable=False, index=True
     )
     attempt_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False
+        Integer, ForeignKey("test_attempt.attempt_id"), nullable=False, index=True
     )
     question_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("behavioural_questions.question_id"), nullable=False
@@ -349,3 +407,7 @@ class AttemptQuestion(Base):
     )
     is_correct: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # the exact version served (null for rows from before the question bank kept versions)
+    question_version_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("question_versions.id"), nullable=True
+    )

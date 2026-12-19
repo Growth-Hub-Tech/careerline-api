@@ -13,12 +13,14 @@ import signal
 
 from sqlalchemy import text
 
+from app.assessments.engine.sweeper import schedule_sweeper
 from app.core.config import settings
 from app.core.launch_checks import production_problems, setting_warnings
 from app.core.logging import configure_logging, get_logger, init_error_monitoring
 from app.db.session import engine
 from app.jobs.cleanup import schedule_todays_cleanup
 from app.jobs.runner import JobRunner
+from app.organisations.reminders import schedule_reminders
 
 logger = get_logger("app.worker")
 
@@ -51,6 +53,8 @@ async def run(
     logger.info("worker_started", env=settings.APP_ENV)
     await check_database()
     await schedule_todays_cleanup()
+    await schedule_sweeper()
+    await schedule_reminders()
     runner = runner or JobRunner()
     await asyncio.gather(runner.run_forever(stop), _heartbeat(stop, heartbeat_seconds))
     await engine.dispose()

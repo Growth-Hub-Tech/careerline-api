@@ -69,7 +69,7 @@ const ProgrammeDetails = ({ id }: { id: number }) => {
       <main className="w-full max-w-[1200px] px-5 py-10 sm:px-10 lg:px-20">
         <h1 className="page-title">{recommendation?.title ?? programme.name}</h1>
         {recommendation && (
-          <p className="mt-3 text-[15px] text-slate-600">
+          <p className="mt-3 text-body text-slate-600">
             Your {recommendation.rank === 1 ? 'top ' : ''}recommended path, based on a{' '}
             {recommendation.match_score}% match with your assessment answers.
           </p>
@@ -77,7 +77,7 @@ const ProgrammeDetails = ({ id }: { id: number }) => {
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1.75fr_1fr]">
           <ProgrammeCard programme={programme} budget={budget} headingLevel={2}>
-            <p className="max-w-[60ch] text-[15px] leading-[1.55] text-slate-600">
+            <p className="max-w-[60ch] text-body leading-[1.55] text-slate-600">
               {programme.summary}
             </p>
             {recordClick.isError && (
@@ -97,7 +97,7 @@ const ProgrammeDetails = ({ id }: { id: number }) => {
 
           {recommendation && recommendation.reasons.length > 0 && (
             <Card title="Why this programme" headingLevel={2} className="p-6">
-              <ul className="flex flex-col gap-6 text-[13px] leading-[1.5] text-slate-600">
+              <ul className="flex flex-col gap-6 text-caption leading-[1.5] text-slate-600">
                 {recommendation.reasons.map((reason) => (
                   <li key={reason}>{reason}</li>
                 ))}

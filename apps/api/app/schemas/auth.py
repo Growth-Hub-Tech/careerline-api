@@ -29,6 +29,12 @@ class RegisterRequest(BaseModel):
         max_length=24,
         description="From a referral link. An unknown, used or not-for-you code is ignored.",
     )
+    invitation_token: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Signing up from an invitation link: the email must be the invited one "
+        "(422 invitation_email_mismatch); 404 for an unknown link.",
+    )
 
     @model_validator(mode="after")
     def _organisation_matches_account_type(self) -> "RegisterRequest":

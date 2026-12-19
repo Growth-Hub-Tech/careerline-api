@@ -16,6 +16,7 @@ import {
   useResumeSubscription,
 } from '../lib/api/queries';
 import { formatDate, formatMoney } from '@careerline/shared';
+import { invoicePath, PAYMENT_STATUS } from '../lib/payments/labels';
 
 const PRICING = `/pricing?return=${encodeURIComponent('/billing')}`;
 
@@ -23,13 +24,6 @@ const PLAN_STATUS: Record<Subscription['status'], { label: string; tone: Status 
   active: { label: 'Active', tone: 'success' },
   past_due: { label: 'Payment failed', tone: 'error' },
   cancelled: { label: 'Ended', tone: 'neutral' },
-};
-
-const PAYMENT_STATUS: Record<Payment['status'], { label: string; tone: Status }> = {
-  pending: { label: 'Pending', tone: 'warning' },
-  paid: { label: 'Paid', tone: 'success' },
-  failed: { label: 'Failed', tone: 'error' },
-  abandoned: { label: 'Not completed', tone: 'neutral' },
 };
 
 const PAYMENTS: readonly TableColumn<Payment>[] = [
@@ -44,6 +38,16 @@ const PAYMENTS: readonly TableColumn<Payment>[] = [
         {PAYMENT_STATUS[row.status].label}
       </StatusLabel>
     ),
+  },
+  {
+    key: 'invoice',
+    header: 'Invoice',
+    render: (row) =>
+      row.invoice_number ? (
+        <Link to={invoicePath(row.reference)} className={LINK_CLASS}>
+          {row.invoice_number}
+        </Link>
+      ) : null,
   },
 ];
 
@@ -82,7 +86,7 @@ const PlanSection = ({ plan }: { plan: Subscription | null }) => {
       aria-labelledby={headingId}
       className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6"
     >
-      <h2 id={headingId} className="text-[20px] font-bold text-slate-800">
+      <h2 id={headingId} className="text-xl font-bold text-slate-800">
         Your plan
       </h2>
       {plan?.status === 'past_due' && (
@@ -92,19 +96,19 @@ const PlanSection = ({ plan }: { plan: Subscription | null }) => {
       )}
       {plan ? (
         <div className="flex flex-col gap-2">
-          <p className="flex flex-wrap items-center gap-3 text-[18px] font-semibold text-slate-900">
+          <p className="flex flex-wrap items-center gap-3 text-lg font-semibold text-slate-900">
             {plan.plan_name}
             <StatusLabel status={PLAN_STATUS[plan.status].tone}>
               {PLAN_STATUS[plan.status].label}
             </StatusLabel>
           </p>
-          {planDate(plan) && <p className="text-[15px] text-slate-600">{planDate(plan)}</p>}
+          {planDate(plan) && <p className="text-body text-slate-600">{planDate(plan)}</p>}
           {plan.seats !== null && (
-            <p className="text-[15px] text-slate-600">Up to {plan.seats} seats</p>
+            <p className="text-body text-slate-600">Up to {plan.seats} seats</p>
           )}
         </div>
       ) : (
-        <p className="text-[15px] text-slate-600">You have no plan.</p>
+        <p className="text-body text-slate-600">You have no plan.</p>
       )}
       {error && !isAsking && <Alert variant="error">{describeError(error)}</Alert>}
       <div className="flex flex-wrap gap-3">
@@ -173,7 +177,7 @@ export const Billing = () => {
     <div className="flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 sm:px-20">
       <header className="flex flex-col gap-2">
         <h1 className="page-title">Billing</h1>
-        <p className="max-w-[60ch] text-[15px] text-slate-600">
+        <p className="max-w-[60ch] text-body text-slate-600">
           Your plan, when it renews, and what you have paid.
         </p>
       </header>
@@ -182,9 +186,9 @@ export const Billing = () => {
           <>
             <PlanSection plan={plan} />
             <section className="flex flex-col gap-3">
-              <h2 className="text-[20px] font-bold text-slate-800">Payments</h2>
+              <h2 className="text-xl font-bold text-slate-800">Payments</h2>
               {payments.length === 0 ? (
-                <p className="text-[15px] text-slate-600">No payments yet.</p>
+                <p className="text-body text-slate-600">No payments yet.</p>
               ) : (
                 <Table
                   caption="Payments"

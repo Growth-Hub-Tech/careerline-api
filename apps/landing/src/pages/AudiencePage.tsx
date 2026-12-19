@@ -10,10 +10,10 @@ export const AudiencePage = ({ audience: key }: { audience: AudienceKey }) => {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-12 px-5 py-14 sm:px-8">
       <header className="flex flex-col gap-4">
-        <h1 className="font-heading text-[36px] leading-[1.15] font-bold text-slate-950">
+        <h1 className="font-heading text-5xl leading-[1.15] font-bold text-slate-950">
           {audience.title}
         </h1>
-        <p className="max-w-[60ch] text-[18px] leading-[1.6] text-slate-700">{audience.intro}</p>
+        <p className="max-w-[60ch] text-lg leading-[1.6] text-slate-700">{audience.intro}</p>
         <div className="flex flex-wrap gap-3">
           <a href={audience.action.to} className={`${PRIMARY_ACTION} w-fit`}>
             {audience.action.label}
@@ -31,7 +31,7 @@ export const AudiencePage = ({ audience: key }: { audience: AudienceKey }) => {
           {audience.benefits.map((benefit) => (
             <li
               key={benefit}
-              className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-[15px] text-slate-700"
+              className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-body text-slate-700"
             >
               <LuCheck size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-teal-600" />
               {benefit}
@@ -43,10 +43,10 @@ export const AudiencePage = ({ audience: key }: { audience: AudienceKey }) => {
       <Section plain title="How it works">
         <ol className="flex flex-col gap-3">
           {audience.steps.map((step, index) => (
-            <li key={step} className="flex items-start gap-4 text-[16px] text-slate-700">
+            <li key={step} className="flex items-start gap-4 text-base text-slate-700">
               <span
                 aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[14px] font-bold text-indigo-800"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-800"
               >
                 {index + 1}
               </span>

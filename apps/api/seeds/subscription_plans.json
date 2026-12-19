@@ -1,5 +1,5 @@
 {
-  "_note": "Subscription plans (Day 25). Prices in kobo (NGN 3,000 = 300000). A plan taken out of this file stops being sold; people on it keep it until their period ends. credits_per_interval are added at the start of every paid period; seats (organisation plans) is how many people the team roster may hold.",
+  "_note": "Subscription plans (Day 25). Prices in kobo (NGN 3,000 = 300000). A plan taken out of this file stops being sold; people on it keep it until their period ends. credits_per_interval are added at the start of every paid period; seats (organisation plans) is how many people the team roster may hold. ai_credits_per_interval (organisation plans) go to the organisation's AI wallet each paid period. entitlements unlock features by key: a feature some plan on sale lists is for its subscribers only.",
   "plans": [
     {
       "plan_id": 11,
@@ -16,7 +16,9 @@
         "5 test credits a month",
         "PDF reports",
         "Learning pathways"
-      ]
+      ],
+      "ai_credits_per_interval": 0,
+      "entitlements": []
     },
     {
       "plan_id": 12,
@@ -33,7 +35,9 @@
         "40 candidate tests a month",
         "Candidate reports",
         "3 recruiter seats"
-      ]
+      ],
+      "ai_credits_per_interval": 0,
+      "entitlements": []
     },
     {
       "plan_id": 13,
@@ -51,6 +55,11 @@
         "Capability heatmap",
         "Targets and progress",
         "50 seats"
+      ],
+      "ai_credits_per_interval": 300,
+      "entitlements": [
+        "team_audits",
+        "capability_heatmap"
       ]
     }
   ]

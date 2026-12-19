@@ -13,6 +13,7 @@ export const queryKeys = {
     users: ['organisation', 'users'] as const,
     members: ['organisation', 'members'] as const,
     audits: ['organisation', 'audits'] as const,
+    billing: ['organisation', 'billing'] as const,
     audit: (auditId: number) => ['organisation', 'audits', auditId] as const,
     auditDeltas: (auditId: number) => ['organisation', 'audits', auditId, 'deltas'] as const,
     heatmaps: ['organisation', 'heatmap'] as const,
@@ -20,7 +21,35 @@ export const queryKeys = {
       ['organisation', 'heatmap', groupBy, auditId ?? null] as const,
     targets: ['organisation', 'targets'] as const,
     onboarding: ['organisation', 'onboarding'] as const,
+    assessments: ['organisation', 'assessments'] as const,
+    assessmentList: (archived: boolean) =>
+      ['organisation', 'assessments', 'list', archived] as const,
+    assessment: (assessmentId: number) => ['organisation', 'assessments', assessmentId] as const,
+    assessmentVersion: (assessmentId: number, versionId: number) =>
+      ['organisation', 'assessments', assessmentId, 'versions', versionId] as const,
+    assessmentPreview: (assessmentId: number, versionId: number) =>
+      ['organisation', 'assessments', assessmentId, 'versions', versionId, 'preview'] as const,
+    assessmentInvitations: (assessmentId: number) =>
+      ['organisation', 'assessments', assessmentId, 'invitations'] as const,
+    assessmentResults: (assessmentId: number, versionId: number | null) =>
+      ['organisation', 'assessments', assessmentId, 'results', versionId] as const,
+    assessmentResult: (assessmentId: number, attemptId: number) =>
+      ['organisation', 'assessments', assessmentId, 'result', attemptId] as const,
+    assessmentCompare: (assessmentId: number, attemptIds: readonly number[]) =>
+      ['organisation', 'assessments', assessmentId, 'compare', attemptIds] as const,
+    accommodation: (invitationId: number) =>
+      ['organisation', 'invitations', invitationId, 'accommodation'] as const,
+    invitationBatch: (assessmentId: number, batchId: number) =>
+      ['organisation', 'assessments', assessmentId, 'batches', batchId] as const,
+    // under assessments, so any invitation change refreshes it
+    candidateInvitations: (filters: object) =>
+      ['organisation', 'assessments', 'candidate-invitations', filters] as const,
   },
+
+  assessmentAttempt: (attemptId: number) => ['assessment-attempts', attemptId] as const,
+  resultSharing: (kind: 'skill_test' | 'assessment', id: number) => ['sharing', kind, id] as const,
+  notifications: ['notifications'] as const,
+  verifiedResult: (resultNumber: string) => ['verify', resultNumber] as const,
 
   roles: {
     list: ['roles', 'list'] as const,
@@ -53,6 +82,7 @@ export const queryKeys = {
   },
 
   attempts: {
+    monitoring: ['attempts', 'monitoring'] as const,
     attempt: (attemptId: number) => ['attempts', attemptId] as const,
     review: (attemptId: number) => ['attempts', attemptId, 'review'] as const,
   },
@@ -61,6 +91,13 @@ export const queryKeys = {
     list: ['results', 'list'] as const,
     detail: (resultId: number) => ['results', resultId] as const,
     report: (resultId: number) => ['results', resultId, 'report'] as const,
+  },
+
+  learning: {
+    all: ['learning'] as const,
+    paths: ['learning', 'paths'] as const,
+    path: (pathId: number) => ['learning', 'paths', pathId] as const,
+    progress: (skillId: number) => ['learning', 'progress', skillId] as const,
   },
 
   recruiter: {
@@ -81,6 +118,8 @@ export const queryKeys = {
     creditPacks: ['credit-packs'] as const,
     plans: ['plans'] as const,
     subscription: ['subscription'] as const,
+    catalogue: ['billing-catalogue'] as const,
+    invoice: (reference: string) => ['payments', reference, 'invoice'] as const,
   },
 
   privacy: {
